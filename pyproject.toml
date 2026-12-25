@@ -1,0 +1,12 @@
+[tool.uv.workspace]
+members = ["apps/api"]
+
+[dependency-groups]
+dev = ["pytest", "httpx", "ruff"]
+
+[tool.ruff]
+line-length = 100
+src = ["apps/api/src"]
+
+[tool.pytest.ini_options]
+testpaths = ["apps/api/tests"]

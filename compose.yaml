@@ -1,0 +1,57 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cnr
+      POSTGRES_DB: cnr
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cnr", "-d", "cnr"]
+      interval: 5s
+      retries: 20
+
+  valkey:
+    image: valkey/valkey:8
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://cnr:${POSTGRES_PASSWORD}@db:5432/cnr
+      VALKEY_URL: redis://valkey:6379/0
+    depends_on:
+      db: {condition: service_healthy}
+      valkey: {condition: service_started}
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["${HTTP_PORT:-8080}:80", "${HTTPS_PORT:-8443}:443"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on: [api]
+
+  backup:
+    build: infra/backup
+    profiles: [tools]
+    environment:
+      PGHOST: db
+      PGUSER: cnr
+      PGDATABASE: cnr
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?set it in .env}
+    volumes: [./backups:/backups]
+    depends_on:
+      db: {condition: service_healthy}
+
+volumes:
+  dbdata:
+  caddydata:

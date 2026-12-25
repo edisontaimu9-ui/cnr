@@ -1,0 +1,12 @@
+# Roadmap
+
+1. Foundation: monorepo, Docker, CI, tested backups  <- current
+2. Reference tests from the current API, clinical answers checked by hand
+3. Move the database off Supabase and verify row counts and records
+4. Re-embed the knowledge base and compare search quality
+5. Port foods and search, then calculators, then care plans and FHIR
+6. Move the ML Lab, MCP server, SDKs, web apps and docs
+7. Switch traffic route by route; retire old services once they match
+
+Rules: no clinical module goes live unverified; old services stay up until
+replacements are proven; secrets never enter Git.
