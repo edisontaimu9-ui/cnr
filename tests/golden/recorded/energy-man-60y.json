@@ -1,0 +1,92 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "message": "Energy requirement estimate",
+    "data": {
+      "inputs_used": {
+        "sex": "male",
+        "age_years": 60,
+        "age_months": 720,
+        "weight_kg": 58,
+        "height_cm": 168,
+        "bmi": 20.5,
+        "bmi_for_age_percentile": null,
+        "bmi_percentile_source": null,
+        "pal": null,
+        "pal_category": "sedentary"
+      },
+      "ree": {
+        "kcal": 1335,
+        "method": "mifflin_st_jeor",
+        "label": "Mifflin-St Jeor",
+        "formula": "10 x kg + 6.25 x cm - 5 x age + 5"
+      },
+      "stress": {
+        "factors": [],
+        "multiplier": 1,
+        "ree_after_stress_kcal": 1335
+      },
+      "activity": {
+        "factor": null,
+        "pal": null,
+        "pal_category": "sedentary"
+      },
+      "estimates": [
+        {
+          "id": "eer_men_19",
+          "label": "EER, men 19 y and older (BMI 18.5-25)",
+          "kcal_unrounded": 1919.5,
+          "basis": "IOM EER",
+          "kind": "EER",
+          "pa_coefficient": 1,
+          "energy_deposition_kcal": 0,
+          "steps": [
+            "662 - 9.53 x 60 y + 1 x (15.91 x 58 kg + 539.6 x 1.68 m)"
+          ],
+          "source": "Krause and Mahan's Food and the Nutrition Care Process, 16th ed., ch. 2 (IOM 2002/2005; Mifflin et al. 1990)",
+          "evidence": "IOM DRI",
+          "kcal": 1920,
+          "alternatives": [
+            {
+              "id": "tee_men_all_19",
+              "label": "TEE, normal, overweight or obese men 19 y and older (BMI 18.5 or more)",
+              "kcal_unrounded": 1949.4,
+              "basis": "IOM weight-maintenance TEE",
+              "kind": "TEE",
+              "pa_coefficient": 1,
+              "energy_deposition_kcal": 0,
+              "steps": [
+                "864 - 9.72 x 60 y + 1 x (14.2 x 58 kg + 503 x 1.68 m)"
+              ],
+              "source": "Krause and Mahan's Food and the Nutrition Care Process, 16th ed., ch. 2 (IOM 2002/2005; Mifflin et al. 1990)",
+              "evidence": "IOM DRI",
+              "kcal": 1949
+            }
+          ]
+        }
+      ],
+      "recommended": {
+        "id": "eer_men_19",
+        "kcal": 1920,
+        "reason": "Healthy-person estimate from the IOM equations, which come from doubly labeled water studies."
+      },
+      "components": {
+        "ree_kcal": 1335,
+        "tef_note": "TEF is about 10% of TEE and is already inside the activity multipliers and IOM equations. It is not added again. For reference, 10% of REE is 134 kcal.",
+        "activity_and_other_kcal": 585
+      },
+      "rq": null,
+      "warnings": [],
+      "notes": [
+        "The chapter does not recommend Harris-Benedict, so it is not offered. Mifflin-St Jeor was the most accurate in normal weight and obese adults (Frankenfield 2003).",
+        "IOM equations maintain current weight and activity. They are not meant to promote weight loss.",
+        "Sedentary PA coefficient is 1."
+      ],
+      "sources": [
+        "Krause and Mahan's Food and the Nutrition Care Process, 16th ed., ch. 2 (IOM 2002/2005; Mifflin et al. 1990)"
+      ],
+      "disclaimer": "Estimates for adults and children who are not critically ill unless a measured REE and stress factors are supplied. Individual variation can be wide. For critically ill patients the chapter refers to chapter 39. A dietitian's judgement applies."
+    }
+  }
+}

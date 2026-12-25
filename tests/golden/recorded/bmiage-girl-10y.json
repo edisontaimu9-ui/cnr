@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "message": "BMI-for-age classification",
+    "data": {
+      "sex": "girls",
+      "age_months": 120,
+      "status": "normal",
+      "bmi": 16.8,
+      "cutoffs": {
+        "-3SD": 12.4,
+        "-2SD": 13.5,
+        "-1SD": 14.8,
+        "median": 16.6,
+        "+1SD": 19,
+        "+2SD": 22.6,
+        "+3SD": 28.4
+      },
+      "source": "WHO 2007 BMI-for-age (5-19 years), as printed in Malawi Ministry of Health, Eat Well to Live Well (2021), Annex 2",
+      "note": "Screening aid only, not a diagnosis. Cut-offs: severe thinness < -3SD, thinness < -2SD, normal -2SD to +1SD, overweight > +1SD, obesity > +2SD."
+    }
+  }
+}

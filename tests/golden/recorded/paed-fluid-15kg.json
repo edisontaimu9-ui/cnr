@@ -1,0 +1,32 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "message": "Paediatric nutrition: fluid",
+    "data": {
+      "weight_kg": 15,
+      "formula": "11-20 kg: 1000 mL + 50 mL for each kg above 10 kg",
+      "daily_ml": {
+        "min": 1250,
+        "max": 1250,
+        "standard": 1250
+      },
+      "ml_per_kg_day": {
+        "min": 83.3,
+        "max": 83.3,
+        "standard": 83.3
+      },
+      "ml_per_hour": {
+        "min": 52.1,
+        "max": 52.1,
+        "standard": 52.1
+      },
+      "notes": [
+        "Maintenance fluid for a child with normal losses. Fever, vomiting, diarrhoea, burns, heart, kidney or brain conditions change the need. Fluid from feeds counts toward the total."
+      ],
+      "sources": [
+        "Holliday MA, Segar WE. Pediatrics 1957 (maintenance fluid by body weight)"
+      ]
+    }
+  }
+}

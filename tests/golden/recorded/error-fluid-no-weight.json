@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "body": {
+    "status": "error",
+    "message": "'weight_kg' is required (0.3-150)"
+  }
+}

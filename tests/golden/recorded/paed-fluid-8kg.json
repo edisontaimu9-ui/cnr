@@ -1,0 +1,32 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "message": "Paediatric nutrition: fluid",
+    "data": {
+      "weight_kg": 8,
+      "formula": "0-10 kg: 100-150 mL/kg/day (Holliday-Segar 100 mL/kg)",
+      "daily_ml": {
+        "min": 800,
+        "max": 1200,
+        "standard": 800
+      },
+      "ml_per_kg_day": {
+        "min": 100,
+        "max": 150,
+        "standard": 100
+      },
+      "ml_per_hour": {
+        "min": 33.3,
+        "max": 50,
+        "standard": 33.3
+      },
+      "notes": [
+        "Maintenance fluid for a child with normal losses. Fever, vomiting, diarrhoea, burns, heart, kidney or brain conditions change the need. Fluid from feeds counts toward the total."
+      ],
+      "sources": [
+        "Holliday MA, Segar WE. Pediatrics 1957 (maintenance fluid by body weight)"
+      ]
+    }
+  }
+}

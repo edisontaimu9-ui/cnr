@@ -1,0 +1,31 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "message": "ASPEN refeeding: risk-adult",
+    "data": {
+      "population": "adults 18y+",
+      "criteria": [
+        {
+          "criterion": "bmi",
+          "level": "significant",
+          "basis": "BMI 15: moderate 16-18.5, significant <16"
+        },
+        {
+          "criterion": "weight_loss",
+          "level": "significant",
+          "basis": "12% over 3 months: moderate = 5% in 1 month, significant = 7.5% in 3 months or >10% in 6 months"
+        },
+        {
+          "criterion": "caloric_intake",
+          "level": "significant",
+          "basis": "Clinician-assessed per Table 3 caloric intake pattern"
+        }
+      ],
+      "overallRisk": "significant",
+      "rule": "Significant risk needs only 1 criterion at 'significant'; moderate risk needs 2 criteria at 'moderate' or higher. ASPEN provides no 'mild risk' category for adults by design.",
+      "disclaimer": "Classification only, per ASPEN Consensus Recommendations for Refeeding Syndrome (da Silva et al, Nutr Clin Pract. 2020;35(2):178-195). These criteria are based on expert consensus, not randomized trial evidence \u2014 the source paper states they 'will need to be tested in randomized trials.' Not a substitute for individualized clinical assessment.",
+      "citation": "da Silva JSV, Seres DS, Sabino K, et al. ASPEN Consensus Recommendations for Refeeding Syndrome. Nutr Clin Pract 2020;35(2):178-195. doi:10.1002/ncp.10474"
+    }
+  }
+}

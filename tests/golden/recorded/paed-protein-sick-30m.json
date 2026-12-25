@@ -1,0 +1,52 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "message": "Paediatric nutrition: protein",
+    "data": {
+      "inputs_used": {
+        "age_months": 30,
+        "weight_kg": 12,
+        "clinical_status": "sick"
+      },
+      "healthy_child": {
+        "band": "1-3 years",
+        "type": "RDA",
+        "g_per_kg_day": 1.1,
+        "g_per_day": 13.2,
+        "source": "Institute of Medicine Dietary Reference Intakes, protein RDA/AI for healthy growth (2005)"
+      },
+      "sick_child": {
+        "band": "2-13 years",
+        "g_per_kg_day": {
+          "min": 1.5,
+          "max": 2
+        },
+        "g_per_day": {
+          "min": 18,
+          "max": 24
+        },
+        "source": "ASPEN guidance for sick children (protein dose)"
+      },
+      "recommended": {
+        "basis": "sick_child",
+        "g_per_kg_day": {
+          "min": 1.5,
+          "max": 2
+        },
+        "g_per_day": {
+          "min": 18,
+          "max": 24
+        }
+      },
+      "protein_vs_energy": null,
+      "notes": [
+        "Protein targets for the sick child assume adequate energy is also given. In kidney or liver disease the dose is adjusted by the clinical team."
+      ],
+      "sources": [
+        "Institute of Medicine Dietary Reference Intakes, protein RDA/AI for healthy growth (2005)",
+        "ASPEN guidance for sick children (protein dose)"
+      ]
+    }
+  }
+}

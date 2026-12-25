@@ -1,0 +1,152 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "message": "Growth assessment",
+    "data": {
+      "sex": "girls",
+      "age_months": 24,
+      "indicators": {
+        "length_height_for_age": {
+          "status": "normal",
+          "reference": "height (standing)",
+          "value_cm": 82,
+          "z_score": -1.15,
+          "percentile": 12.5,
+          "implausible": false,
+          "cutoffs": {
+            "-3SD": 76.036,
+            "-2SD": 79.263,
+            "-1SD": 82.489,
+            "median": 85.715,
+            "+1SD": 88.942,
+            "+2SD": 92.168,
+            "+3SD": 95.394
+          }
+        },
+        "weight_for_age": {
+          "status": "severely underweight",
+          "weight_kg": 8,
+          "z_score": -3.07,
+          "percentile": 0.1,
+          "implausible": false,
+          "cutoffs": {
+            "-3SD": 8.066,
+            "-2SD": 9.036,
+            "-1SD": 10.162,
+            "median": 11.477,
+            "+1SD": 13.022,
+            "+2SD": 14.845,
+            "+3SD": 17.014
+          }
+        },
+        "weight_for_length_height": {
+          "status": "severe wasting",
+          "reference": "weight-for-height (standing)",
+          "weight_kg": 8,
+          "z_score": -3.39,
+          "percentile": 0,
+          "implausible": false,
+          "cutoffs": {
+            "-3SD": 8.274,
+            "-2SD": 8.982,
+            "-1SD": 9.777,
+            "median": 10.672,
+            "+1SD": 11.685,
+            "+2SD": 12.836,
+            "+3SD": 14.15
+          }
+        },
+        "bmi_for_age": {
+          "status": "severe wasting",
+          "reference": "BMI-for-age (height, standing)",
+          "bmi": 11.9,
+          "z_score": -3.5,
+          "percentile": 0,
+          "implausible": false,
+          "cutoffs": {
+            "-3SD": 12.379,
+            "-2SD": 13.349,
+            "-1SD": 14.445,
+            "median": 15.688,
+            "+1SD": 17.108,
+            "+2SD": 18.74,
+            "+3SD": 20.631
+          }
+        },
+        "muac_for_age": {
+          "status": "very low",
+          "muac_cm": 11.2,
+          "z_score": -3.54,
+          "percentile": 0,
+          "cutoffs": {
+            "-3SD": 11.72,
+            "-2SD": 12.677,
+            "-1SD": 13.727,
+            "median": 14.881,
+            "+1SD": 16.15,
+            "+2SD": 17.548,
+            "+3SD": 19.09
+          }
+        },
+        "muac_fixed": {
+          "scheme": "cmam",
+          "age_group": "6-59 months",
+          "status": "severe",
+          "muac_cm": 11.2,
+          "cutoffs_cm": {
+            "severe_below": 11.5,
+            "normal_at_or_above": 12.5
+          }
+        }
+      },
+      "not_assessed": [
+        {
+          "indicator": "hc_for_age",
+          "reason": "needs hc_cm"
+        }
+      ],
+      "attention": [
+        {
+          "indicator": "weight_for_age",
+          "status": "severely underweight",
+          "severity": "severe",
+          "z_score": -3.07
+        },
+        {
+          "indicator": "weight_for_length_height",
+          "status": "severe wasting",
+          "severity": "severe",
+          "z_score": -3.39
+        },
+        {
+          "indicator": "bmi_for_age",
+          "status": "severe wasting",
+          "severity": "severe",
+          "z_score": -3.5
+        },
+        {
+          "indicator": "muac_for_age",
+          "status": "very low",
+          "severity": "severe",
+          "z_score": -3.54
+        },
+        {
+          "indicator": "muac_fixed",
+          "status": "severe",
+          "severity": "severe"
+        }
+      ],
+      "acute_malnutrition_signals": {
+        "level": "severe",
+        "reasons": [
+          "weight-for-length/height z -3.39 (below -3)",
+          "MUAC 11.2 cm (below 11.5 cm)"
+        ],
+        "oedema_assessed": false,
+        "note": "Signals only, using weight-for-length/height z-score (WHO) and MUAC 115/125 mm (WHO/UNICEF community cut-offs). Severe acute malnutrition is also diagnosed by bilateral pitting oedema, which this endpoint cannot assess; check for it, and follow your national CMAM guideline."
+      },
+      "note": "Screening aid only, not a diagnosis. Each indicator is the same calculation as its own endpoint (/length-height-for-age, /weight-for-age, /weight-for-length-height, /bmi-for-age-under-5 or /bmi-for-age, /hc-for-age, /muac-for-age, /muac/classify). Indicators without the needed measurement, or outside their WHO age range, are listed in not_assessed. A bad value in one measurement only errors that indicator. attention lists everything outside the normal range, most serious first (severity: severe, concern, watch). acute_malnutrition_signals combines weight-for-length/height and MUAC but cannot assess oedema. Interpret with the child's history, clinical signs and growth trend, and confirm age and measurements."
+    }
+  }
+}

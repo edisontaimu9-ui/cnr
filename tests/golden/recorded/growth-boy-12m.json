@@ -1,0 +1,102 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "message": "Growth assessment",
+    "data": {
+      "sex": "boys",
+      "age_months": 12,
+      "indicators": {
+        "length_height_for_age": {
+          "status": "normal",
+          "reference": "length (lying down)",
+          "value_cm": 75.7,
+          "z_score": -0.02,
+          "percentile": 49.2,
+          "implausible": false,
+          "cutoffs": {
+            "-3SD": 68.62,
+            "-2SD": 70.996,
+            "-1SD": 73.373,
+            "median": 75.749,
+            "+1SD": 78.125,
+            "+2SD": 80.501,
+            "+3SD": 82.878
+          }
+        },
+        "weight_for_age": {
+          "status": "normal",
+          "weight_kg": 9.6,
+          "z_score": -0.05,
+          "percentile": 48.2,
+          "implausible": false,
+          "cutoffs": {
+            "-3SD": 6.927,
+            "-2SD": 7.742,
+            "-1SD": 8.646,
+            "median": 9.648,
+            "+1SD": 10.758,
+            "+2SD": 11.986,
+            "+3SD": 13.344
+          }
+        },
+        "weight_for_length_height": {
+          "status": "normal",
+          "reference": "weight-for-length (lying down)",
+          "weight_kg": 9.6,
+          "z_score": -0.06,
+          "percentile": 47.8,
+          "implausible": false,
+          "cutoffs": {
+            "-3SD": 7.596,
+            "-2SD": 8.207,
+            "-1SD": 8.886,
+            "median": 9.644,
+            "+1SD": 10.492,
+            "+2SD": 11.444,
+            "+3SD": 12.516
+          }
+        },
+        "bmi_for_age": {
+          "status": "normal",
+          "reference": "BMI-for-age (length, lying down)",
+          "bmi": 16.75,
+          "z_score": -0.03,
+          "percentile": 48.6,
+          "implausible": false,
+          "cutoffs": {
+            "-3SD": 13.358,
+            "-2SD": 14.384,
+            "-1SD": 15.525,
+            "median": 16.798,
+            "+1SD": 18.223,
+            "+2SD": 19.825,
+            "+3SD": 21.634
+          }
+        }
+      },
+      "not_assessed": [
+        {
+          "indicator": "hc_for_age",
+          "reason": "needs hc_cm"
+        },
+        {
+          "indicator": "muac_for_age",
+          "reason": "needs muac_cm"
+        },
+        {
+          "indicator": "muac_fixed",
+          "reason": "needs muac_cm"
+        }
+      ],
+      "attention": [],
+      "acute_malnutrition_signals": {
+        "level": "none",
+        "reasons": [],
+        "oedema_assessed": false,
+        "note": "Signals only, using weight-for-length/height z-score (WHO) and MUAC 115/125 mm (WHO/UNICEF community cut-offs). Severe acute malnutrition is also diagnosed by bilateral pitting oedema, which this endpoint cannot assess; check for it, and follow your national CMAM guideline."
+      },
+      "note": "Screening aid only, not a diagnosis. Each indicator is the same calculation as its own endpoint (/length-height-for-age, /weight-for-age, /weight-for-length-height, /bmi-for-age-under-5 or /bmi-for-age, /hc-for-age, /muac-for-age, /muac/classify). Indicators without the needed measurement, or outside their WHO age range, are listed in not_assessed. A bad value in one measurement only errors that indicator. attention lists everything outside the normal range, most serious first (severity: severe, concern, watch). acute_malnutrition_signals combines weight-for-length/height and MUAC but cannot assess oedema. Interpret with the child's history, clinical signs and growth trend, and confirm age and measurements."
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "message": "BMI-for-age classification",
+    "data": {
+      "sex": "boys",
+      "age_months": 180,
+      "status": "severe thinness",
+      "bmi": 13.8,
+      "cutoffs": {
+        "-3SD": 14.7,
+        "-2SD": 16,
+        "-1SD": 17.6,
+        "median": 19.8,
+        "+1SD": 22.7,
+        "+2SD": 27,
+        "+3SD": 34.1
+      },
+      "source": "WHO 2007 BMI-for-age (5-19 years), as printed in Malawi Ministry of Health, Eat Well to Live Well (2021), Annex 2",
+      "note": "Screening aid only, not a diagnosis. Cut-offs: severe thinness < -3SD, thinness < -2SD, normal -2SD to +1SD, overweight > +1SD, obesity > +2SD."
+    }
+  }
+}

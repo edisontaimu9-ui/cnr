@@ -1,0 +1,101 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "message": "Paediatric nutrition: energy",
+    "data": {
+      "inputs_used": {
+        "sex": "female",
+        "age_months": 72,
+        "weight_kg": 20,
+        "height_cm": 115
+      },
+      "bmr_estimates": [
+        {
+          "id": "schofield_1985",
+          "label": "Schofield (1985), weight and height",
+          "source": "Schofield WN. Hum Nutr Clin Nutr 1985 (basal metabolic rate, weight and height equations)",
+          "age_band": "3-10 years",
+          "bmr_kcal": 897
+        },
+        {
+          "id": "who_1985",
+          "label": "WHO (1985), weight only",
+          "source": "WHO Technical Report Series 724, 1985 (basal metabolic rate from weight)",
+          "age_band": "3-10 years",
+          "bmr_kcal": 949
+        }
+      ],
+      "activity_factor": null,
+      "stress_factor": null,
+      "dri_fao_2004": {
+        "id": "dri_fao_2004",
+        "label": "DRI/FAO (2004) total energy expenditure by age",
+        "kcal_per_kg_day": 69,
+        "age_band": "6-7 years",
+        "kcal": 1380,
+        "source": "FAO Human Energy Requirements, Food and Nutrition Technical Report Series 1, 2004 (total energy expenditure, kcal/kg/day)"
+      },
+      "iom_eer": {
+        "id": "eer_girls_3_8",
+        "label": "EER, girls 3-8 y (BMI 5th-85th percentile)",
+        "kcal": 1448,
+        "kind": "EER",
+        "steps": [
+          "135.3 - 30.8 x 6 y + 1.16 x (10 x 20 kg + 934 x 1.15 m) + 20"
+        ],
+        "source": "Institute of Medicine Dietary Reference Intakes, estimated energy requirement (2005/2006)"
+      },
+      "recommended": {
+        "id": "eer_girls_3_8",
+        "kcal": 1448,
+        "reason": "Healthy-child estimate from the IOM EER."
+      },
+      "macronutrient_distribution": {
+        "reference": "4-18 years",
+        "source": "Institute of Medicine Dietary Reference Intakes, acceptable macronutrient distribution ranges (2005)",
+        "percent_of_energy": {
+          "carbohydrate": [
+            45,
+            65
+          ],
+          "fat": [
+            25,
+            35
+          ],
+          "protein": [
+            10,
+            30
+          ]
+        },
+        "grams_per_day": {
+          "carbohydrate": {
+            "min": 163,
+            "max": 235
+          },
+          "fat": {
+            "min": 40,
+            "max": 56
+          },
+          "protein": {
+            "min": 36,
+            "max": 109
+          }
+        }
+      },
+      "warnings": [
+        "No BMI-for-age percentile, so the normal-weight child equation was used. It needs height and weight to be looked up from the WHO tables. Send bmi_for_age_percentile (above 85 selects the overweight equation)."
+      ],
+      "notes": [
+        "Add activity_level (or activity_factor) and/or stress_condition (or stress_factor) to turn the BMR into a total energy estimate."
+      ],
+      "sources": [
+        "Schofield WN. Hum Nutr Clin Nutr 1985 (basal metabolic rate, weight and height equations)",
+        "WHO Technical Report Series 724, 1985 (basal metabolic rate from weight)",
+        "FAO Human Energy Requirements, Food and Nutrition Technical Report Series 1, 2004 (total energy expenditure, kcal/kg/day)",
+        "Institute of Medicine Dietary Reference Intakes, estimated energy requirement (2005/2006)"
+      ],
+      "disclaimer": "Estimates. Re-assess against weight gain and clinical course. A dietitian should review a sick child's targets."
+    }
+  }
+}
