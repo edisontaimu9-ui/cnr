@@ -218,9 +218,9 @@
               }
             },
             "protein": {
-              "g_per_kg": 1.05,
+              "g_per_kg": null,
               "range_g_per_kg": null,
-              "basis": "DRI RDA 1.05 g/kg/day for this age. Catch-up growth needs more: follow the CMAM/inpatient protocol"
+              "basis": "Acute malnutrition: protein comes from the feed given under the Malawi IMPOW guidelines (therapeutic or supplementary). No separate protein target is set."
             },
             "prescription_goal": "weight_gain"
           },
@@ -233,20 +233,20 @@
               {
                 "item": "baseline_potassium",
                 "message": "Baseline potassium is not available (no result was sent). It is not assumed to be normal.",
-                "action": "Obtain it before nutrition starts (ASPEN)."
+                "action": "IMPOW lists urea and electrolytes for acutely unwell children and those referred for inpatient care."
               },
               {
                 "item": "baseline_phosphate",
                 "message": "Baseline phosphate (phosphorus) is not available (no result was sent). It is not assumed to be normal.",
-                "action": "Obtain it before nutrition starts (ASPEN)."
+                "action": "IMPOW lists urea and electrolytes for acutely unwell children and those referred for inpatient care."
               },
               {
                 "item": "baseline_magnesium",
                 "message": "Baseline magnesium is not available (no result was sent). It is not assumed to be normal.",
-                "action": "Obtain it before nutrition starts (ASPEN)."
+                "action": "IMPOW lists urea and electrolytes for acutely unwell children and those referred for inpatient care."
               }
             ],
-            "advice": "Baseline potassium, phosphate, magnesium are missing: check potassium, magnesium and phosphorus before nutrition starts (ASPEN). They are not assumed normal. Do not start at the goal. The refeeding reference could not be read here, so the starting target and advancement are not set: use POST /refeeding/initiation before feeding."
+            "advice": "No calculated starting target is set: the Malawi IMPOW protocol for the child's classification sets the feed. IMPOW lists urea and electrolytes for acutely unwell children and those referred for inpatient care."
           },
           "refeeding_screen": null
         },
@@ -310,9 +310,9 @@
           "prescription": {
             "energy_kcal": null,
             "energy_basis": "Estimated maintenance 632 kcal/day is not the target: acute malnutrition is treated by protocol (RUTF/F-75/F-100 under the Malawi IMPOW guidelines and WHO), not by an adult-style kcal figure.",
-            "protein_g": 8,
-            "protein_g_per_kg": 1.05,
-            "protein_basis": "DRI RDA 1.05 g/kg/day for this age. Catch-up growth needs more: follow the CMAM/inpatient protocol",
+            "protein_g": null,
+            "protein_g_per_kg": null,
+            "protein_basis": "Acute malnutrition: protein comes from the feed given under the Malawi IMPOW guidelines (therapeutic or supplementary). No separate protein target is set.",
             "estimated_needs_kcal": 632,
             "energy_status": "by_protocol",
             "energy_is_provisional": false,
@@ -321,14 +321,14 @@
           "goals": [
             {
               "indicator": "Weight gain",
-              "target": "At least 5 g/kg/day during rehabilitation, discharge by CMAM criteria (MUAC and weight-for-height, no oedema)",
+              "target": "At least 5 g/kg/day during rehabilitation, discharge by IMPOW criteria (MUAC and weight-for-height, no oedema)",
               "timeframe": "per protocol"
             }
           ],
           "strategies": [
             {
               "domain": "Food and/or nutrient delivery",
-              "text": "Treat acute malnutrition by the Malawi CMAM protocol: RUTF in outpatient care when appetite is passed and there are no complications; inpatient F-75 then F-100 for complications (WHO)."
+              "text": "Manage severe wasting or nutritional oedema by the Malawi IMPOW guidelines: check for medical complications and do an appetite test. Outpatient care with RUTF if there are no complications and the test is passed; otherwise inpatient care, starting on F-75."
             },
             {
               "domain": "Food and/or nutrient delivery",
@@ -336,7 +336,7 @@
             },
             {
               "domain": "Food and/or nutrient delivery",
-              "text": "Refeeding precautions. Baseline potassium, phosphate, magnesium are missing: check potassium, magnesium and phosphorus before nutrition starts (ASPEN). They are not assumed normal. Do not start at the goal. The refeeding reference could not be read here, so the starting target and advancement are not set: use POST /refeeding/initiation before feeding."
+              "text": "Refeeding precautions. No calculated starting target is set: the Malawi IMPOW protocol for the child's classification sets the feed. IMPOW lists urea and electrolytes for acutely unwell children and those referred for inpatient care."
             }
           ],
           "education": [
@@ -348,23 +348,11 @@
           "coordination": [
             {
               "domain": "Coordination of nutrition care",
-              "text": "Refer to the nearest CMAM site or the paediatric ward, and screen for HIV, TB and other illness per protocol."
+              "text": "Refer to the nearest IMPOW site or the paediatric ward, and screen for HIV, TB and other illness per protocol."
             },
             {
               "domain": "Coordination of nutrition care",
               "text": "Tell the medical team about the refeeding risk before feeding starts."
-            },
-            {
-              "domain": "Coordination of nutrition care",
-              "text": "Request baseline potassium before nutrition starts. Obtain it before nutrition starts (ASPEN)."
-            },
-            {
-              "domain": "Coordination of nutrition care",
-              "text": "Request baseline phosphate before nutrition starts. Obtain it before nutrition starts (ASPEN)."
-            },
-            {
-              "domain": "Coordination of nutrition care",
-              "text": "Request baseline magnesium before nutrition starts. Obtain it before nutrition starts (ASPEN)."
             }
           ]
         },
@@ -376,7 +364,7 @@
             "reasons": [
               "acute malnutrition in a child",
               "a severe nutrition diagnosis",
-              "refeeding risk flagged: cautious feeding per the CMAM protocol"
+              "refeeding risk flagged: cautious feeding per the IMPOW protocol"
             ],
             "drives": "frequency and review timeframe of every indicator below"
           },
@@ -387,8 +375,8 @@
               "domain": "Anthropometric",
               "indicator": "Weight gain (g/kg/day)",
               "target": "At least 5 g/kg/day = at least 40 g/day (about 280 g a week) from 8 kg",
-              "frequency": "weekly, at each CMAM visit",
-              "review_timeframe": "each weekly CMAM review; non-response judged by the CMAM criteria (confirm at the site)",
+              "frequency": "weekly, at each IMPOW visit",
+              "review_timeframe": "each weekly IMPOW review; non-response judged by the IMPOW criteria (confirm at the site)",
               "risk_tier": "high"
             },
             {
@@ -397,8 +385,8 @@
               "domain": "Anthropometric",
               "indicator": "MUAC (mm)",
               "target": "Above 110 mm and rising at each visit; discharge threshold per the Malawi IMPOW guideline (confirm at the site)",
-              "frequency": "weekly, at each CMAM visit",
-              "review_timeframe": "each weekly CMAM review",
+              "frequency": "weekly, at each IMPOW visit",
+              "review_timeframe": "each weekly IMPOW review",
               "risk_tier": "high"
             },
             {
@@ -406,9 +394,9 @@
               "target_status": "protocol",
               "domain": "Anthropometric",
               "indicator": "Weight-for-length/height z-score",
-              "target": "Rising from z -3.34 at each visit; discharge by CMAM criteria",
-              "frequency": "weekly, at each CMAM visit",
-              "review_timeframe": "each weekly CMAM review",
+              "target": "Rising from z -3.34 at each visit; discharge by IMPOW criteria",
+              "frequency": "weekly, at each IMPOW visit",
+              "review_timeframe": "each weekly IMPOW review",
               "risk_tier": "high"
             },
             {
@@ -416,9 +404,9 @@
               "target_status": "protocol",
               "domain": "Food and nutrient intake",
               "indicator": "Therapeutic feed taken (RUTF, F-75 or F-100) as a share of the ration",
-              "target": "The full CMAM ration for 8 kg taken each day (ration from the CMAM chart); appetite test passed before outpatient care",
-              "frequency": "weekly, at each CMAM visit (carer report and sachets returned)",
-              "review_timeframe": "each weekly CMAM review",
+              "target": "The full IMPOW ration for 8 kg taken each day (ration from the IMPOW chart); appetite test passed before outpatient care",
+              "frequency": "weekly, at each IMPOW visit (carer report and sachets returned)",
+              "review_timeframe": "each weekly IMPOW review",
               "risk_tier": "high"
             },
             {
@@ -466,9 +454,7 @@
         }
       },
       "assumptions": [],
-      "warnings": [
-        "Refeeding risk is flagged and baseline potassium, phosphate, magnesium are missing. Obtain them before nutrition starts; not assumed normal."
-      ],
+      "warnings": [],
       "sections_unavailable": [],
       "missing_information": [
         {
@@ -559,7 +545,7 @@
           "basis": [
             "WHO/MUAC acute signal: severe"
           ],
-          "action": "Assess and manage under the Malawi CMAM or inpatient SAM protocol, and refer if there are danger signs or complications. No adult-style kcal target is set."
+          "action": "Assess and manage under the Malawi IMPOW or inpatient SAM protocol, and refer if there are danger signs or complications. No adult-style kcal target is set."
         },
         {
           "id": "refeeding_risk",
@@ -569,7 +555,7 @@
           "basis": [
             "severe acute malnutrition"
           ],
-          "action": "Check potassium, phosphate and magnesium before feeding, start at the initial target in the prescription and advance stepwise, with thiamine and electrolyte monitoring."
+          "action": "Feed by the Malawi IMPOW protocol for the child's classification and watch for refeeding problems. IMPOW lists urea and electrolytes for acutely unwell children and those referred for inpatient care."
         },
         {
           "id": "essential_information_missing",
@@ -596,7 +582,7 @@
       "disclaimer": "A draft generated from the data supplied. It does not replace a dietitian's or clinician's assessment. Check every figure, diagnosis and plan against the patient and local protocols before it goes in the record.",
       "note": {
         "format": "markdown",
-        "text": "# Nutrition care note (ADIME)\n**Patient** | male, 18 months | outpatient\nDate: 2026-12-26 | Status: DRAFT for clinician review\n\n## A. Assessment\n- **Anthropometry:** 8 kg, 80 cm, BMI 12.5, MUAC 110 mm.\n- **Growth (WHO):** weight for length height severe wasting (z -3.34); bmi for age severe wasting (z -3.45); muac for age very low (z -3.82); muac fixed severe; weight for age underweight (z -2.8).\n- **Total energy requirement (estimate):** 632 kcal/day, equation-based.\n- **Protein:** 8 g/day (1.05 g/kg).\n- **Refeeding risk possible:** severe acute malnutrition.\n\n## D. Nutrition diagnosis\n1. **NI-5.2** Evident protein-energy malnutrition related to cause not stated (to be confirmed by the dietitian) as evidenced by weight-for-length/height z -3.34 (below -3); MUAC 11 cm (below 11.5 cm). (severe)\n\n## I. Intervention\n- **Goal, Weight gain:** At least 5 g/kg/day during rehabilitation, discharge by CMAM criteria (MUAC and weight-for-height, no oedema) (per protocol).\n- Treat acute malnutrition by the Malawi CMAM protocol: RUTF in outpatient care when appetite is passed and there are no complications; inpatient F-75 then F-100 for complications (WHO).\n- Continue breastfeeding for infants and young children, with extra energy- and protein-dense foods once recovering.\n- Refeeding precautions. Baseline potassium, phosphate, magnesium are missing: check potassium, magnesium and phosphorus before nutrition starts (ASPEN). They are not assumed normal. Do not start at the goal. The refeeding reference could not be read here, so the starting target and advancement are not set: use POST /refeeding/initiation before feeding.\n- Teach the caregiver how to give RUTF (sip water, not shared, hygiene) and complementary feeding with local foods.\n- Refer to the nearest CMAM site or the paediatric ward, and screen for HIV, TB and other illness per protocol.\n- Tell the medical team about the refeeding risk before feeding starts.\n- Request baseline potassium before nutrition starts. Obtain it before nutrition starts (ASPEN).\n- Request baseline phosphate before nutrition starts. Obtain it before nutrition starts (ASPEN).\n- Request baseline magnesium before nutrition starts. Obtain it before nutrition starts (ASPEN).\n\n## M&E. Monitoring and evaluation\nRisk tier: High nutrition risk. Next review: within 1 to 2 weeks, then monthly.\n- **Weight gain (g/kg/day)** (baseline 8 kg): target At least 5 g/kg/day = at least 40 g/day (about 280 g a week) from 8 kg. Measure weekly, at each CMAM visit. Review each weekly CMAM review; non-response judged by the CMAM criteria (confirm at the site).\n- **MUAC (mm)** (baseline 110 mm): target Above 110 mm and rising at each visit; discharge threshold per the Malawi IMPOW guideline (confirm at the site). Measure weekly, at each CMAM visit. Review each weekly CMAM review.\n- **Weight-for-length/height z-score** (baseline z -3.34 (severe wasting)): target Rising from z -3.34 at each visit; discharge by CMAM criteria. Measure weekly, at each CMAM visit. Review each weekly CMAM review.\n- **Therapeutic feed taken (RUTF, F-75 or F-100) as a share of the ration**: target The full CMAM ration for 8 kg taken each day (ration from the CMAM chart); appetite test passed before outpatient care. Measure weekly, at each CMAM visit (carer report and sachets returned). Review each weekly CMAM review.\n- **NFPE sites with fat or muscle loss (count)**: target No new site flagged against the baseline exam [clinician to set: needs a baseline nutrition-focused physical exam (nfpe)]. Measure every visit. Review 4 weeks (muscle and fat change slowly).\n- **Appetite rating (good, fair, poor)**: target Improves or stays good against the baseline rating [clinician to set: needs baseline appetite (clinical.appetite)]. Measure at each visit. Review 1 week.\n\n## Clinical warnings\n- **CRITICAL:** Signs of severe acute malnutrition in a child. Assess and manage under the Malawi CMAM or inpatient SAM protocol, and refer if there are danger signs or complications. No adult-style kcal target is set.\n- **HIGH:** Refeeding risk possible. Check potassium, phosphate and magnesium before feeding, start at the initial target in the prescription and advance stepwise, with thiamine and electrolyte monitoring.\n\n## Missing information (not assumed)\n- **essential:** Usual dietary intake (24-hour recall or a food diary) (send as diet (days of foods, or energy_kcal and protein_g))\n- **essential:** Nutrition-focused physical examination: muscle wasting, subcutaneous fat loss, fluid accumulation and grip strength (send as nfpe)\n- **important:** Whether bilateral pitting oedema was checked (send as anthropometry.oedema (true or false))\n- **important:** Symptoms that affect eating or absorption: nausea, vomiting, diarrhoea, constipation, difficulty chewing or swallowing, early fullness, pain on eating (send as clinical.symptoms (send an empty list if none are present, so it is recorded as none reported))\n- **important:** Appetite (good, fair or poor) (send as clinical.appetite)\n- **important:** Recent biochemical results (send as biochemistry)\n- **important:** Medical diagnoses and comorbidities (for example HIV or TB, diabetes, kidney, liver or gut disease, cancer, recent surgery) (send as clinical.conditions (send an empty list if none))\n- **important:** Illness context for the malnutrition criteria (acute illness or injury, chronic illness, or social/environmental) (send as clinical.context)\n\n## Notes for the reviewer\n- Refeeding risk is flagged and baseline potassium, phosphate, magnesium are missing. Obtain them before nutrition starts; not assumed normal.\n\n_A draft generated from the data supplied. It does not replace a dietitian's or clinician's assessment. Check every figure, diagnosis and plan against the patient and local protocols before it goes in the record._"
+        "text": "# Nutrition care note (ADIME)\n**Patient** | male, 18 months | outpatient\nDate: 2026-12-26 | Status: DRAFT for clinician review\n\n## A. Assessment\n- **Anthropometry:** 8 kg, 80 cm, BMI 12.5, MUAC 110 mm.\n- **Growth (WHO):** weight for length height severe wasting (z -3.34); bmi for age severe wasting (z -3.45); muac for age very low (z -3.82); muac fixed severe; weight for age underweight (z -2.8).\n- **Total energy requirement (estimate):** 632 kcal/day, equation-based.\n- **Refeeding risk possible:** severe acute malnutrition.\n\n## D. Nutrition diagnosis\n1. **NI-5.2** Evident protein-energy malnutrition related to cause not stated (to be confirmed by the dietitian) as evidenced by weight-for-length/height z -3.34 (below -3); MUAC 11 cm (below 11.5 cm). (severe)\n\n## I. Intervention\n- **Goal, Weight gain:** At least 5 g/kg/day during rehabilitation, discharge by IMPOW criteria (MUAC and weight-for-height, no oedema) (per protocol).\n- Manage severe wasting or nutritional oedema by the Malawi IMPOW guidelines: check for medical complications and do an appetite test. Outpatient care with RUTF if there are no complications and the test is passed; otherwise inpatient care, starting on F-75.\n- Continue breastfeeding for infants and young children, with extra energy- and protein-dense foods once recovering.\n- Refeeding precautions. No calculated starting target is set: the Malawi IMPOW protocol for the child's classification sets the feed. IMPOW lists urea and electrolytes for acutely unwell children and those referred for inpatient care.\n- Teach the caregiver how to give RUTF (sip water, not shared, hygiene) and complementary feeding with local foods.\n- Refer to the nearest IMPOW site or the paediatric ward, and screen for HIV, TB and other illness per protocol.\n- Tell the medical team about the refeeding risk before feeding starts.\n\n## M&E. Monitoring and evaluation\nRisk tier: High nutrition risk. Next review: within 1 to 2 weeks, then monthly.\n- **Weight gain (g/kg/day)** (baseline 8 kg): target At least 5 g/kg/day = at least 40 g/day (about 280 g a week) from 8 kg. Measure weekly, at each IMPOW visit. Review each weekly IMPOW review; non-response judged by the IMPOW criteria (confirm at the site).\n- **MUAC (mm)** (baseline 110 mm): target Above 110 mm and rising at each visit; discharge threshold per the Malawi IMPOW guideline (confirm at the site). Measure weekly, at each IMPOW visit. Review each weekly IMPOW review.\n- **Weight-for-length/height z-score** (baseline z -3.34 (severe wasting)): target Rising from z -3.34 at each visit; discharge by IMPOW criteria. Measure weekly, at each IMPOW visit. Review each weekly IMPOW review.\n- **Therapeutic feed taken (RUTF, F-75 or F-100) as a share of the ration**: target The full IMPOW ration for 8 kg taken each day (ration from the IMPOW chart); appetite test passed before outpatient care. Measure weekly, at each IMPOW visit (carer report and sachets returned). Review each weekly IMPOW review.\n- **NFPE sites with fat or muscle loss (count)**: target No new site flagged against the baseline exam [clinician to set: needs a baseline nutrition-focused physical exam (nfpe)]. Measure every visit. Review 4 weeks (muscle and fat change slowly).\n- **Appetite rating (good, fair, poor)**: target Improves or stays good against the baseline rating [clinician to set: needs baseline appetite (clinical.appetite)]. Measure at each visit. Review 1 week.\n\n## Clinical warnings\n- **CRITICAL:** Signs of severe acute malnutrition in a child. Assess and manage under the Malawi IMPOW or inpatient SAM protocol, and refer if there are danger signs or complications. No adult-style kcal target is set.\n- **HIGH:** Refeeding risk possible. Feed by the Malawi IMPOW protocol for the child's classification and watch for refeeding problems. IMPOW lists urea and electrolytes for acutely unwell children and those referred for inpatient care.\n\n## Missing information (not assumed)\n- **essential:** Usual dietary intake (24-hour recall or a food diary) (send as diet (days of foods, or energy_kcal and protein_g))\n- **essential:** Nutrition-focused physical examination: muscle wasting, subcutaneous fat loss, fluid accumulation and grip strength (send as nfpe)\n- **important:** Whether bilateral pitting oedema was checked (send as anthropometry.oedema (true or false))\n- **important:** Symptoms that affect eating or absorption: nausea, vomiting, diarrhoea, constipation, difficulty chewing or swallowing, early fullness, pain on eating (send as clinical.symptoms (send an empty list if none are present, so it is recorded as none reported))\n- **important:** Appetite (good, fair or poor) (send as clinical.appetite)\n- **important:** Recent biochemical results (send as biochemistry)\n- **important:** Medical diagnoses and comorbidities (for example HIV or TB, diabetes, kidney, liver or gut disease, cancer, recent surgery) (send as clinical.conditions (send an empty list if none))\n- **important:** Illness context for the malnutrition criteria (acute illness or injury, chronic illness, or social/environmental) (send as clinical.context)\n\n_A draft generated from the data supplied. It does not replace a dietitian's or clinician's assessment. Check every figure, diagnosis and plan against the patient and local protocols before it goes in the record._"
       }
     }
   }

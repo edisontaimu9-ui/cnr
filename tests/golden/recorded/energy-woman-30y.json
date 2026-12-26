@@ -20,7 +20,7 @@
         "kcal": 1445.3,
         "method": "mifflin_st_jeor",
         "label": "Mifflin-St Jeor",
-        "formula": "10 x kg + 6.25 x cm - 5 x age + 5 - 161"
+        "formula": "10 x kg + 6.25 x cm - 5 x age - 161"
       },
       "stress": {
         "factors": [],
