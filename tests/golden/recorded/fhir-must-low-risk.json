@@ -1,0 +1,116 @@
+{
+  "status": 200,
+  "body": {
+    "resourceType": "Bundle",
+    "type": "collection",
+    "entry": [
+      {
+        "fullUrl": "urn:uuid:<uuid>",
+        "resource": {
+          "resourceType": "Observation",
+          "status": "final",
+          "category": [
+            {
+              "coding": [
+                {
+                  "system": "https://api.chakudya.xyz/fhir/CodeSystem/ncp-step",
+                  "code": "nutrition-screening"
+                }
+              ]
+            },
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                  "code": "survey"
+                }
+              ]
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "https://api.chakudya.xyz/fhir/CodeSystem/screening-tool",
+                "code": "must",
+                "display": "MUST score (adult)"
+              }
+            ],
+            "text": "MUST nutrition screening score"
+          },
+          "effectiveDateTime": "<datetime>",
+          "valueInteger": 0,
+          "interpretation": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                  "code": "N"
+                }
+              ]
+            }
+          ],
+          "component": [
+            {
+              "code": {
+                "text": "BMI score"
+              },
+              "valueInteger": 0
+            },
+            {
+              "code": {
+                "text": "Unplanned weight loss score"
+              },
+              "valueInteger": 0
+            },
+            {
+              "code": {
+                "text": "Acute disease effect score"
+              },
+              "valueInteger": 0
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/ncp-indicator",
+                    "code": "must-risk-category"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/must-risk",
+                    "code": "low"
+                  }
+                ]
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "39156-5",
+                    "display": "Body mass index (BMI)"
+                  }
+                ]
+              },
+              "valueQuantity": {
+                "value": 24.2,
+                "unit": "kg/m2",
+                "system": "http://unitsofmeasure.org",
+                "code": "kg/m2"
+              }
+            }
+          ],
+          "note": [
+            {
+              "text": "Routine clinical care; repeat screening per local policy. Screening/assessment aid only, not a diagnosis. A registered dietitian or clinician confirms findings."
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

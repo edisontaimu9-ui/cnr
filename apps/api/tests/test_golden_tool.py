@@ -1,3 +1,5 @@
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -21,3 +23,15 @@ def test_differences():
     assert differences({"a": 1}, {"a": 2}) == ["$.a: 1 != 2"]
     assert differences({"a": True}, {"a": 1})
     assert differences({"a": 1}, {}) == ["$.a: only in old"]
+
+
+def test_hand_checked_answers_are_unchanged():
+    golden = ROOT / "tests" / "golden"
+    for case_id, digest in json.loads((golden / "verified.json").read_text()).items():
+        data = (golden / "recorded" / f"{case_id}.json").read_bytes()
+        assert hashlib.sha256(data).hexdigest() == digest, f"{case_id} changed since it was checked"
+
+
+def test_ids_and_times_are_ignored():
+    value = "urn:uuid:123e4567-e89b-12d3-a456-426614174000 at 2026-10-11T08:00:00.000Z"
+    assert clean(value) == "urn:uuid:<uuid> at <datetime>"

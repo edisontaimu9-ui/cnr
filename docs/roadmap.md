@@ -1,7 +1,7 @@
 # Roadmap
 
 1. Foundation: monorepo, Docker, CI, tested backups  (done)
-2. Reference tests from the current API, clinical answers checked by hand  <- current
+2. Reference tests from the current API, clinical answers checked by hand  <- current (2.3)
    - 2.1 Record calculator answers
    - 2.2 Check them by hand
    - 2.3 Add foods, care plan and FHIR cases

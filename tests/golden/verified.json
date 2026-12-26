@@ -1,0 +1,20 @@
+{
+  "bmiage-boy-15y-thin": "da4fc3129c4def5f7c2a49876b3be6652868ec7bd7b2dfae38c2662791d6915b",
+  "bmiage-girl-10y": "0a086114572081f457b9288c27dbdf0ce9c2918715c76a7355e2ea034e5cde1d",
+  "energy-man-60y": "0ea77a92033653306bf9313ca3549062426e283dd09efe4b4ed87cbc74e24af3",
+  "energy-woman-30y": "159db6266b8825cbd5b8da7ad97550402c4aaa339088b00b51ec592516147202",
+  "error-fluid-no-weight": "f35a0127ddc72b20fd996e8c98957c00421dfa0f165e8c3e68fc0835e98680bd",
+  "growth-boy-12m": "c4a8bff593b458142ffa1ea9f1b977cac24e9f1322eb45dbf505f0d10ab16fe0",
+  "growth-boy-6m-hc": "a146a451afa23feed20cb5294734cfffbf569e56a2c658757767036d9a08b071",
+  "growth-girl-24m-wasted": "bd79a7cb247cbe525edb5bc06b1a9bd89c6c4c7508038cb69e0de204e4840444",
+  "muac-child-boundary-115": "e63f364ae91c49957bcca36aad10bac55e794bb6fdb1633f1a719a66bfdc7b40",
+  "muac-child-boundary-125": "7aa5a47323bac15b1f75d4981f7505343f0b4d30cfdcbae125809be96a45076f",
+  "muac-child-sam": "3d64e9db2e4497f69073c82fcaaca4e61eb2a7b92b078e8ff519c96419624377",
+  "paed-energy-girl-6y": "1e6f4c85d4e357d8d02cce9dc413469c2ce4d51c6ee42b997349ec5b4ca846a8",
+  "paed-fluid-15kg": "16f16ad152eea727af51bd21240f94dc5d7f666d7f05c0bdaf1219d1ff99d1a2",
+  "paed-fluid-28kg": "c8b46cdd74731028e39eda39c823eda2727d7cfc6703dd0fe83cf687fef72b56",
+  "paed-fluid-8kg": "0800f67e4ad782554bbba985753c6709ec0e269806279342c534f4abf9d9613d",
+  "paed-protein-sick-30m": "2a49c453e307e615bb64965480eb147bc73ddf10f1867d11388f9d936afa8324",
+  "refeeding-high-risk": "d1e98fcd96c36661007ab9db4c3c6e97f0744c02f1ff4a2e06604ccb9b9d6be7",
+  "refeeding-low-risk": "b8e8051254ff97f0faffff28a8bdbd04c97e0f92d67e14ea90ce856984841d0d"
+}

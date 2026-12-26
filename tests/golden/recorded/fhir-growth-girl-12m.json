@@ -1,0 +1,761 @@
+{
+  "status": 200,
+  "body": {
+    "resourceType": "Bundle",
+    "type": "collection",
+    "total": 7,
+    "entry": [
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "8302-2",
+                "display": "Body height"
+              }
+            ]
+          },
+          "valueQuantity": {
+            "value": 72,
+            "unit": "cm",
+            "system": "http://unitsofmeasure.org",
+            "code": "cm"
+          },
+          "component": [
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "indicator",
+                    "display": "Growth indicator"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-indicator",
+                    "code": "length-height-for-age",
+                    "display": "Length/height-for-age"
+                  }
+                ]
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "z-score",
+                    "display": "Z-score"
+                  }
+                ]
+              },
+              "valueQuantity": {
+                "value": -0.78
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "percentile",
+                    "display": "Percentile"
+                  }
+                ]
+              },
+              "valueQuantity": {
+                "value": 21.7,
+                "unit": "%"
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "status",
+                    "display": "Growth status"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-status",
+                    "code": "normal"
+                  }
+                ]
+              }
+            }
+          ],
+          "interpretation": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                  "code": "N"
+                }
+              ]
+            }
+          ],
+          "extension": [
+            {
+              "url": "https://api.chakudya.xyz/fhir/StructureDefinition/growth-reference-used",
+              "valueString": "who-2006-2007-length-height-for-age"
+            },
+            {
+              "url": "https://api.chakudya.xyz/fhir/StructureDefinition/postnatal-age-months",
+              "valueString": "12"
+            }
+          ],
+          "effectiveDateTime": "<datetime>"
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "29463-7",
+                "display": "Body weight"
+              }
+            ]
+          },
+          "valueQuantity": {
+            "value": 7,
+            "unit": "kg",
+            "system": "http://unitsofmeasure.org",
+            "code": "kg"
+          },
+          "component": [
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "indicator",
+                    "display": "Growth indicator"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-indicator",
+                    "code": "weight-for-age",
+                    "display": "Weight-for-age"
+                  }
+                ]
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "z-score",
+                    "display": "Z-score"
+                  }
+                ]
+              },
+              "valueQuantity": {
+                "value": -2.05
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "percentile",
+                    "display": "Percentile"
+                  }
+                ]
+              },
+              "valueQuantity": {
+                "value": 2,
+                "unit": "%"
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "status",
+                    "display": "Growth status"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-status",
+                    "code": "underweight"
+                  }
+                ]
+              }
+            }
+          ],
+          "interpretation": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                  "code": "L"
+                }
+              ]
+            }
+          ],
+          "extension": [
+            {
+              "url": "https://api.chakudya.xyz/fhir/StructureDefinition/growth-reference-used",
+              "valueString": "who-2006-2007-weight-for-age"
+            },
+            {
+              "url": "https://api.chakudya.xyz/fhir/StructureDefinition/postnatal-age-months",
+              "valueString": "12"
+            }
+          ],
+          "effectiveDateTime": "<datetime>"
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "29463-7",
+                "display": "Body weight"
+              }
+            ]
+          },
+          "valueQuantity": {
+            "value": 7,
+            "unit": "kg",
+            "system": "http://unitsofmeasure.org",
+            "code": "kg"
+          },
+          "component": [
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "indicator",
+                    "display": "Growth indicator"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-indicator",
+                    "code": "weight-for-length-height",
+                    "display": "Weight-for-length/height"
+                  }
+                ]
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "z-score",
+                    "display": "Z-score"
+                  }
+                ]
+              },
+              "valueQuantity": {
+                "value": -2.32
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "percentile",
+                    "display": "Percentile"
+                  }
+                ]
+              },
+              "valueQuantity": {
+                "value": 1,
+                "unit": "%"
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "status",
+                    "display": "Growth status"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-status",
+                    "code": "moderate wasting"
+                  }
+                ]
+              }
+            }
+          ],
+          "interpretation": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                  "code": "L"
+                }
+              ]
+            }
+          ],
+          "extension": [
+            {
+              "url": "https://api.chakudya.xyz/fhir/StructureDefinition/growth-reference-used",
+              "valueString": "who-2006-weight-for-length-height"
+            },
+            {
+              "url": "https://api.chakudya.xyz/fhir/StructureDefinition/postnatal-age-months",
+              "valueString": "12"
+            }
+          ],
+          "effectiveDateTime": "<datetime>"
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "39156-5",
+                "display": "Body mass index (BMI)"
+              }
+            ]
+          },
+          "valueQuantity": {
+            "value": 13.5,
+            "unit": "kg/m2",
+            "system": "http://unitsofmeasure.org",
+            "code": "kg/m2"
+          },
+          "component": [
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "indicator",
+                    "display": "Growth indicator"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-indicator",
+                    "code": "bmi-for-age",
+                    "display": "BMI-for-age"
+                  }
+                ]
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "z-score",
+                    "display": "Z-score"
+                  }
+                ]
+              },
+              "valueQuantity": {
+                "value": -2.26
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "percentile",
+                    "display": "Percentile"
+                  }
+                ]
+              },
+              "valueQuantity": {
+                "value": 1.2,
+                "unit": "%"
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "status",
+                    "display": "Growth status"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-status",
+                    "code": "moderate wasting"
+                  }
+                ]
+              }
+            }
+          ],
+          "interpretation": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                  "code": "L"
+                }
+              ]
+            }
+          ],
+          "extension": [
+            {
+              "url": "https://api.chakudya.xyz/fhir/StructureDefinition/growth-reference-used",
+              "valueString": "who-2006-bmi-for-age-under-5"
+            },
+            {
+              "url": "https://api.chakudya.xyz/fhir/StructureDefinition/postnatal-age-months",
+              "valueString": "12"
+            }
+          ],
+          "effectiveDateTime": "<datetime>"
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "56072-2",
+                "display": "Circumference.mid upper arm - Left"
+              }
+            ]
+          },
+          "valueQuantity": {
+            "value": 11.2,
+            "unit": "cm",
+            "system": "http://unitsofmeasure.org",
+            "code": "cm"
+          },
+          "component": [
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "indicator",
+                    "display": "Growth indicator"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-indicator",
+                    "code": "muac-for-age",
+                    "display": "MUAC-for-age"
+                  }
+                ]
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "z-score",
+                    "display": "Z-score"
+                  }
+                ]
+              },
+              "valueQuantity": {
+                "value": -2.93
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "percentile",
+                    "display": "Percentile"
+                  }
+                ]
+              },
+              "valueQuantity": {
+                "value": 0.2,
+                "unit": "%"
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "status",
+                    "display": "Growth status"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-status",
+                    "code": "low"
+                  }
+                ]
+              }
+            }
+          ],
+          "interpretation": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                  "code": "L"
+                }
+              ]
+            }
+          ],
+          "extension": [
+            {
+              "url": "https://api.chakudya.xyz/fhir/StructureDefinition/growth-reference-used",
+              "valueString": "who-2006-muac-for-age"
+            },
+            {
+              "url": "https://api.chakudya.xyz/fhir/StructureDefinition/postnatal-age-months",
+              "valueString": "12"
+            }
+          ],
+          "effectiveDateTime": "<datetime>"
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "56072-2",
+                "display": "Circumference.mid upper arm - Left"
+              }
+            ]
+          },
+          "valueQuantity": {
+            "value": 11.2,
+            "unit": "cm",
+            "system": "http://unitsofmeasure.org",
+            "code": "cm"
+          },
+          "component": [
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "indicator",
+                    "display": "Growth indicator"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-indicator",
+                    "code": "muac-fixed-cutoffs",
+                    "display": "MUAC fixed cut-offs"
+                  }
+                ]
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "status",
+                    "display": "Growth status"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-status",
+                    "code": "severe"
+                  }
+                ]
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "scheme",
+                    "display": "Fixed MUAC scheme"
+                  }
+                ]
+              },
+              "valueString": "impow"
+            }
+          ],
+          "interpretation": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                  "code": "LL"
+                }
+              ]
+            }
+          ],
+          "extension": [
+            {
+              "url": "https://api.chakudya.xyz/fhir/StructureDefinition/growth-reference-used",
+              "valueString": "fixed-muac-cutoffs"
+            },
+            {
+              "url": "https://api.chakudya.xyz/fhir/StructureDefinition/postnatal-age-months",
+              "valueString": "12"
+            }
+          ],
+          "effectiveDateTime": "<datetime>"
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "status": "final",
+          "effectiveDateTime": "<datetime>",
+          "code": {
+            "coding": [
+              {
+                "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-indicator",
+                "code": "acute-malnutrition-signals",
+                "display": "Acute malnutrition signals"
+              }
+            ]
+          },
+          "component": [
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "status",
+                    "display": "Growth status"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/acute-malnutrition-level",
+                    "code": "severe"
+                  }
+                ]
+              }
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "reason",
+                    "display": "Reason"
+                  }
+                ]
+              },
+              "valueString": "weight-for-length/height z -2.32 (-3 to -2)"
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "reason",
+                    "display": "Reason"
+                  }
+                ]
+              },
+              "valueString": "MUAC 11.2 cm (below 11.5 cm)"
+            },
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://api.chakudya.xyz/fhir/CodeSystem/growth-metric",
+                    "code": "oedema-assessed",
+                    "display": "Oedema assessed"
+                  }
+                ]
+              },
+              "valueBoolean": false
+            }
+          ],
+          "note": [
+            {
+              "text": "Signals only, using weight-for-length/height z-score (WHO) and MUAC 115/125 mm (WHO/UNICEF community cut-offs). Severe acute malnutrition is also diagnosed by bilateral pitting oedema, which this endpoint cannot assess; check for it, and follow the Malawi IMPOW guideline."
+            }
+          ],
+          "extension": [
+            {
+              "url": "https://api.chakudya.xyz/fhir/StructureDefinition/postnatal-age-months",
+              "valueString": "12"
+            }
+          ]
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "OperationOutcome",
+          "issue": [
+            {
+              "severity": "information",
+              "code": "informational",
+              "diagnostics": "hc_for_age: needs hc_cm"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "data": [
+      {
+        "id": "1",
+        "name": "Beans & Legumes",
+        "description": "All types of beans and legumes like baked beans, green beans, refried beans and lentils."
+      },
+      {
+        "id": "2",
+        "name": "Beverages",
+        "description": "Hot and cold drinks like juices, soda, smoothies, coffee, beer, wine and cocktails."
+      },
+      {
+        "id": "3",
+        "name": "Breads & Cereals",
+        "description": "Different types of breads and cereals like bagels, tortillas, rye, wheat bread and oatmeal."
+      },
+      {
+        "id": "4",
+        "name": "Cheese, Milk & Dairy",
+        "description": "Cheese varieties and dairy products like cheddar, mozzarella, provolone, skim milk and yogurt."
+      },
+      {
+        "id": "5",
+        "name": "Eggs",
+        "description": "Variety of plain and cooked eggs like, egg whites, hard-boiled, scrambled, fried and poached."
+      },
+      {
+        "id": "6",
+        "name": "Fast Food",
+        "description": "Foods from all your favorite chains like burgers, fries, burritos, tacos, hot dogs and pizza."
+      },
+      {
+        "id": "7",
+        "name": "Fish & Seafood",
+        "description": "A range of seafood and fish like shrimp, lobster, scallops, tuna, salmon, mahi mahi and tilapia."
+      },
+      {
+        "id": "8",
+        "name": "Fruit",
+        "description": "Popular fruits like apples, bananas, strawberries, oranges, grapes, peaches, pears and grapefruit."
+      },
+      {
+        "id": "9",
+        "name": "Meat",
+        "description": "Full range of meats and cuts like bacon, ribs, chicken breast, pork chops, corned beef and roast turkey."
+      },
+      {
+        "id": "10",
+        "name": "Nuts & Seeds",
+        "description": "Popular nuts and seeds like almonds, peanuts, pecans, pistachios, walnuts and sunflower seeds."
+      },
+      {
+        "id": "11",
+        "name": "Pasta, Rice & Noodles",
+        "description": "All types of pasta and rice like spaghetti, macaroni, ravioli, lasagna, white rice and fried rice."
+      },
+      {
+        "id": "12",
+        "name": "Salads",
+        "description": "All your favorite salads like coleslaw, potato salad caesar salad, egg salad and chicken salad."
+      },
+      {
+        "id": "13",
+        "name": "Sauces, Spices & Spreads",
+        "description": "All types of sauces and spices like ketchup, applesauce, pasta sauce, salsa, olive oil, mayo, salad dressing, hummus and maple syrup."
+      },
+      {
+        "id": "14",
+        "name": "Snacks",
+        "description": "Sweet and salty snacks like potato chips, tortilla chips, jerky, popcorn, pretzels, crackers, granola bars, trail mix and rice cakes."
+      },
+      {
+        "id": "15",
+        "name": "Soups",
+        "description": "All types of soups like chili, gumbo, bisques, chowders, stews and broths."
+      },
+      {
+        "id": "16",
+        "name": "Sweets, Candy & Desserts",
+        "description": "Sweet treats like candy, chocolate, cake, donuts, ice cream, pastries, muffins, pancakes and brownies."
+      },
+      {
+        "id": "17",
+        "name": "Vegetables",
+        "description": "All vegetables like mushrooms, carrots, potatoes, tomatoes, broccoli, lettuce, peas and onions."
+      },
+      {
+        "id": "18",
+        "name": "Other",
+        "description": "Popular foods like dumplings, croutons, chow mein, french toast, quiche, spring rolls and grits."
+      }
+    ]
+  }
+}

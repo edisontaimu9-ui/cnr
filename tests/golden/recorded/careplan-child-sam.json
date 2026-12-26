@@ -1,0 +1,603 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "message": "Care plan (ADIME)",
+    "data": {
+      "subject": {
+        "name": null,
+        "id": null,
+        "sex": "male",
+        "age_years": 1.5,
+        "age_months": 18,
+        "setting": "outpatient",
+        "group": "child_or_adolescent"
+      },
+      "status": "draft_for_clinician_review",
+      "adime": {
+        "assessment": {
+          "anthropometric": {
+            "weight_kg": 8,
+            "height_cm": 80,
+            "bmi": 12.5,
+            "muac_mm": 110,
+            "growth": {
+              "attention": [
+                {
+                  "indicator": "weight_for_length_height",
+                  "status": "severe wasting",
+                  "severity": "severe",
+                  "z_score": -3.34
+                },
+                {
+                  "indicator": "bmi_for_age",
+                  "status": "severe wasting",
+                  "severity": "severe",
+                  "z_score": -3.45
+                },
+                {
+                  "indicator": "muac_for_age",
+                  "status": "very low",
+                  "severity": "severe",
+                  "z_score": -3.82
+                },
+                {
+                  "indicator": "muac_fixed",
+                  "status": "severe",
+                  "severity": "severe"
+                },
+                {
+                  "indicator": "weight_for_age",
+                  "status": "underweight",
+                  "severity": "concern",
+                  "z_score": -2.8
+                }
+              ],
+              "acute_malnutrition_signals": {
+                "level": "severe",
+                "reasons": [
+                  "weight-for-length/height z -3.34 (below -3)",
+                  "MUAC 11 cm (below 11.5 cm)"
+                ],
+                "oedema_assessed": false,
+                "note": "Signals only, using weight-for-length/height z-score (WHO) and MUAC 115/125 mm (WHO/UNICEF community cut-offs). Severe acute malnutrition is also diagnosed by bilateral pitting oedema, which this endpoint cannot assess; check for it, and follow the Malawi IMPOW guideline."
+              },
+              "indicators": {
+                "length_height_for_age": {
+                  "status": "normal",
+                  "reference": "length (lying down)",
+                  "value_cm": 80,
+                  "z_score": -0.84,
+                  "percentile": 20.1,
+                  "implausible": false,
+                  "cutoffs": {
+                    "-3SD": 74.167,
+                    "-2SD": 76.864,
+                    "-1SD": 79.561,
+                    "median": 82.259,
+                    "+1SD": 84.956,
+                    "+2SD": 87.653,
+                    "+3SD": 90.35
+                  }
+                },
+                "weight_for_age": {
+                  "status": "underweight",
+                  "weight_kg": 8,
+                  "z_score": -2.8,
+                  "percentile": 0.3,
+                  "implausible": false,
+                  "cutoffs": {
+                    "-3SD": 7.827,
+                    "-2SD": 8.753,
+                    "-1SD": 9.786,
+                    "median": 10.938,
+                    "+1SD": 12.223,
+                    "+2SD": 13.656,
+                    "+3SD": 15.252
+                  }
+                },
+                "weight_for_length_height": {
+                  "status": "severe wasting",
+                  "reference": "weight-for-length (lying down)",
+                  "weight_kg": 8,
+                  "z_score": -3.34,
+                  "percentile": 0,
+                  "implausible": false,
+                  "cutoffs": {
+                    "-3SD": 8.227,
+                    "-2SD": 8.89,
+                    "-1SD": 9.626,
+                    "median": 10.448,
+                    "+1SD": 11.367,
+                    "+2SD": 12.399,
+                    "+3SD": 13.561
+                  }
+                },
+                "bmi_for_age": {
+                  "status": "severe wasting",
+                  "reference": "BMI-for-age (length, lying down)",
+                  "bmi": 12.5,
+                  "z_score": -3.45,
+                  "percentile": 0,
+                  "implausible": false,
+                  "cutoffs": {
+                    "-3SD": 12.925,
+                    "-2SD": 13.877,
+                    "-1SD": 14.942,
+                    "median": 16.139,
+                    "+1SD": 17.492,
+                    "+2SD": 19.028,
+                    "+3SD": 20.784
+                  }
+                },
+                "muac_for_age": {
+                  "status": "very low",
+                  "muac_cm": 11,
+                  "z_score": -3.82,
+                  "percentile": 0,
+                  "cutoffs": {
+                    "-3SD": 11.776,
+                    "-2SD": 12.724,
+                    "-1SD": 13.747,
+                    "median": 14.85,
+                    "+1SD": 16.039,
+                    "+2SD": 17.322,
+                    "+3SD": 18.706
+                  }
+                },
+                "muac_fixed": {
+                  "scheme": "impow",
+                  "age_group": "6-59 months",
+                  "status": "severe",
+                  "muac_cm": 11,
+                  "cutoffs_cm": {
+                    "severe_below": 11.5,
+                    "normal_at_or_above": 12.5
+                  }
+                }
+              },
+              "not_assessed": [
+                {
+                  "indicator": "hc_for_age",
+                  "reason": "needs hc_cm"
+                }
+              ]
+            }
+          },
+          "weight_history": null,
+          "biochemical": null,
+          "clinical": null,
+          "client_history": {
+            "conditions": [],
+            "symptoms": [],
+            "appetite": null
+          },
+          "dietary": null,
+          "requirements": {
+            "energy": {
+              "recommended": {
+                "id": "eer_infant_0_35m",
+                "kcal": 632,
+                "reason": "Healthy-person estimate from the IOM equations, which come from doubly labeled water studies."
+              },
+              "ree": null,
+              "estimates": [
+                {
+                  "id": "eer_infant_0_35m",
+                  "label": "EER, infants and young children 0-35 months (weight-for-height 3rd-97th percentile)",
+                  "kcal_unrounded": 632,
+                  "basis": "IOM EER",
+                  "kind": "EER",
+                  "pa_coefficient": null,
+                  "energy_deposition_kcal": 20,
+                  "steps": [
+                    "89 x 8 kg - 100 + 20 (energy deposition, 13-35 months)"
+                  ],
+                  "source": "Krause and Mahan's Food and the Nutrition Care Process, 16th ed., ch. 2 (IOM 2002/2005; Mifflin et al. 1990)",
+                  "evidence": "IOM DRI",
+                  "kcal": 632
+                }
+              ],
+              "stress": {
+                "factors": [],
+                "multiplier": 1,
+                "ree_after_stress_kcal": null
+              },
+              "resting_energy_expenditure": {
+                "kcal": null,
+                "method": null,
+                "note": "REE could not be calculated (needs height for an adult, or a measured value)."
+              },
+              "total_energy_estimate": {
+                "kcal": 632,
+                "kind": "equation_based",
+                "provisional": false,
+                "basis": "eer_infant_0_35m",
+                "includes": "An IOM equation for total energy: it already includes physical activity at the PAL used (and any pregnancy or lactation add-on). It is not REE.",
+                "ratio_to_ree": null
+              }
+            },
+            "protein": {
+              "g_per_kg": 1.05,
+              "range_g_per_kg": null,
+              "basis": "DRI RDA 1.05 g/kg/day for this age. Catch-up growth needs more: follow the CMAM/inpatient protocol"
+            },
+            "prescription_goal": "weight_gain"
+          },
+          "refeeding_risk": {
+            "possible": true,
+            "reasons": [
+              "severe acute malnutrition"
+            ],
+            "missing_information": [
+              {
+                "item": "baseline_potassium",
+                "message": "Baseline potassium is not available (no result was sent). It is not assumed to be normal.",
+                "action": "Obtain it before nutrition starts (ASPEN)."
+              },
+              {
+                "item": "baseline_phosphate",
+                "message": "Baseline phosphate (phosphorus) is not available (no result was sent). It is not assumed to be normal.",
+                "action": "Obtain it before nutrition starts (ASPEN)."
+              },
+              {
+                "item": "baseline_magnesium",
+                "message": "Baseline magnesium is not available (no result was sent). It is not assumed to be normal.",
+                "action": "Obtain it before nutrition starts (ASPEN)."
+              }
+            ],
+            "advice": "Baseline potassium, phosphate, magnesium are missing: check potassium, magnesium and phosphorus before nutrition starts (ASPEN). They are not assumed normal. Do not start at the goal. The refeeding reference could not be read here, so the starting target and advancement are not set: use POST /refeeding/initiation before feeding."
+          },
+          "refeeding_screen": null
+        },
+        "diagnosis": {
+          "statements": [
+            {
+              "code": "NI-5.2",
+              "term": "Evident protein-energy malnutrition",
+              "problem": "Evident protein-energy malnutrition",
+              "domain": "intake",
+              "status": "provisional",
+              "severity": "severe",
+              "evidence_status": "supported",
+              "signs": [
+                "weight-for-length/height z -3.34 (below -3)",
+                "MUAC 11 cm (below 11.5 cm)"
+              ],
+              "evidence": {
+                "confirmed": [
+                  {
+                    "finding": "weight-for-length/height z -3.34 (below -3)",
+                    "source": "WHO growth indicators",
+                    "basis": "measured"
+                  },
+                  {
+                    "finding": "MUAC 11 cm (below 11.5 cm)",
+                    "source": "WHO growth indicators",
+                    "basis": "measured"
+                  }
+                ],
+                "provisional": []
+              },
+              "etiology": "cause not stated (to be confirmed by the dietitian)",
+              "etiology_detail": {
+                "status": "not_established",
+                "source": null,
+                "basis": [],
+                "linked_conditions": [],
+                "pending": []
+              },
+              "terminology": {
+                "edition": "2006",
+                "validated": true
+              },
+              "pes": "Evident protein-energy malnutrition related to cause not stated (to be confirmed by the dietitian) as evidenced by weight-for-length/height z -3.34 (below -3); MUAC 11 cm (below 11.5 cm)."
+            }
+          ],
+          "none_identified": false,
+          "context_conditions": [],
+          "terminology": {
+            "configured_edition": "2006",
+            "validated": true,
+            "issues": []
+          },
+          "suppressed": [],
+          "merged_codes": [],
+          "not_supported": [],
+          "note": "Provisional, from rules over the supplied findings. Each sign is marked confirmed or provisional (evidence). The 'related to' part is never taken from the medical condition: it is what the clinician supplied under clinical.etiologies, a reported symptom that limits intake (provisional), or 'not stated'."
+        },
+        "intervention": {
+          "prescription": {
+            "energy_kcal": null,
+            "energy_basis": "Estimated maintenance 632 kcal/day is not the target: acute malnutrition is treated by protocol (RUTF/F-75/F-100 under the Malawi IMPOW guidelines and WHO), not by an adult-style kcal figure.",
+            "protein_g": 8,
+            "protein_g_per_kg": 1.05,
+            "protein_basis": "DRI RDA 1.05 g/kg/day for this age. Catch-up growth needs more: follow the CMAM/inpatient protocol",
+            "estimated_needs_kcal": 632,
+            "energy_status": "by_protocol",
+            "energy_is_provisional": false,
+            "goal": "weight_gain"
+          },
+          "goals": [
+            {
+              "indicator": "Weight gain",
+              "target": "At least 5 g/kg/day during rehabilitation, discharge by CMAM criteria (MUAC and weight-for-height, no oedema)",
+              "timeframe": "per protocol"
+            }
+          ],
+          "strategies": [
+            {
+              "domain": "Food and/or nutrient delivery",
+              "text": "Treat acute malnutrition by the Malawi CMAM protocol: RUTF in outpatient care when appetite is passed and there are no complications; inpatient F-75 then F-100 for complications (WHO)."
+            },
+            {
+              "domain": "Food and/or nutrient delivery",
+              "text": "Continue breastfeeding for infants and young children, with extra energy- and protein-dense foods once recovering."
+            },
+            {
+              "domain": "Food and/or nutrient delivery",
+              "text": "Refeeding precautions. Baseline potassium, phosphate, magnesium are missing: check potassium, magnesium and phosphorus before nutrition starts (ASPEN). They are not assumed normal. Do not start at the goal. The refeeding reference could not be read here, so the starting target and advancement are not set: use POST /refeeding/initiation before feeding."
+            }
+          ],
+          "education": [
+            {
+              "domain": "Nutrition education",
+              "text": "Teach the caregiver how to give RUTF (sip water, not shared, hygiene) and complementary feeding with local foods."
+            }
+          ],
+          "coordination": [
+            {
+              "domain": "Coordination of nutrition care",
+              "text": "Refer to the nearest CMAM site or the paediatric ward, and screen for HIV, TB and other illness per protocol."
+            },
+            {
+              "domain": "Coordination of nutrition care",
+              "text": "Tell the medical team about the refeeding risk before feeding starts."
+            },
+            {
+              "domain": "Coordination of nutrition care",
+              "text": "Request baseline potassium before nutrition starts. Obtain it before nutrition starts (ASPEN)."
+            },
+            {
+              "domain": "Coordination of nutrition care",
+              "text": "Request baseline phosphate before nutrition starts. Obtain it before nutrition starts (ASPEN)."
+            },
+            {
+              "domain": "Coordination of nutrition care",
+              "text": "Request baseline magnesium before nutrition starts. Obtain it before nutrition starts (ASPEN)."
+            }
+          ]
+        },
+        "monitoring_evaluation": {
+          "next_review": "within 1 to 2 weeks, then monthly",
+          "risk": {
+            "tier": "high",
+            "label": "High nutrition risk",
+            "reasons": [
+              "acute malnutrition in a child",
+              "a severe nutrition diagnosis",
+              "refeeding risk flagged: cautious feeding per the CMAM protocol"
+            ],
+            "drives": "frequency and review timeframe of every indicator below"
+          },
+          "indicators": [
+            {
+              "baseline": "8 kg",
+              "target_status": "protocol",
+              "domain": "Anthropometric",
+              "indicator": "Weight gain (g/kg/day)",
+              "target": "At least 5 g/kg/day = at least 40 g/day (about 280 g a week) from 8 kg",
+              "frequency": "weekly, at each CMAM visit",
+              "review_timeframe": "each weekly CMAM review; non-response judged by the CMAM criteria (confirm at the site)",
+              "risk_tier": "high"
+            },
+            {
+              "baseline": "110 mm",
+              "target_status": "protocol",
+              "domain": "Anthropometric",
+              "indicator": "MUAC (mm)",
+              "target": "Above 110 mm and rising at each visit; discharge threshold per the Malawi IMPOW guideline (confirm at the site)",
+              "frequency": "weekly, at each CMAM visit",
+              "review_timeframe": "each weekly CMAM review",
+              "risk_tier": "high"
+            },
+            {
+              "baseline": "z -3.34 (severe wasting)",
+              "target_status": "protocol",
+              "domain": "Anthropometric",
+              "indicator": "Weight-for-length/height z-score",
+              "target": "Rising from z -3.34 at each visit; discharge by CMAM criteria",
+              "frequency": "weekly, at each CMAM visit",
+              "review_timeframe": "each weekly CMAM review",
+              "risk_tier": "high"
+            },
+            {
+              "baseline": null,
+              "target_status": "protocol",
+              "domain": "Food and nutrient intake",
+              "indicator": "Therapeutic feed taken (RUTF, F-75 or F-100) as a share of the ration",
+              "target": "The full CMAM ration for 8 kg taken each day (ration from the CMAM chart); appetite test passed before outpatient care",
+              "frequency": "weekly, at each CMAM visit (carer report and sachets returned)",
+              "review_timeframe": "each weekly CMAM review",
+              "risk_tier": "high"
+            },
+            {
+              "baseline": null,
+              "target_status": "clinician_to_set",
+              "domain": "Nutrition-focused physical findings",
+              "indicator": "NFPE sites with fat or muscle loss (count)",
+              "target": "No new site flagged against the baseline exam",
+              "needs": [
+                "a baseline nutrition-focused physical exam (nfpe)"
+              ],
+              "frequency": "every visit",
+              "review_timeframe": "4 weeks (muscle and fat change slowly)",
+              "risk_tier": "high"
+            },
+            {
+              "baseline": null,
+              "target_status": "clinician_to_set",
+              "domain": "Food and nutrient intake",
+              "indicator": "Appetite rating (good, fair, poor)",
+              "target": "Improves or stays good against the baseline rating",
+              "needs": [
+                "baseline appetite (clinical.appetite)"
+              ],
+              "frequency": "at each visit",
+              "review_timeframe": "1 week",
+              "risk_tier": "high"
+            }
+          ],
+          "targets_to_set": [
+            {
+              "indicator": "NFPE sites with fat or muscle loss (count)",
+              "needs": [
+                "a baseline nutrition-focused physical exam (nfpe)"
+              ]
+            },
+            {
+              "indicator": "Appetite rating (good, fair, poor)",
+              "needs": [
+                "baseline appetite (clinical.appetite)"
+              ]
+            }
+          ],
+          "note": "Every indicator has a measurable target, a frequency and a review timeframe. Frequency and review follow the risk tier. Refeeding schedules come from the stored ASPEN reference; the other frequencies are suggestions: set them to local protocol. A target marked clinician_to_set could not be worked out from the data supplied (see needs): it is never guessed."
+        }
+      },
+      "assumptions": [],
+      "warnings": [
+        "Refeeding risk is flagged and baseline potassium, phosphate, magnesium are missing. Obtain them before nutrition starts; not assumed normal."
+      ],
+      "sections_unavailable": [],
+      "missing_information": [
+        {
+          "id": "dietary_intake",
+          "domain": "dietary_intake",
+          "importance": "essential",
+          "item": "Usual dietary intake (24-hour recall or a food diary)",
+          "why": "Without intake, an inadequate-intake diagnosis cannot be made or ruled out, and energy and protein targets cannot be compared with what the person eats.",
+          "supply_as": "diet (days of foods, or energy_kcal and protein_g)",
+          "status": "not_provided"
+        },
+        {
+          "id": "nfpe",
+          "domain": "nfpe",
+          "importance": "essential",
+          "item": "Nutrition-focused physical examination: muscle wasting, subcutaneous fat loss, fluid accumulation and grip strength",
+          "why": "Malnutrition is diagnosed from at least two of six characteristics, and the physical ones (fat loss, muscle loss, fluid, grip strength) can only come from an examination. Without it malnutrition cannot be confirmed or excluded.",
+          "supply_as": "nfpe",
+          "status": "not_provided"
+        },
+        {
+          "id": "oedema_assessed",
+          "domain": "nfpe",
+          "importance": "important",
+          "item": "Whether bilateral pitting oedema was checked",
+          "why": "Oedema marks severe acute malnutrition in a child even when weight looks adequate. 'Not reported' is not the same as 'absent'.",
+          "supply_as": "anthropometry.oedema (true or false)",
+          "status": "not_provided"
+        },
+        {
+          "id": "symptoms",
+          "domain": "symptoms",
+          "importance": "important",
+          "item": "Symptoms that affect eating or absorption: nausea, vomiting, diarrhoea, constipation, difficulty chewing or swallowing, early fullness, pain on eating",
+          "why": "These explain a low intake and point to the 'related to' part of a diagnosis. Their absence from the request is not read as 'none'.",
+          "supply_as": "clinical.symptoms (send an empty list if none are present, so it is recorded as none reported)",
+          "status": "not_provided"
+        },
+        {
+          "id": "appetite",
+          "domain": "symptoms",
+          "importance": "important",
+          "item": "Appetite (good, fair or poor)",
+          "why": "Appetite is a sign for inadequate intake and feeds the refeeding screen.",
+          "supply_as": "clinical.appetite",
+          "status": "not_provided"
+        },
+        {
+          "id": "biochemistry",
+          "domain": "biochemical",
+          "importance": "important",
+          "item": "Recent biochemical results",
+          "why": "No laboratory data were supplied, so no biochemical sign can be used for diagnosis, and anaemia, electrolyte, renal and glucose problems cannot be seen. They are not assumed normal.",
+          "supply_as": "biochemistry",
+          "status": "not_provided",
+          "suggested_analytes": [
+            "haemoglobin / full blood count",
+            "sodium, potassium, urea and creatinine",
+            "glucose",
+            "magnesium and phosphate"
+          ]
+        },
+        {
+          "id": "conditions",
+          "domain": "medical_history",
+          "importance": "important",
+          "item": "Medical diagnoses and comorbidities (for example HIV or TB, diabetes, kidney, liver or gut disease, cancer, recent surgery)",
+          "why": "Conditions decide which condition-specific targets apply and what can cause a poor intake. No condition is assumed when none is supplied.",
+          "supply_as": "clinical.conditions (send an empty list if none)",
+          "status": "not_provided"
+        },
+        {
+          "id": "illness_context",
+          "domain": "medical_history",
+          "importance": "important",
+          "item": "Illness context for the malnutrition criteria (acute illness or injury, chronic illness, or social/environmental)",
+          "why": "The Academy/ASPEN thresholds differ by context, so the criteria cannot be applied to the right column without it.",
+          "supply_as": "clinical.context",
+          "status": "not_provided"
+        }
+      ],
+      "clinical_warnings": [
+        {
+          "id": "child_acute_malnutrition",
+          "severity": "critical",
+          "domain": "anthropometric",
+          "message": "Signs of severe acute malnutrition in a child.",
+          "basis": [
+            "WHO/MUAC acute signal: severe"
+          ],
+          "action": "Assess and manage under the Malawi CMAM or inpatient SAM protocol, and refer if there are danger signs or complications. No adult-style kcal target is set."
+        },
+        {
+          "id": "refeeding_risk",
+          "severity": "high",
+          "domain": "biochemical",
+          "message": "Refeeding risk possible.",
+          "basis": [
+            "severe acute malnutrition"
+          ],
+          "action": "Check potassium, phosphate and magnesium before feeding, start at the initial target in the prescription and advance stepwise, with thiamine and electrolyte monitoring."
+        },
+        {
+          "id": "essential_information_missing",
+          "severity": "moderate",
+          "domain": "completeness",
+          "message": "2 essential item(s) are missing, so the diagnoses and targets here are provisional.",
+          "basis": [
+            "Usual dietary intake (24-hour recall or a food diary)",
+            "Nutrition-focused physical examination: muscle wasting, subcutaneous fat loss, fluid accumulation and grip strength"
+          ],
+          "action": "Supply them and run the plan again. See missing_information."
+        }
+      ],
+      "data_completeness": {
+        "essential_missing": 2,
+        "important_missing": 6,
+        "useful_missing": 0,
+        "status": "essential_information_missing",
+        "note": "Counts cover only the areas this endpoint checks. A clean result is not proof that the assessment is complete."
+      },
+      "sources": [
+        "Composed from the API's own engines: WHO growth references, IOM/Mifflin-St Jeor energy (Krause 16th ed. ch. 2), biochemistry and NFPE references (clinical_reference_values), DRI dietary assessment, Academy/ASPEN malnutrition characteristics, NCP terminology (2006 edition)"
+      ],
+      "disclaimer": "A draft generated from the data supplied. It does not replace a dietitian's or clinician's assessment. Check every figure, diagnosis and plan against the patient and local protocols before it goes in the record.",
+      "note": {
+        "format": "markdown",
+        "text": "# Nutrition care note (ADIME)\n**Patient** | male, 18 months | outpatient\nDate: 2026-12-26 | Status: DRAFT for clinician review\n\n## A. Assessment\n- **Anthropometry:** 8 kg, 80 cm, BMI 12.5, MUAC 110 mm.\n- **Growth (WHO):** weight for length height severe wasting (z -3.34); bmi for age severe wasting (z -3.45); muac for age very low (z -3.82); muac fixed severe; weight for age underweight (z -2.8).\n- **Total energy requirement (estimate):** 632 kcal/day, equation-based.\n- **Protein:** 8 g/day (1.05 g/kg).\n- **Refeeding risk possible:** severe acute malnutrition.\n\n## D. Nutrition diagnosis\n1. **NI-5.2** Evident protein-energy malnutrition related to cause not stated (to be confirmed by the dietitian) as evidenced by weight-for-length/height z -3.34 (below -3); MUAC 11 cm (below 11.5 cm). (severe)\n\n## I. Intervention\n- **Goal, Weight gain:** At least 5 g/kg/day during rehabilitation, discharge by CMAM criteria (MUAC and weight-for-height, no oedema) (per protocol).\n- Treat acute malnutrition by the Malawi CMAM protocol: RUTF in outpatient care when appetite is passed and there are no complications; inpatient F-75 then F-100 for complications (WHO).\n- Continue breastfeeding for infants and young children, with extra energy- and protein-dense foods once recovering.\n- Refeeding precautions. Baseline potassium, phosphate, magnesium are missing: check potassium, magnesium and phosphorus before nutrition starts (ASPEN). They are not assumed normal. Do not start at the goal. The refeeding reference could not be read here, so the starting target and advancement are not set: use POST /refeeding/initiation before feeding.\n- Teach the caregiver how to give RUTF (sip water, not shared, hygiene) and complementary feeding with local foods.\n- Refer to the nearest CMAM site or the paediatric ward, and screen for HIV, TB and other illness per protocol.\n- Tell the medical team about the refeeding risk before feeding starts.\n- Request baseline potassium before nutrition starts. Obtain it before nutrition starts (ASPEN).\n- Request baseline phosphate before nutrition starts. Obtain it before nutrition starts (ASPEN).\n- Request baseline magnesium before nutrition starts. Obtain it before nutrition starts (ASPEN).\n\n## M&E. Monitoring and evaluation\nRisk tier: High nutrition risk. Next review: within 1 to 2 weeks, then monthly.\n- **Weight gain (g/kg/day)** (baseline 8 kg): target At least 5 g/kg/day = at least 40 g/day (about 280 g a week) from 8 kg. Measure weekly, at each CMAM visit. Review each weekly CMAM review; non-response judged by the CMAM criteria (confirm at the site).\n- **MUAC (mm)** (baseline 110 mm): target Above 110 mm and rising at each visit; discharge threshold per the Malawi IMPOW guideline (confirm at the site). Measure weekly, at each CMAM visit. Review each weekly CMAM review.\n- **Weight-for-length/height z-score** (baseline z -3.34 (severe wasting)): target Rising from z -3.34 at each visit; discharge by CMAM criteria. Measure weekly, at each CMAM visit. Review each weekly CMAM review.\n- **Therapeutic feed taken (RUTF, F-75 or F-100) as a share of the ration**: target The full CMAM ration for 8 kg taken each day (ration from the CMAM chart); appetite test passed before outpatient care. Measure weekly, at each CMAM visit (carer report and sachets returned). Review each weekly CMAM review.\n- **NFPE sites with fat or muscle loss (count)**: target No new site flagged against the baseline exam [clinician to set: needs a baseline nutrition-focused physical exam (nfpe)]. Measure every visit. Review 4 weeks (muscle and fat change slowly).\n- **Appetite rating (good, fair, poor)**: target Improves or stays good against the baseline rating [clinician to set: needs baseline appetite (clinical.appetite)]. Measure at each visit. Review 1 week.\n\n## Clinical warnings\n- **CRITICAL:** Signs of severe acute malnutrition in a child. Assess and manage under the Malawi CMAM or inpatient SAM protocol, and refer if there are danger signs or complications. No adult-style kcal target is set.\n- **HIGH:** Refeeding risk possible. Check potassium, phosphate and magnesium before feeding, start at the initial target in the prescription and advance stepwise, with thiamine and electrolyte monitoring.\n\n## Missing information (not assumed)\n- **essential:** Usual dietary intake (24-hour recall or a food diary) (send as diet (days of foods, or energy_kcal and protein_g))\n- **essential:** Nutrition-focused physical examination: muscle wasting, subcutaneous fat loss, fluid accumulation and grip strength (send as nfpe)\n- **important:** Whether bilateral pitting oedema was checked (send as anthropometry.oedema (true or false))\n- **important:** Symptoms that affect eating or absorption: nausea, vomiting, diarrhoea, constipation, difficulty chewing or swallowing, early fullness, pain on eating (send as clinical.symptoms (send an empty list if none are present, so it is recorded as none reported))\n- **important:** Appetite (good, fair or poor) (send as clinical.appetite)\n- **important:** Recent biochemical results (send as biochemistry)\n- **important:** Medical diagnoses and comorbidities (for example HIV or TB, diabetes, kidney, liver or gut disease, cancer, recent surgery) (send as clinical.conditions (send an empty list if none))\n- **important:** Illness context for the malnutrition criteria (acute illness or injury, chronic illness, or social/environmental) (send as clinical.context)\n\n## Notes for the reviewer\n- Refeeding risk is flagged and baseline potassium, phosphate, magnesium are missing. Obtain them before nutrition starts; not assumed normal.\n\n_A draft generated from the data supplied. It does not replace a dietitian's or clinician's assessment. Check every figure, diagnosis and plan against the patient and local protocols before it goes in the record._"
+      }
+    }
+  }
+}

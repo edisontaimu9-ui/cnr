@@ -37,3 +37,59 @@ CASES = [
      {"bmi": 22, "caloric_intake_level": "none"}),
     ("error-fluid-no-weight", "POST", "/paediatric/fluid", {}),
 ]
+
+
+def quantity(value, unit):
+    return {"value": value, "unit": unit, "system": "http://unitsofmeasure.org", "code": unit}
+
+
+def fhir(*parameters):
+    return {"resourceType": "Parameters", "parameter": list(parameters)}
+
+
+def measurement(kind, value, unit):
+    return {"name": "measurement", "part": [
+        {"name": "type", "valueCode": kind},
+        {"name": "value", "valueQuantity": quantity(value, unit)},
+    ]}
+
+
+CASES += [
+    ("foods-search-maize-flour", "GET", "/foods/search", {"q": "maize flour", "max_results": 5}),
+    ("foods-search-beans", "GET", "/foods/search", {"q": "beans", "max_results": 5}),
+    ("foods-search-typo", "GET", "/foods/search", {"q": "grounnut", "max_results": 5}),
+    ("foods-autocomplete", "GET", "/foods/autocomplete", {"q": "swee", "max_results": 5}),
+    ("foods-categories", "GET", "/foods/categories", {}),
+    ("careplan-adult-hiv", "POST", "/care-plan/adime", {
+        "patient": {"sex": "female", "age_years": 34, "setting": "hospital"},
+        "anthropometry": {"weight_kg": 41, "height_cm": 160, "usual_weight_kg": 50,
+                          "weight_loss_days": 91},
+        "clinical": {"conditions": ["advanced HIV"], "appetite": "poor"},
+        "diet": {"energy_kcal": 700, "protein_g": 25},
+    }),
+    ("careplan-child-sam", "POST", "/care-plan/adime", {
+        "patient": {"sex": "male", "age_months": 18, "setting": "outpatient"},
+        "anthropometry": {"weight_kg": 8, "height_cm": 80, "muac_mm": 110},
+    }),
+    ("error-careplan-no-sex", "POST", "/care-plan/adime",
+     {"patient": {"age_years": 30}, "anthropometry": {"weight_kg": 60}}),
+    ("fhir-must-low-risk", "POST", "/fhir/Observation/$screen", fhir(
+        {"name": "weight", "valueQuantity": quantity(70, "kg")},
+        {"name": "height", "valueQuantity": quantity(170, "cm")},
+        {"name": "weightLossPercent3to6Months", "valueDecimal": 0},
+        {"name": "acuteDiseaseNoIntake", "valueBoolean": False},
+    )),
+    ("fhir-must-high-risk", "POST", "/fhir/Observation/$screen", fhir(
+        {"name": "bmi", "valueDecimal": 17},
+        {"name": "weightLossPercent3to6Months", "valueDecimal": 12},
+        {"name": "acuteDiseaseNoIntake", "valueBoolean": True},
+    )),
+    ("fhir-growth-girl-12m", "POST", "/fhir/Observation/$evaluate-growth", fhir(
+        {"name": "sex", "valueCode": "female"},
+        {"name": "birthDate", "valueDate": "2025-10-11"},
+        {"name": "effectiveDateTime", "valueString": "2026-10-11T08:00:00Z"},
+        measurement("weight", 7.0, "kg"),
+        measurement("length", 72, "cm"),
+        measurement("muac", 11.2, "cm"),
+    )),
+]

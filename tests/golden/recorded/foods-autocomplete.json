@@ -1,0 +1,43 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "query": "swee",
+    "expanded_terms": [
+      "mbatata",
+      "sweet potato"
+    ],
+    "data": [
+      {
+        "name": "Sweet potato fritters, (Zitumbuwa za mbatata)",
+        "_match_type": "local_fct",
+        "id": 62,
+        "category": "Staples"
+      },
+      {
+        "name": "Sweet potato, orange fleshed, raw, (Mbatata yofiila mkati)",
+        "_match_type": "local_fct",
+        "id": 63,
+        "category": "Staples"
+      },
+      {
+        "name": "Sweet potato, white-fleshed, raw, Ipomoea batatas, (Mbatata zoyera mkati)",
+        "_match_type": "local_fct",
+        "id": 65,
+        "category": "Staples"
+      },
+      {
+        "name": "Sweet potatoes, boiled, with groundnut flour, (Futali wa mbatata yakholowa)",
+        "_match_type": "local_fct",
+        "id": 67,
+        "category": "Staples"
+      },
+      {
+        "name": "Sweet potato, orange fleshed, with milk, (Mbatata yofiila mkati yothira mkaka)",
+        "_match_type": "local_fct",
+        "id": 64,
+        "category": "Staples"
+      }
+    ]
+  }
+}

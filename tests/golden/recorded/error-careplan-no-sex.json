@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "body": {
+    "status": "error",
+    "message": "'patient.sex' is required: male or female"
+  }
+}

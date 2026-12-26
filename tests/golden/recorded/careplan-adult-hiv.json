@@ -1,0 +1,908 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "message": "Care plan (ADIME)",
+    "data": {
+      "subject": {
+        "name": null,
+        "id": null,
+        "sex": "female",
+        "age_years": 34,
+        "age_months": 408,
+        "setting": "hospital",
+        "group": "adult"
+      },
+      "status": "draft_for_clinician_review",
+      "adime": {
+        "assessment": {
+          "anthropometric": {
+            "weight_kg": 41,
+            "height_cm": 160,
+            "bmi": 16,
+            "bmi_class": "moderate-thinness"
+          },
+          "weight_history": {
+            "usual_weight_kg": 50,
+            "loss_percent": 18,
+            "period_days": 91,
+            "significance": "severe",
+            "interval": "3 months",
+            "intentional": false
+          },
+          "biochemical": null,
+          "clinical": null,
+          "client_history": {
+            "conditions": [
+              "advanced HIV"
+            ],
+            "symptoms": [],
+            "appetite": "poor"
+          },
+          "dietary": {
+            "reported_intake": {
+              "energy_kcal": 700,
+              "protein_g": 25
+            },
+            "energy_percent_of_estimated_needs": 57,
+            "protein_percent_of_target": 49
+          },
+          "requirements": {
+            "energy": {
+              "recommended": {
+                "id": "weight_based_30_kcal_per_kg",
+                "kcal": 1230,
+                "reason": "Provisional weight-based estimate of 30 kcal/kg/day (the usual clinical range is 25 to 35), used because no equation-based total energy estimate applied"
+              },
+              "ree": {
+                "kcal": 1079,
+                "method": "mifflin_st_jeor",
+                "label": "Mifflin-St Jeor",
+                "formula": "10 x kg + 6.25 x cm - 5 x age + 5 - 161"
+              },
+              "estimates": [],
+              "stress": {
+                "factors": [],
+                "multiplier": 1,
+                "ree_after_stress_kcal": 1079
+              },
+              "resting_energy_expenditure": {
+                "kcal": 1079,
+                "method": "mifflin_st_jeor",
+                "note": "Energy at rest only. It is not the total energy requirement."
+              },
+              "total_energy_estimate": {
+                "kcal": 1230,
+                "kind": "provisional_weight_based",
+                "provisional": true,
+                "basis": "weight_based_30_kcal_per_kg",
+                "includes": "A whole-day estimate from body weight. It is not built from REE, so it carries no activity or stress factor.",
+                "ratio_to_ree": 1.14
+              }
+            },
+            "protein": {
+              "g_per_kg": 1.25,
+              "range_g_per_kg": [
+                1,
+                1.5
+              ],
+              "basis": "Illness or malnutrition: usual clinical range 1.0 to 1.5 g/kg/day, midpoint used. Adjust to the condition and to renal and hepatic function"
+            },
+            "prescription_goal": "weight_gain"
+          },
+          "refeeding_risk": {
+            "possible": true,
+            "level": "significant",
+            "method": "ASPEN 2020 consensus, adult Table 3 (da Silva et al., Nutr Clin Pract 2020;35(2):178-195)",
+            "reasons": [
+              "bmi: BMI 16: moderate 16 to 18.5, significant 16 or below (moderate)",
+              "weight loss: 18% over 91 days (checked against 3 months, 6 months): moderate = 5% in 1 month, significant = 7.5% in 3 months or more than 10% in 6 months (significant)"
+            ],
+            "missing_information": [
+              {
+                "item": "intake_duration",
+                "message": "How long intake has been little or none (or below 75% or 50% of requirement) was not supplied, so the intake criterion was not graded. Adequate intake is not assumed.",
+                "action": "Add clinical.intake: {days_negligible?, days_below_75pct?, days_below_50pct?}."
+              },
+              {
+                "item": "baseline_potassium",
+                "message": "Baseline potassium is not available (no result was sent). It is not assumed to be normal.",
+                "action": "Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low."
+              },
+              {
+                "item": "baseline_phosphate",
+                "message": "Baseline phosphate (phosphorus) is not available (no result was sent). It is not assumed to be normal.",
+                "action": "Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low."
+              },
+              {
+                "item": "baseline_magnesium",
+                "message": "Baseline magnesium is not available (no result was sent). It is not assumed to be normal.",
+                "action": "Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low."
+              }
+            ],
+            "advice": "Baseline potassium, phosphate, magnesium are missing: check potassium, magnesium and phosphorus before nutrition starts (ASPEN). They are not assumed normal. Do not start at the goal. Starting target 410 to 820 kcal/day for the first 24 hours (10 to 20 kcal/kg). Advance by 33% of goal every 1-2 days. (ASPEN 2020 consensus, from the stored refeeding reference.)"
+          },
+          "refeeding_screen": {
+            "method": "ASPEN 2020 consensus, adult Table 3 (da Silva et al., Nutr Clin Pract 2020;35(2):178-195)",
+            "rule": "Significant risk: at least 1 criterion at 'significant'. Moderate risk: at least 2 criteria at 'moderate' or higher. ASPEN has no 'mild' category for adults.",
+            "status": "at_risk",
+            "level": "significant",
+            "criteria": [
+              {
+                "criterion": "bmi",
+                "level": "moderate",
+                "value": 16,
+                "basis": "BMI 16: moderate 16 to 18.5, significant 16 or below"
+              },
+              {
+                "criterion": "weight_loss",
+                "level": "significant",
+                "value": 18,
+                "basis": "18% over 91 days (checked against 3 months, 6 months): moderate = 5% in 1 month, significant = 7.5% in 3 months or more than 10% in 6 months"
+              },
+              {
+                "criterion": "prefeeding_electrolytes",
+                "level": "none",
+                "basis": "no low result among those supplied; potassium, phosphate (phosphorus), magnesium not available, so this is not a normal result",
+                "results": [
+                  {
+                    "analyte": "potassium",
+                    "state": "not_supplied"
+                  },
+                  {
+                    "analyte": "phosphate",
+                    "state": "not_supplied"
+                  },
+                  {
+                    "analyte": "magnesium",
+                    "state": "not_supplied"
+                  }
+                ]
+              }
+            ],
+            "reasons": [
+              "bmi: BMI 16: moderate 16 to 18.5, significant 16 or below (moderate)",
+              "weight loss: 18% over 91 days (checked against 3 months, 6 months): moderate = 5% in 1 month, significant = 7.5% in 3 months or more than 10% in 6 months (significant)"
+            ],
+            "not_graded": [],
+            "missing_information": [
+              {
+                "item": "intake_duration",
+                "message": "How long intake has been little or none (or below 75% or 50% of requirement) was not supplied, so the intake criterion was not graded. Adequate intake is not assumed.",
+                "action": "Add clinical.intake: {days_negligible?, days_below_75pct?, days_below_50pct?}."
+              },
+              {
+                "item": "baseline_potassium",
+                "message": "Baseline potassium is not available (no result was sent). It is not assumed to be normal.",
+                "action": "Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low."
+              },
+              {
+                "item": "baseline_phosphate",
+                "message": "Baseline phosphate (phosphorus) is not available (no result was sent). It is not assumed to be normal.",
+                "action": "Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low."
+              },
+              {
+                "item": "baseline_magnesium",
+                "message": "Baseline magnesium is not available (no result was sent). It is not assumed to be normal.",
+                "action": "Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low."
+              }
+            ],
+            "not_scored_here": [
+              "subcutaneous fat loss",
+              "muscle mass loss",
+              "comorbidity severity"
+            ],
+            "electrolytes_severely_low_reported": false,
+            "note": "Refeeding risk: significant. Some information is missing (see missing_information), so the risk may be higher than shown."
+          }
+        },
+        "diagnosis": {
+          "statements": [
+            {
+              "code": "NC-3.2",
+              "term": "Involuntary weight loss",
+              "problem": "Involuntary weight loss",
+              "domain": "clinical",
+              "status": "provisional",
+              "severity": "severe",
+              "evidence_status": "supported",
+              "signs": [
+                "18% weight loss over 3 months",
+                "usual 50 kg, now 41 kg"
+              ],
+              "evidence": {
+                "confirmed": [
+                  {
+                    "finding": "18% weight loss over 3 months",
+                    "source": "weight history",
+                    "basis": "calculated from the supplied weights and period"
+                  },
+                  {
+                    "finding": "usual 50 kg, now 41 kg",
+                    "source": "weight history",
+                    "basis": "supplied weights"
+                  }
+                ],
+                "provisional": []
+              },
+              "etiology": "cause not stated (to be confirmed by the dietitian)",
+              "etiology_detail": {
+                "status": "not_established",
+                "source": null,
+                "basis": [],
+                "linked_conditions": [],
+                "pending": [],
+                "note": "Medical condition(s) supplied (advanced HIV) are context only and were not used as the cause. Link one with clinical.etiologies if the dietitian confirms it."
+              },
+              "terminology": {
+                "edition": "2006",
+                "validated": true
+              },
+              "pes": "Involuntary weight loss related to cause not stated (to be confirmed by the dietitian) as evidenced by 18% weight loss over 3 months; usual 50 kg, now 41 kg."
+            },
+            {
+              "code": "NC-3.1",
+              "term": "Underweight",
+              "problem": "Underweight",
+              "domain": "clinical",
+              "status": "provisional",
+              "severity": "moderate",
+              "evidence_status": "supported",
+              "signs": [
+                "BMI 16 kg/m2 (moderate thinness)"
+              ],
+              "evidence": {
+                "confirmed": [
+                  {
+                    "finding": "BMI 16 kg/m2 (moderate thinness)",
+                    "source": "anthropometry",
+                    "basis": "calculated from the supplied weight and height"
+                  }
+                ],
+                "provisional": []
+              },
+              "etiology": "cause not stated (to be confirmed by the dietitian)",
+              "etiology_detail": {
+                "status": "not_established",
+                "source": null,
+                "basis": [],
+                "linked_conditions": [],
+                "pending": [],
+                "note": "Medical condition(s) supplied (advanced HIV) are context only and were not used as the cause. Link one with clinical.etiologies if the dietitian confirms it."
+              },
+              "terminology": {
+                "edition": "2006",
+                "validated": true
+              },
+              "pes": "Underweight related to cause not stated (to be confirmed by the dietitian) as evidenced by BMI 16 kg/m2 (moderate thinness)."
+            },
+            {
+              "code": "NI-1.4",
+              "term": "Inadequate energy intake",
+              "problem": "Inadequate energy intake",
+              "domain": "intake",
+              "status": "provisional",
+              "severity": "moderate",
+              "evidence_status": "provisional_only",
+              "signs": [
+                "reported intake about 57% of estimated energy needs",
+                "poor appetite"
+              ],
+              "evidence": {
+                "confirmed": [],
+                "provisional": [
+                  {
+                    "finding": "reported intake about 57% of estimated energy needs",
+                    "source": "dietary intake",
+                    "basis": "reported intake against an estimated need",
+                    "assumption": "intake is compared with a provisional weight-based energy estimate, not an equation-based need"
+                  },
+                  {
+                    "finding": "poor appetite",
+                    "source": "clinical history",
+                    "basis": "reported, not measured",
+                    "assumption": "appetite is the patient's or carer's report, not a measurement"
+                  }
+                ]
+              },
+              "etiology": "cause not stated (to be confirmed by the dietitian)",
+              "etiology_detail": {
+                "status": "not_established",
+                "source": null,
+                "basis": [],
+                "linked_conditions": [],
+                "pending": [],
+                "note": "Medical condition(s) supplied (advanced HIV) are context only and were not used as the cause. Link one with clinical.etiologies if the dietitian confirms it."
+              },
+              "terminology": {
+                "edition": "2006",
+                "validated": true
+              },
+              "pes": "Inadequate energy intake related to cause not stated (to be confirmed by the dietitian) as evidenced by [provisional, to be confirmed: reported intake about 57% of estimated energy needs; poor appetite]."
+            },
+            {
+              "code": "NI-52.1",
+              "term": "Inadequate protein intake",
+              "problem": "Inadequate protein intake",
+              "domain": "intake",
+              "status": "provisional",
+              "severity": "severe",
+              "evidence_status": "provisional_only",
+              "signs": [
+                "reported protein about 49% of target"
+              ],
+              "evidence": {
+                "confirmed": [],
+                "provisional": [
+                  {
+                    "finding": "reported protein about 49% of target",
+                    "source": "dietary intake",
+                    "basis": "reported intake against a reference target",
+                    "assumption": "intake is a single reported value, not a multi-day dietary assessment"
+                  }
+                ]
+              },
+              "etiology": "cause not stated (to be confirmed by the dietitian)",
+              "etiology_detail": {
+                "status": "not_established",
+                "source": null,
+                "basis": [],
+                "linked_conditions": [],
+                "pending": [],
+                "note": "Medical condition(s) supplied (advanced HIV) are context only and were not used as the cause. Link one with clinical.etiologies if the dietitian confirms it."
+              },
+              "terminology": {
+                "edition": "2006",
+                "validated": true
+              },
+              "pes": "Inadequate protein intake related to cause not stated (to be confirmed by the dietitian) as evidenced by [provisional, to be confirmed: reported protein about 49% of target]."
+            }
+          ],
+          "none_identified": false,
+          "context_conditions": [
+            "advanced HIV"
+          ],
+          "terminology": {
+            "configured_edition": "2006",
+            "validated": true,
+            "issues": []
+          },
+          "suppressed": [],
+          "merged_codes": [],
+          "not_supported": [],
+          "note": "Provisional, from rules over the supplied findings. Each sign is marked confirmed or provisional (evidence). The 'related to' part is never taken from the medical condition: it is what the clinician supplied under clinical.etiologies, a reported symptom that limits intake (provisional), or 'not stated'."
+        },
+        "intervention": {
+          "prescription": {
+            "energy_kcal": 1230,
+            "energy_basis": "Eventual goal: 1230 kcal/day, the estimated total energy need (weight_based_30_kcal_per_kg). This is where feeding is advanced to, not where it starts: see refeeding for the starting target. The goal itself is provisional (weight-based). Resting energy expenditure (REE) is 1079 kcal/day, shown for comparison. No repletion allowance is added here: the clinician sets that after the starting phase.",
+            "protein_g": 51,
+            "protein_g_per_kg": 1.25,
+            "protein_basis": "Illness or malnutrition: usual clinical range 1.0 to 1.5 g/kg/day, midpoint used. Adjust to the condition and to renal and hepatic function",
+            "estimated_needs_kcal": 1230,
+            "energy_status": "provisional_weight_based_estimate",
+            "energy_is_provisional": true,
+            "refeeding": {
+              "initial": {
+                "energy_kcal_range": [
+                  410,
+                  820
+                ],
+                "kcal_per_kg_range": [
+                  10,
+                  20
+                ],
+                "window": "first 24 hours",
+                "alternative_dextrose_g_first_24h": [
+                  100,
+                  150
+                ],
+                "note": "The 100-150 g dextrose figure is Table 6's alternative, weight-independent guideline for the same first-24h window \u2014 use whichever fits your protocol, not both. Includes enteral as well as parenteral glucose, and dextrose from IV fluids/medications."
+              },
+              "goal": {
+                "energy_kcal": 1230,
+                "provisional": true
+              },
+              "advancement": "Advance by 33% of goal every 1-2 days. If a patient has received significant dextrose for several days (e.g. maintenance IV fluids/medications) and has been asymptomatic with stable electrolytes, calories from nutrition may be reintroduced at a higher amount than the above.",
+              "thiamin": [
+                "Supplement thiamin 100 mg before feeding or before initiating dextrose-containing IV fluids in patients at risk.",
+                "Supplement thiamin 100 mg/day for 5-7 days or longer in patients with severe starvation, chronic alcoholism, or other high risk for deficiency and/or signs of thiamin deficiency.",
+                "Routine thiamin levels are unlikely to be of value.",
+                "MVI added to PN daily unless contraindicated, for as long as PN continues. For oral/enteral nourishment, add a complete oral/enteral multivitamin once daily for 10 days or greater based on clinical status and mode of therapy."
+              ],
+              "electrolytes": [
+                "Check serum potassium, magnesium, and phosphorus before initiation of nutrition.",
+                "Monitor every 12 hours for the first 3 days in high-risk patients (may be more frequent based on clinical picture).",
+                "Replete low electrolytes based on established standards of care.",
+                "No recommendation can be made for whether prophylactic electrolyte dosing should be given if prefeeding levels are normal.",
+                "If electrolytes become difficult to correct or drop precipitously during initiation, decrease calories/grams of dextrose by 50% and advance by approximately 33% of goal every 1-2 days based on clinical presentation; consider ceasing nutrition support if levels are severely/life-threateningly low or dropping precipitously."
+              ],
+              "monitoring": [
+                "Vital signs every 4 hours for the first 24 hours after initiation of calories.",
+                "Cardiorespiratory monitoring for unstable patients or those with severe deficiencies, per established standards of care.",
+                "Daily weights with monitored intake and output.",
+                "Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards."
+              ],
+              "fluid_sodium_protein_restriction": "No recommendation in any of these for adults.",
+              "missing_baseline_electrolytes": [
+                "potassium",
+                "phosphate",
+                "magnesium"
+              ],
+              "delay_initiation_note": null,
+              "reference": "da Silva JSV, Seres DS, Sabino K, et al. ASPEN Consensus Recommendations for Refeeding Syndrome. Nutr Clin Pract 2020;35(2):178-195. doi:10.1002/ncp.10474"
+            },
+            "initial_energy_kcal_range": [
+              410,
+              820
+            ],
+            "protein_g_range": [
+              41,
+              62
+            ],
+            "goal": "weight_gain"
+          },
+          "goals": [
+            {
+              "indicator": "Initial energy (starting target)",
+              "target": "410 to 820 kcal/day",
+              "timeframe": "first 24 hours"
+            },
+            {
+              "indicator": "Eventual energy goal",
+              "target": "1230 kcal/day (provisional estimate)",
+              "timeframe": "Advance by 33% of goal every 1-2 days."
+            },
+            {
+              "indicator": "Protein intake",
+              "target": "51 g/day",
+              "timeframe": "reached as energy is advanced, not started in full"
+            },
+            {
+              "indicator": "Weight",
+              "target": "Stop the loss, then gain about 0.25 to 0.5 kg a week",
+              "timeframe": "4 to 8 weeks"
+            }
+          ],
+          "strategies": [
+            {
+              "domain": "Food and/or nutrient delivery",
+              "text": "Energy- and protein-dense meals and snacks, small and frequent (about 6 eating times a day)."
+            },
+            {
+              "domain": "Food and/or nutrient delivery",
+              "text": "Fortify nsima porridge, phala and relishes with groundnut flour, soya flour, milk and cooking oil."
+            },
+            {
+              "domain": "Food and/or nutrient delivery",
+              "text": "Add oral nutritional supplements or a locally available fortified blended food when food alone does not meet the target."
+            },
+            {
+              "domain": "Food and/or nutrient delivery",
+              "text": "Refeeding precautions. Baseline potassium, phosphate, magnesium are missing: check potassium, magnesium and phosphorus before nutrition starts (ASPEN). They are not assumed normal. Do not start at the goal. Starting target 410 to 820 kcal/day for the first 24 hours (10 to 20 kcal/kg). Advance by 33% of goal every 1-2 days. (ASPEN 2020 consensus, from the stored refeeding reference.)"
+            },
+            {
+              "domain": "Food and/or nutrient delivery",
+              "text": "Thiamin (ASPEN): Supplement thiamin 100 mg before feeding or before initiating dextrose-containing IV fluids in patients at risk."
+            }
+          ],
+          "education": [
+            {
+              "domain": "Nutrition education",
+              "text": "Explain why small frequent meals and fortified foods matter, and how to fortify home meals."
+            }
+          ],
+          "coordination": [
+            {
+              "domain": "Coordination of nutrition care",
+              "text": "Look for and treat the cause with the clinical team (infection, HIV/TB, GI symptoms, depression, food access)."
+            },
+            {
+              "domain": "Coordination of nutrition care",
+              "text": "Tell the medical team about the refeeding risk before feeding starts."
+            },
+            {
+              "domain": "Coordination of nutrition care",
+              "text": "Request baseline potassium before nutrition starts. Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low."
+            },
+            {
+              "domain": "Coordination of nutrition care",
+              "text": "Request baseline phosphate before nutrition starts. Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low."
+            },
+            {
+              "domain": "Coordination of nutrition care",
+              "text": "Request baseline magnesium before nutrition starts. Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low."
+            }
+          ]
+        },
+        "monitoring_evaluation": {
+          "next_review": "daily during the first several days until stabilised, then per institutional standards (ASPEN)",
+          "risk": {
+            "tier": "refeeding_high",
+            "label": "Refeeding risk, high (ASPEN significant, or any child flagged at risk)",
+            "reasons": [
+              "refeeding risk (significant): bmi: BMI 16: moderate 16 to 18.5, significant 16 or below (moderate); weight loss: 18% over 91 days (checked against 3 months, 6 months): moderate = 5% in 1 month, significant = 7.5% in 3 months or more than 10% in 6 months (significant)",
+              "malnutrition criteria met or significant weight loss",
+              "a severe nutrition diagnosis"
+            ],
+            "drives": "frequency and review timeframe of every indicator below"
+          },
+          "indicators": [
+            {
+              "baseline": "41 kg",
+              "target_status": "clinician_to_set",
+              "domain": "Anthropometric",
+              "indicator": "Daily weight (kg) read with fluid balance",
+              "target": "Tracked daily against the starting weight of 41 kg; early change is mainly fluid, not tissue",
+              "needs": [
+                "acceptable daily weight change for this patient (fluid status)"
+              ],
+              "frequency": "Daily weights with monitored intake and output.",
+              "review_timeframe": "Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards.",
+              "risk_tier": "refeeding_high"
+            },
+            {
+              "baseline": "41 kg (usual 50 kg)",
+              "target_status": "patient_specific",
+              "domain": "Anthropometric",
+              "indicator": "Weight (kg), tissue gain",
+              "target": "No loss below 41 kg; then gain 0.25 to 0.5 kg a week: 42 kg to 43 kg by week 4, 43 kg to 45 kg by week 8. Usual weight 50 kg is the long-term mark (9 kg to regain)",
+              "frequency": "weekly, once the refeeding schedule ends (until then the daily weight above is read for fluid, not tissue)",
+              "review_timeframe": "week 4 (trend checked at week 2); final judgement at week 8",
+              "risk_tier": "refeeding_high"
+            },
+            {
+              "baseline": "about 700 kcal/day (57% of estimated needs)",
+              "target_status": "patient_specific",
+              "domain": "Food and nutrient intake",
+              "indicator": "Energy intake (kcal/day) against the staged target",
+              "target": "410 to 820 kcal/day for the first 24 hours; then advance stepwise toward 1230 kcal/day (provisional goal) as the ASPEN advancement directs. Do not exceed the stage",
+              "frequency": "Daily weights with monitored intake and output.",
+              "review_timeframe": "Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards.",
+              "escalate_if": "If electrolytes become difficult to correct or drop precipitously during initiation, decrease calories/grams of dextrose by 50% and advance by approximately 33% of goal every 1-2 days based on clinical presentation; consider ceasing nutrition support if levels are severely/life-threateningly low or dropping precipitously.",
+              "risk_tier": "refeeding_high"
+            },
+            {
+              "baseline": "about 25 g/day",
+              "target_status": "patient_specific",
+              "domain": "Food and nutrient intake",
+              "indicator": "Protein intake (g/day)",
+              "target": "51 g/day, reached as energy is advanced, not started in full",
+              "frequency": "Daily weights with monitored intake and output.",
+              "review_timeframe": "Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards.",
+              "risk_tier": "refeeding_high"
+            },
+            {
+              "baseline": "not available: obtain before feeding",
+              "target_status": "reference_range",
+              "domain": "Biochemical",
+              "indicator": "Potassium, phosphate, magnesium",
+              "target": "Potassium within the reference range on the lab report (baseline not available: obtain before feeding); Phosphate within the reference range on the lab report (baseline not available: obtain before feeding); Magnesium within the reference range on the lab report (baseline not available: obtain before feeding). Low values are repleted per standard of care (ASPEN)",
+              "frequency": "Check serum potassium, magnesium, and phosphorus before initiation of nutrition. Monitor every 12 hours for the first 3 days in high-risk patients (may be more frequent based on clinical picture).",
+              "review_timeframe": "Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards.",
+              "escalate_if": "If electrolytes become difficult to correct or drop precipitously during initiation, decrease calories/grams of dextrose by 50% and advance by approximately 33% of goal every 1-2 days based on clinical presentation; consider ceasing nutrition support if levels are severely/life-threateningly low or dropping precipitously.",
+              "risk_tier": "refeeding_high"
+            },
+            {
+              "baseline": null,
+              "target_status": "clinician_to_set",
+              "domain": "Nutrition-focused physical findings",
+              "indicator": "NFPE sites with fat or muscle loss (count)",
+              "target": "No new site flagged against the baseline exam",
+              "needs": [
+                "a baseline nutrition-focused physical exam (nfpe)"
+              ],
+              "frequency": "weekly",
+              "review_timeframe": "4 weeks (muscle and fat change slowly)",
+              "risk_tier": "refeeding_high"
+            },
+            {
+              "baseline": "poor",
+              "target_status": "patient_specific",
+              "domain": "Food and nutrient intake",
+              "indicator": "Appetite rating (good, fair, poor)",
+              "target": "Fair or better within 1 week, good within 4 weeks",
+              "frequency": "daily (nursing chart)",
+              "review_timeframe": "1 week, then 4 weeks",
+              "risk_tier": "refeeding_high"
+            },
+            {
+              "baseline": "record before feeding starts",
+              "target_status": "clinician_to_set",
+              "domain": "Clinical (refeeding safety)",
+              "indicator": "Vital signs: heart rate, blood pressure, respiratory rate, temperature",
+              "target": "Stable against the pre-feeding baseline; new arrhythmia, hypotension, tachypnoea or oedema reported to the medical team",
+              "needs": [
+                "baseline vital signs and the limits the team accepts for this patient"
+              ],
+              "frequency": "Vital signs every 4 hours for the first 24 hours after initiation of calories. Cardiorespiratory monitoring for unstable patients or those with severe deficiencies, per established standards of care.",
+              "review_timeframe": "Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards.",
+              "risk_tier": "refeeding_high"
+            },
+            {
+              "baseline": "record before feeding starts",
+              "target_status": "protocol",
+              "domain": "Clinical (refeeding safety)",
+              "indicator": "Fluid balance (intake minus output, mL/day) and oedema",
+              "target": "No recommendation in any of these for adults.",
+              "frequency": "Daily weights with monitored intake and output.",
+              "review_timeframe": "Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards.",
+              "risk_tier": "refeeding_high"
+            },
+            {
+              "baseline": "not yet given",
+              "target_status": "protocol",
+              "domain": "Clinical (refeeding safety)",
+              "indicator": "Thiamin given (dose charted: yes or no)",
+              "target": "Supplement thiamin 100 mg before feeding or before initiating dextrose-containing IV fluids in patients at risk.",
+              "frequency": "before the first feed, then each dose charted at the daily review",
+              "review_timeframe": "Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards.",
+              "risk_tier": "refeeding_high"
+            }
+          ],
+          "targets_to_set": [
+            {
+              "indicator": "Daily weight (kg) read with fluid balance",
+              "needs": [
+                "acceptable daily weight change for this patient (fluid status)"
+              ]
+            },
+            {
+              "indicator": "NFPE sites with fat or muscle loss (count)",
+              "needs": [
+                "a baseline nutrition-focused physical exam (nfpe)"
+              ]
+            },
+            {
+              "indicator": "Vital signs: heart rate, blood pressure, respiratory rate, temperature",
+              "needs": [
+                "baseline vital signs and the limits the team accepts for this patient"
+              ]
+            }
+          ],
+          "note": "Every indicator has a measurable target, a frequency and a review timeframe. Frequency and review follow the risk tier. Refeeding schedules come from the stored ASPEN reference; the other frequencies are suggestions: set them to local protocol. A target marked clinician_to_set could not be worked out from the data supplied (see needs): it is never guessed."
+        }
+      },
+      "assumptions": [
+        "No activity level supplied, so a sedentary PAL was assumed for the energy estimate."
+      ],
+      "warnings": [
+        "The total energy figure is a provisional weight-based estimate, not a prescription: no IOM or REE-based total applied to this patient. Confirm it with a measured REE or an equation chosen by the clinician.",
+        "BMI 16 is below 18.5: no IOM adult equation in the chapter applies.",
+        "Refeeding risk is flagged and baseline potassium, phosphate, magnesium are missing. Obtain them before nutrition starts; not assumed normal.",
+        "Some diagnoses rest only on provisional findings (an estimated need, a single reported intake or a self-reported symptom). Confirm the evidence before they go in the record."
+      ],
+      "sections_unavailable": [],
+      "missing_information": [
+        {
+          "id": "intake_duration",
+          "domain": "dietary_intake",
+          "importance": "essential",
+          "item": "How long intake has been poor",
+          "why": "How long intake has been little or none (or below 75% or 50% of requirement) was not supplied, so the intake criterion was not graded. Adequate intake is not assumed.",
+          "supply_as": "clinical.intake",
+          "status": "not_provided",
+          "source": "refeeding_screen",
+          "action": "Add clinical.intake: {days_negligible?, days_below_75pct?, days_below_50pct?}."
+        },
+        {
+          "id": "baseline_potassium",
+          "domain": "biochemical",
+          "importance": "essential",
+          "item": "Baseline potassium",
+          "why": "Baseline potassium is not available (no result was sent). It is not assumed to be normal.",
+          "supply_as": "biochemistry",
+          "status": "not_provided",
+          "source": "refeeding_screen",
+          "action": "Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low."
+        },
+        {
+          "id": "baseline_phosphate",
+          "domain": "biochemical",
+          "importance": "essential",
+          "item": "Baseline phosphate",
+          "why": "Baseline phosphate (phosphorus) is not available (no result was sent). It is not assumed to be normal.",
+          "supply_as": "biochemistry",
+          "status": "not_provided",
+          "source": "refeeding_screen",
+          "action": "Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low."
+        },
+        {
+          "id": "baseline_magnesium",
+          "domain": "biochemical",
+          "importance": "essential",
+          "item": "Baseline magnesium",
+          "why": "Baseline magnesium is not available (no result was sent). It is not assumed to be normal.",
+          "supply_as": "biochemistry",
+          "status": "not_provided",
+          "source": "refeeding_screen",
+          "action": "Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low."
+        },
+        {
+          "id": "nfpe",
+          "domain": "nfpe",
+          "importance": "essential",
+          "item": "Nutrition-focused physical examination: muscle wasting, subcutaneous fat loss, fluid accumulation and grip strength",
+          "why": "Malnutrition is diagnosed from at least two of six characteristics, and the physical ones (fat loss, muscle loss, fluid, grip strength) can only come from an examination. Without it malnutrition cannot be confirmed or excluded.",
+          "supply_as": "nfpe",
+          "status": "not_provided"
+        },
+        {
+          "id": "weight_loss_intent",
+          "domain": "anthropometric",
+          "importance": "important",
+          "item": "Whether the weight loss was intentional",
+          "why": "Intentional loss is interpreted differently from unintentional loss, and unintentional loss drives the diagnosis.",
+          "supply_as": "anthropometry.weight_loss_intentional",
+          "status": "not_provided"
+        },
+        {
+          "id": "symptoms",
+          "domain": "symptoms",
+          "importance": "important",
+          "item": "Symptoms that affect eating or absorption: nausea, vomiting, diarrhoea, constipation, difficulty chewing or swallowing, early fullness, pain on eating",
+          "why": "These explain a low intake and point to the 'related to' part of a diagnosis. Their absence from the request is not read as 'none'.",
+          "supply_as": "clinical.symptoms (send an empty list if none are present, so it is recorded as none reported)",
+          "status": "not_provided"
+        },
+        {
+          "id": "biochemistry",
+          "domain": "biochemical",
+          "importance": "important",
+          "item": "Recent biochemical results",
+          "why": "No laboratory data were supplied, so no biochemical sign can be used for diagnosis, and anaemia, electrolyte, renal and glucose problems cannot be seen. They are not assumed normal.",
+          "supply_as": "biochemistry",
+          "status": "not_provided",
+          "suggested_analytes": [
+            "haemoglobin / full blood count",
+            "sodium, potassium, urea and creatinine",
+            "glucose",
+            "magnesium and phosphate"
+          ]
+        },
+        {
+          "id": "medications",
+          "domain": "medical_history",
+          "importance": "important",
+          "item": "Current medications and supplements",
+          "why": "Drugs change appetite, absorption and laboratory results, and some interact with nutrients. This endpoint has no field for them.",
+          "supply_as": null,
+          "status": "not_provided",
+          "note": "Record them in the clinical note. They are not read by this endpoint."
+        },
+        {
+          "id": "illness_context",
+          "domain": "medical_history",
+          "importance": "important",
+          "item": "Illness context for the malnutrition criteria (acute illness or injury, chronic illness, or social/environmental)",
+          "why": "The Academy/ASPEN thresholds differ by context, so the criteria cannot be applied to the right column without it.",
+          "supply_as": "clinical.context",
+          "status": "not_provided"
+        },
+        {
+          "id": "pregnancy_status",
+          "domain": "medical_history",
+          "importance": "important",
+          "item": "Pregnancy or lactation status",
+          "why": "Both change energy, protein and micronutrient needs. Not stated is not read as not pregnant.",
+          "supply_as": "patient.pregnancy {trimester} or patient.lactation",
+          "status": "not_provided"
+        },
+        {
+          "id": "dietary_intake_days",
+          "domain": "dietary_intake",
+          "importance": "useful",
+          "item": "Intake over more than one day (three or more days, including a weekend day)",
+          "why": "Intake was given as a single reported value, so it is treated as provisional.",
+          "supply_as": "diet.days",
+          "status": "not_provided"
+        }
+      ],
+      "clinical_warnings": [
+        {
+          "id": "refeeding_risk",
+          "severity": "high",
+          "domain": "biochemical",
+          "message": "Refeeding risk (significant).",
+          "basis": [
+            "bmi: BMI 16: moderate 16 to 18.5, significant 16 or below (moderate)",
+            "weight loss: 18% over 91 days (checked against 3 months, 6 months): moderate = 5% in 1 month, significant = 7.5% in 3 months or more than 10% in 6 months (significant)"
+          ],
+          "action": "Check potassium, phosphate and magnesium before feeding, start at the initial target in the prescription and advance stepwise, with thiamine and electrolyte monitoring."
+        },
+        {
+          "id": "weight_loss_severe",
+          "severity": "high",
+          "domain": "anthropometric",
+          "message": "Severe weight loss: 18% over 3 months.",
+          "basis": [
+            "loss 18%",
+            "over 91 days"
+          ],
+          "action": "Look for the cause, confirm intake and examine for muscle and fat loss."
+        },
+        {
+          "id": "bmi_underweight",
+          "severity": "moderate",
+          "domain": "anthropometric",
+          "message": "BMI 16 kg/m2 is underweight.",
+          "basis": [
+            "BMI 16"
+          ],
+          "action": "Check intake and weight trend."
+        },
+        {
+          "id": "intake_low",
+          "severity": "moderate",
+          "domain": "dietary_intake",
+          "message": "Reported energy intake is about 57% of an estimate that is itself provisional.",
+          "basis": [
+            "intake 57% of target",
+            "single reported value, not a multi-day assessment"
+          ],
+          "action": "Confirm the intake history and its duration, and review the cause."
+        },
+        {
+          "id": "protein_intake_low",
+          "severity": "moderate",
+          "domain": "dietary_intake",
+          "message": "Reported protein intake is about 49% of the protein target.",
+          "basis": [
+            "protein 49% of target"
+          ],
+          "action": "Confirm the intake history and consider protein-rich food or a supplement."
+        },
+        {
+          "id": "diagnosis_provisional_only",
+          "severity": "moderate",
+          "domain": "diagnosis",
+          "message": "2 diagnosis(es) rest only on provisional findings: NI-1.4, NI-52.1.",
+          "basis": [
+            "NI-1.4: intake is compared with a provisional weight-based energy estimate, not an equation-based need",
+            "NI-52.1: intake is a single reported value, not a multi-day dietary assessment"
+          ],
+          "action": "Confirm the evidence before it goes in the record."
+        },
+        {
+          "id": "essential_information_missing",
+          "severity": "moderate",
+          "domain": "completeness",
+          "message": "5 essential item(s) are missing, so the diagnoses and targets here are provisional.",
+          "basis": [
+            "How long intake has been poor",
+            "Baseline potassium",
+            "Baseline phosphate",
+            "Baseline magnesium",
+            "Nutrition-focused physical examination: muscle wasting, subcutaneous fat loss, fluid accumulation and grip strength"
+          ],
+          "action": "Supply them and run the plan again. See missing_information."
+        },
+        {
+          "id": "energy_provisional",
+          "severity": "info",
+          "domain": "dietary_intake",
+          "message": "Total energy is a provisional weight-based estimate (30 kcal/kg/day), not a prescription.",
+          "basis": [
+            "no equation-based total applied"
+          ],
+          "action": "Confirm with a measured REE or an equation chosen by the clinician."
+        }
+      ],
+      "data_completeness": {
+        "essential_missing": 5,
+        "important_missing": 6,
+        "useful_missing": 1,
+        "status": "essential_information_missing",
+        "note": "Counts cover only the areas this endpoint checks. A clean result is not proof that the assessment is complete."
+      },
+      "sources": [
+        "Composed from the API's own engines: WHO growth references, IOM/Mifflin-St Jeor energy (Krause 16th ed. ch. 2), biochemistry and NFPE references (clinical_reference_values), DRI dietary assessment, Academy/ASPEN malnutrition characteristics, NCP terminology (2006 edition)"
+      ],
+      "disclaimer": "A draft generated from the data supplied. It does not replace a dietitian's or clinician's assessment. Check every figure, diagnosis and plan against the patient and local protocols before it goes in the record.",
+      "note": {
+        "format": "markdown",
+        "text": "# Nutrition care note (ADIME)\n**Patient** | female, 34 years | hospital\nDate: 2026-12-26 | Status: DRAFT for clinician review\n\n## A. Assessment\n- **Anthropometry:** 41 kg, 160 cm, BMI 16 (moderate thinness).\n- **Weight history:** 18% loss over 3 months (severe).\n- **Clinical:** advanced HIV; appetite poor.\n- **Diet:** Reported 700 kcal, 25 g protein (energy 57% of estimated needs).\n- **Resting energy (REE):** 1079 kcal/day (mifflin st jeor). Resting only, not the total requirement.\n- **Total energy requirement (estimate):** 1230 kcal/day, PROVISIONAL weight-based figure: confirm with a measured REE or the clinician's equation before using it as a prescription.\n- **Initial feeding target (refeeding risk):** 410 to 820 kcal/day, first 24 hours.\n- **Eventual goal:** 1230 kcal/day (provisional), reached stepwise. Advance by 33% of goal every 1-2 days.\n- **Protein:** 51 g/day (1.25 g/kg).\n- **Refeeding risk (significant):** bmi: BMI 16: moderate 16 to 18.5, significant 16 or below (moderate); weight loss: 18% over 91 days (checked against 3 months, 6 months): moderate = 5% in 1 month, significant = 7.5% in 3 months or more than 10% in 6 months (significant).\n- **Missing for the refeeding screen:** How long intake has been little or none (or below 75% or 50% of requirement) was not supplied, so the intake criterion was not graded. Adequate intake is not assumed.\n- **Missing for the refeeding screen:** Baseline potassium is not available (no result was sent). It is not assumed to be normal.\n- **Missing for the refeeding screen:** Baseline phosphate (phosphorus) is not available (no result was sent). It is not assumed to be normal.\n- **Missing for the refeeding screen:** Baseline magnesium is not available (no result was sent). It is not assumed to be normal.\n\n## D. Nutrition diagnosis\n1. **NC-3.2** Involuntary weight loss related to cause not stated (to be confirmed by the dietitian) as evidenced by 18% weight loss over 3 months; usual 50 kg, now 41 kg. (severe)\n2. **NC-3.1** Underweight related to cause not stated (to be confirmed by the dietitian) as evidenced by BMI 16 kg/m2 (moderate thinness). (moderate)\n3. **NI-1.4** Inadequate energy intake related to cause not stated (to be confirmed by the dietitian) as evidenced by [provisional, to be confirmed: reported intake about 57% of estimated energy needs; poor appetite]. (moderate)\n4. **NI-52.1** Inadequate protein intake related to cause not stated (to be confirmed by the dietitian) as evidenced by [provisional, to be confirmed: reported protein about 49% of target]. (severe)\n_Medical condition(s) supplied (advanced HIV) are context. They are not used as the cause unless the clinician links one._\n\n## I. Intervention\n- **Goal, Initial energy (starting target):** 410 to 820 kcal/day (first 24 hours).\n- **Goal, Eventual energy goal:** 1230 kcal/day (provisional estimate) (Advance by 33% of goal every 1-2 days.).\n- **Goal, Protein intake:** 51 g/day (reached as energy is advanced, not started in full).\n- **Goal, Weight:** Stop the loss, then gain about 0.25 to 0.5 kg a week (4 to 8 weeks).\n- Energy- and protein-dense meals and snacks, small and frequent (about 6 eating times a day).\n- Fortify nsima porridge, phala and relishes with groundnut flour, soya flour, milk and cooking oil.\n- Add oral nutritional supplements or a locally available fortified blended food when food alone does not meet the target.\n- Refeeding precautions. Baseline potassium, phosphate, magnesium are missing: check potassium, magnesium and phosphorus before nutrition starts (ASPEN). They are not assumed normal. Do not start at the goal. Starting target 410 to 820 kcal/day for the first 24 hours (10 to 20 kcal/kg). Advance by 33% of goal every 1-2 days. (ASPEN 2020 consensus, from the stored refeeding reference.)\n- Thiamin (ASPEN): Supplement thiamin 100 mg before feeding or before initiating dextrose-containing IV fluids in patients at risk.\n- Explain why small frequent meals and fortified foods matter, and how to fortify home meals.\n- Look for and treat the cause with the clinical team (infection, HIV/TB, GI symptoms, depression, food access).\n- Tell the medical team about the refeeding risk before feeding starts.\n- Request baseline potassium before nutrition starts. Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low.\n- Request baseline phosphate before nutrition starts. Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low.\n- Request baseline magnesium before nutrition starts. Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low.\n\n## M&E. Monitoring and evaluation\nRisk tier: Refeeding risk, high (ASPEN significant, or any child flagged at risk). Next review: daily during the first several days until stabilised, then per institutional standards (ASPEN).\n- **Daily weight (kg) read with fluid balance** (baseline 41 kg): target Tracked daily against the starting weight of 41 kg; early change is mainly fluid, not tissue [clinician to set: needs acceptable daily weight change for this patient (fluid status)]. Measure Daily weights with monitored intake and output.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n- **Weight (kg), tissue gain** (baseline 41 kg (usual 50 kg)): target No loss below 41 kg; then gain 0.25 to 0.5 kg a week: 42 kg to 43 kg by week 4, 43 kg to 45 kg by week 8. Usual weight 50 kg is the long-term mark (9 kg to regain). Measure weekly, once the refeeding schedule ends (until then the daily weight above is read for fluid, not tissue). Review week 4 (trend checked at week 2); final judgement at week 8.\n- **Energy intake (kcal/day) against the staged target** (baseline about 700 kcal/day (57% of estimated needs)): target 410 to 820 kcal/day for the first 24 hours; then advance stepwise toward 1230 kcal/day (provisional goal) as the ASPEN advancement directs. Do not exceed the stage. Measure Daily weights with monitored intake and output.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards.. If: If electrolytes become difficult to correct or drop precipitously during initiation, decrease calories/grams of dextrose by 50% and advance by approximately 33% of goal every 1-2 days based on clinical presentation; consider ceasing nutrition support if levels are severely/life-threateningly low or dropping precipitously.\n- **Protein intake (g/day)** (baseline about 25 g/day): target 51 g/day, reached as energy is advanced, not started in full. Measure Daily weights with monitored intake and output.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n- **Potassium, phosphate, magnesium** (baseline not available: obtain before feeding): target Potassium within the reference range on the lab report (baseline not available: obtain before feeding); Phosphate within the reference range on the lab report (baseline not available: obtain before feeding); Magnesium within the reference range on the lab report (baseline not available: obtain before feeding). Low values are repleted per standard of care (ASPEN). Measure Check serum potassium, magnesium, and phosphorus before initiation of nutrition. Monitor every 12 hours for the first 3 days in high-risk patients (may be more frequent based on clinical picture).. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards.. If: If electrolytes become difficult to correct or drop precipitously during initiation, decrease calories/grams of dextrose by 50% and advance by approximately 33% of goal every 1-2 days based on clinical presentation; consider ceasing nutrition support if levels are severely/life-threateningly low or dropping precipitously.\n- **NFPE sites with fat or muscle loss (count)**: target No new site flagged against the baseline exam [clinician to set: needs a baseline nutrition-focused physical exam (nfpe)]. Measure weekly. Review 4 weeks (muscle and fat change slowly).\n- **Appetite rating (good, fair, poor)** (baseline poor): target Fair or better within 1 week, good within 4 weeks. Measure daily (nursing chart). Review 1 week, then 4 weeks.\n- **Vital signs: heart rate, blood pressure, respiratory rate, temperature** (baseline record before feeding starts): target Stable against the pre-feeding baseline; new arrhythmia, hypotension, tachypnoea or oedema reported to the medical team [clinician to set: needs baseline vital signs and the limits the team accepts for this patient]. Measure Vital signs every 4 hours for the first 24 hours after initiation of calories. Cardiorespiratory monitoring for unstable patients or those with severe deficiencies, per established standards of care.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n- **Fluid balance (intake minus output, mL/day) and oedema** (baseline record before feeding starts): target No recommendation in any of these for adults.. Measure Daily weights with monitored intake and output.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n- **Thiamin given (dose charted: yes or no)** (baseline not yet given): target Supplement thiamin 100 mg before feeding or before initiating dextrose-containing IV fluids in patients at risk.. Measure before the first feed, then each dose charted at the daily review. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n\n## Clinical warnings\n- **HIGH:** Refeeding risk (significant). Check potassium, phosphate and magnesium before feeding, start at the initial target in the prescription and advance stepwise, with thiamine and electrolyte monitoring.\n- **HIGH:** Severe weight loss: 18% over 3 months. Look for the cause, confirm intake and examine for muscle and fat loss.\n\n## Missing information (not assumed)\n- **essential:** How long intake has been poor (send as clinical.intake)\n- **essential:** Baseline potassium (send as biochemistry)\n- **essential:** Baseline phosphate (send as biochemistry)\n- **essential:** Baseline magnesium (send as biochemistry)\n- **essential:** Nutrition-focused physical examination: muscle wasting, subcutaneous fat loss, fluid accumulation and grip strength (send as nfpe)\n- **important:** Whether the weight loss was intentional (send as anthropometry.weight_loss_intentional)\n- **important:** Symptoms that affect eating or absorption: nausea, vomiting, diarrhoea, constipation, difficulty chewing or swallowing, early fullness, pain on eating (send as clinical.symptoms (send an empty list if none are present, so it is recorded as none reported))\n- **important:** Recent biochemical results (send as biochemistry)\n- **important:** Current medications and supplements\n- **important:** Illness context for the malnutrition criteria (acute illness or injury, chronic illness, or social/environmental) (send as clinical.context)\n- **important:** Pregnancy or lactation status (send as patient.pregnancy {trimester} or patient.lactation)\n\n## Notes for the reviewer\n- No activity level supplied, so a sedentary PAL was assumed for the energy estimate.\n- The total energy figure is a provisional weight-based estimate, not a prescription: no IOM or REE-based total applied to this patient. Confirm it with a measured REE or an equation chosen by the clinician.\n- BMI 16 is below 18.5: no IOM adult equation in the chapter applies.\n- Refeeding risk is flagged and baseline potassium, phosphate, magnesium are missing. Obtain them before nutrition starts; not assumed normal.\n- Some diagnoses rest only on provisional findings (an estimated need, a single reported intake or a self-reported symptom). Confirm the evidence before they go in the record.\n\n_A draft generated from the data supplied. It does not replace a dietitian's or clinician's assessment. Check every figure, diagnosis and plan against the patient and local protocols before it goes in the record._"
+      }
+    }
+  }
+}

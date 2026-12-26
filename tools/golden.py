@@ -6,8 +6,10 @@
 Needs only the Python standard library, so it runs in Termux.
 """
 
+import hashlib
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -19,6 +21,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RECORDED = ROOT / "tests" / "golden" / "recorded"
 REVIEW = ROOT / "docs" / "golden-review.md"
+# Answers checked by hand: case id -> SHA-256 of the recorded file.
+VERIFIED = ROOT / "tests" / "golden" / "verified.json"
+UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE)
+DATETIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)")
 OLD_API = "https://api.chakudya.xyz"
 VOLATILE = {"request_id", "requestId", "timestamp", "generated_at", "lastUpdated", "cached"}
 
@@ -55,6 +61,8 @@ def clean(value):
         return {k: clean(v) for k, v in value.items() if k not in VOLATILE}
     if isinstance(value, list):
         return [clean(v) for v in value]
+    if isinstance(value, str):
+        return DATETIME.sub("<datetime>", UUID.sub("<uuid>", value))
     return value
 
 
@@ -79,21 +87,24 @@ def record(key):
     RECORDED.mkdir(parents=True, exist_ok=True)
     review = ["# Clinical review", "", "Check each answer by hand. Tick it only if correct.", ""]
     failed = []
+    verified = json.loads(VERIFIED.read_text()) if VERIFIED.exists() else {}
     for case_id, method, path, params in CASES:
         status, body = call(OLD_API, key, method, path, params)
         # An input error is a valid answer only for the cases meant to fail.
         expected = 400 <= status < 500 if case_id.startswith("error-") else status == 200
         print(f"{'ok  ' if expected else 'FAIL'} {status} {case_id}")
-        if status in (401, 403):
+        if status == 401:
             sys.exit(f"Key refused: {body}")
         if not expected:
             failed.append(f"{case_id}: {status} {json.dumps(body)[:300]}")
         else:
             body = clean(body)
             result = {"status": status, "body": body}
-            (RECORDED / f"{case_id}.json").write_text(json.dumps(result, indent=2) + "\n")
+            text = json.dumps(result, indent=2) + "\n"
+            (RECORDED / f"{case_id}.json").write_text(text)
+            tick = "x" if verified.get(case_id) == hashlib.sha256(text.encode()).hexdigest() else " "
             review += [
-                f"## {case_id}", "", "- [ ] Correct", "",
+                f"## {case_id}", "", f"- [{tick}] Correct", "",
                 f"`{method} {path}`", "", "```json", json.dumps(params), "```", "",
                 f"Answer ({status}):", "", "```json", json.dumps(body, indent=2), "```", "",
             ]
