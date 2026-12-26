@@ -3,7 +3,7 @@
 from cnr_api.foods import matching
 
 
-def run(store, q, category, max_results, min_similarity):
+def run(store, q, category, max_results, min_similarity, brand="", ingredient=""):
     def fuzzy(term, limit, rank_query="", aliases=()):
         def fetch(value, width):
             return store.fuzzy(value, width, min_similarity, category)
@@ -14,7 +14,7 @@ def run(store, q, category, max_results, min_similarity):
 
     results = [
         {**row, "_source": "foods", "_match_type": "fuzzy" if q else "category"}
-        for row in fuzzy(q, max_results)
+        for row in (fuzzy(q, max_results) if q or category else [])
     ]
     expanded = []
     if q and len(results) < max_results:
@@ -37,11 +37,29 @@ def run(store, q, category, max_results, min_similarity):
                         {**row, "_source": "foods", "_match_type": "synonym", "_matched_term": term}
                     )
 
+    # Each source is capped on its own, so one does not use up another's room.
+    for term, field, match_type in ((brand, "brand", "brand"), (ingredient, "ingredients", "ingredient")):
+        if not term:
+            continue
+        for hit in store.packaged(term, max_results, min_similarity, field):
+            results.append(
+                {
+                    **hit["packaged_food"],
+                    "_source": "packaged_foods",
+                    "_match_type": match_type,
+                    "_score": hit["score"],
+                }
+            )
+
     body = {"status": "success", "count": len(results)}
     if q:
         body["query"] = q
     if category:
         body["category"] = category
+    if brand:
+        body["brand"] = brand
+    if ingredient:
+        body["ingredient"] = ingredient
     if expanded:
         body["expanded_terms"] = expanded
     body["data"] = results

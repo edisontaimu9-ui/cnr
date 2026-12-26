@@ -26,7 +26,8 @@ VERIFIED = ROOT / "tests" / "golden" / "verified.json"
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE)
 DATETIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)")
 OLD_API = "https://api.chakudya.xyz"
-VOLATILE = {"request_id", "requestId", "timestamp", "generated_at", "lastUpdated", "cached"}
+# Changing fields, plus fields that could name a person: none of these are saved or compared.
+VOLATILE = {"request_id", "requestId", "timestamp", "generated_at", "lastUpdated", "cached", "reviewed_by", "submitted_by"}
 
 sys.path.insert(0, str(ROOT / "tests" / "golden"))
 from cases import CASES

@@ -32,6 +32,14 @@ class Store:
         query = "select category, count(*) from public.foods group by category"
         return self.conn.execute(query).fetchall()
 
+    def packaged(self, term, limit, min_similarity, field):
+        query = (
+            "select to_jsonb(p) from public.fuzzy_packaged_search("
+            "%s::text, %s::integer, %s::real, %s::text) as p"
+        )
+        args = (term, limit, min_similarity, field)
+        return [row[0] for row in self.conn.execute(query, args)]
+
     def synonyms(self, term, exact=False):
         """The other terms in every synonym group that `term` belongs to."""
         normalized = term.strip().lower()

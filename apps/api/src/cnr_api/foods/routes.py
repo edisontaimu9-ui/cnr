@@ -1,7 +1,6 @@
 """GET /foods/search, as the old API answers it.
 
-Not yet ported: brand= and ingredient= (packaged foods), and the old API's optional
-AI ranking hint. Not authenticated yet, so it must not serve live traffic.
+Not yet ported: the old API's optional AI ranking hint. Not authenticated yet, so it must not serve live traffic.
 """
 
 import psycopg
@@ -19,14 +18,24 @@ def error(message: str, status: int) -> JSONResponse:
 
 
 @router.get("/search")
-def search_foods(q: str = "", category: str = "", max_results: int = 8, min_similarity: float = 0.35):
+def search_foods(
+    q: str = "",
+    category: str = "",
+    brand: str = "",
+    ingredient: str = "",
+    max_results: int = 8,
+    min_similarity: float = 0.35,
+):
     q, category = q.strip(), category.strip()
-    if not q and not category:
-        return error("At least one of 'q' or 'category' is required", 400)
+    brand, ingredient = brand.strip(), ingredient.strip()
+    if not (q or category or brand or ingredient):
+        return error("At least one of 'q', 'category', 'brand', or 'ingredient' is required", 400)
     max_results = min(max(max_results, 1), 25)
     min_similarity = min(max(min_similarity, 0.0), 1.0)
     with psycopg.connect(settings.database_url, connect_timeout=5) as conn:
-        return search.run(store.Store(conn), q, category, max_results, min_similarity)
+        return search.run(
+            store.Store(conn), q, category, max_results, min_similarity, brand, ingredient
+        )
 
 
 @router.get("/autocomplete")

@@ -30,3 +30,20 @@ def test_direct_match_shape():
 
 def test_like_wildcards_are_escaped():
     assert like_literal("50%_a") == "50\\%\\_a"
+
+
+class PackagedStore(FakeStore):
+    def packaged(self, term, limit, min_similarity, field):
+        return [{"packaged_food": {"id": 7, "brand": term}, "matched_field": field, "score": 0.5}]
+
+
+def test_brand_only_search_returns_packaged_foods_only():
+    body = search.run(PackagedStore(FOODS), "", "", 5, 0.35, brand="mill")
+    assert body["brand"] == "mill" and body["count"] == 1
+    assert body["data"][0]["_source"] == "packaged_foods"
+    assert (body["data"][0]["_match_type"], body["data"][0]["_score"]) == ("brand", 0.5)
+
+
+def test_foods_and_ingredient_matches_are_combined():
+    body = search.run(PackagedStore(FOODS), "rice", "", 5, 0.35, ingredient="rice")
+    assert [r["_source"] for r in body["data"]] == ["foods", "packaged_foods"]

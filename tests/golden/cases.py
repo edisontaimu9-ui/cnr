@@ -58,6 +58,10 @@ CASES += [
     ("foods-search-maize-flour", "GET", "/foods/search", {"q": "maize flour", "max_results": 5}),
     ("foods-search-beans", "GET", "/foods/search", {"q": "beans", "max_results": 5}),
     ("foods-search-typo", "GET", "/foods/search", {"q": "grounnut", "max_results": 5}),
+    ("foods-search-brand", "GET", "/foods/search", {"brand": "mill", "max_results": 5}),
+    ("foods-search-ingredient", "GET", "/foods/search", {"ingredient": "sugar", "max_results": 5}),
+    ("foods-search-combined", "GET", "/foods/search",
+     {"q": "maize flour", "ingredient": "maize", "max_results": 3}),
     ("foods-autocomplete", "GET", "/foods/autocomplete", {"q": "swee", "max_results": 5}),
     ("foods-local-categories", "GET", "/foods/local-categories", {}),
     ("careplan-adult-hiv", "POST", "/care-plan/adime", {
