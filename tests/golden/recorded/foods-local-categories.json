@@ -1,0 +1,41 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "count": 8,
+    "data": [
+      {
+        "name": "Animal",
+        "count": 69
+      },
+      {
+        "name": "Baby foods",
+        "count": 84
+      },
+      {
+        "name": "Fats and Oils",
+        "count": 5
+      },
+      {
+        "name": "Fruits",
+        "count": 25
+      },
+      {
+        "name": "Legume",
+        "count": 19
+      },
+      {
+        "name": "Miscellaneous",
+        "count": 8
+      },
+      {
+        "name": "Staples",
+        "count": 70
+      },
+      {
+        "name": "Vegetables",
+        "count": 36
+      }
+    ]
+  }
+}

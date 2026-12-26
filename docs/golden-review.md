@@ -480,7 +480,7 @@ Answer (200):
 
 ## muac-child-sam
 
-- [ ] Correct
+- [x] Correct
 
 `GET /muac/classify`
 
@@ -512,7 +512,7 @@ Answer (200):
 
 ## muac-child-boundary-115
 
-- [ ] Correct
+- [x] Correct
 
 `GET /muac/classify`
 
@@ -544,7 +544,7 @@ Answer (200):
 
 ## muac-child-boundary-125
 
-- [ ] Correct
+- [x] Correct
 
 `GET /muac/classify`
 
@@ -1219,7 +1219,7 @@ Answer (400):
 
 ## foods-search-maize-flour
 
-- [ ] Correct
+- [x] Correct
 
 `GET /foods/search`
 
@@ -1511,7 +1511,7 @@ Answer (200):
 
 ## foods-search-beans
 
-- [ ] Correct
+- [x] Correct
 
 `GET /foods/search`
 
@@ -1803,7 +1803,7 @@ Answer (200):
 
 ## foods-search-typo
 
-- [ ] Correct
+- [x] Correct
 
 `GET /foods/search`
 
@@ -2095,7 +2095,7 @@ Answer (200):
 
 ## foods-autocomplete
 
-- [ ] Correct
+- [x] Correct
 
 `GET /foods/autocomplete`
 
@@ -2148,11 +2148,11 @@ Answer (200):
 }
 ```
 
-## foods-categories
+## foods-local-categories
 
 - [ ] Correct
 
-`GET /foods/categories`
+`GET /foods/local-categories`
 
 ```json
 {}
@@ -2163,96 +2163,39 @@ Answer (200):
 ```json
 {
   "status": "success",
+  "count": 8,
   "data": [
     {
-      "id": "1",
-      "name": "Beans & Legumes",
-      "description": "All types of beans and legumes like baked beans, green beans, refried beans and lentils."
+      "name": "Animal",
+      "count": 69
     },
     {
-      "id": "2",
-      "name": "Beverages",
-      "description": "Hot and cold drinks like juices, soda, smoothies, coffee, beer, wine and cocktails."
+      "name": "Baby foods",
+      "count": 84
     },
     {
-      "id": "3",
-      "name": "Breads & Cereals",
-      "description": "Different types of breads and cereals like bagels, tortillas, rye, wheat bread and oatmeal."
+      "name": "Fats and Oils",
+      "count": 5
     },
     {
-      "id": "4",
-      "name": "Cheese, Milk & Dairy",
-      "description": "Cheese varieties and dairy products like cheddar, mozzarella, provolone, skim milk and yogurt."
+      "name": "Fruits",
+      "count": 25
     },
     {
-      "id": "5",
-      "name": "Eggs",
-      "description": "Variety of plain and cooked eggs like, egg whites, hard-boiled, scrambled, fried and poached."
+      "name": "Legume",
+      "count": 19
     },
     {
-      "id": "6",
-      "name": "Fast Food",
-      "description": "Foods from all your favorite chains like burgers, fries, burritos, tacos, hot dogs and pizza."
+      "name": "Miscellaneous",
+      "count": 8
     },
     {
-      "id": "7",
-      "name": "Fish & Seafood",
-      "description": "A range of seafood and fish like shrimp, lobster, scallops, tuna, salmon, mahi mahi and tilapia."
+      "name": "Staples",
+      "count": 70
     },
     {
-      "id": "8",
-      "name": "Fruit",
-      "description": "Popular fruits like apples, bananas, strawberries, oranges, grapes, peaches, pears and grapefruit."
-    },
-    {
-      "id": "9",
-      "name": "Meat",
-      "description": "Full range of meats and cuts like bacon, ribs, chicken breast, pork chops, corned beef and roast turkey."
-    },
-    {
-      "id": "10",
-      "name": "Nuts & Seeds",
-      "description": "Popular nuts and seeds like almonds, peanuts, pecans, pistachios, walnuts and sunflower seeds."
-    },
-    {
-      "id": "11",
-      "name": "Pasta, Rice & Noodles",
-      "description": "All types of pasta and rice like spaghetti, macaroni, ravioli, lasagna, white rice and fried rice."
-    },
-    {
-      "id": "12",
-      "name": "Salads",
-      "description": "All your favorite salads like coleslaw, potato salad caesar salad, egg salad and chicken salad."
-    },
-    {
-      "id": "13",
-      "name": "Sauces, Spices & Spreads",
-      "description": "All types of sauces and spices like ketchup, applesauce, pasta sauce, salsa, olive oil, mayo, salad dressing, hummus and maple syrup."
-    },
-    {
-      "id": "14",
-      "name": "Snacks",
-      "description": "Sweet and salty snacks like potato chips, tortilla chips, jerky, popcorn, pretzels, crackers, granola bars, trail mix and rice cakes."
-    },
-    {
-      "id": "15",
-      "name": "Soups",
-      "description": "All types of soups like chili, gumbo, bisques, chowders, stews and broths."
-    },
-    {
-      "id": "16",
-      "name": "Sweets, Candy & Desserts",
-      "description": "Sweet treats like candy, chocolate, cake, donuts, ice cream, pastries, muffins, pancakes and brownies."
-    },
-    {
-      "id": "17",
       "name": "Vegetables",
-      "description": "All vegetables like mushrooms, carrots, potatoes, tomatoes, broccoli, lettuce, peas and onions."
-    },
-    {
-      "id": "18",
-      "name": "Other",
-      "description": "Popular foods like dumplings, croutons, chow mein, french toast, quiche, spring rolls and grits."
+      "count": 36
     }
   ]
 }
@@ -2260,7 +2203,7 @@ Answer (200):
 
 ## careplan-adult-hiv
 
-- [ ] Correct
+- [x] Correct
 
 `POST /care-plan/adime`
 
@@ -3214,7 +3157,7 @@ Answer (200):
 
 ## careplan-child-sam
 
-- [ ] Correct
+- [x] Correct
 
 `POST /care-plan/adime`
 
@@ -3823,7 +3766,7 @@ Answer (200):
 
 ## error-careplan-no-sex
 
-- [ ] Correct
+- [x] Correct
 
 `POST /care-plan/adime`
 
@@ -3842,7 +3785,7 @@ Answer (400):
 
 ## fhir-must-low-risk
 
-- [ ] Correct
+- [x] Correct
 
 `POST /fhir/Observation/$screen`
 
@@ -3970,7 +3913,7 @@ Answer (200):
 
 ## fhir-must-high-risk
 
-- [ ] Correct
+- [x] Correct
 
 `POST /fhir/Observation/$screen`
 
@@ -4098,7 +4041,7 @@ Answer (200):
 
 ## fhir-growth-girl-12m
 
-- [ ] Correct
+- [x] Correct
 
 `POST /fhir/Observation/$evaluate-growth`
 

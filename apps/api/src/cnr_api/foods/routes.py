@@ -9,7 +9,7 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
 from cnr_api.core.config import settings
-from cnr_api.foods import autocomplete, search, store
+from cnr_api.foods import autocomplete, categories, search, store
 
 router = APIRouter(prefix="/foods", tags=["foods"])
 
@@ -37,3 +37,21 @@ def autocomplete_foods(q: str = "", expression: str = "", max_results: int = 4):
     max_results = min(max(max_results, 1), 10)
     with psycopg.connect(settings.database_url, connect_timeout=5) as conn:
         return autocomplete.run(store.Store(conn), q, max_results)
+
+
+def local_categories():
+    with psycopg.connect(settings.database_url, connect_timeout=5) as conn:
+        return categories.local(store.Store(conn).category_counts())
+
+
+@router.get("/local-categories")
+def food_local_categories():
+    data = local_categories()
+    return {"status": "success", "count": len(data), "data": data}
+
+
+@router.get("/categories")
+def food_categories():
+    """Same list, in the shape the old /foods/categories used, so existing clients still work."""
+    data = [{"id": c["name"], "name": c["name"], "description": None} for c in local_categories()]
+    return {"status": "success", "data": data}

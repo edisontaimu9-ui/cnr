@@ -59,7 +59,7 @@ CASES += [
     ("foods-search-beans", "GET", "/foods/search", {"q": "beans", "max_results": 5}),
     ("foods-search-typo", "GET", "/foods/search", {"q": "grounnut", "max_results": 5}),
     ("foods-autocomplete", "GET", "/foods/autocomplete", {"q": "swee", "max_results": 5}),
-    ("foods-categories", "GET", "/foods/categories", {}),
+    ("foods-local-categories", "GET", "/foods/local-categories", {}),
     ("careplan-adult-hiv", "POST", "/care-plan/adime", {
         "patient": {"sex": "female", "age_years": 34, "setting": "hospital"},
         "anthropometry": {"weight_kg": 41, "height_cm": 160, "usual_weight_kg": 50,

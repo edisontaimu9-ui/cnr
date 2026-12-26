@@ -28,6 +28,10 @@ class Store:
         )
         return [row[0] for row in self.conn.execute(query, (prefix, limit))]
 
+    def category_counts(self):
+        query = "select category, count(*) from public.foods group by category"
+        return self.conn.execute(query).fetchall()
+
     def synonyms(self, term, exact=False):
         """The other terms in every synonym group that `term` belongs to."""
         normalized = term.strip().lower()
