@@ -18,6 +18,16 @@ class Store:
         args = (term or None, limit, min_similarity, category or None)
         return [row[0] for row in self.conn.execute(SEARCH, args)]
 
+    def autocomplete_foods(self, prefix, limit):
+        query = "select to_jsonb(f) from public.autocomplete_food_names(%s::text, %s::integer) as f"
+        return [row[0] for row in self.conn.execute(query, (prefix, limit))]
+
+    def autocomplete_packaged(self, prefix, limit):
+        query = (
+            "select to_jsonb(p) from public.autocomplete_packaged_names(%s::text, %s::integer) as p"
+        )
+        return [row[0] for row in self.conn.execute(query, (prefix, limit))]
+
     def synonyms(self, term, exact=False):
         """The other terms in every synonym group that `term` belongs to."""
         normalized = term.strip().lower()

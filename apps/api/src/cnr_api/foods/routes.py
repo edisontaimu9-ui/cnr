@@ -9,7 +9,7 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
 from cnr_api.core.config import settings
-from cnr_api.foods import search, store
+from cnr_api.foods import autocomplete, search, store
 
 router = APIRouter(prefix="/foods", tags=["foods"])
 
@@ -27,3 +27,13 @@ def search_foods(q: str = "", category: str = "", max_results: int = 8, min_simi
     min_similarity = min(max(min_similarity, 0.0), 1.0)
     with psycopg.connect(settings.database_url, connect_timeout=5) as conn:
         return search.run(store.Store(conn), q, category, max_results, min_similarity)
+
+
+@router.get("/autocomplete")
+def autocomplete_foods(q: str = "", expression: str = "", max_results: int = 4):
+    q = (q or expression).strip()
+    if not q:
+        return error("'q' query param is required", 400)
+    max_results = min(max(max_results, 1), 10)
+    with psycopg.connect(settings.database_url, connect_timeout=5) as conn:
+        return autocomplete.run(store.Store(conn), q, max_results)
