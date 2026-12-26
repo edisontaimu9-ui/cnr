@@ -1,0 +1,32 @@
+name: Database move rehearsal
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SRC_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the secret is set
+        run: test -n "$SRC_URL" || { echo "Add the SUPABASE_DB_URL secret first"; exit 1; }
+      - name: Start a throwaway Postgres
+        run: |
+          docker run -d --name rehearsal -e POSTGRES_PASSWORD="x$RANDOM$RANDOM" pgvector/pgvector:pg17
+          for i in $(seq 60); do
+            docker exec rehearsal pg_isready -h 127.0.0.1 -U postgres && exit 0
+            sleep 1
+          done
+          exit 1
+      - name: Copy the public schema and compare
+        env:
+          SRC_PSQL: docker exec -i -e SRC_URL rehearsal sh -c 'exec psql "$SRC_URL" "$@"' sh
+          SRC_DUMP: docker exec -i -e SRC_URL rehearsal sh -c 'exec pg_dump "$SRC_URL" "$@"' sh
+          DST_PSQL: docker exec -i rehearsal psql -U postgres -d postgres
+        run: python3 tools/db_rehearsal.py
+      - name: Discard the copy
+        if: always()
+        run: docker rm -f -v rehearsal
