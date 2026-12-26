@@ -480,7 +480,7 @@ Answer (200):
 
 ## muac-child-sam
 
-- [x] Correct
+- [ ] Correct
 
 `GET /muac/classify`
 
@@ -505,14 +505,14 @@ Answer (200):
       "normal_at_or_above": 12.5
     },
     "source": "Malawi Ministry of Health, Guidelines for Integrated Management and Prevention of Nutritional Oedema and Wasting (IMPOW), 3rd edition, January 2025",
-    "note": "Screening aid only, not a diagnosis. Check for bilateral pitting oedema and assess weight-for-height/length or BMI-for-age. IMPOW cut-offs cover 6 months to under 15 years, and pregnant or breastfeeding women with maternal_status; other people aged 15 years and over use the who_hiv_2008 adult cut-offs."
+    "note": "Screening aid only, not a diagnosis. Check for bilateral pitting oedema and assess weight-for-height/length or BMI-for-age. IMPOW cut-offs cover 6 months to under 15 years, and pregnant or breastfeeding women with maternal_status; other people aged 15 years and over use the Malawi NCST 2017 cut-offs."
   }
 }
 ```
 
 ## muac-child-boundary-115
 
-- [x] Correct
+- [ ] Correct
 
 `GET /muac/classify`
 
@@ -537,14 +537,14 @@ Answer (200):
       "normal_at_or_above": 12.5
     },
     "source": "Malawi Ministry of Health, Guidelines for Integrated Management and Prevention of Nutritional Oedema and Wasting (IMPOW), 3rd edition, January 2025",
-    "note": "Screening aid only, not a diagnosis. Check for bilateral pitting oedema and assess weight-for-height/length or BMI-for-age. IMPOW cut-offs cover 6 months to under 15 years, and pregnant or breastfeeding women with maternal_status; other people aged 15 years and over use the who_hiv_2008 adult cut-offs."
+    "note": "Screening aid only, not a diagnosis. Check for bilateral pitting oedema and assess weight-for-height/length or BMI-for-age. IMPOW cut-offs cover 6 months to under 15 years, and pregnant or breastfeeding women with maternal_status; other people aged 15 years and over use the Malawi NCST 2017 cut-offs."
   }
 }
 ```
 
 ## muac-child-boundary-125
 
-- [x] Correct
+- [ ] Correct
 
 `GET /muac/classify`
 
@@ -569,14 +569,14 @@ Answer (200):
       "normal_at_or_above": 12.5
     },
     "source": "Malawi Ministry of Health, Guidelines for Integrated Management and Prevention of Nutritional Oedema and Wasting (IMPOW), 3rd edition, January 2025",
-    "note": "Screening aid only, not a diagnosis. Check for bilateral pitting oedema and assess weight-for-height/length or BMI-for-age. IMPOW cut-offs cover 6 months to under 15 years, and pregnant or breastfeeding women with maternal_status; other people aged 15 years and over use the who_hiv_2008 adult cut-offs."
+    "note": "Screening aid only, not a diagnosis. Check for bilateral pitting oedema and assess weight-for-height/length or BMI-for-age. IMPOW cut-offs cover 6 months to under 15 years, and pregnant or breastfeeding women with maternal_status; other people aged 15 years and over use the Malawi NCST 2017 cut-offs."
   }
 }
 ```
 
 ## energy-woman-30y
 
-- [ ] Correct
+- [x] Correct
 
 `POST /energy/requirements`
 
@@ -2291,7 +2291,15 @@ Answer (200):
           "weight_kg": 41,
           "height_cm": 160,
           "bmi": 16,
-          "bmi_class": "moderate-thinness"
+          "bmi_class": "moderate-thinness",
+          "ncst": {
+            "classification": "severe_undernutrition",
+            "reasons": [
+              "weight loss 18% (more than 10%)"
+            ],
+            "maternal": false,
+            "source": "Malawi NCST guidelines for adolescents and adults, 2nd edition, November 2017"
+          }
         },
         "weight_history": {
           "usual_weight_kg": 50,
@@ -2645,14 +2653,14 @@ Answer (200):
       },
       "intervention": {
         "prescription": {
-          "energy_kcal": 1230,
-          "energy_basis": "Eventual goal: 1230 kcal/day, the estimated total energy need (weight_based_30_kcal_per_kg). This is where feeding is advanced to, not where it starts: see refeeding for the starting target. The goal itself is provisional (weight-based). Resting energy expenditure (REE) is 1079 kcal/day, shown for comparison. No repletion allowance is added here: the clinician sets that after the starting phase.",
+          "energy_kcal": null,
+          "energy_basis": "Severe undernutrition: the goal is the NCST ration (3 RUTF sachets plus 300 g likuni phala (CSB+) or Vitameal a day, with family meals), not a calculated figure. Feeding starts at the ASPEN refeeding target and builds up to the ration. For symptomatic HIV, NCST p.59 gives 20% above 2000 to 2580 kcal (about 2400 to 3100 kcal).",
           "protein_g": 51,
           "protein_g_per_kg": 1.25,
           "protein_basis": "Illness or malnutrition: usual clinical range 1.0 to 1.5 g/kg/day, midpoint used. Adjust to the condition and to renal and hepatic function",
           "estimated_needs_kcal": 1230,
-          "energy_status": "provisional_weight_based_estimate",
-          "energy_is_provisional": true,
+          "energy_status": "by_ncst_ration",
+          "energy_is_provisional": false,
           "refeeding": {
             "initial": {
               "energy_kcal_range": [
@@ -2671,8 +2679,9 @@ Answer (200):
               "note": "The 100-150 g dextrose figure is Table 6's alternative, weight-independent guideline for the same first-24h window \u2014 use whichever fits your protocol, not both. Includes enteral as well as parenteral glucose, and dextrose from IV fluids/medications."
             },
             "goal": {
-              "energy_kcal": 1230,
-              "provisional": true
+              "energy_kcal": null,
+              "ration": "3 RUTF sachets plus 300 g likuni phala (CSB+) or Vitameal a day, with family meals",
+              "provisional": false
             },
             "advancement": "Advance by 33% of goal every 1-2 days. If a patient has received significant dextrose for several days (e.g. maintenance IV fluids/medications) and has been asymptomatic with stable electrolytes, calories from nutrition may be reintroduced at a higher amount than the above.",
             "thiamin": [
@@ -2707,6 +2716,7 @@ Answer (200):
             410,
             820
           ],
+          "ration": "3 RUTF sachets plus 300 g likuni phala (CSB+) or Vitameal a day, with family meals",
           "protein_g_range": [
             41,
             62
@@ -2720,9 +2730,9 @@ Answer (200):
             "timeframe": "first 24 hours"
           },
           {
-            "indicator": "Eventual energy goal",
-            "target": "1230 kcal/day (provisional estimate)",
-            "timeframe": "Advance by 33% of goal every 1-2 days."
+            "indicator": "Full ration",
+            "target": "3 RUTF sachets plus 300 g likuni phala (CSB+) or Vitameal a day, with family meals",
+            "timeframe": "built up stepwise while stable"
           },
           {
             "indicator": "Protein intake",
@@ -2733,6 +2743,11 @@ Answer (200):
             "indicator": "Weight",
             "target": "Stop the loss, then gain about 0.25 to 0.5 kg a week",
             "timeframe": "4 to 8 weeks"
+          },
+          {
+            "indicator": "Move to the moderate undernutrition plan",
+            "target": "BMI 16.0 or more, or MUAC 190 mm or more, on two visits; if admitted for weight loss, also 10% weight gain",
+            "timeframe": "NCST p.28"
           }
         ],
         "strategies": [
@@ -2746,7 +2761,11 @@ Answer (200):
           },
           {
             "domain": "Food and/or nutrient delivery",
-            "text": "Add oral nutritional supplements or a locally available fortified blended food when food alone does not meet the target."
+            "text": "Outpatient, if the appetite test is passed: 3 RUTF sachets plus 300 g likuni phala (CSB+) or Vitameal a day, with family meals (NCST p.27). No extra micronutrient supplement is needed with this ration."
+          },
+          {
+            "domain": "Food and/or nutrient delivery",
+            "text": "Refeeding risk: start at the ASPEN starting target, counting any RUTF and likuni phala inside it, and build up to the full NCST ration while the patient stays stable."
           },
           {
             "domain": "Food and/or nutrient delivery",
@@ -2770,6 +2789,22 @@ Answer (200):
           },
           {
             "domain": "Coordination of nutrition care",
+            "text": "Do an appetite test and check for complications (NCST pp.26-29). Failed test, oedema +++, infection needing IV antibiotics or admission, or no carer at home: treat as an inpatient."
+          },
+          {
+            "domain": "Coordination of nutrition care",
+            "text": "Confirm pregnancy and breastfeeding status before giving RUTF (NCST p.27)."
+          },
+          {
+            "domain": "Coordination of nutrition care",
+            "text": "Confirm the weight loss was unintentional: the classification relies on it."
+          },
+          {
+            "domain": "Coordination of nutrition care",
+            "text": "HIV and TB: test or screen whichever is not known, start or confirm treatment, and check adherence. If on treatment and losing weight, assess further for the cause (NCST pp.24-29)."
+          },
+          {
+            "domain": "Coordination of nutrition care",
             "text": "Tell the medical team about the refeeding risk before feeding starts."
           },
           {
@@ -2787,7 +2822,7 @@ Answer (200):
         ]
       },
       "monitoring_evaluation": {
-        "next_review": "daily during the first several days until stabilised, then per institutional standards (ASPEN)",
+        "next_review": "daily during the first several days until stabilised, then per institutional standards (ASPEN); after that every 2 weeks in the first month, then monthly (NCST p.28)",
         "risk": {
           "tier": "refeeding_high",
           "label": "Refeeding risk, high (ASPEN significant, or any child flagged at risk)",
@@ -2824,13 +2859,12 @@ Answer (200):
           },
           {
             "baseline": "about 700 kcal/day (57% of estimated needs)",
-            "target_status": "patient_specific",
+            "target_status": "protocol",
             "domain": "Food and nutrient intake",
-            "indicator": "Energy intake (kcal/day) against the staged target",
-            "target": "410 to 820 kcal/day for the first 24 hours; then advance stepwise toward 1230 kcal/day (provisional goal) as the ASPEN advancement directs. Do not exceed the stage",
+            "indicator": "Feed taken against the staged target",
+            "target": "410 to 820 kcal/day at first, then build up to: 3 RUTF sachets plus 300 g likuni phala (CSB+) or Vitameal a day, with family meals",
             "frequency": "Daily weights with monitored intake and output.",
             "review_timeframe": "Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards.",
-            "escalate_if": "If electrolytes become difficult to correct or drop precipitously during initiation, decrease calories/grams of dextrose by 50% and advance by approximately 33% of goal every 1-2 days based on clinical presentation; consider ceasing nutrition support if levels are severely/life-threateningly low or dropping precipitously.",
             "risk_tier": "refeeding_high"
           },
           {
@@ -2838,7 +2872,7 @@ Answer (200):
             "target_status": "patient_specific",
             "domain": "Food and nutrient intake",
             "indicator": "Protein intake (g/day)",
-            "target": "51 g/day, reached as energy is advanced, not started in full",
+            "target": "At least 51 g/day, reached as feeding is advanced",
             "frequency": "Daily weights with monitored intake and output.",
             "review_timeframe": "Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards.",
             "risk_tier": "refeeding_high"
@@ -3172,7 +3206,7 @@ Answer (200):
     "disclaimer": "A draft generated from the data supplied. It does not replace a dietitian's or clinician's assessment. Check every figure, diagnosis and plan against the patient and local protocols before it goes in the record.",
     "note": {
       "format": "markdown",
-      "text": "# Nutrition care note (ADIME)\n**Patient** | female, 34 years | hospital\nDate: 2026-12-26 | Status: DRAFT for clinician review\n\n## A. Assessment\n- **Anthropometry:** 41 kg, 160 cm, BMI 16 (moderate thinness).\n- **Weight history:** 18% loss over 3 months (severe).\n- **Clinical:** advanced HIV; appetite poor.\n- **Diet:** Reported 700 kcal, 25 g protein (energy 57% of estimated needs).\n- **Resting energy (REE):** 1079 kcal/day (mifflin st jeor). Resting only, not the total requirement.\n- **Total energy requirement (estimate):** 1230 kcal/day, PROVISIONAL weight-based figure: confirm with a measured REE or the clinician's equation before using it as a prescription.\n- **Initial feeding target (refeeding risk):** 410 to 820 kcal/day, first 24 hours.\n- **Eventual goal:** 1230 kcal/day (provisional), reached stepwise. Advance by 33% of goal every 1-2 days.\n- **Protein:** 51 g/day (1.25 g/kg).\n- **Refeeding risk (significant):** bmi: BMI 16: moderate 16 to 18.5, significant 16 or below (moderate); weight loss: 18% over 91 days (checked against 3 months, 6 months): moderate = 5% in 1 month, significant = 7.5% in 3 months or more than 10% in 6 months (significant).\n- **Missing for the refeeding screen:** How long intake has been little or none (or below 75% or 50% of requirement) was not supplied, so the intake criterion was not graded. Adequate intake is not assumed.\n- **Missing for the refeeding screen:** Baseline potassium is not available (no result was sent). It is not assumed to be normal.\n- **Missing for the refeeding screen:** Baseline phosphate (phosphorus) is not available (no result was sent). It is not assumed to be normal.\n- **Missing for the refeeding screen:** Baseline magnesium is not available (no result was sent). It is not assumed to be normal.\n\n## D. Nutrition diagnosis\n1. **NC-3.2** Involuntary weight loss related to cause not stated (to be confirmed by the dietitian) as evidenced by 18% weight loss over 3 months; usual 50 kg, now 41 kg. (severe)\n2. **NC-3.1** Underweight related to cause not stated (to be confirmed by the dietitian) as evidenced by BMI 16 kg/m2 (moderate thinness). (moderate)\n3. **NI-1.4** Inadequate energy intake related to cause not stated (to be confirmed by the dietitian) as evidenced by [provisional, to be confirmed: reported intake about 57% of estimated energy needs; poor appetite]. (moderate)\n4. **NI-52.1** Inadequate protein intake related to cause not stated (to be confirmed by the dietitian) as evidenced by [provisional, to be confirmed: reported protein about 49% of target]. (severe)\n_Medical condition(s) supplied (advanced HIV) are context. They are not used as the cause unless the clinician links one._\n\n## I. Intervention\n- **Goal, Initial energy (starting target):** 410 to 820 kcal/day (first 24 hours).\n- **Goal, Eventual energy goal:** 1230 kcal/day (provisional estimate) (Advance by 33% of goal every 1-2 days.).\n- **Goal, Protein intake:** 51 g/day (reached as energy is advanced, not started in full).\n- **Goal, Weight:** Stop the loss, then gain about 0.25 to 0.5 kg a week (4 to 8 weeks).\n- Energy- and protein-dense meals and snacks, small and frequent (about 6 eating times a day).\n- Fortify nsima porridge, phala and relishes with groundnut flour, soya flour, milk and cooking oil.\n- Add oral nutritional supplements or a locally available fortified blended food when food alone does not meet the target.\n- Refeeding precautions. Baseline potassium, phosphate, magnesium are missing: check potassium, magnesium and phosphorus before nutrition starts (ASPEN). They are not assumed normal. Do not start at the goal. Starting target 410 to 820 kcal/day for the first 24 hours (10 to 20 kcal/kg). Advance by 33% of goal every 1-2 days. (ASPEN 2020 consensus, from the stored refeeding reference.)\n- Thiamin (ASPEN): Supplement thiamin 100 mg before feeding or before initiating dextrose-containing IV fluids in patients at risk.\n- Explain why small frequent meals and fortified foods matter, and how to fortify home meals.\n- Look for and treat the cause with the clinical team (infection, HIV/TB, GI symptoms, depression, food access).\n- Tell the medical team about the refeeding risk before feeding starts.\n- Request baseline potassium before nutrition starts. Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low.\n- Request baseline phosphate before nutrition starts. Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low.\n- Request baseline magnesium before nutrition starts. Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low.\n\n## M&E. Monitoring and evaluation\nRisk tier: Refeeding risk, high (ASPEN significant, or any child flagged at risk). Next review: daily during the first several days until stabilised, then per institutional standards (ASPEN).\n- **Daily weight (kg) read with fluid balance** (baseline 41 kg): target Tracked daily against the starting weight of 41 kg; early change is mainly fluid, not tissue [clinician to set: needs acceptable daily weight change for this patient (fluid status)]. Measure Daily weights with monitored intake and output.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n- **Weight (kg), tissue gain** (baseline 41 kg (usual 50 kg)): target No loss below 41 kg; then gain 0.25 to 0.5 kg a week: 42 kg to 43 kg by week 4, 43 kg to 45 kg by week 8. Usual weight 50 kg is the long-term mark (9 kg to regain). Measure weekly, once the refeeding schedule ends (until then the daily weight above is read for fluid, not tissue). Review week 4 (trend checked at week 2); final judgement at week 8.\n- **Energy intake (kcal/day) against the staged target** (baseline about 700 kcal/day (57% of estimated needs)): target 410 to 820 kcal/day for the first 24 hours; then advance stepwise toward 1230 kcal/day (provisional goal) as the ASPEN advancement directs. Do not exceed the stage. Measure Daily weights with monitored intake and output.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards.. If: If electrolytes become difficult to correct or drop precipitously during initiation, decrease calories/grams of dextrose by 50% and advance by approximately 33% of goal every 1-2 days based on clinical presentation; consider ceasing nutrition support if levels are severely/life-threateningly low or dropping precipitously.\n- **Protein intake (g/day)** (baseline about 25 g/day): target 51 g/day, reached as energy is advanced, not started in full. Measure Daily weights with monitored intake and output.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n- **Potassium, phosphate, magnesium** (baseline not available: obtain before feeding): target Potassium within the reference range on the lab report (baseline not available: obtain before feeding); Phosphate within the reference range on the lab report (baseline not available: obtain before feeding); Magnesium within the reference range on the lab report (baseline not available: obtain before feeding). Low values are repleted per standard of care (ASPEN). Measure Check serum potassium, magnesium, and phosphorus before initiation of nutrition. Monitor every 12 hours for the first 3 days in high-risk patients (may be more frequent based on clinical picture).. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards.. If: If electrolytes become difficult to correct or drop precipitously during initiation, decrease calories/grams of dextrose by 50% and advance by approximately 33% of goal every 1-2 days based on clinical presentation; consider ceasing nutrition support if levels are severely/life-threateningly low or dropping precipitously.\n- **NFPE sites with fat or muscle loss (count)**: target No new site flagged against the baseline exam [clinician to set: needs a baseline nutrition-focused physical exam (nfpe)]. Measure weekly. Review 4 weeks (muscle and fat change slowly).\n- **Appetite rating (good, fair, poor)** (baseline poor): target Fair or better within 1 week, good within 4 weeks. Measure daily (nursing chart). Review 1 week, then 4 weeks.\n- **Vital signs: heart rate, blood pressure, respiratory rate, temperature** (baseline record before feeding starts): target Stable against the pre-feeding baseline; new arrhythmia, hypotension, tachypnoea or oedema reported to the medical team [clinician to set: needs baseline vital signs and the limits the team accepts for this patient]. Measure Vital signs every 4 hours for the first 24 hours after initiation of calories. Cardiorespiratory monitoring for unstable patients or those with severe deficiencies, per established standards of care.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n- **Fluid balance (intake minus output, mL/day) and oedema** (baseline record before feeding starts): target No recommendation in any of these for adults.. Measure Daily weights with monitored intake and output.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n- **Thiamin given (dose charted: yes or no)** (baseline not yet given): target Supplement thiamin 100 mg before feeding or before initiating dextrose-containing IV fluids in patients at risk.. Measure before the first feed, then each dose charted at the daily review. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n\n## Clinical warnings\n- **HIGH:** Refeeding risk (significant). Check potassium, phosphate and magnesium before feeding, start at the initial target in the prescription and advance stepwise, with thiamine and electrolyte monitoring.\n- **HIGH:** Severe weight loss: 18% over 3 months. Look for the cause, confirm intake and examine for muscle and fat loss.\n\n## Missing information (not assumed)\n- **essential:** How long intake has been poor (send as clinical.intake)\n- **essential:** Baseline potassium (send as biochemistry)\n- **essential:** Baseline phosphate (send as biochemistry)\n- **essential:** Baseline magnesium (send as biochemistry)\n- **essential:** Nutrition-focused physical examination: muscle wasting, subcutaneous fat loss, fluid accumulation and grip strength (send as nfpe)\n- **important:** Whether the weight loss was intentional (send as anthropometry.weight_loss_intentional)\n- **important:** Symptoms that affect eating or absorption: nausea, vomiting, diarrhoea, constipation, difficulty chewing or swallowing, early fullness, pain on eating (send as clinical.symptoms (send an empty list if none are present, so it is recorded as none reported))\n- **important:** Recent biochemical results (send as biochemistry)\n- **important:** Current medications and supplements\n- **important:** Illness context for the malnutrition criteria (acute illness or injury, chronic illness, or social/environmental) (send as clinical.context)\n- **important:** Pregnancy or lactation status (send as patient.pregnancy {trimester} or patient.lactation)\n\n## Notes for the reviewer\n- No activity level supplied, so a sedentary PAL was assumed for the energy estimate.\n- The total energy figure is a provisional weight-based estimate, not a prescription: no IOM or REE-based total applied to this patient. Confirm it with a measured REE or an equation chosen by the clinician.\n- BMI 16 is below 18.5: no IOM adult equation in the chapter applies.\n- Refeeding risk is flagged and baseline potassium, phosphate, magnesium are missing. Obtain them before nutrition starts; not assumed normal.\n- Some diagnoses rest only on provisional findings (an estimated need, a single reported intake or a self-reported symptom). Confirm the evidence before they go in the record.\n\n_A draft generated from the data supplied. It does not replace a dietitian's or clinician's assessment. Check every figure, diagnosis and plan against the patient and local protocols before it goes in the record._"
+      "text": "# Nutrition care note (ADIME)\n**Patient** | female, 34 years | hospital\nDate: 2026-12-26 | Status: DRAFT for clinician review\n\n## A. Assessment\n- **Anthropometry:** 41 kg, 160 cm, BMI 16 (moderate thinness).\n- **Weight history:** 18% loss over 3 months (severe).\n- **Clinical:** advanced HIV; appetite poor.\n- **Diet:** Reported 700 kcal, 25 g protein (energy 57% of estimated needs).\n- **Resting energy (REE):** 1079 kcal/day (mifflin st jeor). Resting only, not the total requirement.\n- **NCST classification:** severe undernutrition (weight loss 18% (more than 10%)).\n- **Energy:** Severe undernutrition: the goal is the NCST ration (3 RUTF sachets plus 300 g likuni phala (CSB+) or Vitameal a day, with family meals), not a calculated figure. Feeding starts at the ASPEN refeeding target and builds up to the ration. For symptomatic HIV, NCST p.59 gives 20% above 2000 to 2580 kcal (about 2400 to 3100 kcal).\n- **Initial feeding target (refeeding risk):** 410 to 820 kcal/day, first 24 hours.\n- **Protein:** 51 g/day (1.25 g/kg).\n- **Refeeding risk (significant):** bmi: BMI 16: moderate 16 to 18.5, significant 16 or below (moderate); weight loss: 18% over 91 days (checked against 3 months, 6 months): moderate = 5% in 1 month, significant = 7.5% in 3 months or more than 10% in 6 months (significant).\n- **Missing for the refeeding screen:** How long intake has been little or none (or below 75% or 50% of requirement) was not supplied, so the intake criterion was not graded. Adequate intake is not assumed.\n- **Missing for the refeeding screen:** Baseline potassium is not available (no result was sent). It is not assumed to be normal.\n- **Missing for the refeeding screen:** Baseline phosphate (phosphorus) is not available (no result was sent). It is not assumed to be normal.\n- **Missing for the refeeding screen:** Baseline magnesium is not available (no result was sent). It is not assumed to be normal.\n\n## D. Nutrition diagnosis\n1. **NC-3.2** Involuntary weight loss related to cause not stated (to be confirmed by the dietitian) as evidenced by 18% weight loss over 3 months; usual 50 kg, now 41 kg. (severe)\n2. **NC-3.1** Underweight related to cause not stated (to be confirmed by the dietitian) as evidenced by BMI 16 kg/m2 (moderate thinness). (moderate)\n3. **NI-1.4** Inadequate energy intake related to cause not stated (to be confirmed by the dietitian) as evidenced by [provisional, to be confirmed: reported intake about 57% of estimated energy needs; poor appetite]. (moderate)\n4. **NI-52.1** Inadequate protein intake related to cause not stated (to be confirmed by the dietitian) as evidenced by [provisional, to be confirmed: reported protein about 49% of target]. (severe)\n_Medical condition(s) supplied (advanced HIV) are context. They are not used as the cause unless the clinician links one._\n\n## I. Intervention\n- **Goal, Initial energy (starting target):** 410 to 820 kcal/day (first 24 hours).\n- **Goal, Full ration:** 3 RUTF sachets plus 300 g likuni phala (CSB+) or Vitameal a day, with family meals (built up stepwise while stable).\n- **Goal, Protein intake:** 51 g/day (reached as energy is advanced, not started in full).\n- **Goal, Weight:** Stop the loss, then gain about 0.25 to 0.5 kg a week (4 to 8 weeks).\n- **Goal, Move to the moderate undernutrition plan:** BMI 16.0 or more, or MUAC 190 mm or more, on two visits; if admitted for weight loss, also 10% weight gain (NCST p.28).\n- Energy- and protein-dense meals and snacks, small and frequent (about 6 eating times a day).\n- Fortify nsima porridge, phala and relishes with groundnut flour, soya flour, milk and cooking oil.\n- Outpatient, if the appetite test is passed: 3 RUTF sachets plus 300 g likuni phala (CSB+) or Vitameal a day, with family meals (NCST p.27). No extra micronutrient supplement is needed with this ration.\n- Refeeding risk: start at the ASPEN starting target, counting any RUTF and likuni phala inside it, and build up to the full NCST ration while the patient stays stable.\n- Refeeding precautions. Baseline potassium, phosphate, magnesium are missing: check potassium, magnesium and phosphorus before nutrition starts (ASPEN). They are not assumed normal. Do not start at the goal. Starting target 410 to 820 kcal/day for the first 24 hours (10 to 20 kcal/kg). Advance by 33% of goal every 1-2 days. (ASPEN 2020 consensus, from the stored refeeding reference.)\n- Thiamin (ASPEN): Supplement thiamin 100 mg before feeding or before initiating dextrose-containing IV fluids in patients at risk.\n- Explain why small frequent meals and fortified foods matter, and how to fortify home meals.\n- Look for and treat the cause with the clinical team (infection, HIV/TB, GI symptoms, depression, food access).\n- Do an appetite test and check for complications (NCST pp.26-29). Failed test, oedema +++, infection needing IV antibiotics or admission, or no carer at home: treat as an inpatient.\n- Confirm pregnancy and breastfeeding status before giving RUTF (NCST p.27).\n- Confirm the weight loss was unintentional: the classification relies on it.\n- HIV and TB: test or screen whichever is not known, start or confirm treatment, and check adherence. If on treatment and losing weight, assess further for the cause (NCST pp.24-29).\n- Tell the medical team about the refeeding risk before feeding starts.\n- Request baseline potassium before nutrition starts. Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low.\n- Request baseline phosphate before nutrition starts. Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low.\n- Request baseline magnesium before nutrition starts. Obtain it before nutrition starts. ASPEN advises checking potassium, magnesium and phosphorus first, and delaying the start or any increase in calories while any is severely low.\n\n## M&E. Monitoring and evaluation\nRisk tier: Refeeding risk, high (ASPEN significant, or any child flagged at risk). Next review: daily during the first several days until stabilised, then per institutional standards (ASPEN); after that every 2 weeks in the first month, then monthly (NCST p.28).\n- **Daily weight (kg) read with fluid balance** (baseline 41 kg): target Tracked daily against the starting weight of 41 kg; early change is mainly fluid, not tissue [clinician to set: needs acceptable daily weight change for this patient (fluid status)]. Measure Daily weights with monitored intake and output.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n- **Weight (kg), tissue gain** (baseline 41 kg (usual 50 kg)): target No loss below 41 kg; then gain 0.25 to 0.5 kg a week: 42 kg to 43 kg by week 4, 43 kg to 45 kg by week 8. Usual weight 50 kg is the long-term mark (9 kg to regain). Measure weekly, once the refeeding schedule ends (until then the daily weight above is read for fluid, not tissue). Review week 4 (trend checked at week 2); final judgement at week 8.\n- **Feed taken against the staged target** (baseline about 700 kcal/day (57% of estimated needs)): target 410 to 820 kcal/day at first, then build up to: 3 RUTF sachets plus 300 g likuni phala (CSB+) or Vitameal a day, with family meals. Measure Daily weights with monitored intake and output.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n- **Protein intake (g/day)** (baseline about 25 g/day): target At least 51 g/day, reached as feeding is advanced. Measure Daily weights with monitored intake and output.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n- **Potassium, phosphate, magnesium** (baseline not available: obtain before feeding): target Potassium within the reference range on the lab report (baseline not available: obtain before feeding); Phosphate within the reference range on the lab report (baseline not available: obtain before feeding); Magnesium within the reference range on the lab report (baseline not available: obtain before feeding). Low values are repleted per standard of care (ASPEN). Measure Check serum potassium, magnesium, and phosphorus before initiation of nutrition. Monitor every 12 hours for the first 3 days in high-risk patients (may be more frequent based on clinical picture).. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards.. If: If electrolytes become difficult to correct or drop precipitously during initiation, decrease calories/grams of dextrose by 50% and advance by approximately 33% of goal every 1-2 days based on clinical presentation; consider ceasing nutrition support if levels are severely/life-threateningly low or dropping precipitously.\n- **NFPE sites with fat or muscle loss (count)**: target No new site flagged against the baseline exam [clinician to set: needs a baseline nutrition-focused physical exam (nfpe)]. Measure weekly. Review 4 weeks (muscle and fat change slowly).\n- **Appetite rating (good, fair, poor)** (baseline poor): target Fair or better within 1 week, good within 4 weeks. Measure daily (nursing chart). Review 1 week, then 4 weeks.\n- **Vital signs: heart rate, blood pressure, respiratory rate, temperature** (baseline record before feeding starts): target Stable against the pre-feeding baseline; new arrhythmia, hypotension, tachypnoea or oedema reported to the medical team [clinician to set: needs baseline vital signs and the limits the team accepts for this patient]. Measure Vital signs every 4 hours for the first 24 hours after initiation of calories. Cardiorespiratory monitoring for unstable patients or those with severe deficiencies, per established standards of care.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n- **Fluid balance (intake minus output, mL/day) and oedema** (baseline record before feeding starts): target No recommendation in any of these for adults.. Measure Daily weights with monitored intake and output.. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n- **Thiamin given (dose charted: yes or no)** (baseline not yet given): target Supplement thiamin 100 mg before feeding or before initiating dextrose-containing IV fluids in patients at risk.. Measure before the first feed, then each dose charted at the daily review. Review Evaluate short- and long-term nutrition care goals daily during the first several days until stabilized (e.g. no electrolyte supplementation required for 2 days), then per institutional standards..\n\n## Clinical warnings\n- **HIGH:** Refeeding risk (significant). Check potassium, phosphate and magnesium before feeding, start at the initial target in the prescription and advance stepwise, with thiamine and electrolyte monitoring.\n- **HIGH:** Severe weight loss: 18% over 3 months. Look for the cause, confirm intake and examine for muscle and fat loss.\n\n## Missing information (not assumed)\n- **essential:** How long intake has been poor (send as clinical.intake)\n- **essential:** Baseline potassium (send as biochemistry)\n- **essential:** Baseline phosphate (send as biochemistry)\n- **essential:** Baseline magnesium (send as biochemistry)\n- **essential:** Nutrition-focused physical examination: muscle wasting, subcutaneous fat loss, fluid accumulation and grip strength (send as nfpe)\n- **important:** Whether the weight loss was intentional (send as anthropometry.weight_loss_intentional)\n- **important:** Symptoms that affect eating or absorption: nausea, vomiting, diarrhoea, constipation, difficulty chewing or swallowing, early fullness, pain on eating (send as clinical.symptoms (send an empty list if none are present, so it is recorded as none reported))\n- **important:** Recent biochemical results (send as biochemistry)\n- **important:** Current medications and supplements\n- **important:** Illness context for the malnutrition criteria (acute illness or injury, chronic illness, or social/environmental) (send as clinical.context)\n- **important:** Pregnancy or lactation status (send as patient.pregnancy {trimester} or patient.lactation)\n\n## Notes for the reviewer\n- No activity level supplied, so a sedentary PAL was assumed for the energy estimate.\n- The total energy figure is a provisional weight-based estimate, not a prescription: no IOM or REE-based total applied to this patient. Confirm it with a measured REE or an equation chosen by the clinician.\n- BMI 16 is below 18.5: no IOM adult equation in the chapter applies.\n- Refeeding risk is flagged and baseline potassium, phosphate, magnesium are missing. Obtain them before nutrition starts; not assumed normal.\n- Some diagnoses rest only on provisional findings (an estimated need, a single reported intake or a self-reported symptom). Confirm the evidence before they go in the record.\n\n_A draft generated from the data supplied. It does not replace a dietitian's or clinician's assessment. Check every figure, diagnosis and plan against the patient and local protocols before it goes in the record._"
     }
   }
 }
@@ -3511,9 +3545,9 @@ Answer (200):
         },
         "goals": [
           {
-            "indicator": "Weight gain",
-            "target": "At least 5 g/kg/day during rehabilitation, discharge by IMPOW criteria (MUAC and weight-for-height, no oedema)",
-            "timeframe": "per protocol"
+            "indicator": "Exit from outpatient care",
+            "target": "Exit when WHZ/WLZ is -2 or above on two visits, or MUAC is 12.5 cm or more (6-59 months), or BMI-for-age is above -2 (5-15 years); and no oedema for 14 days, and clinically well (IMPOW p.86)",
+            "timeframe": "reviewed weekly"
           }
         ],
         "strategies": [
@@ -3524,6 +3558,10 @@ Answer (200):
           {
             "domain": "Food and/or nutrient delivery",
             "text": "Continue breastfeeding for infants and young children, with extra energy- and protein-dense foods once recovering."
+          },
+          {
+            "domain": "Food and/or nutrient delivery",
+            "text": "RUTF if outpatient care applies: 3 sachets a day, 21 a week, for 8 kg (IMPOW Table 21)."
           },
           {
             "domain": "Food and/or nutrient delivery",
@@ -3543,12 +3581,16 @@ Answer (200):
           },
           {
             "domain": "Coordination of nutrition care",
+            "text": "Routine outpatient medicines (IMPOW pp.79-80): amoxicillin 250 mg twice daily for 7 days (new enrolments); albendazole half a 400 mg tablet once (the guideline gives both the second visit and enrolment: confirm the timing); vitamin A 200,000 IU at the 4th visit; measles-rubella vaccine at the 4th visit if there is no record of it."
+          },
+          {
+            "domain": "Coordination of nutrition care",
             "text": "Tell the medical team about the refeeding risk before feeding starts."
           }
         ]
       },
       "monitoring_evaluation": {
-        "next_review": "within 1 to 2 weeks, then monthly",
+        "next_review": "weekly at the outpatient therapeutic site; length and z-score monthly (IMPOW p.81)",
         "risk": {
           "tier": "high",
           "label": "High nutrition risk",
@@ -3564,8 +3606,8 @@ Answer (200):
             "baseline": "8 kg",
             "target_status": "protocol",
             "domain": "Anthropometric",
-            "indicator": "Weight gain (g/kg/day)",
-            "target": "At least 5 g/kg/day = at least 40 g/day (about 280 g a week) from 8 kg",
+            "indicator": "Weight trend",
+            "target": "Gaining from 8 kg. Failure to respond (IMPOW p.82): no weight gain at 21 days, weight loss at 14 days, oedema not starting to go by 14 days or still present at 21, failed appetite test, 5% weight loss, or weight loss on two visits",
             "frequency": "weekly, at each IMPOW visit",
             "review_timeframe": "each weekly IMPOW review; non-response judged by the IMPOW criteria (confirm at the site)",
             "risk_tier": "high"
@@ -3575,7 +3617,7 @@ Answer (200):
             "target_status": "protocol",
             "domain": "Anthropometric",
             "indicator": "MUAC (mm)",
-            "target": "Above 110 mm and rising at each visit; discharge threshold per the Malawi IMPOW guideline (confirm at the site)",
+            "target": "Rising at each visit; exit at 125 mm or more (IMPOW p.86)",
             "frequency": "weekly, at each IMPOW visit",
             "review_timeframe": "each weekly IMPOW review",
             "risk_tier": "high"
@@ -3585,7 +3627,7 @@ Answer (200):
             "target_status": "protocol",
             "domain": "Anthropometric",
             "indicator": "Weight-for-length/height z-score",
-            "target": "Rising from z -3.34 at each visit; discharge by IMPOW criteria",
+            "target": "Rising from z -3.34 at each visit; exit at -2 or above on two visits",
             "frequency": "weekly, at each IMPOW visit",
             "review_timeframe": "each weekly IMPOW review",
             "risk_tier": "high"
@@ -3595,7 +3637,7 @@ Answer (200):
             "target_status": "protocol",
             "domain": "Food and nutrient intake",
             "indicator": "Therapeutic feed taken (RUTF, F-75 or F-100) as a share of the ration",
-            "target": "The full IMPOW ration for 8 kg taken each day (ration from the IMPOW chart); appetite test passed before outpatient care",
+            "target": "3 RUTF sachets a day (21 a week) for 8 kg; appetite test passed before outpatient care",
             "frequency": "weekly, at each IMPOW visit (carer report and sachets returned)",
             "review_timeframe": "each weekly IMPOW review",
             "risk_tier": "high"
@@ -3773,7 +3815,7 @@ Answer (200):
     "disclaimer": "A draft generated from the data supplied. It does not replace a dietitian's or clinician's assessment. Check every figure, diagnosis and plan against the patient and local protocols before it goes in the record.",
     "note": {
       "format": "markdown",
-      "text": "# Nutrition care note (ADIME)\n**Patient** | male, 18 months | outpatient\nDate: 2026-12-26 | Status: DRAFT for clinician review\n\n## A. Assessment\n- **Anthropometry:** 8 kg, 80 cm, BMI 12.5, MUAC 110 mm.\n- **Growth (WHO):** weight for length height severe wasting (z -3.34); bmi for age severe wasting (z -3.45); muac for age very low (z -3.82); muac fixed severe; weight for age underweight (z -2.8).\n- **Total energy requirement (estimate):** 632 kcal/day, equation-based.\n- **Refeeding risk possible:** severe acute malnutrition.\n\n## D. Nutrition diagnosis\n1. **NI-5.2** Evident protein-energy malnutrition related to cause not stated (to be confirmed by the dietitian) as evidenced by weight-for-length/height z -3.34 (below -3); MUAC 11 cm (below 11.5 cm). (severe)\n\n## I. Intervention\n- **Goal, Weight gain:** At least 5 g/kg/day during rehabilitation, discharge by IMPOW criteria (MUAC and weight-for-height, no oedema) (per protocol).\n- Manage severe wasting or nutritional oedema by the Malawi IMPOW guidelines: check for medical complications and do an appetite test. Outpatient care with RUTF if there are no complications and the test is passed; otherwise inpatient care, starting on F-75.\n- Continue breastfeeding for infants and young children, with extra energy- and protein-dense foods once recovering.\n- Refeeding precautions. No calculated starting target is set: the Malawi IMPOW protocol for the child's classification sets the feed. IMPOW lists urea and electrolytes for acutely unwell children and those referred for inpatient care.\n- Teach the caregiver how to give RUTF (sip water, not shared, hygiene) and complementary feeding with local foods.\n- Refer to the nearest IMPOW site or the paediatric ward, and screen for HIV, TB and other illness per protocol.\n- Tell the medical team about the refeeding risk before feeding starts.\n\n## M&E. Monitoring and evaluation\nRisk tier: High nutrition risk. Next review: within 1 to 2 weeks, then monthly.\n- **Weight gain (g/kg/day)** (baseline 8 kg): target At least 5 g/kg/day = at least 40 g/day (about 280 g a week) from 8 kg. Measure weekly, at each IMPOW visit. Review each weekly IMPOW review; non-response judged by the IMPOW criteria (confirm at the site).\n- **MUAC (mm)** (baseline 110 mm): target Above 110 mm and rising at each visit; discharge threshold per the Malawi IMPOW guideline (confirm at the site). Measure weekly, at each IMPOW visit. Review each weekly IMPOW review.\n- **Weight-for-length/height z-score** (baseline z -3.34 (severe wasting)): target Rising from z -3.34 at each visit; discharge by IMPOW criteria. Measure weekly, at each IMPOW visit. Review each weekly IMPOW review.\n- **Therapeutic feed taken (RUTF, F-75 or F-100) as a share of the ration**: target The full IMPOW ration for 8 kg taken each day (ration from the IMPOW chart); appetite test passed before outpatient care. Measure weekly, at each IMPOW visit (carer report and sachets returned). Review each weekly IMPOW review.\n- **NFPE sites with fat or muscle loss (count)**: target No new site flagged against the baseline exam [clinician to set: needs a baseline nutrition-focused physical exam (nfpe)]. Measure every visit. Review 4 weeks (muscle and fat change slowly).\n- **Appetite rating (good, fair, poor)**: target Improves or stays good against the baseline rating [clinician to set: needs baseline appetite (clinical.appetite)]. Measure at each visit. Review 1 week.\n\n## Clinical warnings\n- **CRITICAL:** Signs of severe acute malnutrition in a child. Assess and manage under the Malawi IMPOW or inpatient SAM protocol, and refer if there are danger signs or complications. No adult-style kcal target is set.\n- **HIGH:** Refeeding risk possible. Feed by the Malawi IMPOW protocol for the child's classification and watch for refeeding problems. IMPOW lists urea and electrolytes for acutely unwell children and those referred for inpatient care.\n\n## Missing information (not assumed)\n- **essential:** Usual dietary intake (24-hour recall or a food diary) (send as diet (days of foods, or energy_kcal and protein_g))\n- **essential:** Nutrition-focused physical examination: muscle wasting, subcutaneous fat loss, fluid accumulation and grip strength (send as nfpe)\n- **important:** Whether bilateral pitting oedema was checked (send as anthropometry.oedema (true or false))\n- **important:** Symptoms that affect eating or absorption: nausea, vomiting, diarrhoea, constipation, difficulty chewing or swallowing, early fullness, pain on eating (send as clinical.symptoms (send an empty list if none are present, so it is recorded as none reported))\n- **important:** Appetite (good, fair or poor) (send as clinical.appetite)\n- **important:** Recent biochemical results (send as biochemistry)\n- **important:** Medical diagnoses and comorbidities (for example HIV or TB, diabetes, kidney, liver or gut disease, cancer, recent surgery) (send as clinical.conditions (send an empty list if none))\n- **important:** Illness context for the malnutrition criteria (acute illness or injury, chronic illness, or social/environmental) (send as clinical.context)\n\n_A draft generated from the data supplied. It does not replace a dietitian's or clinician's assessment. Check every figure, diagnosis and plan against the patient and local protocols before it goes in the record._"
+      "text": "# Nutrition care note (ADIME)\n**Patient** | male, 18 months | outpatient\nDate: 2026-12-26 | Status: DRAFT for clinician review\n\n## A. Assessment\n- **Anthropometry:** 8 kg, 80 cm, BMI 12.5, MUAC 110 mm.\n- **Growth (WHO):** weight for length height severe wasting (z -3.34); bmi for age severe wasting (z -3.45); muac for age very low (z -3.82); muac fixed severe; weight for age underweight (z -2.8).\n- **Total energy requirement (estimate):** 632 kcal/day, equation-based.\n- **Refeeding risk possible:** severe acute malnutrition.\n\n## D. Nutrition diagnosis\n1. **NI-5.2** Evident protein-energy malnutrition related to cause not stated (to be confirmed by the dietitian) as evidenced by weight-for-length/height z -3.34 (below -3); MUAC 11 cm (below 11.5 cm). (severe)\n\n## I. Intervention\n- **Goal, Exit from outpatient care:** Exit when WHZ/WLZ is -2 or above on two visits, or MUAC is 12.5 cm or more (6-59 months), or BMI-for-age is above -2 (5-15 years); and no oedema for 14 days, and clinically well (IMPOW p.86) (reviewed weekly).\n- Manage severe wasting or nutritional oedema by the Malawi IMPOW guidelines: check for medical complications and do an appetite test. Outpatient care with RUTF if there are no complications and the test is passed; otherwise inpatient care, starting on F-75.\n- Continue breastfeeding for infants and young children, with extra energy- and protein-dense foods once recovering.\n- RUTF if outpatient care applies: 3 sachets a day, 21 a week, for 8 kg (IMPOW Table 21).\n- Refeeding precautions. No calculated starting target is set: the Malawi IMPOW protocol for the child's classification sets the feed. IMPOW lists urea and electrolytes for acutely unwell children and those referred for inpatient care.\n- Teach the caregiver how to give RUTF (sip water, not shared, hygiene) and complementary feeding with local foods.\n- Refer to the nearest IMPOW site or the paediatric ward, and screen for HIV, TB and other illness per protocol.\n- Routine outpatient medicines (IMPOW pp.79-80): amoxicillin 250 mg twice daily for 7 days (new enrolments); albendazole half a 400 mg tablet once (the guideline gives both the second visit and enrolment: confirm the timing); vitamin A 200,000 IU at the 4th visit; measles-rubella vaccine at the 4th visit if there is no record of it.\n- Tell the medical team about the refeeding risk before feeding starts.\n\n## M&E. Monitoring and evaluation\nRisk tier: High nutrition risk. Next review: weekly at the outpatient therapeutic site; length and z-score monthly (IMPOW p.81).\n- **Weight trend** (baseline 8 kg): target Gaining from 8 kg. Failure to respond (IMPOW p.82): no weight gain at 21 days, weight loss at 14 days, oedema not starting to go by 14 days or still present at 21, failed appetite test, 5% weight loss, or weight loss on two visits. Measure weekly, at each IMPOW visit. Review each weekly IMPOW review; non-response judged by the IMPOW criteria (confirm at the site).\n- **MUAC (mm)** (baseline 110 mm): target Rising at each visit; exit at 125 mm or more (IMPOW p.86). Measure weekly, at each IMPOW visit. Review each weekly IMPOW review.\n- **Weight-for-length/height z-score** (baseline z -3.34 (severe wasting)): target Rising from z -3.34 at each visit; exit at -2 or above on two visits. Measure weekly, at each IMPOW visit. Review each weekly IMPOW review.\n- **Therapeutic feed taken (RUTF, F-75 or F-100) as a share of the ration**: target 3 RUTF sachets a day (21 a week) for 8 kg; appetite test passed before outpatient care. Measure weekly, at each IMPOW visit (carer report and sachets returned). Review each weekly IMPOW review.\n- **NFPE sites with fat or muscle loss (count)**: target No new site flagged against the baseline exam [clinician to set: needs a baseline nutrition-focused physical exam (nfpe)]. Measure every visit. Review 4 weeks (muscle and fat change slowly).\n- **Appetite rating (good, fair, poor)**: target Improves or stays good against the baseline rating [clinician to set: needs baseline appetite (clinical.appetite)]. Measure at each visit. Review 1 week.\n\n## Clinical warnings\n- **CRITICAL:** Signs of severe acute malnutrition in a child. Assess and manage under the Malawi IMPOW or inpatient SAM protocol, and refer if there are danger signs or complications. No adult-style kcal target is set.\n- **HIGH:** Refeeding risk possible. Feed by the Malawi IMPOW protocol for the child's classification and watch for refeeding problems. IMPOW lists urea and electrolytes for acutely unwell children and those referred for inpatient care.\n\n## Missing information (not assumed)\n- **essential:** Usual dietary intake (24-hour recall or a food diary) (send as diet (days of foods, or energy_kcal and protein_g))\n- **essential:** Nutrition-focused physical examination: muscle wasting, subcutaneous fat loss, fluid accumulation and grip strength (send as nfpe)\n- **important:** Whether bilateral pitting oedema was checked (send as anthropometry.oedema (true or false))\n- **important:** Symptoms that affect eating or absorption: nausea, vomiting, diarrhoea, constipation, difficulty chewing or swallowing, early fullness, pain on eating (send as clinical.symptoms (send an empty list if none are present, so it is recorded as none reported))\n- **important:** Appetite (good, fair or poor) (send as clinical.appetite)\n- **important:** Recent biochemical results (send as biochemistry)\n- **important:** Medical diagnoses and comorbidities (for example HIV or TB, diabetes, kidney, liver or gut disease, cancer, recent surgery) (send as clinical.conditions (send an empty list if none))\n- **important:** Illness context for the malnutrition criteria (acute illness or injury, chronic illness, or social/environmental) (send as clinical.context)\n\n_A draft generated from the data supplied. It does not replace a dietitian's or clinician's assessment. Check every figure, diagnosis and plan against the patient and local protocols before it goes in the record._"
     }
   }
 }
