@@ -1,0 +1,39 @@
+"""Food queries. The ranking SQL (fuzzy_food_search) lives in the database itself."""
+
+SEARCH = """
+select to_jsonb(f) from public.fuzzy_food_search(
+    %s::text, %s::integer, %s::real, %s::text) as f
+"""
+
+
+def like_literal(term: str) -> str:
+    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+class Store:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def fuzzy(self, term, limit, min_similarity, category):
+        args = (term or None, limit, min_similarity, category or None)
+        return [row[0] for row in self.conn.execute(SEARCH, args)]
+
+    def synonyms(self, term, exact=False):
+        """The other terms in every synonym group that `term` belongs to."""
+        normalized = term.strip().lower()
+        if not normalized:
+            return []
+        pattern = like_literal(normalized)
+        if not exact:
+            pattern = f"%{pattern}%"
+        groups = self.conn.execute(
+            "select group_key from public.food_synonyms where term ilike %s limit 10", (pattern,)
+        ).fetchall()
+        if not groups:
+            return []
+        rows = self.conn.execute(
+            "select term from public.food_synonyms where group_key = any(%s) limit 100",
+            (list({g[0] for g in groups}),),
+        ).fetchall()
+        related = (r[0].strip().lower() for r in rows)
+        return [t for t in dict.fromkeys(related) if t and t != normalized]

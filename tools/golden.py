@@ -1,7 +1,7 @@
 """Record the current API's answers, or compare another server against them.
 
     python tools/golden.py record
-    python tools/golden.py compare http://localhost:8080
+    python tools/golden.py compare http://localhost:8080 [case-id-prefix]
 
 Needs only the Python standard library, so it runs in Termux.
 """
@@ -116,9 +116,9 @@ def record(key):
     return 1 if failed else 0
 
 
-def compare(base, key):
+def compare(base, key, only=""):
     bad = 0
-    for case_id, method, path, params in CASES:
+    for case_id, method, path, params in [c for c in CASES if c[0].startswith(only)]:
         file = RECORDED / f"{case_id}.json"
         if not file.exists():
             print(f"MISSING {case_id}")
@@ -136,7 +136,7 @@ def compare(base, key):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if args != ["record"] and not (len(args) == 2 and args[0] == "compare"):
+    if args != ["record"] and not (len(args) in (2, 3) and args[0] == "compare"):
         sys.exit(__doc__)
     api_key = os.environ.get("CNR_API_KEY") or getpass("API key (hidden): ").strip()
-    sys.exit(record(api_key) if args[0] == "record" else compare(args[1], api_key))
+    sys.exit(record(api_key) if args[0] == "record" else compare(args[1], api_key, *args[2:]))
