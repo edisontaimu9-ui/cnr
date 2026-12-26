@@ -109,7 +109,7 @@ Answer (200):
       "level": "none",
       "reasons": [],
       "oedema_assessed": false,
-      "note": "Signals only, using weight-for-length/height z-score (WHO) and MUAC 115/125 mm (WHO/UNICEF community cut-offs). Severe acute malnutrition is also diagnosed by bilateral pitting oedema, which this endpoint cannot assess; check for it, and follow your national CMAM guideline."
+      "note": "Signals only, using weight-for-length/height z-score (WHO) and MUAC 115/125 mm (WHO/UNICEF community cut-offs). Severe acute malnutrition is also diagnosed by bilateral pitting oedema, which this endpoint cannot assess; check for it, and follow the Malawi IMPOW guideline."
     },
     "note": "Screening aid only, not a diagnosis. Each indicator is the same calculation as its own endpoint (/length-height-for-age, /weight-for-age, /weight-for-length-height, /bmi-for-age-under-5 or /bmi-for-age, /hc-for-age, /muac-for-age, /muac/classify). Indicators without the needed measurement, or outside their WHO age range, are listed in not_assessed. A bad value in one measurement only errors that indicator. attention lists everything outside the normal range, most serious first (severity: severe, concern, watch). acute_malnutrition_signals combines weight-for-length/height and MUAC but cannot assess oedema. Interpret with the child's history, clinical signs and growth trend, and confirm age and measurements."
   }
@@ -219,7 +219,7 @@ Answer (200):
         }
       },
       "muac_fixed": {
-        "scheme": "cmam",
+        "scheme": "impow",
         "age_group": "6-59 months",
         "status": "severe",
         "muac_cm": 11.2,
@@ -273,7 +273,7 @@ Answer (200):
         "MUAC 11.2 cm (below 11.5 cm)"
       ],
       "oedema_assessed": false,
-      "note": "Signals only, using weight-for-length/height z-score (WHO) and MUAC 115/125 mm (WHO/UNICEF community cut-offs). Severe acute malnutrition is also diagnosed by bilateral pitting oedema, which this endpoint cannot assess; check for it, and follow your national CMAM guideline."
+      "note": "Signals only, using weight-for-length/height z-score (WHO) and MUAC 115/125 mm (WHO/UNICEF community cut-offs). Severe acute malnutrition is also diagnosed by bilateral pitting oedema, which this endpoint cannot assess; check for it, and follow the Malawi IMPOW guideline."
     },
     "note": "Screening aid only, not a diagnosis. Each indicator is the same calculation as its own endpoint (/length-height-for-age, /weight-for-age, /weight-for-length-height, /bmi-for-age-under-5 or /bmi-for-age, /hc-for-age, /muac-for-age, /muac/classify). Indicators without the needed measurement, or outside their WHO age range, are listed in not_assessed. A bad value in one measurement only errors that indicator. attention lists everything outside the normal range, most serious first (severity: severe, concern, watch). acute_malnutrition_signals combines weight-for-length/height and MUAC but cannot assess oedema. Interpret with the child's history, clinical signs and growth trend, and confirm age and measurements."
   }
@@ -399,7 +399,7 @@ Answer (200):
       "level": "none",
       "reasons": [],
       "oedema_assessed": false,
-      "note": "Signals only, using weight-for-length/height z-score (WHO) and MUAC 115/125 mm (WHO/UNICEF community cut-offs). Severe acute malnutrition is also diagnosed by bilateral pitting oedema, which this endpoint cannot assess; check for it, and follow your national CMAM guideline."
+      "note": "Signals only, using weight-for-length/height z-score (WHO) and MUAC 115/125 mm (WHO/UNICEF community cut-offs). Severe acute malnutrition is also diagnosed by bilateral pitting oedema, which this endpoint cannot assess; check for it, and follow the Malawi IMPOW guideline."
     },
     "note": "Screening aid only, not a diagnosis. Each indicator is the same calculation as its own endpoint (/length-height-for-age, /weight-for-age, /weight-for-length-height, /bmi-for-age-under-5 or /bmi-for-age, /hc-for-age, /muac-for-age, /muac/classify). Indicators without the needed measurement, or outside their WHO age range, are listed in not_assessed. A bad value in one measurement only errors that indicator. attention lists everything outside the normal range, most serious first (severity: severe, concern, watch). acute_malnutrition_signals combines weight-for-length/height and MUAC but cannot assess oedema. Interpret with the child's history, clinical signs and growth trend, and confirm age and measurements."
   }
@@ -496,16 +496,16 @@ Answer (200):
   "message": "MUAC classification",
   "data": {
     "age_months": 18,
-    "scheme": "who_hiv_2008",
-    "age_group": "12-59 months",
-    "status": "moderate",
+    "scheme": "impow",
+    "age_group": "6-59 months",
+    "status": "severe",
     "muac_cm": 11,
     "cutoffs_cm": {
-      "severe_below": 11,
-      "normal_above": 13
+      "severe_below": 11.5,
+      "normal_at_or_above": 12.5
     },
-    "source": "WHO, Guideline for Integrated Approach to the National Care of HIV Infected Children (6 months - 14 years), 2008, as reproduced in the FANTA Ethiopia MUAC classification chart",
-    "note": "Screening aid only, not a diagnosis. Fixed MUAC cut-offs by age group: severe below the first value, moderate from there up to and including the second, normal above it. Adults means 15 years and over (both sexes; pregnancy is not distinguished). For 6-59 months these cut-offs differ from the WHO/UNICEF community screening cut-offs (115 mm severe, 125 mm moderate) that most CMAM programmes use: check which one your programme follows (add &scheme=cmam for the 115/125 mm cut-offs). For MUAC as a WHO z-score for age (3-60 months) use /muac-for-age/classify."
+    "source": "Malawi Ministry of Health, Guidelines for Integrated Management and Prevention of Nutritional Oedema and Wasting (IMPOW), 3rd edition, January 2025",
+    "note": "Screening aid only, not a diagnosis. Check for bilateral pitting oedema and assess weight-for-height/length or BMI-for-age. IMPOW cut-offs cover 6 months to under 15 years, and pregnant or breastfeeding women with maternal_status; other people aged 15 years and over use the who_hiv_2008 adult cut-offs."
   }
 }
 ```
@@ -528,16 +528,16 @@ Answer (200):
   "message": "MUAC classification",
   "data": {
     "age_months": 18,
-    "scheme": "who_hiv_2008",
-    "age_group": "12-59 months",
+    "scheme": "impow",
+    "age_group": "6-59 months",
     "status": "moderate",
     "muac_cm": 11.5,
     "cutoffs_cm": {
-      "severe_below": 11,
-      "normal_above": 13
+      "severe_below": 11.5,
+      "normal_at_or_above": 12.5
     },
-    "source": "WHO, Guideline for Integrated Approach to the National Care of HIV Infected Children (6 months - 14 years), 2008, as reproduced in the FANTA Ethiopia MUAC classification chart",
-    "note": "Screening aid only, not a diagnosis. Fixed MUAC cut-offs by age group: severe below the first value, moderate from there up to and including the second, normal above it. Adults means 15 years and over (both sexes; pregnancy is not distinguished). For 6-59 months these cut-offs differ from the WHO/UNICEF community screening cut-offs (115 mm severe, 125 mm moderate) that most CMAM programmes use: check which one your programme follows (add &scheme=cmam for the 115/125 mm cut-offs). For MUAC as a WHO z-score for age (3-60 months) use /muac-for-age/classify."
+    "source": "Malawi Ministry of Health, Guidelines for Integrated Management and Prevention of Nutritional Oedema and Wasting (IMPOW), 3rd edition, January 2025",
+    "note": "Screening aid only, not a diagnosis. Check for bilateral pitting oedema and assess weight-for-height/length or BMI-for-age. IMPOW cut-offs cover 6 months to under 15 years, and pregnant or breastfeeding women with maternal_status; other people aged 15 years and over use the who_hiv_2008 adult cut-offs."
   }
 }
 ```
@@ -560,16 +560,16 @@ Answer (200):
   "message": "MUAC classification",
   "data": {
     "age_months": 18,
-    "scheme": "who_hiv_2008",
-    "age_group": "12-59 months",
-    "status": "moderate",
+    "scheme": "impow",
+    "age_group": "6-59 months",
+    "status": "normal",
     "muac_cm": 12.5,
     "cutoffs_cm": {
-      "severe_below": 11,
-      "normal_above": 13
+      "severe_below": 11.5,
+      "normal_at_or_above": 12.5
     },
-    "source": "WHO, Guideline for Integrated Approach to the National Care of HIV Infected Children (6 months - 14 years), 2008, as reproduced in the FANTA Ethiopia MUAC classification chart",
-    "note": "Screening aid only, not a diagnosis. Fixed MUAC cut-offs by age group: severe below the first value, moderate from there up to and including the second, normal above it. Adults means 15 years and over (both sexes; pregnancy is not distinguished). For 6-59 months these cut-offs differ from the WHO/UNICEF community screening cut-offs (115 mm severe, 125 mm moderate) that most CMAM programmes use: check which one your programme follows (add &scheme=cmam for the 115/125 mm cut-offs). For MUAC as a WHO z-score for age (3-60 months) use /muac-for-age/classify."
+    "source": "Malawi Ministry of Health, Guidelines for Integrated Management and Prevention of Nutritional Oedema and Wasting (IMPOW), 3rd edition, January 2025",
+    "note": "Screening aid only, not a diagnosis. Check for bilateral pitting oedema and assess weight-for-height/length or BMI-for-age. IMPOW cut-offs cover 6 months to under 15 years, and pregnant or breastfeeding women with maternal_status; other people aged 15 years and over use the who_hiv_2008 adult cut-offs."
   }
 }
 ```
