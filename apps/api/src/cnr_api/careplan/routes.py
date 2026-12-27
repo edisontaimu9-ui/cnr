@@ -1,0 +1,140 @@
+"""POST /care-plan/adime, ported from handleCarePlan (chakudya-api src/index.js).
+
+Reads only. Not authenticated yet, so not for live traffic.
+"""
+
+import logging
+
+import psycopg
+from fastapi import APIRouter, Request
+from fastapi.concurrency import run_in_threadpool
+from psycopg.rows import dict_row
+
+from cnr_api.careplan.build import build_care_plan
+from cnr_api.careplan.diagnosis import ORDER
+from cnr_api.careplan.request import parse_care_plan_request
+from cnr_api.clinical import growth, muac, refeeding, reference
+from cnr_api.clinical.routes import database, estimate_energy, failure, load_refeeding
+
+log = logging.getLogger(__name__)
+router = APIRouter(tags=["care plan"])
+
+ACTIVITY_KEYS = ("pal_category", "pal", "activity_factor", "activity_position", "activities")
+EDITION = "2006"
+
+
+def not_ported(req):
+    """Engines still only in the old API. Refused, so that no finding is silently dropped."""
+    sent = {
+        "biochemistry": req["biochem"] is not None,
+        "nfpe": req["nfpe"] is not None,
+        "diet.days": isinstance((req["diet"] or {}).get("days"), list),
+        "meal_plan": req["mealPlan"] is not None,
+    }
+    return [name for name, present in sent.items() if present]
+
+
+def energy_body(req):
+    patient, anthro = req["patient"], req["anthro"]
+    body = {
+        "sex": patient["sex"], "age_months": patient["ageMonths"],
+        "weight_kg": anthro["weightKg"], "stress": req["clinical"]["stress"],
+    }
+    if anthro["heightCm"]:
+        body["height_cm"] = anthro["heightCm"]
+    body |= {k: v for k, v in req["activity"].items() if k in ACTIVITY_KEYS and v is not None}
+    chosen = ("pal_category", "pal", "activities", "activity_factor")
+    if patient["ageMonths"] >= 36 and not any(k in body for k in chosen):
+        body["pal_category"] = "sedentary"
+    for key in ("pregnancy", "lactation"):
+        if patient[key] is not None:
+            body[key] = patient[key]
+    return body
+
+
+def assess_growth(req):
+    patient, anthro = req["patient"], req["anthro"]
+    params = {
+        "sex": "boys" if patient["sex"] == "male" else "girls",
+        "age_months": str(patient["ageMonths"]),
+        "weight_kg": str(anthro["weightKg"]),
+    }
+    if anthro["heightCm"]:
+        params["height_cm"] = str(anthro["heightCm"])
+    if anthro["muacMm"]:
+        params["muac_mm"] = str(anthro["muacMm"])
+    with database() as conn:
+        return growth.assess(params, reference.fetcher(conn))
+
+
+def load_terminology():
+    """The NCP terms the plan can propose. A failed read is reported, never hidden."""
+    try:
+        with database() as conn, conn.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                "select * from ncp_diagnosis_terms where code = any(%s)", [list(ORDER)]
+            )
+            rows = cursor.fetchall()
+    except psycopg.Error:
+        log.exception("could not read ncp_diagnosis_terms")
+        return {"edition": EDITION, "error": "query failed"}
+    if not rows:
+        return {"edition": EDITION, "error": "ncp_diagnosis_terms returned no rows"}
+    return {"edition": EDITION, "terms": {r["code"]: r for r in rows}}
+
+
+def initiation(req):
+    patient = req["patient"]
+    body = {
+        "population": "adult" if patient["ageYears"] >= 18 else "pediatric",
+        "weight_kg": req["anthro"]["weightKg"],
+        "at_risk_for_rs": True,
+    }
+    if req["clinical"]["electrolytesSeverelyLow"]:
+        body["prefeeding_electrolytes_severely_low"] = True
+    return refeeding.CALCULATORS["initiation"](body, load_refeeding())
+
+
+def make_plan(req):
+    errors = {}
+    parts = {"errors": errors}
+
+    def attempt(name, engine, *args):
+        """An engine that fails is listed in the plan; the rest is still returned."""
+        try:
+            parts[name] = engine(*args)
+        except (muac.InputError, refeeding.ReferenceError_) as error:
+            errors[name] = str(error)
+        except psycopg.Error:
+            log.exception("care plan: %s could not read the database", name)
+            errors[name] = "database read failed"
+
+    attempt("energy", estimate_energy, energy_body(req))
+    if req["patient"]["child"]:
+        attempt("growth", assess_growth, req)
+    terminology = load_terminology()
+    plan = build_care_plan(req, parts, terminology)
+    status = plan["adime"]["intervention"]["prescription"].get("energy_status")
+    at_risk = plan["adime"]["assessment"]["refeeding_risk"]
+    if at_risk and not (req["patient"]["child"] and status == "by_protocol"):
+        attempt("refeedingInit", initiation, req)
+        plan = build_care_plan(req, parts, terminology)
+    return plan
+
+
+@router.post("/care-plan/adime")
+async def care_plan(request: Request):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    parsed = parse_care_plan_request(body)
+    if not parsed["ok"]:
+        return failure(parsed["error"])
+    missing = not_ported(parsed["data"])
+    if missing:
+        return failure(f"Not ported yet, so remove from the request: {', '.join(missing)}")
+    plan = await run_in_threadpool(make_plan, parsed["data"])
+    return {"status": "success", "message": "Care plan (ADIME)", "data": plan}
