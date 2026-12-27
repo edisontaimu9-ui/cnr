@@ -13,12 +13,13 @@ from psycopg.rows import dict_row
 from cnr_api.careplan.build import build_care_plan
 from cnr_api.careplan.diagnosis import ORDER
 from cnr_api.careplan.request import parse_care_plan_request
-from cnr_api.clinical import biochemistry, growth, muac, refeeding, reference
+from cnr_api.clinical import biochemistry, growth, muac, nfpe, refeeding, reference
 from cnr_api.clinical.routes import (
     database,
     estimate_energy,
     failure,
     load_biochemistry,
+    load_nfpe,
     load_refeeding,
 )
 
@@ -32,7 +33,6 @@ EDITION = "2006"
 def not_ported(req):
     """Engines still only in the old API. Refused, so that no finding is silently dropped."""
     sent = {
-        "nfpe": req["nfpe"] is not None,
         "diet.days": isinstance((req["diet"] or {}).get("days"), list),
         "meal_plan": req["mealPlan"] is not None,
     }
@@ -76,6 +76,16 @@ def interpret_labs(req):
     patient = req["patient"]
     body = {"age_months": patient["ageMonths"], "sex": patient["sex"], "results": req["biochem"]}
     result = biochemistry.interpret(body, load_biochemistry())
+    if not result["ok"]:
+        raise muac.InputError(result["error"])
+    return result["data"]
+
+
+def interpret_examination(req):
+    body = dict(req["nfpe"])
+    if not body.get("context") and req["clinical"]["context"]:
+        body["context"] = req["clinical"]["context"]
+    result = nfpe.interpret(body, load_nfpe())
     if not result["ok"]:
         raise muac.InputError(result["error"])
     return result["data"]
@@ -128,6 +138,8 @@ def make_plan(req):
         attempt("growth", assess_growth, req)
     if req["biochem"] is not None:
         attempt("biochem", interpret_labs, req)
+    if req["nfpe"] is not None:
+        attempt("nfpe", interpret_examination, req)
     terminology = load_terminology()
     plan = build_care_plan(req, parts, terminology)
     status = plan["adime"]["intervention"]["prescription"].get("energy_status")

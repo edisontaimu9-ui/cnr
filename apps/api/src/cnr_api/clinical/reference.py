@@ -43,3 +43,11 @@ def biochemistry_rows(conn):
         "order by t.condition, t.topic, t.sort_order limit 1000"
     )
     return [row[0] for row in conn.execute(query)]
+
+
+def nfpe_rows(conn):
+    query = (
+        "select to_jsonb(t) from public.clinical_reference_values as t "
+        "where t.condition = 'nfpe' and t.active order by t.topic, t.sort_order limit 1000"
+    )
+    return [row[0] for row in conn.execute(query)]
