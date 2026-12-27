@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "message": "MUAC classification",
+    "data": {
+      "age_months": 18,
+      "scheme": "cmam",
+      "age_group": "6-59 months",
+      "status": "severe",
+      "muac_cm": 11.4,
+      "cutoffs_cm": {
+        "severe_below": 11.5,
+        "normal_at_or_above": 12.5
+      },
+      "source": "WHO/UNICEF community screening MUAC cut-offs for 6-59 months (115 mm / 125 mm)",
+      "note": "Screening aid only, not a diagnosis. Check for bilateral pitting oedema and assess weight-for-height/length or BMI-for-age. IMPOW cut-offs cover 6 months to under 15 years, and pregnant or breastfeeding women with maternal_status; other people aged 15 years and over use the Malawi NCST 2017 cut-offs."
+    }
+  }
+}

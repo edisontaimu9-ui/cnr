@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "body": {
+    "status": "success",
+    "message": "MUAC classification",
+    "data": {
+      "age_months": 60,
+      "scheme": "impow",
+      "age_group": "5-9 years",
+      "status": "moderate",
+      "muac_cm": 13.5,
+      "cutoffs_cm": {
+        "severe_below": 13.5,
+        "normal_at_or_above": 14.5
+      },
+      "source": "Malawi Ministry of Health, Guidelines for Integrated Management and Prevention of Nutritional Oedema and Wasting (IMPOW), 3rd edition, January 2025",
+      "note": "Screening aid only, not a diagnosis. Check for bilateral pitting oedema and assess weight-for-height/length or BMI-for-age. IMPOW cut-offs cover 6 months to under 15 years, and pregnant or breastfeeding women with maternal_status; other people aged 15 years and over use the Malawi NCST 2017 cut-offs."
+    }
+  }
+}

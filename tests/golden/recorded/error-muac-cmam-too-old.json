@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "body": {
+    "status": "error",
+    "message": "scheme=cmam only covers 6 to 59 months; use the default scheme for older ages"
+  }
+}

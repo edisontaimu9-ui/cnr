@@ -97,3 +97,20 @@ CASES += [
         measurement("muac", 11.2, "cm"),
     )),
 ]
+
+CASES += [
+    (f"muac-{name}", "GET", "/muac/classify", params)
+    for name, params in [
+        ("5y-at-135", {"age_months": 60, "muac_cm": 13.5}),
+        ("12y-184", {"age_months": 150, "muac_cm": 18.4}),
+        ("15y-at-185", {"age_months": 180, "muac_cm": 18.5}),
+        ("adult-189", {"age_months": 360, "muac_cm": 18.9}),
+        ("pregnant-219", {"age_months": 300, "muac_cm": 21.9, "maternal_status": "pregnant"}),
+        ("cmam-114", {"age_months": 18, "muac_cm": 11.4, "scheme": "cmam"}),
+        ("who-hiv-110", {"age_months": 18, "muac_cm": 11, "scheme": "who_hiv_2008"}),
+    ]
+]
+CASES.append(
+    ("error-muac-cmam-too-old", "GET", "/muac/classify",
+     {"age_months": 72, "muac_cm": 13, "scheme": "cmam"})
+)

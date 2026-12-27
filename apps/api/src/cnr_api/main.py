@@ -1,10 +1,12 @@
 from fastapi import FastAPI, Response
 
+from cnr_api.clinical.routes import router as clinical_router
 from cnr_api.core import checks
 from cnr_api.foods.routes import router as foods_router
 
 app = FastAPI(title="Chakudya Nutrition Registry", version="0.1.0")
 app.include_router(foods_router)
+app.include_router(clinical_router)
 
 
 @app.get("/health")

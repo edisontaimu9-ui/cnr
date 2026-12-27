@@ -26,5 +26,9 @@
   "paed-fluid-8kg": "0800f67e4ad782554bbba985753c6709ec0e269806279342c534f4abf9d9613d",
   "paed-protein-sick-30m": "2a49c453e307e615bb64965480eb147bc73ddf10f1867d11388f9d936afa8324",
   "refeeding-high-risk": "d1e98fcd96c36661007ab9db4c3c6e97f0744c02f1ff4a2e06604ccb9b9d6be7",
-  "refeeding-low-risk": "b8e8051254ff97f0faffff28a8bdbd04c97e0f92d67e14ea90ce856984841d0d"
+  "refeeding-low-risk": "b8e8051254ff97f0faffff28a8bdbd04c97e0f92d67e14ea90ce856984841d0d",
+  "foods-local-categories": "7bb5b49f44127e189d17cf50dbc444e5a1bcd67c3a3c860faaa295734b02d930",
+  "foods-search-brand": "21a4dd52f2c375a10870575efaa70aee0bd8287b18f60ecfc58a4a97046b77f5",
+  "foods-search-ingredient": "cacafa665fe027ccd5602f78cf0505d16922a233e6bb0ebd80249d07f214c1df",
+  "foods-search-combined": "33e59be22b3b65f7459f84d2e3c9fde3032dfc86ed79ce1951c9feec5733dc8b"
 }
