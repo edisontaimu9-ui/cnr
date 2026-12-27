@@ -4,7 +4,7 @@ import psycopg
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
-from cnr_api.clinical import growth, muac, reference
+from cnr_api.clinical import growth, muac, paediatric, reference
 from cnr_api.core.config import settings
 
 router = APIRouter(tags=["calculators"])
@@ -69,3 +69,24 @@ def classify_bmi_for_age(request: Request):
         "note": growth.BMI_NOTE,
     }
     return {"status": "success", "message": "BMI-for-age classification", "data": data}
+
+
+PAEDIATRIC = {"protein": paediatric.protein, "fluid": paediatric.fluid}
+
+
+@router.post("/paediatric/{name}")
+@router.post("/pediatric/{name}")
+async def paediatric_calculator(name: str, request: Request):
+    if name not in PAEDIATRIC:
+        return failure("Not found", 404)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    try:
+        data = PAEDIATRIC[name](body)
+    except paediatric.InputError as error:
+        return failure(str(error))
+    return {"status": "success", "message": f"Paediatric nutrition: {name}", "data": data}
