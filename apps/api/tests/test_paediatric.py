@@ -1,4 +1,4 @@
-"""The new protein and fluid endpoints must answer exactly as recorded from the old API."""
+"""The new energy, protein and fluid endpoints must answer exactly as recorded from the old API."""
 
 import json
 import sys
@@ -14,7 +14,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from golden import CASES, RECORDED, clean, differences
 
-PORTED = ("/paediatric/protein", "/paediatric/fluid")
+PORTED = ("/paediatric/energy", "/paediatric/protein", "/paediatric/fluid",
+          "/energy/requirements")
 client = TestClient(app)
 
 

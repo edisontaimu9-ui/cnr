@@ -1,10 +1,12 @@
-"""Paediatric protein and maintenance fluid. A straight port of the old API's paediatric.js.
+"""Paediatric energy, protein and maintenance fluid. A straight port of the old API's paediatric.js.
 
 Estimates only: a dietitian should review a sick child's targets.
 """
 
 import math
+import re
 
+from cnr_api.clinical import energy as adult
 from cnr_api.clinical import muac
 from cnr_api.clinical.growth import rnd
 from cnr_api.clinical.muac import InputError
@@ -55,9 +57,10 @@ def check_object(body):
 
 
 def parse_child(body):
-    """Returns (age_months, weight_kg)."""
+    """Returns (sex, age_months, weight_kg, height_cm or None)."""
     check_object(body)
-    if str(body.get("sex") or "").strip().lower() not in SEXES:
+    sex = SEXES.get(str(body.get("sex") or "").strip().lower())
+    if not sex:
         raise InputError("'sex' is required: male or female (boy or girl)")
     if given(body, "age_months"):
         age = num(body["age_months"])
@@ -78,9 +81,12 @@ def parse_child(body):
         raise InputError("'weight_kg' (or 'weight_g') is required")
     if not 0.3 <= weight <= 150:
         raise InputError("weight must be 0.3-150 kg. Check you did not pass grams as weight_kg")
-    if given(body, "height_cm") and not 25 <= num(body["height_cm"]) <= 220:
-        raise InputError("'height_cm' (length for under 2 years) must be 25-220")
-    return age, weight
+    height = None
+    if given(body, "height_cm"):
+        height = num(body["height_cm"])
+        if not 25 <= height <= 220:
+            raise InputError("'height_cm' (length for under 2 years) must be 25-220")
+    return sex, age, weight, height
 
 
 def in_band(bands, age):
@@ -90,7 +96,7 @@ def in_band(bands, age):
 def protein(body):
     check_object(body)
     body = {"sex": "male", **body}  # protein does not depend on sex
-    age, weight = parse_child(body)
+    _, age, weight, _ = parse_child(body)
     status = "sick" if body.get("clinical_status") == "sick" else "healthy"
     if body.get("clinical_status") not in (None, "healthy", "sick"):
         raise InputError("'clinical_status' must be healthy or sick")
@@ -170,4 +176,225 @@ def fluid(body):
         "ml_per_hour": {k: rnd(v / 24, 1) for k, v in values.items()},
         "notes": notes,
         "sources": [SOURCES["holliday_segar"]],
+    }
+
+
+# ── energy ───────────────────────────────────────────────────────────────────
+
+SOURCES |= {
+    "schofield": "Schofield WN. Hum Nutr Clin Nutr 1985 (basal metabolic rate, weight and height "
+    "equations)",
+    "who_1985": "WHO Technical Report Series 724, 1985 (basal metabolic rate from weight)",
+    "dri_fao_2004": "FAO Human Energy Requirements, Food and Nutrition Technical Report Series 1, "
+    "2004 (total energy expenditure, kcal/kg/day)",
+    "iom_eer": "Institute of Medicine Dietary Reference Intakes, estimated energy requirement "
+    "(2005/2006)",
+    "iom_amdr": "Institute of Medicine Dietary Reference Intakes, acceptable macronutrient "
+    "distribution ranges (2005)",
+}
+# key: (label, min, max)
+ACTIVITY_LEVELS = {
+    "confined_to_bed": ("Confined to bed", 1, 1.1),
+    "light": ("Light activity", 1.3, 1.5),
+    "moderate": ("Moderate activity", 1.5, 1.85),
+    "vigorous": ("High or vigorous activity", 1.8, 2.15),
+}
+STRESS_CONDITIONS = {
+    "starvation": ("Starvation", 0.7, 0.85),
+    "surgery": ("Surgery", 1.05, 1.5),
+    "infection_sepsis": ("Infection / sepsis", 1.2, 1.6),
+    "closed_head_injury": ("Closed head injury", 1.3, 1.3),
+    "trauma": ("Trauma", 1.1, 1.8),
+    "burn": ("Burn", 1.5, 2.5),
+    "growth_failure": ("Growth failure", 1.5, 2),
+}
+# (from year, to year, {sex: coefficients})
+SCHOFIELD = (
+    (0, 3, {"male": (0.167, 15.174, -617.6), "female": (16.252, 10.232, -413.5)}),
+    (3, 10, {"male": (19.59, 1.303, 414.9), "female": (16.969, 1.618, 371.2)}),
+    (10, 18.0001, {"male": (16.25, 1.372, 515.5), "female": (8.365, 4.65, 200)}),
+)
+WHO_1985 = (
+    (0, 3, {"male": (60.9, -54), "female": (61, -51)}),
+    (3, 10, {"male": (22.7, 495), "female": (22.5, 499)}),
+    (10, 18.0001, {"male": (17.5, 651), "female": (12.2, 746)}),
+)
+# kcal/kg/day as (female, male): completed months 0-11, then completed years 1-17
+TEE_MONTHS = ((107, 113), (101, 104), (94, 95), (84, 82), (83, 81), (82, 81), (78, 79), (78, 79),
+              (78, 79), (79, 80), (79, 80), (79, 81))
+TEE_YEARS = ((80, 82), (81, 84), (77, 80), (74, 77), (72, 75), (69, 73), (67, 71), (64, 69),
+             (61, 67), (58, 65), (55, 62), (52, 60), (49, 58), (47, 56), (45, 53), (44, 52),
+             (44, 50))
+
+
+def factor(body, number_key, low, high, level_key, table, position_key):
+    """An activity or stress factor, from a number or a named range."""
+    if given(body, number_key):
+        value = num(body[number_key])
+        if not low <= value <= high:
+            raise InputError(f"'{number_key}' must be a number {low}-{high}")
+        kind = "Activity" if number_key == "activity_factor" else "Stress"
+        return {"id": "custom", "label": f"{kind} factor supplied", "min": value, "max": value,
+                "value": value}
+    if not given(body, level_key):
+        return None
+    key = body[level_key]
+    if not isinstance(key, str) or key not in table:
+        raise InputError(f"'{level_key}' must be one of: {', '.join(table)}")
+    label, bottom, top = table[key]
+    fraction, where = adult.position(body.get(position_key), position_key)
+    return {"id": key, "label": label, "min": bottom, "max": top, "position": where,
+            "value": rnd(bottom + fraction * (top - bottom), 3)}
+
+
+def band_for(bands, years):
+    start, end, coefficients = next(b for b in bands if b[0] <= years < b[1])
+    return coefficients, f"{start}-{min(end, 18):g} years"
+
+
+def dri_fao(sex, age_months):
+    column = 0 if sex == "female" else 1
+    if age_months < 12:
+        month = int(age_months)
+        return TEE_MONTHS[month][column], f"{month}-{month + 1} months"
+    year = int(age_months // 12)
+    if year >= 18:
+        return None
+    return TEE_YEARS[year - 1][column], f"{year}-{year + 1} years"
+
+
+def macro_grams(kcal, age_months):
+    if age_months < 12:
+        label, shares = "Full-term infant (0-12 months)", ([35, 65], [30, 55], [7, 16])
+    elif age_months < 48:
+        label, shares = "1-3 years", ([45, 65], [30, 40], [5, 20])
+    else:
+        label, shares = "4-18 years", ([45, 65], [25, 35], [10, 30])
+    percent = dict(zip(("carbohydrate", "fat", "protein"), shares, strict=True))
+    per_gram = {"carbohydrate": 4, "fat": 9, "protein": 4}
+    grams = {
+        name: {"min": rnd(kcal * low / 100 / per_gram[name], 0),
+               "max": rnd(kcal * high / 100 / per_gram[name], 0)}
+        for name, (low, high) in percent.items()
+    }
+    return {"reference": label, "source": SOURCES["iom_amdr"], "percent_of_energy": percent,
+            "grams_per_day": grams}
+
+
+def whole(value):
+    return int(rnd(value, 0))
+
+
+def energy(body):
+    sex, age, weight, height = parse_child(body)
+    years = age / 12
+    warnings, notes = [], []
+    activity = factor(body, "activity_factor", 0.8, 2.5, "activity_level", ACTIVITY_LEVELS,
+                      "activity_position")
+    stress = factor(body, "stress_factor", 0.5, 3, "stress_condition", STRESS_CONDITIONS,
+                    "stress_position")
+
+    bmrs = []
+    if height is not None:
+        coefficients, label = band_for(SCHOFIELD, years)
+        per_kg, per_cm, constant = coefficients[sex]
+        bmrs.append({"id": "schofield_1985", "label": "Schofield (1985), weight and height",
+                     "kcal": per_kg * weight + per_cm * height + constant, "band": label,
+                     "source": SOURCES["schofield"]})
+    else:
+        notes.append("Add height_cm (length under 2 years) for the Schofield equation.")
+    coefficients, label = band_for(WHO_1985, years)
+    per_kg, constant = coefficients[sex]
+    bmrs.append({"id": "who_1985", "label": "WHO (1985), weight only",
+                 "kcal": per_kg * weight + constant, "band": label,
+                 "source": SOURCES["who_1985"]})
+
+    def total(bmr):
+        def times(key):
+            return bmr * (activity[key] if activity else 1) * (stress[key] if stress else 1)
+
+        return {"low": whole(times("min")), "selected": whole(times("value")),
+                "high": whole(times("max"))}
+
+    estimates = []
+    for bmr in bmrs:
+        item = {"id": bmr["id"], "label": bmr["label"], "source": bmr["source"],
+                "age_band": bmr["band"], "bmr_kcal": whole(bmr["kcal"])}
+        if activity or stress:
+            steps = [f"BMR {whole(bmr['kcal'])}"]
+            steps += [f"x {adult.js(f['value'])} ({f['label']})" for f in (activity, stress) if f]
+            item |= {"tee_kcal": total(bmr["kcal"]), "steps": steps}
+        estimates.append(item)
+    if not activity and not stress:
+        notes.append("Add activity_level (or activity_factor) and/or stress_condition (or "
+                     "stress_factor) to turn the BMR into a total energy estimate.")
+    if activity and stress:
+        warnings.append("Both an activity factor and a stress factor were applied. In hospital "
+                        "many teams use one or the other. Check which fits the child.")
+
+    fao = None
+    found = dri_fao(sex, age)
+    if found:
+        per_kg, label = found
+        fao = {"id": "dri_fao_2004", "label": "DRI/FAO (2004) total energy expenditure by age",
+               "kcal_per_kg_day": per_kg, "age_band": label, "kcal": whole(per_kg * weight),
+               "source": SOURCES["dri_fao_2004"]}
+
+    iom = None
+    engine_input = {"sex": sex, "age_months": math.floor(age), "weight_kg": weight}
+    if height is not None:
+        engine_input["height_cm"] = height
+    for name in ("pal_category", "bmi_for_age_percentile"):
+        if given(body, name):
+            engine_input[name] = body[name]
+    try:
+        result = adult.requirements(engine_input)
+    except InputError:
+        if age >= 36:
+            notes.append("The IOM EER needs height_cm and pal_category (sedentary, low_active, "
+                         "active, very_active) from 3 years.")
+    else:
+        first = next((e for e in result["estimates"] if e["id"].startswith(("eer_", "tee_"))),
+                     None)
+        if first:
+            iom = {k: first[k] for k in ("id", "label", "kcal", "kind", "steps") if k in first}
+            iom["source"] = SOURCES["iom_eer"]
+        notes += [n for n in result["notes"]
+                  if re.search("PAL|height_cm is needed|No PAL", n)]
+        warnings += result["warnings"]
+
+    recommended = None
+    if activity or stress:
+        chosen = total(bmrs[0]["kcal"])
+        recommended = {"id": bmrs[0]["id"], "kcal": chosen["selected"],
+                       "range_kcal": [chosen["low"], chosen["high"]],
+                       "reason": "Activity and/or stress factors were supplied, so the BMR-based "
+                       "estimate is used. The IOM and DRI/FAO values describe healthy children."}
+    elif iom:
+        recommended = {"id": iom["id"], "kcal": iom["kcal"],
+                       "reason": "Healthy-child estimate from the IOM EER."}
+    elif fao:
+        recommended = {"id": fao["id"], "kcal": fao["kcal"],
+                       "reason": "Healthy-child estimate from the DRI/FAO energy table "
+                       "(kcal/kg/day x weight)."}
+    if iom and fao and abs(iom["kcal"] - fao["kcal"]) / max(iom["kcal"], fao["kcal"]) > 0.2:
+        warnings.append(f"The IOM EER ({iom['kcal']} kcal) and the DRI/FAO table ({fao['kcal']} "
+                        "kcal) differ by more than 20%. Check the weight, height and activity "
+                        "level.")
+    return {
+        "inputs_used": {"sex": sex, "age_months": rnd(age, 1), "weight_kg": weight,
+                        "height_cm": height},
+        "bmr_estimates": estimates,
+        "activity_factor": activity,
+        "stress_factor": stress,
+        "dri_fao_2004": fao,
+        "iom_eer": iom,
+        "recommended": recommended,
+        "macronutrient_distribution": macro_grams(recommended["kcal"], age)
+        if recommended else None,
+        "warnings": warnings,
+        "notes": notes,
+        "sources": [SOURCES[k] for k in ("schofield", "who_1985", "dri_fao_2004", "iom_eer")],
+        "disclaimer": "Estimates. Re-assess against weight gain and clinical course. A dietitian "
+        "should review a sick child's targets.",
     }

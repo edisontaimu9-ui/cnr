@@ -2,9 +2,10 @@
 
 import psycopg
 from fastapi import APIRouter, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
-from cnr_api.clinical import growth, muac, paediatric, reference
+from cnr_api.clinical import energy, growth, muac, paediatric, reference
 from cnr_api.core.config import settings
 
 router = APIRouter(tags=["calculators"])
@@ -71,7 +72,11 @@ def classify_bmi_for_age(request: Request):
     return {"status": "success", "message": "BMI-for-age classification", "data": data}
 
 
-PAEDIATRIC = {"protein": paediatric.protein, "fluid": paediatric.fluid}
+PAEDIATRIC = {
+    "energy": paediatric.energy,
+    "protein": paediatric.protein,
+    "fluid": paediatric.fluid,
+}
 
 
 @router.post("/paediatric/{name}")
@@ -90,3 +95,27 @@ async def paediatric_calculator(name: str, request: Request):
     except paediatric.InputError as error:
         return failure(str(error))
     return {"status": "success", "message": f"Paediatric nutrition: {name}", "data": data}
+
+
+def estimate_energy(body):
+    if isinstance(body, dict) and energy.present(body.get("activity_log")):
+        raise muac.InputError("'activity_log' is not ported yet; send 'activities' instead")
+    if energy.needs_percentile(body):
+        with database() as conn:
+            body = energy.enrich_percentile(body, reference.fetcher(conn))
+    return energy.requirements(body)
+
+
+@router.post("/energy/requirements")
+async def energy_requirements(request: Request):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    try:
+        data = await run_in_threadpool(estimate_energy, body)
+    except muac.InputError as error:
+        return failure(str(error))
+    return {"status": "success", "message": "Energy requirement estimate", "data": data}
