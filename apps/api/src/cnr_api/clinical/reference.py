@@ -1,0 +1,28 @@
+"""Reads WHO reference rows. Table and column names come from this file only."""
+
+TABLES = {
+    "bmi_for_age",
+    "who_bmi_for_age_under_5",
+    "who_hc_for_age",
+    "who_length_height_for_age",
+    "who_muac_for_age",
+    "who_weight_for_age",
+    "who_weight_for_length_height",
+}
+FILTERS = {
+    "sex": "t.sex::text = %s",
+    "measured": "t.measured::text = %s",
+    "age_months": "t.age_months = %s",
+    "length_height_cm": "t.length_height_cm = %s::numeric",
+}
+
+
+def fetcher(conn):
+    def fetch(table, filters, limit):
+        if table not in TABLES:
+            raise ValueError(table)
+        where = " and ".join(FILTERS[name] for name in filters)
+        query = f"select to_jsonb(t) from public.{table} as t where {where} limit %s"
+        return [row[0] for row in conn.execute(query, (*filters.values(), limit))]
+
+    return fetch

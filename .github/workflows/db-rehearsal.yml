@@ -29,7 +29,7 @@ jobs:
           SRC_DUMP: docker exec -i -e SRC_URL rehearsal sh -c 'exec pg_dump "$SRC_URL" "$@"' sh
           DST_PSQL: docker exec -i rehearsal psql -U postgres -d postgres
         run: python3 tools/db_rehearsal.py
-      - name: Compare the new food endpoints with the recorded answers
+      - name: Compare the new endpoints with the recorded answers
         env:
           CNR_API_KEY: unused
         run: |
@@ -39,7 +39,7 @@ jobs:
           curl --fail --silent --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/health
           echo
           failed=0
-          for only in foods-search foods-autocomplete foods-local-categories; do
+          for only in foods-search foods-autocomplete foods-local-categories growth bmiage; do
             python3 tools/golden.py compare http://127.0.0.1:8000 "$only" || failed=1
           done
           [ "$failed" = 0 ] || { grep -E "Error|HTTP/" api.log | tail -20; exit 1; }

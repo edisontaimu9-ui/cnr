@@ -30,5 +30,13 @@
   "foods-local-categories": "7bb5b49f44127e189d17cf50dbc444e5a1bcd67c3a3c860faaa295734b02d930",
   "foods-search-brand": "21a4dd52f2c375a10870575efaa70aee0bd8287b18f60ecfc58a4a97046b77f5",
   "foods-search-ingredient": "cacafa665fe027ccd5602f78cf0505d16922a233e6bb0ebd80249d07f214c1df",
-  "foods-search-combined": "33e59be22b3b65f7459f84d2e3c9fde3032dfc86ed79ce1951c9feec5733dc8b"
+  "foods-search-combined": "33e59be22b3b65f7459f84d2e3c9fde3032dfc86ed79ce1951c9feec5733dc8b",
+  "error-muac-cmam-too-old": "725d7868865e6b0d5ed7b18927ce584c3f68f31ce2fa87f654519e9e29964cde",
+  "muac-12y-184": "eaa22cc99ea60b997670c5d29296fb039bc8cb6b43d15b8dfdadc1b326b5ab1c",
+  "muac-15y-at-185": "fb4a302e1626122b19a44f180002bdb4964f361313ed8fd816fbb31979bfc50d",
+  "muac-5y-at-135": "d09fa59eea2aa67f128dfa7b081f023d811948b48dad268f2a2bc45511288b22",
+  "muac-adult-189": "238e0614ccbdc52a6f5ed54e6223669107c53cd7bf8b1efe16f39892f2e7321b",
+  "muac-cmam-114": "7736c1928ece7b9030a4437b0a0ea7f73c7bbb06dfedcc1095c3faff42be5132",
+  "muac-pregnant-219": "d38e21d71347d6ca1ff8d9c6b6d9b5ea2f033a3d9698145e4f80722ccdb2e232",
+  "muac-who-hiv-110": "1d8c42ed01211546cfbaf8ecad77e20ca1db61718cd2eda24fd4941ebfd89d32"
 }
