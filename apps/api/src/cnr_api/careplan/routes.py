@@ -13,8 +13,14 @@ from psycopg.rows import dict_row
 from cnr_api.careplan.build import build_care_plan
 from cnr_api.careplan.diagnosis import ORDER
 from cnr_api.careplan.request import parse_care_plan_request
-from cnr_api.clinical import growth, muac, refeeding, reference
-from cnr_api.clinical.routes import database, estimate_energy, failure, load_refeeding
+from cnr_api.clinical import biochemistry, growth, muac, refeeding, reference
+from cnr_api.clinical.routes import (
+    database,
+    estimate_energy,
+    failure,
+    load_biochemistry,
+    load_refeeding,
+)
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["care plan"])
@@ -26,7 +32,6 @@ EDITION = "2006"
 def not_ported(req):
     """Engines still only in the old API. Refused, so that no finding is silently dropped."""
     sent = {
-        "biochemistry": req["biochem"] is not None,
         "nfpe": req["nfpe"] is not None,
         "diet.days": isinstance((req["diet"] or {}).get("days"), list),
         "meal_plan": req["mealPlan"] is not None,
@@ -65,6 +70,15 @@ def assess_growth(req):
         params["muac_mm"] = str(anthro["muacMm"])
     with database() as conn:
         return growth.assess(params, reference.fetcher(conn))
+
+
+def interpret_labs(req):
+    patient = req["patient"]
+    body = {"age_months": patient["ageMonths"], "sex": patient["sex"], "results": req["biochem"]}
+    result = biochemistry.interpret(body, load_biochemistry())
+    if not result["ok"]:
+        raise muac.InputError(result["error"])
+    return result["data"]
 
 
 def load_terminology():
@@ -112,6 +126,8 @@ def make_plan(req):
     attempt("energy", estimate_energy, energy_body(req))
     if req["patient"]["child"]:
         attempt("growth", assess_growth, req)
+    if req["biochem"] is not None:
+        attempt("biochem", interpret_labs, req)
     terminology = load_terminology()
     plan = build_care_plan(req, parts, terminology)
     status = plan["adime"]["intervention"]["prescription"].get("energy_status")

@@ -52,9 +52,7 @@ def test_missing_sex_matches_the_recorded_error():
 
 
 def test_engines_not_ported_are_refused():
-    body = sent("careplan-adult-hiv") | {
-        "biochemistry": [{"analyte": "potassium", "value": 2.1, "unit": "mmol/L"}]
-    }
+    body = sent("careplan-adult-hiv") | {"nfpe": {}}
     response = client.post("/care-plan/adime", json=body)
     assert response.status_code == 400
-    assert "biochemistry" in response.json()["message"]
+    assert "nfpe" in response.json()["message"]

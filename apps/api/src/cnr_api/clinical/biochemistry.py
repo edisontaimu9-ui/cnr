@@ -8,6 +8,7 @@ JavaScript's answers for made-up ranges.
 import json
 import math
 import re
+from decimal import ROUND_HALF_UP, Context
 
 from cnr_api.clinical.analytes import ANALYTES
 
@@ -125,7 +126,10 @@ def _number(value):
 
 
 def _sig(x):
-    return float(f"{x:.6g}") if math.isfinite(x) else x
+    """Six significant figures, ties rounding up as JavaScript's toPrecision does."""
+    if not math.isfinite(x):
+        return x
+    return float(Context(prec=6, rounding=ROUND_HALF_UP).create_decimal_from_float(x))
 
 
 def _text(x):

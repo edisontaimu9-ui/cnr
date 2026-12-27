@@ -5,7 +5,15 @@ from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
-from cnr_api.clinical import energy, growth, muac, paediatric, refeeding, reference
+from cnr_api.clinical import (
+    biochemistry,
+    energy,
+    growth,
+    muac,
+    paediatric,
+    refeeding,
+    reference,
+)
 from cnr_api.core.config import settings
 
 router = APIRouter(tags=["calculators"])
@@ -150,3 +158,37 @@ async def refeeding_calculator(name: str, request: Request):
     except muac.InputError as error:
         return failure(str(error))
     return {"status": "success", "message": f"ASPEN refeeding: {name}", "data": data}
+
+
+def load_biochemistry():
+    try:
+        with database() as conn:
+            rows = reference.biochemistry_rows(conn)
+    except psycopg.Error as error:
+        raise refeeding.ReferenceError_(
+            "Could not read clinical_reference_values. Run sql/039, sql/045 and sql/046 in "
+            "Supabase if the table or the biochemistry rows do not exist yet.") from error
+    loaded = biochemistry.index_rows(rows)
+    if not any(loaded["sets"].values()):
+        raise refeeding.ReferenceError_(
+            "clinical_reference_values has no biochemistry rows. Run sql/045 (adult) and sql/046 "
+            "(paediatric) in Supabase to seed them.")
+    return loaded
+
+
+@router.post("/biochemistry/interpret")
+async def interpret_biochemistry(request: Request):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    try:
+        loaded = await run_in_threadpool(load_biochemistry)
+    except refeeding.ReferenceError_ as error:
+        return failure(str(error), 503)
+    result = biochemistry.interpret(body, loaded)
+    if not result["ok"]:
+        return failure(result["error"], result["status"])
+    return {"status": "success", "message": "Biochemistry: interpret", "data": result["data"]}
