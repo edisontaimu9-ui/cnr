@@ -5,7 +5,7 @@ from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
-from cnr_api.clinical import energy, growth, muac, paediatric, reference
+from cnr_api.clinical import energy, growth, muac, paediatric, refeeding, reference
 from cnr_api.core.config import settings
 
 router = APIRouter(tags=["calculators"])
@@ -119,3 +119,34 @@ async def energy_requirements(request: Request):
     except muac.InputError as error:
         return failure(str(error))
     return {"status": "success", "message": "Energy requirement estimate", "data": data}
+
+
+def load_refeeding():
+    try:
+        with database() as conn:
+            rows = reference.refeeding_rows(conn)
+    except psycopg.Error as error:
+        raise refeeding.ReferenceError_(
+            "Could not read clinical_reference_values. Run sql/039 and sql/040 in Supabase if the "
+            "table or the refeeding rows do not exist yet.") from error
+    return refeeding.Reference(rows)
+
+
+@router.post("/refeeding/{name}")
+async def refeeding_calculator(name: str, request: Request):
+    if name not in refeeding.CALCULATORS:
+        return failure("Not found", 404)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    try:
+        loaded = await run_in_threadpool(load_refeeding)
+        data = refeeding.CALCULATORS[name](body, loaded)
+    except refeeding.ReferenceError_ as error:
+        return failure(str(error), 503)
+    except muac.InputError as error:
+        return failure(str(error))
+    return {"status": "success", "message": f"ASPEN refeeding: {name}", "data": data}

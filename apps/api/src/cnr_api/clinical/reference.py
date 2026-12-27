@@ -26,3 +26,11 @@ def fetcher(conn):
         return [row[0] for row in conn.execute(query, (*filters.values(), limit))]
 
     return fetch
+
+
+def refeeding_rows(conn):
+    query = (
+        "select to_jsonb(t) from public.clinical_reference_values as t "
+        "where t.condition = 'refeeding' and t.active order by t.topic, t.sort_order limit 1000"
+    )
+    return [row[0] for row in conn.execute(query)]
