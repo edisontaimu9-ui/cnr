@@ -35,3 +35,7 @@ def test_hand_checked_answers_are_unchanged():
 def test_ids_and_times_are_ignored():
     value = "urn:uuid:123e4567-e89b-12d3-a456-426614174000 at 2026-10-11T08:00:00.000Z"
     assert clean(value) == "urn:uuid:<uuid> at <datetime>"
+
+
+def test_care_note_date_is_ignored_but_other_dates_are_not():
+    assert clean("Date: 2026-12-27 | born 2025-10-11") == "Date: <date> | born 2025-10-11"
