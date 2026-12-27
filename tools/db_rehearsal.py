@@ -57,6 +57,20 @@ select 'sequence', sequencename, coalesce(last_value, 0), '-' from pg_sequences
 """
 
 
+SEQUENCES = """
+set search_path = '';
+select 'sequence', sequencename, coalesce(last_value, 0), '-' from pg_sequences
+  where schemaname = 'public';
+"""
+
+
+def matches(key, old, new, before):
+    """Sequences ignore snapshots, so the copy may land anywhere the source passed through."""
+    if key[0] == "sequence" and old and new and key in before:
+        return before[key][0] <= new[0] <= old[0]
+    return old == new
+
+
 def redact(errors):
     """Keep ERROR lines only, without quoted values: they can contain row data."""
     lines = [line for line in errors.splitlines() if "ERROR" in line or "error:" in line]
@@ -104,6 +118,10 @@ def read_source():
 
 
 def main():
+    early = run(SRC_PSQL + QUIET + ["-v", "ON_ERROR_STOP=1"], SEQUENCES)
+    if early.returncode:
+        sys.exit("Cannot read the source sequences:\n" + "\n".join(redact(early.stderr)))
+    before = parse(early.stdout)
     dump, source = read_source()
     prepared = run(DST_PSQL + QUIET + ["-v", "ON_ERROR_STOP=1"], PREPARE)
     if prepared.returncode:
@@ -117,7 +135,7 @@ def main():
     print(f"{'check':<9} {'name':<30} {'source':>8} {'copy':>8}  result")
     for key in sorted(set(source) | set(target)):
         old, new = source.get(key), target.get(key)
-        ok = old == new
+        ok = matches(key, old, new, before)
         failed += not ok
         print(
             f"{key[0]:<9} {key[1]:<30} {old[0] if old else '-':>8} "
