@@ -13,7 +13,14 @@ from psycopg.rows import dict_row
 from cnr_api.clinical import reference
 from cnr_api.clinical.routes import database
 from cnr_api.core.config import settings
-from cnr_api.fhir import assessment, diagnosis, growth, intervention, screening
+from cnr_api.fhir import (
+    assessment,
+    diagnosis,
+    diagnosis_structured,
+    growth,
+    intervention,
+    screening,
+)
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/fhir", tags=["fhir"])
@@ -88,7 +95,8 @@ def diagnose_now(body, now):
         except psycopg.Error:
             log.exception("could not read ncp_diagnosis_terms")
             error = "query failed"
-    return diagnosis.diagnose(body, settings.fhir_base_url, now, terms, error)
+    return diagnosis_structured.diagnose_structured(body, settings.fhir_base_url, now, terms,
+                                                    error)
 
 
 @router.post("/Condition/$diagnose")
@@ -100,6 +108,8 @@ async def diagnose(request: Request):
     now = datetime.datetime.now(datetime.UTC).isoformat(timespec="milliseconds")
     try:
         return answer(await run_in_threadpool(diagnose_now, body, now.replace("+00:00", "Z")))
+    except intervention.RefusedAll as error:
+        return answer(error.outcome, error.status)
     except growth.Refused as error:
         return answer(growth.outcome(error.message, error.code), error.status)
 
