@@ -1,4 +1,4 @@
-"""POST /fhir/Observation/$screen, ported from the old API. MUST and NRS-2002 so far. Pure: no I/O.
+"""POST /fhir/Observation/$screen, ported from the old API. MUST, NRS-2002 and MNA so far. Pure: no I/O.
 
 tests/fixtures/fhir_screen*.json hold the old API's answers.
 """
@@ -24,7 +24,7 @@ NOTE = (
     "Screening/assessment aid only, not a diagnosis. A registered dietitian or clinician "
     "confirms findings."
 )
-NOT_PORTED = ("mna", "sga", "pg-sga", "nacs")
+NOT_PORTED = ("sga", "pg-sga", "nacs")
 # The order in which a parameter's value[x] fields are preferred.
 VALUE_FIELDS = (
     "valueQuantity", "valueCode", "valueString", "valueDecimal", "valueInteger", "valueBoolean",
@@ -327,6 +327,203 @@ def _nrs(p, base, now):
     return observation
 
 
+ZERO_TO_TWO = (0, 1, 2)
+
+
+def _choice(key, name, rule, allowed=ZERO_TO_TWO):
+    listed = ", ".join(text_of(option) for option in allowed)
+    return (key, name, f"must be one of {listed} ({rule})",
+            lambda v: not isinstance(v, bool) and v in allowed, lambda v: v)
+
+
+def _flag(key, name, rule, score):
+    return (key, name, f"must be a boolean ({rule})", lambda v: isinstance(v, bool), score)
+
+
+def _measure(key, name, low, high, rule, score):
+    return (key, name, f"must be a number between {low} and {high} ({rule})",
+            lambda v: number(v) is not None and low <= v <= high, score)
+
+
+MNA_SCREENING = (
+    _choice("A", "foodIntakeDeclineScore", "food intake over the past 3 months: 0 severe "
+            "decrease, 1 moderate decrease, 2 no decrease"),
+    _choice("C", "mobilityScore", "0 bed or chair bound, 1 gets out of bed/chair but does not go "
+            "out, 2 goes out"),
+    _flag("D", "psychologicalStressOrAcuteDisease", "psychological stress or acute disease in the "
+          "past 3 months: true scores 0, false scores 2", lambda v: 0 if v else 2),
+    _choice("E", "neuropsychologicalScore", "0 severe dementia or depression, 1 mild dementia, "
+            "2 no psychological problems"),
+)
+MNA_ASSESSMENT = (
+    _flag("G", "livesIndependently", "not in a nursing home or hospital: true scores 1, false 0",
+          lambda v: 1 if v else 0),
+    _flag("H", "moreThan3PrescriptionDrugs", "more than 3 prescription drugs per day: true scores "
+          "0, false 1", lambda v: 0 if v else 1),
+    _flag("I", "pressureSoresOrUlcers", "pressure sores or skin ulcers: true scores 0, false 1",
+          lambda v: 0 if v else 1),
+    _measure("J", "fullMealsPerDay", 0, 10, "full meals eaten daily: 1 or fewer scores 0, 2 scores "
+             "1, 3 or more scores 2", lambda v: 2 if v >= 3 else 1 if v >= 2 else 0),
+    _flag("K1", "dairyDaily", "at least one serving of dairy products per day", lambda v: 0),
+    _flag("K2", "legumesOrEggsTwiceWeekly", "two or more servings of legumes or eggs per week",
+          lambda v: 0),
+    _flag("K3", "meatFishPoultryDaily", "meat, fish or poultry every day", lambda v: 0),
+    _flag("L", "fruitOrVegetablesTwoPlusServings", "two or more servings of fruit or vegetables "
+          "per day: true scores 1, false 0", lambda v: 1 if v else 0),
+    _measure("M", "fluidCupsPerDay", 0, 40, "cups of fluid per day: under 3 scores 0, 3 to 5 "
+             "scores 0.5, over 5 scores 1", lambda v: 1 if v > 5 else 0.5 if v >= 3 else 0),
+    _choice("N", "modeOfFeedingScore", "0 unable to eat without assistance, 1 self-fed with some "
+            "difficulty, 2 self-fed without any problem"),
+    _choice("O", "selfViewNutritionScore", "0 views self as malnourished, 1 uncertain, 2 sees no "
+            "nutritional problem"),
+    _choice("P", "selfViewHealthScore", "health compared with others of the same age: 0 not as "
+            "good, 0.5 does not know, 1 as good, 2 better", (0, 0.5, 1, 2)),
+    _measure("Q", "midArmCircumferenceCm", 5, 60, "MAC in cm: under 21 scores 0, 21 to 22 scores "
+             "0.5, over 22 scores 1", lambda v: 1 if v > 22 else 0.5 if v >= 21 else 0),
+    _measure("R", "calfCircumferenceCm", 10, 80, "CC in cm: under 31 scores 0, 31 or more scores "
+             "1", lambda v: 1 if v >= 31 else 0),
+)
+
+
+def _mna_read(p, items):
+    """(values by name, names not sent). A value that breaks its rule is refused."""
+    values, missing = {}, []
+    for _, name, rule, valid, _ in items:
+        if name not in p:
+            missing.append(name)
+        elif not valid(p[name]):
+            raise Refused(f"'{name}' {rule}.")
+        else:
+            values[name] = p[name]
+    return values, missing
+
+
+def _mna(p, base, now):
+    """Screening A to F; assessment G to R only when the screening score is 11 or less."""
+    age = _age_years(p, now)
+    if age is not None and age < 18:
+        raise Refused("MNA here is for adults (18+); it was developed for older adults.", 422)
+
+    values, missing = _mna_read(p, MNA_SCREENING)
+    unknown = p.get("weightLossUnknown")
+    if "weightLossUnknown" in p and not isinstance(unknown, bool):
+        raise Refused(
+            "'weightLossUnknown' must be a boolean (true when the patient does not know whether "
+            "weight was lost: scores 1)."
+        )
+    lost = number(p.get("weightLossKg3Months"))
+    if "weightLossKg3Months" in p and (lost is None or not -100 <= lost <= 100):
+        raise Refused(
+            "'weightLossKg3Months' must be a number in kg (weight lost over the last 3 months; "
+            "0 or negative if none)."
+        )
+    if unknown is not True and lost is None:
+        missing.append("weightLossKg3Months (or weightLossUnknown = true)")
+    bmi = number(p.get("bmi"))
+    if bmi is None:
+        kg = kilograms(p.get("weight"))
+        cm = centimetres(p.get("height"))
+        if kg is None or cm is None:
+            missing.append("bmi (or weight + height)")
+        else:
+            square = (cm / 100) ** 2
+            bmi = kg / square if square else math.inf
+    if missing:
+        raise Refused(f"MNA screening needs: {', '.join(missing)}.")
+    if not math.isfinite(bmi) or bmi <= 0 or bmi > 100:
+        raise Refused("Computed/provided BMI is not plausible.")
+
+    scores = {key: score(values[name]) for key, name, _, _, score in MNA_SCREENING}
+    scores["B"] = 1 if unknown is True else 0 if lost > 3 else 2 if lost >= 1 else 3
+    scores["F"] = 0 if bmi < 19 else 1 if bmi < 21 else 2 if bmi < 23 else 3
+    screening = plain(sum(scores[key] for key in "ABCDEF"))
+    notes = []
+    if unknown is not True and 0 < lost < 1:
+        notes.append("the form has no band for a weight loss under 1 kg: scored as no weight "
+                     "loss (3)")
+    if age is not None and age < 65:
+        notes.append(f"the MNA was developed for older adults and this patient is "
+                     f"{text_of(age)}: interpret with care")
+    extra = f" Note: {'; '.join(notes)}." if notes else ""
+
+    observation = _observation(p, base, now, "mna", "MNA (older adults)",
+                               "Mini Nutritional Assessment (MNA)")
+    _add_subject(observation, p)
+
+    def indicator(code, **value):
+        coding = {"system": _system(base, "ncp-indicator"), "code": code}
+        return {"code": {"coding": [coding]}, **value}
+
+    def score_quantity(value):
+        return {"value": value, "unit": "score", "system": UCUM, "code": "{score}"}
+
+    def category(code):
+        coding = {"system": _system(base, "mna-risk"), "code": code}
+        return indicator("mna-risk-category", valueCodeableConcept={"coding": [coding]})
+
+    def interpretation(name):
+        code = {"normal": "N", "at-risk": "A", "malnourished": "AA"}[name]
+        return [{"coding": [{"system": INTERPRETATION, "code": code}]}]
+
+    def listed(keys):
+        return ", ".join(f"{key} {text_of(scores[key])}" for key in keys)
+
+    if screening >= 12:
+        observation["interpretation"] = interpretation("normal")
+        observation["component"] = [
+            indicator("mna-screening-score", valueInteger=screening),
+            category("normal"),
+            _bmi_component(bmi),
+        ]
+        observation["note"] = [{"text":
+            f"MNA screening score {screening} of 14 ({listed('ABCDEF')}): normal nutritional "
+            "status (12-14). The form continues to the assessment only when the screening score "
+            f"is 11 or less.{extra} {NOTE}"}]
+        return observation
+
+    answers, absent = _mna_read(p, MNA_ASSESSMENT)
+    if absent:
+        raise Refused(
+            f"MNA screening score is {screening} (11 or less), so the assessment items are needed "
+            f"too: {', '.join(absent)}."
+        )
+    for key, name, _, _, score in MNA_ASSESSMENT:
+        if not key.startswith("K"):
+            scores[key] = score(answers[name])
+    protein = sum(answers[name] for name in
+                  ("dairyDaily", "legumesOrEggsTwiceWeekly", "meatFishPoultryDaily"))
+    scores["K"] = 1 if protein == 3 else 0.5 if protein == 2 else 0
+    assessment = plain(sum(scores[key] for key in "GHIJKLMNOPQR"))
+    total = plain(screening + assessment)
+
+    def band(value, normal, at_risk):
+        return "normal" if value >= normal else "at-risk" if value >= at_risk else "malnourished"
+
+    result = band(total, 24, 17)
+    label = {
+        "normal": "normal nutritional status (24-30)",
+        "at-risk": "at risk of malnutrition (17-23.5)",
+        "malnourished": "malnourished (below 17)",
+    }[result]
+    observation["interpretation"] = interpretation(result)
+    observation["valueQuantity"] = score_quantity(total)
+    observation["component"] = [
+        indicator("mna-screening-score", valueInteger=screening),
+        indicator("mna-assessment-score", valueQuantity=score_quantity(assessment)),
+        category(result),
+        _bmi_component(bmi),
+    ]
+    alone = band(screening, 12, 8).replace("-", " ")
+    observation["note"] = [{"text":
+        f"MNA total {text_of(total)} of 30: {label}. Screening {screening} of 14 "
+        f"({listed('ABCDEF')}; screening alone read {alone}), assessment {text_of(assessment)} of "
+        f"16 ({listed('GHIJKLMNOPQR')}).{extra} {NOTE}"}]
+    return observation
+
+
+BUILDERS = {"must": _must, "nrs-2002": _nrs, "mna": _mna}
+
+
 def screen(body, base, now, new_uuid=uuid.uuid4):
     if not isinstance(body, dict) or body.get("resourceType") != "Parameters":
         raise Refused('Body must be a FHIR Parameters resource (resourceType: "Parameters").')
@@ -334,8 +531,8 @@ def screen(body, base, now, new_uuid=uuid.uuid4):
     tool = _text(p.get("tool")) or "must"
     if tool in NOT_PORTED:
         raise Refused(f"'tool' {tool} is not available on this server yet.", 501, "not-supported")
-    if tool not in ("must", "nrs-2002"):
+    if tool not in BUILDERS:
         raise Refused("'tool' must be must (default), nrs-2002, mna, sga, pg-sga or nacs.")
-    observation = (_nrs if tool == "nrs-2002" else _must)(p, base, now)
+    observation = BUILDERS[tool](p, base, now)
     entry = {"fullUrl": f"urn:uuid:{new_uuid()}", "resource": observation}
     return {"resourceType": "Bundle", "type": "collection", "entry": [entry]}

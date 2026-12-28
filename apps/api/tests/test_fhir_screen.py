@@ -46,7 +46,8 @@ def test_zero_usual_weight_is_refused():
     assert run(body, "n")[0] == 400
 
 
-def test_nrs_2002_matches_the_old_api():
-    for case in json.loads((HERE / "fixtures" / "fhir_screen_nrs.json").read_text()):
+@pytest.mark.parametrize("name", ["nrs", "mna"])
+def test_tool_matches_the_old_api(name):
+    for case in json.loads((HERE / "fixtures" / f"fhir_screen_{name}.json").read_text()):
         got = run(case["body"], "2026-01-01T00:00:00.000Z")
         assert got == (case["status"], case["out"]), json.dumps(case["body"])
