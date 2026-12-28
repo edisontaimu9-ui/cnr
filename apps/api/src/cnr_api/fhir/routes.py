@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 from cnr_api.clinical import reference
 from cnr_api.clinical.routes import database
 from cnr_api.core.config import settings
-from cnr_api.fhir import growth
+from cnr_api.fhir import growth, screening
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/fhir", tags=["fhir"])
@@ -48,3 +48,16 @@ async def evaluate_growth(request: Request):
     except psycopg.Error:
         log.exception("growth lookup failed")
         return answer(growth.outcome("Growth lookup failed", "exception"), 502)
+
+
+@router.post("/Observation/$screen")
+async def screen(request: Request):
+    try:
+        body = json.loads(await request.body(), parse_constant=_not_json)
+    except ValueError:
+        return answer(growth.outcome("Invalid JSON body."), 400)
+    now = datetime.datetime.now(datetime.UTC).isoformat(timespec="milliseconds")
+    try:
+        return answer(screening.screen(body, settings.fhir_base_url, now.replace("+00:00", "Z")))
+    except growth.Refused as error:
+        return answer(growth.outcome(error.message, error.code), error.status)
