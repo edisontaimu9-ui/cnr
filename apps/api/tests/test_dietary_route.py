@@ -53,6 +53,11 @@ def test_care_plan_includes_the_assessment(monkeypatch):
     assert "Average of 1 day" in response.text
 
 
-def test_care_plan_refuses_foods_by_name(monkeypatch):
-    response = care_plan(monkeypatch, {"days": [{"ingredients": [{"food_name": "nsima"}]}]})
-    assert response.status_code == 400
+def test_care_plan_assesses_foods_by_name(monkeypatch):
+    def beans(items):
+        return [{"category": "Legumes", "nutrients": {"kcal": 200, "iron_mg": 2}}], []
+
+    monkeypatch.setattr(care_routes, "resolve_foods", beans)
+    response = care_plan(monkeypatch, {"days": [{"ingredients": [{"food_name": "beans"}]}]})
+    assert response.status_code == 200
+    assert "diet" not in response.json()["data"].get("errors", {})

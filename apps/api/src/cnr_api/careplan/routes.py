@@ -33,6 +33,7 @@ from cnr_api.clinical.routes import (
     load_meal_foods,
     load_nfpe,
     load_refeeding,
+    resolve_foods,
     suggest_foods,
 )
 
@@ -46,15 +47,6 @@ EDITION = "2006"
 def diet_days(req):
     days = (req["diet"] or {}).get("days")
     return days if isinstance(days, list) else None
-
-
-def not_ported(req):
-    """Engines still only in the old API. Refused, so that no finding is silently dropped."""
-    by_name = any(
-        isinstance(day, dict) and (day.get("meals") or day.get("ingredients"))
-        for day in diet_days(req) or []
-    )
-    return ["diet.days with foods by name"] if by_name else []
 
 
 def energy_body(req):
@@ -127,7 +119,7 @@ def assess_diet(req, energy):
         body["trimester"] = patient["pregnancy"]["trimester"]
     if (patient["lactation"] or {}).get("months_postpartum") is not None:
         body["months_postpartum"] = patient["lactation"]["months_postpartum"]
-    result = dietary.assess_request(body, suggest_foods)
+    result = dietary.assess_request(body, suggest_foods, resolve_foods)
     if not result["ok"]:
         raise muac.InputError(result["error"])
     return result["data"]
@@ -238,8 +230,5 @@ async def care_plan(request: Request):
     parsed = parse_care_plan_request(body)
     if not parsed["ok"]:
         return failure(parsed["error"])
-    missing = not_ported(parsed["data"])
-    if missing:
-        return failure(f"Not ported yet, so remove from the request: {', '.join(missing)}")
     plan = await run_in_threadpool(make_plan, parsed["data"])
     return {"status": "success", "message": "Care plan (ADIME)", "data": plan}

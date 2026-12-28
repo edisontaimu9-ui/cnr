@@ -33,9 +33,9 @@ def test_ages_between_birthdays_use_completed_years(age, code):
     assert life_stage(age, "female", "normal")["code"] == code
 
 
-def test_foods_by_name_are_refused():
+def test_foods_by_name_need_a_food_table():
     body = {"age": 30, "sex": "male", "ingredients": [{"food_name": "nsima", "quantity": 1}]}
-    assert "not ported" in assess_request(body)["error"]
+    assert "need the foods table" in assess_request(body)["error"]
 
 
 def test_suggestions_name_the_richest_foods():

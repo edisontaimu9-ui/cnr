@@ -49,10 +49,3 @@ def test_missing_sex_matches_the_recorded_error():
     old = recorded("error-careplan-no-sex")
     assert golden.differences(old, {"status": response.status_code,
                                     "body": golden.clean(response.json())}) == []
-
-
-def test_engines_not_ported_are_refused():
-    body = sent("careplan-adult-hiv") | {"diet": {"days": [{"meals": [{"ingredients": []}]}]}}
-    response = client.post("/care-plan/adime", json=body)
-    assert response.status_code == 400
-    assert "foods by name" in response.json()["message"]

@@ -6,7 +6,7 @@ tests/fixtures/dietary.json holds the JavaScript's answers.
 One deliberate difference: from age 1 the life stage, AMDR and sodium limit use completed
 years. The JavaScript matched 30.5 years to no band and fell back to the over-70 values.
 
-Days given as meals or ingredients need the food resolver, which is not ported yet.
+Days given as meals or ingredients are looked up through `resolve` (see clinical/resolve.py).
 """
 
 import json
@@ -601,26 +601,78 @@ def assess(stage, age, sex, weight, days, target, coverage=None, pal=None, pal_c
     }
 
 
-def assess_request(body, suggest=None):
-    """POST /dietary-assessment for days given as nutrient totals.
+def sum_resolved(resolved):
+    totals = {}
+    for food in resolved:
+        for field, value in food["nutrients"].items():
+            if value is not None:
+                totals[field] = totals.get(field, 0) + value
+    return {field: _round(value, 3) for field, value in totals.items()}
+
+
+def coverage_of(resolved):
+    """Percent of the resolved foods that have a value, per DRI key."""
+    if not resolved:
+        return None
+    fields = dict.fromkeys(f for food in resolved for f in food["nutrients"])
+    keys = [*assessable_nutrients(), "kcal", *fields]
+    out = {}
+    for key in dict.fromkeys(FIELD_TO_DRI.get(k, (k,))[0] for k in keys):
+        field = DRI_TO_FIELD.get(key, key)
+        have = sum(1 for food in resolved if food["nutrients"].get(field) is not None)
+        out[key] = _round(have / len(resolved) * 100, 0)
+    return out
+
+
+def _resolved_days(request, resolve):
+    """(days, every resolved food, unresolved ingredients, days left out)."""
+    days, found, unresolved, skipped = [], [], [], 0
+    for index, day in enumerate(request["days"]):
+        if day["items"] is None:
+            days.append({"date": day["date"], "totals": day["intake"], "groups": None})
+            continue
+        if resolve is None:
+            raise Refused("Foods by name need the foods table; send each day's totals as 'intake'")
+        resolved, missed = resolve(day["items"])
+        label = day["date"] or f"day {index + 1}"
+        unresolved += [{"day": label} | entry for entry in missed]
+        if not resolved:
+            skipped += 1
+            continue
+        found += resolved
+        days.append({
+            "date": day["date"],
+            "totals": normalize_intake(sum_resolved(resolved)),
+            "groups": list(dict.fromkeys(f["category"] for f in resolved if f["category"])),
+        })
+    return days, found, unresolved, skipped
+
+
+def assess_request(body, suggest=None, resolve=None):
+    """POST /dietary-assessment.
 
     `suggest(column)` returns the five foods richest in that column, or an empty list.
+    `resolve(items)` returns (resolved foods, unresolved ingredients).
     """
     try:
         request = parse_request(body)
-        if any(d["items"] is not None for d in request["days"]):
-            raise Refused("Foods by name are not ported yet; send each day's totals as 'intake'")
+        days, found, unresolved, skipped = _resolved_days(request, resolve)
     except Refused as error:
         return {"ok": False, "error": str(error), "status": 400}
-    days = [{"date": d["date"], "totals": d["intake"], "groups": None} for d in request["days"]]
+    if not days:
+        return {"ok": False, "status": 422, "unresolved": unresolved,
+                "error": "No day had any food or intake to assess. Check "
+                         "'unresolved_ingredients'."}
     category = request["pal_category"]
     data = assess(
         request["stage"], request["age"], request["sex"], request["weight"], days,
         energy_target(request), pal=request["pal"],
-        pal_category=_slug(category) if category else None, method=request["method"])
-    data["days"] = [{"date": d["date"], "kcal": d["totals"].get("kcal"), "food_groups": None}
+        pal_category=_slug(category) if category else None, method=request["method"],
+        coverage=coverage_of(found), skipped=skipped)
+    data["days"] = [{"date": d["date"], "kcal": d["totals"].get("kcal"),
+                     "food_groups": d["groups"]}
                     for d in days]
-    data["unresolved_ingredients"] = []
+    data["unresolved_ingredients"] = unresolved
     if suggest and request["suggest_foods"] and data["summary"]["priority_gaps"]:
         wanted = [g for g in data["summary"]["priority_gaps"] if g["confidence"] != "low"][:3]
         suggestions = []

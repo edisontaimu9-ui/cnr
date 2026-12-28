@@ -18,6 +18,23 @@ class Store:
         args = (term or None, limit, min_similarity, category or None)
         return [row[0] for row in self.conn.execute(SEARCH, args)]
 
+    def by_id(self, food_id):
+        if isinstance(food_id, float) and food_id.is_integer():
+            food_id = int(food_id)
+        row = self.conn.execute(
+            "select to_jsonb(f) from public.foods f where f.id::text = %s", (str(food_id),)
+        ).fetchone()
+        return row[0] if row else None
+
+    def named_like(self, term, limit):
+        """Foods whose name contains the term ("*" is a wildcard), lowest id first."""
+        pattern = f"%{like_literal(term).replace('*', '%')}%"
+        query = (
+            "select to_jsonb(f) from public.foods f where f.food_name ilike %s "
+            "order by f.id limit %s"
+        )
+        return [row[0] for row in self.conn.execute(query, (pattern, limit))]
+
     def autocomplete_foods(self, prefix, limit):
         query = "select to_jsonb(f) from public.autocomplete_food_names(%s::text, %s::integer) as f"
         return [row[0] for row in self.conn.execute(query, (prefix, limit))]

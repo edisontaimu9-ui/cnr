@@ -19,8 +19,10 @@ from cnr_api.clinical import (
     paediatric,
     refeeding,
     reference,
+    resolve,
 )
 from cnr_api.core.config import settings
+from cnr_api.foods import store
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["calculators"])
@@ -244,6 +246,15 @@ def suggest_foods(column):
         return []
 
 
+def resolve_foods(items):
+    try:
+        with database() as conn:
+            return resolve.ingredients(items, store.Store(conn))
+    except psycopg.Error as error:
+        log.exception("could not look up foods by name")
+        raise refeeding.ReferenceError_("The foods table could not be read") from error
+
+
 @router.post("/dietary-assessment")
 async def dietary_assessment(request: Request):
     try:
@@ -252,7 +263,15 @@ async def dietary_assessment(request: Request):
         body = None
     if body is None:
         return failure("Invalid JSON body")
-    result = await run_in_threadpool(dietary.assess_request, body, suggest_foods)
+    try:
+        result = await run_in_threadpool(
+            dietary.assess_request, body, suggest_foods, resolve_foods)
+    except refeeding.ReferenceError_ as error:
+        return failure(str(error), 502)
+    if "unresolved" in result:
+        return JSONResponse(
+            {"status": "error", "message": result["error"],
+             "unresolved_ingredients": result["unresolved"]}, status_code=422)
     if not result["ok"]:
         return failure(result["error"], result["status"])
     return {"status": "success", "message": "Dietary assessment", "data": result["data"]}
