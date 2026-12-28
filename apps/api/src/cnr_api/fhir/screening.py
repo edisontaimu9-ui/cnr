@@ -1,4 +1,4 @@
-"""POST /fhir/Observation/$screen, ported from the old API. MUST, NRS-2002, MNA and SGA so far. Pure: no I/O.
+"""POST /fhir/Observation/$screen, ported from the old API. MUST, NRS-2002, MNA, SGA and PG-SGA so far. Pure: no I/O.
 
 tests/fixtures/fhir_screen*.json hold the old API's answers.
 """
@@ -24,7 +24,7 @@ NOTE = (
     "Screening/assessment aid only, not a diagnosis. A registered dietitian or clinician "
     "confirms findings."
 )
-NOT_PORTED = ("pg-sga", "nacs")
+NOT_PORTED = ("nacs",)
 # The order in which a parameter's value[x] fields are preferred.
 VALUE_FIELDS = (
     "valueQuantity", "valueCode", "valueString", "valueDecimal", "valueInteger", "valueBoolean",
@@ -696,6 +696,301 @@ def _sga(p, base, now):
     return observation
 
 
+PGSGA_WEIGHT_2W = {"decreased": 1, "not-changed": 0, "increased": 0}
+PGSGA_INTAKE_VS_USUAL = {"unchanged": 0, "more-than-usual": 0, "less-than-usual": 1}
+PGSGA_CURRENT_INTAKE = {
+    "normal-food-less-than-normal-amount": 1, "little-solid-food": 2, "only-liquids": 3,
+    "only-nutritional-supplements": 3, "very-little-of-anything": 4,
+    "only-tube-feeding-or-parenteral": 0,
+}
+PGSGA_SYMPTOMS = {
+    "no-problems-eating": (0, "no problems eating"),
+    "no-appetite": (3, "no appetite, just did not feel like eating"),
+    "nausea": (1, "nausea"), "vomiting": (3, "vomiting"), "constipation": (1, "constipation"),
+    "diarrhoea": (3, "diarrhoea"), "dry-mouth": (1, "dry mouth"),
+    "mouth-sores": (2, "mouth sores"), "smells-bother-me": (1, "smells bother me"),
+    "taste-changes": (1, "things taste funny or have no taste"),
+    "feel-full-quickly": (1, "feel full quickly"),
+    "problems-swallowing": (2, "problems swallowing"), "fatigue": (1, "fatigue"),
+    "pain": (3, "pain"), "other": (1, "other (for example depression, money or dental problems)"),
+}
+PGSGA_ACTIVITY = {
+    "normal": 0, "fairly-normal-activities": 1, "in-bed-or-chair-less-than-half-day": 2,
+    "little-activity-most-of-day-in-bed-or-chair": 3, "bed-ridden": 3,
+}
+PGSGA_DISEASE = (
+    ("cancer", "cancer"), ("aids", "AIDS"),
+    ("pulmonaryOrCardiacCachexia", "pulmonary or cardiac cachexia"),
+    ("chronicRenalInsufficiency", "chronic renal insufficiency"),
+    ("decubitusOpenWoundOrFistula", "presence of decubitus, open wound or fistula"),
+    ("trauma", "presence of trauma"),
+)
+PGSGA_DEFICIT = {"none": 0, "mild": 1, "moderate": 2, "severe": 3}
+PGSGA_RATINGS = (
+    ("muscleStatusRating", "Global muscle status rating"),
+    ("fatStoresRating", "Global fat deficit rating"),
+    ("fluidStatusRating", "Global fluid status rating"),
+)
+# Total score ceiling: (triage code, what the form says).
+PGSGA_TRIAGE = (
+    (1, "no-intervention",
+     "no intervention required at this time; re-assess routinely during treatment"),
+    (3, "education-and-symptom-management",
+     ("patient and family education by dietitian, nurse or other clinician, with pharmacologic "
+     "intervention as indicated by the symptom survey (Box 3) and lab values as appropriate")),
+    (8, "dietitian-intervention",
+     ("requires intervention by a dietitian, in conjunction with nurse or physician as indicated "
+     "by symptoms (Box 3)")),
+    (math.inf, "critical-need",
+     ("indicates a critical need for improved symptom management and/or nutrient intervention "
+     "options")),
+)
+
+
+def _all(body, name):
+    """Every value sent under a repeatable parameter name."""
+    out = []
+    for parameter in body.get("parameter") or []:
+        if isinstance(parameter, dict) and parameter.get("name") == name:
+            found, value = _read(parameter)
+            if found:
+                out.append(value)
+    return out
+
+
+def _pgsga_loss(p, percent_name, then_name, now_kg):
+    """% loss over one period, stated or derived from an earlier weight. None if not sent."""
+    if percent_name in p:
+        percent = number(p[percent_name])
+        if percent is None or not -100 <= percent <= 100:
+            raise Refused(f"'{percent_name}' must be a percent between -100 and 100 "
+                          "(negative = weight gain).")
+        return percent
+    if then_name not in p:
+        return None
+    then = kilograms(p[then_name])
+    if then is None:
+        raise Refused(f"'{then_name}' needs a recognised unit (kg or g).")
+    if not then > 0:
+        raise Refused(f"'{then_name}' must be positive.")
+    if now_kg is None:
+        raise Refused(f"'{then_name}' needs a current 'weight' in kg or g.")
+    return (then - now_kg) / then * 100
+
+
+def _pgsga_pick(p, name, table, what):
+    """(code, points), or None when not sent."""
+    code = _text(p.get(name))
+    if code is None:
+        return None
+    if code not in table:
+        raise Refused(f"'{name}' ({what}) must be one of: {', '.join(table)}.")
+    return code, table[code]
+
+
+def _pgsga_loss_points(percent, months):
+    bands = ((10, 4), (5, 3), (3, 2), (2, 1)) if months == 1 else (
+        (20, 4), (10, 3), (6, 2), (2, 1))
+    return next((points for low, points in bands if percent >= low), 0)
+
+
+def _pgsga_metabolic(p):
+    """(fever on, intensity, duration, fever score, steroid score)."""
+    def sent(name, low, high, message):
+        if name not in p:
+            return None
+        value = number(p[name])
+        if value is None or not low <= value <= high:
+            raise Refused(f"'{name}' must be {message}.")
+        return value
+
+    temperature = sent("feverTemperatureC", 30, 45,
+                       "the highest temperature in degrees Celsius (30 to 45)")
+    hours = sent("feverDurationHours", 0, 1000, "a number of hours (0 to 1000)")
+    dose = sent("corticosteroidPrednisoneEquivalentMgPerDay", 0, 1000,
+                "mg of prednisone equivalents per day (0 if none)")
+    on = temperature is not None and temperature > 37.2
+    if hours is not None and temperature is None:
+        raise Refused("'feverDurationHours' needs 'feverTemperatureC'.")
+    if on and hours is None:
+        raise Refused("'feverDurationHours' is required when 'feverTemperatureC' is above 37.2 "
+                      "(the form scores intensity or duration, whichever is greater).")
+    intensity = duration = 0
+    if on:
+        intensity = 3 if temperature >= 38.8 else 2 if temperature >= 38.3 else 1
+        duration = 3 if hours > 72 else 2 if hours == 72 else 1
+    steroid = 0
+    if dose is not None and dose > 0:
+        steroid = 3 if dose >= 30 else 2 if dose >= 10 else 1
+    return on, intensity, duration, max(intensity, duration), steroid
+
+
+def _pg_sga(p, base, now, symptoms_sent):
+    """Scored as printed on the form (FD Ottery, v3.22.15, metric).
+
+    The physical exam score D and the Stage A/B/C category are the clinician's, never computed.
+    """
+    missing = []
+    age = _age_years(p, now)
+    if age is None:
+        missing.append("ageYears or birthDate")
+    elif age < 18:
+        raise Refused("PG-SGA here is for adults (18+).", 422)
+
+    now_kg = None
+    if "weight" in p:
+        now_kg = kilograms(p["weight"])
+        if now_kg is None or not now_kg > 0:
+            raise Refused("'weight' must be a positive Quantity in kg or g.")
+    one = _pgsga_loss(p, "weightLossPercent1Month", "weightOneMonthAgo", now_kg)
+    six = _pgsga_loss(p, "weightLossPercent6Months", "weightSixMonthsAgo", now_kg)
+    period, loss = (1, one) if one is not None else (6, six)
+    if loss is None:
+        missing.append("weightLossPercent1Month (or weightOneMonthAgo + weight), or the 6-month "
+                       "equivalent")
+
+    def pick(name, table, what, asked=None):
+        picked = _pgsga_pick(p, name, table, what)
+        if picked is None:
+            missing.append(asked or name)
+        return picked
+
+    fortnight = pick("pgsgaWeightChange2Weeks", PGSGA_WEIGHT_2W,
+                     "weight change over the past two weeks")
+    usual = pick("pgsgaIntakeVsUsual", PGSGA_INTAKE_VS_USUAL,
+                 "food intake over the past month compared with normal")
+    current = None
+    if "pgsgaCurrentIntake" in p:
+        current = _pgsga_pick(p, "pgsgaCurrentIntake", PGSGA_CURRENT_INTAKE,
+                              "what the patient is now taking")
+
+    chosen = list(dict.fromkeys(t for t in map(_text, symptoms_sent) if t))
+    if any(code not in PGSGA_SYMPTOMS for code in chosen):
+        raise Refused(f"'pgsgaSymptom' must be one of: {', '.join(PGSGA_SYMPTOMS)}.")
+    if not chosen:
+        missing.append("pgsgaSymptom (repeatable; send no-problems-eating if none)")
+    elif "no-problems-eating" in chosen and len(chosen) > 1:
+        raise Refused("'pgsgaSymptom' no-problems-eating cannot be combined with other symptoms.")
+    activity = pick("pgsgaActivity", PGSGA_ACTIVITY, "activity over the past month")
+
+    disease = []
+    for name, label in PGSGA_DISEASE:
+        if name not in p:
+            continue
+        if not isinstance(p[name], bool):
+            raise Refused(f"'{name}' must be a boolean ({label}).")
+        if p[name]:
+            disease.append(label)
+    if age is not None and age > 65:
+        disease.append("age greater than 65")
+
+    fever_on, intensity, duration, fever, steroid = _pgsga_metabolic(p)
+    deficit = pick("physicalExamDeficit", PGSGA_DEFICIT, "overall rating of total body deficit",
+                   "physicalExamDeficit (none, mild, moderate or severe: the clinician's "
+                   "overall rating)")
+    ratings = []
+    for name, label in PGSGA_RATINGS:
+        if name not in p:
+            continue
+        value = number(p[name])
+        if value not in (0, 1, 2, 3):
+            raise Refused(f"'{name}' must be an integer 0-3 (0 no abnormality, 1 mild, "
+                          "2 moderate, 3 severe).")
+        ratings.append((label, int(value)))
+    category = None
+    if "pgsgaGlobalCategory" in p:
+        category = _grade_of(p["pgsgaGlobalCategory"])
+        if category not in SGA_GRADES:
+            raise Refused("'pgsgaGlobalCategory' must be A, B or C.")
+    if missing:
+        raise Refused(f"PG-SGA needs: {', '.join(missing)}.")
+
+    percent = _round1(loss)
+    loss_points = _pgsga_loss_points(percent, period)
+    box1 = loss_points + fortnight[1]
+    current_points = current[1] if current else 0
+    box2 = max(usual[1], current_points)
+    symptoms = [(code, *PGSGA_SYMPTOMS[code]) for code in chosen]
+    box3 = sum(points for _, points, _ in symptoms)
+    box4 = activity[1]
+    a = box1 + box2 + box3 + box4
+    b = len(disease)
+    c = fever + steroid
+    d = deficit[1]
+    total = a + b + c + d
+    triage, advice = next((code, text) for high, code, text in PGSGA_TRIAGE if total <= high)
+
+    observation = _observation(p, base, now, "pg-sga", "PG-SGA (adult)",
+                               "Scored Patient-Generated Subjective Global Assessment (PG-SGA)")
+    observation["valueInteger"] = total
+    reading = "N" if total <= 1 else "A" if total <= 8 else "AA"
+    observation["interpretation"] = [{"coding": [{"system": INTERPRETATION, "code": reading}]}]
+    _add_subject(observation, p)
+
+    def indicator(code, text=None, **value):
+        concept = {"coding": [{"system": _system(base, "ncp-indicator"), "code": code}]}
+        if text:
+            concept["text"] = text
+        return {"code": concept, **value}
+
+    def score(code, value):
+        return indicator(code, valueInteger=value)
+
+    def concept(system, code):
+        return {"coding": [{"system": _system(base, system), "code": code}]}
+
+    over = "1 month" if period == 1 else "6 months"
+    observation["component"] = [
+        indicator("pgsga-weight-loss-percent", f"Weight loss over {over} (positive = loss)",
+                  valueQuantity={"value": percent, "unit": "%", "system": UCUM, "code": "%"}),
+        score("pgsga-box1-weight-score", box1),
+        score("pgsga-box2-food-intake-score", box2),
+        score("pgsga-box3-symptoms-score", box3),
+        score("pgsga-box4-activity-score", box4),
+        score("pgsga-short-form-score", a),
+        score("pgsga-disease-score", b),
+        score("pgsga-metabolic-score", c),
+        score("pgsga-physical-exam-score", d),
+        indicator("pgsga-triage-category",
+                  valueCodeableConcept=concept("pgsga-triage", triage)),
+        *([indicator("pgsga-global-category",
+                     valueCodeableConcept=concept("pgsga-category", category))]
+          if category else []),
+        *(indicator("pgsga-nutrition-impact-symptom", label, valueInteger=points)
+          for code, points, label in symptoms if code != "no-problems-eating"),
+        *(indicator("pgsga-body-composition-rating", label, valueInteger=value)
+          for label, value in ratings),
+    ]
+
+    notes = []
+    if one is not None and six is not None:
+        notes.append("both 1-month and 6-month weight data were sent: the form says to use "
+                     "1-month data when available, so 6-month was not scored")
+    if period == 6:
+        notes.append("no 1-month weight data, so the 6-month table was used")
+    if current and usual[1] != current_points:
+        notes.append("Box 2 takes the higher of the two answers (the supplied pages do not say "
+                     "how they combine)")
+    notes.append("Box 3 symptoms are added (check all that apply)")
+    if fever_on:
+        notes.append(f"fever scored by the greater of intensity ({intensity}) and duration "
+                     f"({duration})")
+    staged = (f" Global PG-SGA category entered by the assessor: Stage {category} (not computed "
+              "here)." if category else "")
+    flagged = (", ".join(disease) if disease
+               else "none flagged: conditions not sent are taken as absent")
+    observation["note"] = [{"text":
+        f"PG-SGA total {total}: {advice}. "
+        f"A (boxes 1-4, the short form) {a} = weight {box1} (loss {text_of(percent)}% over "
+        f"{over} scores {loss_points}, past 2 weeks {fortnight[0]} scores {fortnight[1]}) + food "
+        f"intake {box2} + symptoms {box3} + activity {box4}. "
+        f"B disease {b} ({flagged}). C metabolic demand {c} (fever {fever}, corticosteroids "
+        f"{steroid}; not sent is taken as none). "
+        f"D physical exam {d}, as rated by the clinician ({deficit[0]} total body deficit)."
+        f"{staged} Notes: {'; '.join(notes)}. {NOTE}"}]
+    return observation
+
+
 BUILDERS = {"must": _must, "nrs-2002": _nrs, "mna": _mna, "sga": _sga}
 
 
@@ -706,8 +1001,11 @@ def screen(body, base, now, new_uuid=uuid.uuid4):
     tool = _text(p.get("tool")) or "must"
     if tool in NOT_PORTED:
         raise Refused(f"'tool' {tool} is not available on this server yet.", 501, "not-supported")
-    if tool not in BUILDERS:
+    if tool not in (*BUILDERS, "pg-sga"):
         raise Refused("'tool' must be must (default), nrs-2002, mna, sga, pg-sga or nacs.")
-    observation = BUILDERS[tool](p, base, now)
+    if tool == "pg-sga":
+        observation = _pg_sga(p, base, now, _all(body, "pgsgaSymptom"))
+    else:
+        observation = BUILDERS[tool](p, base, now)
     entry = {"fullUrl": f"urn:uuid:{new_uuid()}", "resource": observation}
     return {"resourceType": "Bundle", "type": "collection", "entry": [entry]}
