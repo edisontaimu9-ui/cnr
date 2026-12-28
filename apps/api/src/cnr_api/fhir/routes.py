@@ -17,11 +17,13 @@ from cnr_api.fhir import (
     assessment,
     diagnosis,
     diagnosis_structured,
+    document,
     growth,
     intervention,
     monitoring,
     nutrition_assessment,
     questionnaire,
+    r4,
     screening,
 )
 
@@ -200,5 +202,29 @@ async def evaluate_goals(request: Request):
 async def monitor(request: Request):
     def run(body, now):
         return monitoring.monitor(body, settings.fhir_base_url, now)
+
+    return await operation(request, run)
+
+
+@router.post("/Bundle/$ncp-document")
+async def ncp_document(request: Request):
+    def run(body, now):
+        return document.document(body, settings.fhir_base_url, now)
+
+    return await operation(request, run)
+
+
+@router.post("/Bundle/$validate-document")
+async def validate_document(request: Request):
+    def run(body, now):
+        return document.validate_document(body, settings.fhir_base_url)
+
+    return await operation(request, run)
+
+
+@router.post("/$validate")
+async def validate_resource(request: Request):
+    def run(body, now):
+        return r4.validate(body, settings.fhir_base_url)
 
     return await operation(request, run)
