@@ -19,6 +19,7 @@ from cnr_api.fhir import (
     diagnosis_structured,
     growth,
     intervention,
+    monitoring,
     nutrition_assessment,
     questionnaire,
     screening,
@@ -155,7 +156,7 @@ async def operation(request, run):
     now = datetime.datetime.now(datetime.UTC).isoformat(timespec="milliseconds")
     try:
         return answer(await run_in_threadpool(run, body, now.replace("+00:00", "Z")))
-    except nutrition_assessment.Failed as error:
+    except (nutrition_assessment.Failed, intervention.RefusedAll) as error:
         return answer(error.outcome, error.status)
     except growth.Refused as error:
         return answer(growth.outcome(error.message, error.code), error.status)
@@ -185,3 +186,19 @@ def one_questionnaire(form: str):
     if not found:
         return answer(growth.outcome(f"Questionnaire/{form} not found.", "not-found"), 404)
     return answer(found)
+
+
+@router.post("/Goal/$evaluate")
+async def evaluate_goals(request: Request):
+    def run(body, now):
+        return monitoring.evaluate_goals(body, settings.fhir_base_url, now)
+
+    return await operation(request, run)
+
+
+@router.post("/CarePlan/$monitor")
+async def monitor(request: Request):
+    def run(body, now):
+        return monitoring.monitor(body, settings.fhir_base_url, now)
+
+    return await operation(request, run)
