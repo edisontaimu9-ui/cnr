@@ -1,4 +1,4 @@
-"""POST /fhir/Observation/$screen, ported from the old API. MUST, NRS-2002 and MNA so far. Pure: no I/O.
+"""POST /fhir/Observation/$screen, ported from the old API. MUST, NRS-2002, MNA and SGA so far. Pure: no I/O.
 
 tests/fixtures/fhir_screen*.json hold the old API's answers.
 """
@@ -24,7 +24,7 @@ NOTE = (
     "Screening/assessment aid only, not a diagnosis. A registered dietitian or clinician "
     "confirms findings."
 )
-NOT_PORTED = ("sga", "pg-sga", "nacs")
+NOT_PORTED = ("pg-sga", "nacs")
 # The order in which a parameter's value[x] fields are preferred.
 VALUE_FIELDS = (
     "valueQuantity", "valueCode", "valueString", "valueDecimal", "valueInteger", "valueBoolean",
@@ -521,7 +521,182 @@ def _mna(p, base, now):
     return observation
 
 
-BUILDERS = {"must": _must, "nrs-2002": _nrs, "mna": _mna}
+SGA_GRADES = ("A", "B", "C")
+ENDS_ONLY = ("A", "C")
+# name: (label, {descriptor: the columns the form prints it in})
+SGA_DESCRIPTORS = {
+    "weightChange2Weeks": ("weight change past 2 weeks", {
+        "no-change-normal-weight": "A", "increase-within-5-percent": "A",
+        "increase-1-level-above": "AB", "no-change-below-usual-weight": "B",
+        "increase-within-5-10-percent": "B", "decrease": "C",
+    }),
+    "dietaryIntake": ("dietary intake", {
+        "no-change-adequate": "A", "no-change-inadequate": "B", "suboptimal-diet": "B",
+        "full-liquid": "B", "hypocaloric-liquid": "C", "starvation": "C",
+        "borderline-increasing": "A", "borderline-decreasing": "B", "poor-no-change": "BC",
+        "poor-increasing": "B", "poor-decreasing": "C",
+    }),
+    "functionalCapacity": ("functional capacity", {
+        "no-dysfunction": "A", "difficulty-with-activities": "B", "bed-chair-ridden": "C",
+    }),
+    "functionalChange2Weeks": ("functional capacity change past 2 weeks", {
+        "improved": "A", "no-change": "B", "regressed": "C",
+    }),
+}
+SGA_SYMPTOMS = ("nauseaDailyOver2Weeks", "vomitingDailyOver2Weeks",
+                "diarrhoeaDailyOver2Weeks", "anorexiaDailyOver2Weeks")
+SGA_EXAM = (
+    ("underEyesFat", "Subcutaneous fat: under the eyes", ENDS_ONLY),
+    ("tricepsFat", "Subcutaneous fat: triceps", ENDS_ONLY),
+    ("bicepsFat", "Subcutaneous fat: biceps", ENDS_ONLY),
+    ("temple", "Muscle wasting: temple", SGA_GRADES),
+    ("clavicle", "Muscle wasting: clavicle", SGA_GRADES),
+    ("shoulder", "Muscle wasting: shoulder", SGA_GRADES),
+    ("scapulaRibs", "Muscle wasting: scapula/ribs", SGA_GRADES),
+    ("quadriceps", "Muscle wasting: quadriceps", SGA_GRADES),
+    ("calf", "Muscle wasting: calf", ENDS_ONLY),
+    ("knee", "Muscle wasting: knee", ENDS_ONLY),
+    ("interosseousMuscle",
+     "Muscle wasting: interosseous muscle between thumb and forefinger", ENDS_ONLY),
+    ("oedema", "Oedema (related to malnutrition)", SGA_GRADES),
+    ("ascites", "Ascites (related to malnutrition)", SGA_GRADES),
+)
+
+
+def _grade_of(value):
+    return value.strip().upper() if isinstance(value, str) else value
+
+
+def _sga_descriptor(p, name):
+    """The printed column for one history answer, or None when it was not sent."""
+    label, columns = SGA_DESCRIPTORS[name]
+    code = _text(p.get(name))
+    if code is None:
+        return None
+    grades = columns.get(code)
+    if not grades:
+        raise Refused(f"'{name}' ({label}) must be one of: {', '.join(columns)}.")
+    chosen = _grade_of(p.get(f"{name}Grade"))
+    if len(grades) == 1:
+        if f"{name}Grade" in p and chosen != grades:
+            raise Refused(f"'{name}Grade' must be {grades} for '{code}' (the form lists it only "
+                          f"in column {grades}).")
+        return grades
+    if chosen not in tuple(grades):
+        both = " and ".join(grades)
+        either = " or ".join(grades)
+        raise Refused(f"'{code}' sits in columns {both} on the form: send '{name}Grade' as "
+                      f"{either}.")
+    return chosen
+
+
+def _sga(p, base, now):
+    """The overall rating is the assessor's: it is never computed here."""
+    age = _age_years(p, now)
+    if age is not None and age < 18:
+        raise Refused("SGA here is for adults (18+).", 422)
+    missing = []
+
+    loss = number(p.get("weightLossPercent6Months"))
+    if loss is not None and not -100 <= loss <= 100:
+        raise Refused("'weightLossPercent6Months' must be a percent between -100 and 100 "
+                      "(negative = weight gain).")
+    if loss is None:
+        usual = kilograms(p.get("usualWeight"))
+        current = kilograms(p.get("weight"))
+        if usual is None or current is None:
+            missing.append("weightLossPercent6Months (or usualWeight + weight)")
+        elif not (usual > 0 and current > 0):
+            raise Refused("'usualWeight' and 'weight' must be positive.")
+        else:
+            loss = (usual - current) / usual * 100
+
+    history = {}
+    for name in SGA_DESCRIPTORS:
+        history[name] = _sga_descriptor(p, name)
+        if history[name] is None:
+            missing.append(name)
+    symptoms = []
+    for name in SGA_SYMPTOMS:
+        if name not in p:
+            missing.append(name)
+        elif not isinstance(p[name], bool):
+            raise Refused(f"'{name}' must be a boolean (true when the symptom has been present "
+                          "daily for more than 2 weeks).")
+        else:
+            symptoms.append(p[name])
+    overall = _grade_of(p.get("overallRating"))
+    if "overallRating" not in p:
+        missing.append("overallRating (A, B or C: the assessor's global judgement)")
+    elif overall not in SGA_GRADES:
+        raise Refused("'overallRating' must be A, B or C.")
+
+    exam = []
+    for name, label, grades in SGA_EXAM:
+        if name not in p:
+            continue
+        grade = _grade_of(p[name])
+        if grade not in grades:
+            allowed = ("A or C: the form has no column B descriptor for this site"
+                       if len(grades) == 2 else "A, B or C")
+            raise Refused(f"'{name}' ({label}) must be {allowed}.")
+        exam.append((label, grade))
+    if missing:
+        raise Refused(f"SGA needs: {', '.join(missing)}.")
+
+    loss_grade = "A" if loss < 5 else "B" if loss <= 10 else "C"
+    daily = sum(symptoms)
+    symptom_grade = "A" if daily == 0 else "C" if daily == len(symptoms) else "B"
+
+    observation = _observation(p, base, now, "sga", "SGA (adult)",
+                               "Subjective Global Assessment (SGA)")
+    observation["valueCodeableConcept"] = {
+        "coding": [{"system": _system(base, "sga-rating"), "code": overall}]}
+    observation["interpretation"] = [{"coding": [
+        {"system": INTERPRETATION, "code": {"A": "N", "B": "A", "C": "AA"}[overall]}]}]
+    _add_subject(observation, p)
+
+    def indicator(code):
+        return {"coding": [{"system": _system(base, "ncp-indicator"), "code": code}]}
+
+    def graded(grade):
+        return {"coding": [{"system": _system(base, "sga-grade"), "code": grade}]}
+
+    grade_rows = (
+        ("sga-weight-change-6-months-grade", loss_grade),
+        ("sga-weight-change-2-weeks-grade", history["weightChange2Weeks"]),
+        ("sga-dietary-intake-grade", history["dietaryIntake"]),
+        ("sga-gi-symptoms-grade", symptom_grade),
+        ("sga-functional-capacity-grade", history["functionalCapacity"]),
+        ("sga-functional-change-2-weeks-grade", history["functionalChange2Weeks"]),
+    )
+    observation["component"] = [
+        {"code": indicator("sga-weight-loss-percent-6-months"),
+         "valueQuantity": {"value": _round1(loss), "unit": "%", "system": UCUM, "code": "%"}},
+        *({"code": indicator(code), "valueCodeableConcept": graded(grade)}
+          for code, grade in grade_rows),
+        *({"code": {**indicator("sga-physical-exam-finding"), "text": label},
+           "valueCodeableConcept": graded(grade)} for label, grade in exam),
+    ]
+    counts = ", ".join(f"{sum(g == column for _, g in exam)} {column}" for column in SGA_GRADES)
+    rating = {
+        "A": "A (well nourished)",
+        "B": "B (moderately malnourished or suspected malnutrition)",
+        "C": "C (severely malnourished)",
+    }[overall]
+    observation["note"] = [{"text":
+        f"Overall SGA rating {rating}, as entered by the assessor: the form has no rule for "
+        "combining the items, so none is computed. "
+        f"History grades: weight change 6 months {loss_grade} ({text_of(_round1(loss))}% loss), "
+        f"weight change 2 weeks {history['weightChange2Weeks']}, dietary intake "
+        f"{history['dietaryIntake']}, GI symptoms {symptom_grade} ({daily} of {len(symptoms)} "
+        f"daily for over 2 weeks), functional capacity {history['functionalCapacity']}, "
+        f"functional change 2 weeks {history['functionalChange2Weeks']}. "
+        f"Physical examination: {len(exam)} of {len(SGA_EXAM)} sites graded ({counts}). {NOTE}"}]
+    return observation
+
+
+BUILDERS = {"must": _must, "nrs-2002": _nrs, "mna": _mna, "sga": _sga}
 
 
 def screen(body, base, now, new_uuid=uuid.uuid4):
