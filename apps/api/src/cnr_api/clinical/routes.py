@@ -1,5 +1,6 @@
 """Calculators. No database. Not authenticated yet, so not for live traffic."""
 
+import datetime
 import logging
 
 import psycopg
@@ -12,6 +13,7 @@ from cnr_api.clinical import (
     dietary,
     energy,
     growth,
+    mealplan,
     muac,
     nfpe,
     paediatric,
@@ -254,3 +256,40 @@ async def dietary_assessment(request: Request):
     if not result["ok"]:
         return failure(result["error"], result["status"])
     return {"status": "success", "message": "Dietary assessment", "data": result["data"]}
+
+
+def load_meal_foods():
+    try:
+        with database() as conn:
+            return reference.meal_foods(conn)
+    except psycopg.Error as error:
+        log.exception("could not read the foods table")
+        raise refeeding.ReferenceError_("The foods table could not be read") from error
+
+
+def build_meal_plan(body, rows):
+    return mealplan.generate(body, rows, datetime.datetime.now(datetime.UTC))
+
+
+@router.get("/meal-plan/reference")
+def meal_plan_reference():
+    return {"status": "success", "message": "Meal plan generator reference",
+            "data": mealplan.reference()}
+
+
+@router.post("/meal-plan/generate")
+async def generate_meal_plan(request: Request):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    try:
+        rows = await run_in_threadpool(load_meal_foods)
+        data = await run_in_threadpool(build_meal_plan, body, rows)
+    except refeeding.ReferenceError_ as error:
+        return failure(str(error), 502)
+    except mealplan.Refused as error:
+        return failure(str(error))
+    return {"status": "success", "message": "Meal plan generated", "data": data}

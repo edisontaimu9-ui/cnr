@@ -18,16 +18,19 @@ from cnr_api.clinical import (
     biochemistry,
     dietary,
     growth,
+    mealplan,
     muac,
     nfpe,
     refeeding,
     reference,
 )
 from cnr_api.clinical.routes import (
+    build_meal_plan,
     database,
     estimate_energy,
     failure,
     load_biochemistry,
+    load_meal_foods,
     load_nfpe,
     load_refeeding,
     suggest_foods,
@@ -47,14 +50,11 @@ def diet_days(req):
 
 def not_ported(req):
     """Engines still only in the old API. Refused, so that no finding is silently dropped."""
-    sent = {
-        "diet.days with foods by name": any(
-            isinstance(day, dict) and (day.get("meals") or day.get("ingredients"))
-            for day in diet_days(req) or []
-        ),
-        "meal_plan": req["mealPlan"] is not None,
-    }
-    return [name for name, present in sent.items() if present]
+    by_name = any(
+        isinstance(day, dict) and (day.get("meals") or day.get("ingredients"))
+        for day in diet_days(req) or []
+    )
+    return ["diet.days with foods by name"] if by_name else []
 
 
 def energy_body(req):
@@ -161,6 +161,31 @@ def initiation(req):
     return refeeding.CALCULATORS["initiation"](body, load_refeeding())
 
 
+def meal_plan_block(req, plan):
+    """Why no meal plan should be built for this care plan, or None."""
+    if req["patient"]["ageMonths"] < 24:
+        return "the meal plan generator is for ages 2 and over"
+    if not plan["adime"]["intervention"]["prescription"].get("energy_kcal"):
+        return ("no energy target to build a plan on (acute malnutrition in children is managed "
+                "by protocol)")
+    if plan["adime"]["assessment"]["refeeding_risk"]:
+        return "refeeding risk: plan meals after the starting phase, advancing stepwise"
+    return None
+
+
+def make_meal_plan(req, prescription):
+    """Sized to the care plan's own energy and protein targets."""
+    patient = req["patient"]
+    body = {"days": 3} | req["mealPlan"] | {"energy_kcal": prescription["energy_kcal"]}
+    if prescription.get("protein_g"):
+        body["protein_g"] = prescription["protein_g"]
+    body |= {"age_years": patient["ageYears"], "sex": patient["sex"]}
+    try:
+        return build_meal_plan(body, load_meal_foods())
+    except mealplan.Refused as error:
+        raise muac.InputError(str(error)) from error
+
+
 def make_plan(req):
     errors = {}
     parts = {"errors": errors}
@@ -190,6 +215,14 @@ def make_plan(req):
     at_risk = plan["adime"]["assessment"]["refeeding_risk"]
     if at_risk and not (req["patient"]["child"] and status == "by_protocol"):
         attempt("refeedingInit", initiation, req)
+        plan = build_care_plan(req, parts, terminology)
+    if req["mealPlan"] is not None:
+        blocked = meal_plan_block(req, plan)
+        if blocked:
+            errors["meal_plan"] = blocked
+        else:
+            attempt("mealPlan", make_meal_plan, req,
+                    plan["adime"]["intervention"]["prescription"])
         plan = build_care_plan(req, parts, terminology)
     return plan
 

@@ -2,6 +2,8 @@
 
 from psycopg import sql
 
+from cnr_api.clinical import mealplan
+
 TABLES = {
     "bmi_for_age",
     "who_bmi_for_age_under_5",
@@ -62,4 +64,13 @@ def richest_foods(conn, column):
         "select to_jsonb(t) from (select id, food_name, category, measure, weight_g, {0} "
         "from public.foods where {0} is not null order by {0} desc limit 5) as t"
     ).format(name)
+    return [row[0] for row in conn.execute(query)]
+
+
+def meal_foods(conn):
+    """The foods the meal plan generator chooses from."""
+    columns = sql.SQL(", ").join(sql.Identifier(c) for c in mealplan.FOOD_COLUMNS)
+    query = sql.SQL(
+        "select to_jsonb(t) from (select {} from public.foods order by id limit 1000) as t"
+    ).format(columns)
     return [row[0] for row in conn.execute(query)]

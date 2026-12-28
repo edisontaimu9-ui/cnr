@@ -52,7 +52,7 @@ def test_missing_sex_matches_the_recorded_error():
 
 
 def test_engines_not_ported_are_refused():
-    body = sent("careplan-adult-hiv") | {"meal_plan": True}
+    body = sent("careplan-adult-hiv") | {"diet": {"days": [{"meals": [{"ingredients": []}]}]}}
     response = client.post("/care-plan/adime", json=body)
     assert response.status_code == 400
-    assert "meal_plan" in response.json()["message"]
+    assert "foods by name" in response.json()["message"]
