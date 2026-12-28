@@ -32,6 +32,21 @@ def fetcher(conn):
     return fetch
 
 
+def fenton_row(conn):
+    """The LMS row at or just below an age. For classifying only: never return rows to a caller."""
+    query = (
+        "select to_jsonb(t) from public.fenton_preterm_lms as t "
+        "where t.reference_year = %s::numeric and t.sex::text = %s and t.metric::text = %s "
+        "and t.time_days <= %s::numeric order by t.time_days desc limit 1"
+    )
+
+    def find(year, sex, metric, time_days):
+        found = conn.execute(query, (year, sex, metric, time_days)).fetchone()
+        return found[0] if found else None
+
+    return find
+
+
 def refeeding_rows(conn):
     query = (
         "select to_jsonb(t) from public.clinical_reference_values as t "

@@ -1,0 +1,50 @@
+"""FHIR endpoints. Not authenticated yet, so not for live traffic."""
+
+import datetime
+import json
+import logging
+
+import psycopg
+from fastapi import APIRouter, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
+
+from cnr_api.clinical import reference
+from cnr_api.clinical.routes import database
+from cnr_api.core.config import settings
+from cnr_api.fhir import growth
+
+log = logging.getLogger(__name__)
+router = APIRouter(prefix="/fhir", tags=["fhir"])
+
+
+def answer(content, status=200):
+    headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+    return JSONResponse(content, status_code=status, headers=headers,
+                        media_type="application/fhir+json; charset=utf-8")
+
+
+def _not_json(constant):
+    raise ValueError(constant)
+
+
+def evaluate_growth_now(body):
+    now = datetime.datetime.now(datetime.UTC)
+    with database() as conn:
+        return growth.evaluate(body, settings.fhir_base_url, reference.fetcher(conn),
+                               reference.fenton_row(conn), now)
+
+
+@router.post("/Observation/$evaluate-growth")
+async def evaluate_growth(request: Request):
+    try:
+        body = json.loads(await request.body(), parse_constant=_not_json)
+    except ValueError:
+        return answer(growth.outcome("Invalid JSON body."), 400)
+    try:
+        return answer(await run_in_threadpool(evaluate_growth_now, body))
+    except growth.Refused as error:
+        return answer(growth.outcome(error.message, error.code), error.status)
+    except psycopg.Error:
+        log.exception("growth lookup failed")
+        return answer(growth.outcome("Growth lookup failed", "exception"), 502)
