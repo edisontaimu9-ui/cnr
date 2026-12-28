@@ -1,4 +1,4 @@
-"""POST /fhir/Observation/$screen, ported from the old API. MUST, NRS-2002, MNA, SGA and PG-SGA so far. Pure: no I/O.
+"""POST /fhir/Observation/$screen, ported from the old API. MUST, NRS-2002, MNA, SGA, PG-SGA and NACS. Pure: no I/O.
 
 tests/fixtures/fhir_screen*.json hold the old API's answers.
 """
@@ -6,6 +6,7 @@ tests/fixtures/fhir_screen*.json hold the old API's answers.
 import math
 import uuid
 
+from cnr_api.clinical.energy import round_to
 from cnr_api.fhir.growth import (
     LOINC,
     UCUM,
@@ -24,7 +25,6 @@ NOTE = (
     "Screening/assessment aid only, not a diagnosis. A registered dietitian or clinician "
     "confirms findings."
 )
-NOT_PORTED = ("nacs",)
 # The order in which a parameter's value[x] fields are preferred.
 VALUE_FIELDS = (
     "valueQuantity", "valueCode", "valueString", "valueDecimal", "valueInteger", "valueBoolean",
@@ -991,7 +991,299 @@ def _pg_sga(p, base, now, symptoms_sent):
     return observation
 
 
-BUILDERS = {"must": _must, "nrs-2002": _nrs, "mna": _mna, "sga": _sga}
+NACS_STATUS = {
+    "sam": "severe acute malnutrition (SAM)", "mam": "moderate acute malnutrition (MAM)",
+    "severe-malnutrition": "severe malnutrition",
+    "moderate-malnutrition": "moderate malnutrition", "mild-malnutrition": "mild malnutrition",
+    "normal": "normal nutritional status", "overweight": "overweight", "obesity": "obesity",
+}
+# (from months, to months (exclusive), label, SAM below mm, MAM below mm)
+NACS_CHILD_MUAC = (
+    (6, 60, "6-59 months", 115, 125),
+    (60, 120, "5-9 years", 135, 145),
+    (120, 180, "10-14 years", 160, 185),
+)
+# pregnant or postpartum: (label, SAM below mm, moderate below mm)
+NACS_ADULT_MUAC = {
+    False: ("adults (not pregnant or postpartum)", 185, 220),
+    True: ("adults (pregnant or up to 6 months postpartum)", 190, 230),
+}
+EDEMA_SIGNS = ("", "+", "++", "+++")
+
+
+def _nacs_age_months(p, now):
+    """Whole months, or None when no age was sent."""
+    if "ageMonths" in p:
+        months = number(p["ageMonths"])
+        if months is None or months != int(months) or not 0 <= months <= 1500:
+            raise Refused("'ageMonths' must be a whole number of months (0 to 1500).")
+        return int(months)
+    born = _text(p.get("birthDate"))
+    if born:
+        birth = instant(born)
+        at = instant(_text(p.get("effectiveDateTime")) or now)
+        if birth is None or at is None:
+            raise Refused("'birthDate' and 'effectiveDateTime' must be valid dates.")
+        months = (at.year - birth.year) * 12 + at.month - birth.month - (at.day < birth.day)
+        if months < 0:
+            raise Refused("'birthDate' is after the assessment date.")
+        return months
+    if "ageYears" in p:
+        years = number(p["ageYears"])
+        if years is None or not 0 <= years <= 120:
+            raise Refused("'ageYears' must be between 0 and 120.")
+        if years < 5:
+            raise Refused("Under 5 years the classification depends on the month: send "
+                          "'ageMonths' or 'birthDate'.")
+        return math.floor(years) * 12
+    return None
+
+
+def _nacs_muac(mm, months, pregnant):
+    """(status, the cutoffs used)."""
+    if months is None:
+        raise Refused("MUAC classification needs 'ageMonths', 'ageYears' (5 or over) or "
+                      "'birthDate'.")
+    if months < 6:
+        raise Refused("The guide says MUAC is not currently recommended for infants under 6 "
+                      "months.", 422)
+    if months < 216:
+        if pregnant:
+            raise Refused("The guide prints pregnant/postpartum MUAC cutoffs for adults only; "
+                          "none for under 18.", 422)
+        row = next((r for r in NACS_CHILD_MUAC if r[0] <= months < r[1]), None)
+        if not row:
+            raise Refused("The guide prints MUAC cutoffs for children 6 months to 14 years; "
+                          "none for 15 to 17 years.", 422)
+        _, _, label, sam, mam = row
+        status = "sam" if mm < sam else "mam" if mm < mam else "normal"
+        return status, (f"children {label}: SAM under {sam} mm, MAM {sam} to under {mam} mm, "
+                        f"normal {mam} mm or more")
+    label, sam, moderate = NACS_ADULT_MUAC[pregnant]
+    status = "sam" if mm < sam else "moderate-malnutrition" if mm < moderate else "normal"
+    return status, (f"{label}: SAM under {sam} mm, moderate malnutrition {sam} to under "
+                    f"{moderate} mm, normal {moderate} mm or more")
+
+
+def _nacs_adult_bmi(bmi):
+    bands = ((16, "severe-malnutrition"), (17, "moderate-malnutrition"),
+             (18.5, "mild-malnutrition"), (25, "normal"), (30, "overweight"))
+    return next((status for high, status in bands if bmi < high), "obesity")
+
+
+def _nacs_bmi_for_age(z):
+    if z < -3:
+        return "severe-malnutrition"
+    if z < -2:
+        return "moderate-malnutrition"
+    return "normal" if z <= 1 else "overweight" if z <= 2 else "obesity"
+
+
+def _quantity_of(value, unit, code=None):
+    return {"value": value, "unit": unit, "system": UCUM, "code": code or unit}
+
+
+def _nacs_edema(p, grade, observation, indicator, concept):
+    """Bilateral pitting edema is severe malnutrition on its own."""
+    if grade == 3:
+        disposition = "inpatient-sam-management"
+    else:
+        appetite = p.get("hasAppetite")
+        complications = p.get("hasMedicalComplications")
+        if not isinstance(appetite, bool) or not isinstance(complications, bool):
+            raise Refused("'hasAppetite' and 'hasMedicalComplications' (booleans) are required "
+                          "for edema grade 1 or 2: the guide's outpatient route is for grades + "
+                          "and ++ with appetite and no medical complications.")
+        disposition = ("outpatient-sam-treatment" if appetite and not complications
+                       else "not-stated-by-guide")
+    sign = EDEMA_SIGNS[grade]
+    observation["valueCodeableConcept"] = concept("nacs-status", "sam")
+    observation["component"] = [
+        indicator("nacs-edema-grade", sign, valueInteger=grade),
+        indicator("nacs-edema-disposition",
+                  valueCodeableConcept=concept("nacs-disposition", disposition)),
+    ]
+    if disposition == "inpatient-sam-management":
+        said = ("grade +++ is admitted for inpatient management of severe acute malnutrition, "
+                "even with appetite and no medical complications")
+    elif disposition == "outpatient-sam-treatment":
+        said = (f"grade {sign} with appetite and no medical complications is treated for severe "
+                "acute malnutrition on an outpatient basis")
+    else:
+        said = ("the guide states the outpatient route only for grades + and ++ with appetite "
+                "and no medical complications; for this case it says nothing, so the clinician "
+                "decides")
+    observation["note"] = [{"text":
+        f"Bilateral pitting edema grade {sign}: severe acute malnutrition on its own, "
+        "regardless of anthropometric results, so no anthropometric indicator was classified. "
+        "In adults edema often has non-nutritional causes (for example heart, lymphatic or "
+        f"kidney disease), which the clinician rules out. Management per the guide: {said}. "
+        f"{NOTE}"}]
+    return observation
+
+
+def _nacs(p, base, now):
+    """FANTA NACS User's Guide, Module 2 (May 2016). Each indicator is reported on its own."""
+    def indicator(code, text=None, **value):
+        concept_ = {"coding": [{"system": _system(base, "ncp-indicator"), "code": code}]}
+        if text:
+            concept_["text"] = text
+        return {"code": concept_, **value}
+
+    def concept(system, code):
+        return {"coding": [{"system": _system(base, system), "code": code}]}
+
+    def status_of(code, status):
+        return indicator(code, valueCodeableConcept=concept("nacs-status", status))
+
+    grade = None
+    if "edemaGrade" in p:
+        grade = number(p["edemaGrade"])
+        if grade not in (0, 1, 2, 3):
+            raise Refused("'edemaGrade' must be an integer 0-3 (0 none, 1 grade +, 2 grade ++, "
+                          "3 grade +++).")
+        grade = int(grade)
+    pregnant = p.get("pregnantOrPostpartum")
+    if "pregnantOrPostpartum" in p and not isinstance(pregnant, bool):
+        raise Refused("'pregnantOrPostpartum' must be a boolean (pregnant or up to 6 months "
+                      "postpartum).")
+    pregnant = pregnant is True
+    observation = _observation(
+        p, base, now, "nacs", "NACS classification",
+        "NACS nutritional status classification (MUAC, BMI, BMI-for-age, bilateral pitting edema)")
+    _add_subject(observation, p)
+
+    edema_note = ""
+    if grade:
+        both = p.get("edemaBothFeetOrLegs")
+        if not isinstance(both, bool):
+            raise Refused("'edemaBothFeetOrLegs' (boolean) is required when edemaGrade is above "
+                          "0: the guide counts edema as a sign of severe malnutrition ONLY if it "
+                          "is in both feet or both legs.")
+        if both:
+            return _nacs_edema(p, grade, observation, indicator, concept)
+        edema_note = (" Edema was reported but not in both feet or legs, so it was not counted "
+                      "as a sign of severe malnutrition.")
+
+    months = _nacs_age_months(p, now)
+    results, components, cutoffs, notes = [], [], [], []
+
+    if "muacMm" in p:
+        muac = number(p["muacMm"])
+        if muac is None or not 50 <= muac <= 500:
+            raise Refused("'muacMm' must be the MUAC in millimetres (50 to 500).")
+        status, used = _nacs_muac(muac, months, pregnant)
+        results.append(("MUAC", status))
+        components += [
+            indicator("nacs-muac", valueQuantity=_quantity_of(plain(muac), "mm")),
+            status_of("nacs-muac-status", status),
+        ]
+        cutoffs.append(f"MUAC {text_of(muac)} mm, {used}")
+        if grade:
+            notes.append("the guide says MUAC should not be used to assess nutritional status "
+                         "in people with edema: interpret with care")
+
+    has_bmi = "bmi" in p or ("weight" in p and "height" in p)
+    if has_bmi and pregnant:
+        raise Refused("The guide says BMI is not an accurate indicator of nutritional status in "
+                      "pregnant women: use MUAC (and 'prePregnancyBmi' for the pre-pregnancy "
+                      "category).", 422)
+    z = None
+    if "bmiForAgeZScore" in p:
+        z = number(p["bmiForAgeZScore"])
+        if z is None or not -10 <= z <= 10:
+            raise Refused("'bmiForAgeZScore' must be a z-score between -10 and 10.")
+        if months is None:
+            raise Refused("BMI-for-age needs 'ageMonths', 'ageYears' (5 or over) or "
+                          "'birthDate'.")
+        if not 60 <= months < 216:
+            raise Refused("The guide uses BMI-for-age for children and adolescents 5 to 17 "
+                          "years; adults (18 and over) use BMI.", 422)
+        status = _nacs_bmi_for_age(z)
+        shown = plain(round_to(z, 2))
+        results.append(("BMI-for-age", status))
+        components += [
+            indicator("nacs-bmi-for-age-z-score",
+                      valueQuantity=_quantity_of(shown, "z-score", "{z-score}")),
+            status_of("nacs-bmi-for-age-status", status),
+        ]
+        cutoffs.append(f"BMI-for-age z-score {text_of(shown)}: under -3 severe, -3 to under -2 "
+                       "moderate, -2 to +1 normal, over +1 to +2 overweight, over +2 obesity")
+    if has_bmi and z is None:
+        if months is None:
+            raise Refused("BMI classification needs 'ageMonths', 'ageYears' (5 or over) or "
+                          "'birthDate'.")
+        if months < 216:
+            raise Refused("Under 18 the guide uses the BMI-for-age z-score, which needs age- and "
+                          "sex-specific WHO reference tables: send 'bmiForAgeZScore' "
+                          "(Observation/$evaluate-growth computes it from 5 to 19 years).")
+        bmi = number(p.get("bmi"))
+        if bmi is None:
+            kg = kilograms(p.get("weight"))
+            cm = centimetres(p.get("height"))
+            if kg is None or cm is None:
+                raise Refused("Provide 'bmi', or both 'weight' (kg/g) and 'height' (cm/m) "
+                              "Quantities.")
+            square = (cm / 100) ** 2
+            bmi = kg / square if square else math.inf
+        if not math.isfinite(bmi) or not 5 <= bmi <= 100:
+            raise Refused("Computed/provided BMI is not plausible.")
+        shown = plain(round_to(bmi, 1))
+        status = _nacs_adult_bmi(shown)
+        results.append(("BMI", status))
+        components += [
+            indicator("nacs-bmi", valueQuantity=_quantity_of(shown, "kg/m2")),
+            status_of("nacs-bmi-status", status),
+        ]
+        cutoffs.append(f"BMI {text_of(shown)}: under 16 severe, 16 to under 17 moderate, 17 to "
+                       "under 18.5 mild, 18.5 to under 25 normal, 25 to under 30 overweight, 30 "
+                       "or more obesity")
+        if grade:
+            notes.append("the guide says BMI is not accurate in adults with edema and MUAC "
+                         "should be used instead, but also says MUAC is not for people with "
+                         "edema: the clinician decides")
+
+    if "prePregnancyBmi" in p:
+        before = number(p["prePregnancyBmi"])
+        if before is None or not 5 <= before <= 100:
+            raise Refused("'prePregnancyBmi' must be a plausible BMI in kg/m2.")
+        shown = plain(round_to(before, 1))
+        category = ("underweight" if shown < 18.5 else "normal-weight" if shown < 25
+                    else "overweight" if shown < 30 else "obese")
+        components += [
+            indicator("nacs-pre-pregnancy-bmi", valueQuantity=_quantity_of(shown, "kg/m2")),
+            indicator("nacs-pre-pregnancy-bmi-category",
+                      valueCodeableConcept=concept("nacs-prepregnancy-bmi", category)),
+        ]
+        cutoffs.append(f"pre-pregnancy BMI {text_of(shown)}: {category.replace('-', ' ')} "
+                       "(under 18.5 underweight, 18.5-24.9 normal weight, 25.0-29.9 overweight, "
+                       "30 or more obese)")
+
+    if not components:
+        raise Refused("NACS needs something to classify: 'muacMm', 'bmi' (or 'weight' + "
+                      "'height'; 'bmiForAgeZScore' under 18), 'prePregnancyBmi', or "
+                      "'edemaGrade' above 0 with 'edemaBothFeetOrLegs' true.")
+    if grade is not None:
+        components.append(indicator("nacs-edema-grade", ("none", "+", "++", "+++")[grade],
+                                    valueInteger=grade))
+    observation["component"] = components
+    said = [f"{kind}: {NACS_STATUS[status]}" for kind, status in results]
+    if not results:
+        summary = "No nutritional status indicator was classified."
+    elif len(results) == 1:
+        observation["valueCodeableConcept"] = concept("nacs-status", results[0][1])
+        summary = f"{said[0]}."
+    else:
+        summary = (f"{'; '.join(said)}. The guide gives no rule for combining indicators, so "
+                   "each is reported on its own and there is no single value.")
+    extra = f" Note: {'; '.join(notes)}." if notes else ""
+    observation["note"] = [{"text":
+        f"{summary} Cutoffs used: {'; '.join(cutoffs)}.{extra}{edema_note} The cutoffs are the "
+        f"NACS guide's recommended standards; countries may use different ones. {NOTE}"}]
+    return observation
+
+
+BUILDERS = {"must": _must, "nrs-2002": _nrs, "mna": _mna, "sga": _sga, "nacs": _nacs}
 
 
 def screen(body, base, now, new_uuid=uuid.uuid4):
@@ -999,8 +1291,6 @@ def screen(body, base, now, new_uuid=uuid.uuid4):
         raise Refused('Body must be a FHIR Parameters resource (resourceType: "Parameters").')
     p = read_parameters(body.get("parameter"))
     tool = _text(p.get("tool")) or "must"
-    if tool in NOT_PORTED:
-        raise Refused(f"'tool' {tool} is not available on this server yet.", 501, "not-supported")
     if tool not in (*BUILDERS, "pg-sga"):
         raise Refused("'tool' must be must (default), nrs-2002, mna, sga, pg-sga or nacs.")
     if tool == "pg-sga":
