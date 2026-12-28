@@ -1,5 +1,7 @@
 """Reads WHO reference rows. Table and column names come from this file only."""
 
+from psycopg import sql
+
 TABLES = {
     "bmi_for_age",
     "who_bmi_for_age_under_5",
@@ -50,4 +52,14 @@ def nfpe_rows(conn):
         "select to_jsonb(t) from public.clinical_reference_values as t "
         "where t.condition = 'nfpe' and t.active order by t.topic, t.sort_order limit 1000"
     )
+    return [row[0] for row in conn.execute(query)]
+
+
+def richest_foods(conn, column):
+    """The five foods highest in a nutrient column."""
+    name = sql.Identifier(column)
+    query = sql.SQL(
+        "select to_jsonb(t) from (select id, food_name, category, measure, weight_g, {0} "
+        "from public.foods where {0} is not null order by {0} desc limit 5) as t"
+    ).format(name)
     return [row[0] for row in conn.execute(query)]

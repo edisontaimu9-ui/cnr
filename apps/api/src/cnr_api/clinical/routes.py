@@ -1,5 +1,7 @@
 """Calculators. No database. Not authenticated yet, so not for live traffic."""
 
+import logging
+
 import psycopg
 from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
@@ -7,6 +9,7 @@ from fastapi.responses import JSONResponse
 
 from cnr_api.clinical import (
     biochemistry,
+    dietary,
     energy,
     growth,
     muac,
@@ -17,6 +20,7 @@ from cnr_api.clinical import (
 )
 from cnr_api.core.config import settings
 
+log = logging.getLogger(__name__)
 router = APIRouter(tags=["calculators"])
 
 
@@ -226,3 +230,27 @@ async def interpret_nfpe(request: Request):
     if not result["ok"]:
         return failure(result["error"], result["status"])
     return {"status": "success", "message": "NFPE: interpret", "data": result["data"]}
+
+
+def suggest_foods(column):
+    """Best effort, as before: a failed read only leaves the suggestions out."""
+    try:
+        with database() as conn:
+            return reference.richest_foods(conn, column)
+    except psycopg.Error:
+        log.warning("could not read foods rich in %s", column, exc_info=True)
+        return []
+
+
+@router.post("/dietary-assessment")
+async def dietary_assessment(request: Request):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    result = await run_in_threadpool(dietary.assess_request, body, suggest_foods)
+    if not result["ok"]:
+        return failure(result["error"], result["status"])
+    return {"status": "success", "message": "Dietary assessment", "data": result["data"]}

@@ -4,6 +4,7 @@ Reads only. Not authenticated yet, so not for live traffic.
 """
 
 import logging
+import math
 
 import psycopg
 from fastapi import APIRouter, Request
@@ -13,7 +14,15 @@ from psycopg.rows import dict_row
 from cnr_api.careplan.build import build_care_plan
 from cnr_api.careplan.diagnosis import ORDER
 from cnr_api.careplan.request import parse_care_plan_request
-from cnr_api.clinical import biochemistry, growth, muac, nfpe, refeeding, reference
+from cnr_api.clinical import (
+    biochemistry,
+    dietary,
+    growth,
+    muac,
+    nfpe,
+    refeeding,
+    reference,
+)
 from cnr_api.clinical.routes import (
     database,
     estimate_energy,
@@ -21,6 +30,7 @@ from cnr_api.clinical.routes import (
     load_biochemistry,
     load_nfpe,
     load_refeeding,
+    suggest_foods,
 )
 
 log = logging.getLogger(__name__)
@@ -30,10 +40,18 @@ ACTIVITY_KEYS = ("pal_category", "pal", "activity_factor", "activity_position", 
 EDITION = "2006"
 
 
+def diet_days(req):
+    days = (req["diet"] or {}).get("days")
+    return days if isinstance(days, list) else None
+
+
 def not_ported(req):
     """Engines still only in the old API. Refused, so that no finding is silently dropped."""
     sent = {
-        "diet.days": isinstance((req["diet"] or {}).get("days"), list),
+        "diet.days with foods by name": any(
+            isinstance(day, dict) and (day.get("meals") or day.get("ingredients"))
+            for day in diet_days(req) or []
+        ),
         "meal_plan": req["mealPlan"] is not None,
     }
     return [name for name, present in sent.items() if present]
@@ -91,6 +109,30 @@ def interpret_examination(req):
     return result["data"]
 
 
+def assess_diet(req, energy):
+    patient, anthro = req["patient"], req["anthro"]
+    body = dict(req["diet"]) | {
+        "age": math.floor(patient["ageYears"] * 10 + 0.5) / 10,
+        "sex": patient["sex"], "weight_kg": anthro["weightKg"],
+    }
+    if anthro["heightCm"]:
+        body["height_cm"] = anthro["heightCm"]
+    kcal = ((energy or {}).get("recommended") or {}).get("kcal")
+    if kcal and "energy_target_kcal" not in body:
+        body["energy_target_kcal"] = kcal
+    category = ((energy or {}).get("activity") or {}).get("pal_category")
+    if category:
+        body["pal_category"] = category
+    if (patient["pregnancy"] or {}).get("trimester"):
+        body["trimester"] = patient["pregnancy"]["trimester"]
+    if (patient["lactation"] or {}).get("months_postpartum") is not None:
+        body["months_postpartum"] = patient["lactation"]["months_postpartum"]
+    result = dietary.assess_request(body, suggest_foods)
+    if not result["ok"]:
+        raise muac.InputError(result["error"])
+    return result["data"]
+
+
 def load_terminology():
     """The NCP terms the plan can propose. A failed read is reported, never hidden."""
     try:
@@ -140,6 +182,8 @@ def make_plan(req):
         attempt("biochem", interpret_labs, req)
     if req["nfpe"] is not None:
         attempt("nfpe", interpret_examination, req)
+    if diet_days(req) is not None:
+        attempt("diet", assess_diet, req, parts.get("energy"))
     terminology = load_terminology()
     plan = build_care_plan(req, parts, terminology)
     status = plan["adime"]["intervention"]["prescription"].get("energy_status")

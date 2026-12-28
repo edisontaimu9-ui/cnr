@@ -1,0 +1,3825 @@
+{
+ "life_stages": [
+  {
+   "code": "infant_0_6mo",
+   "label": "Infants, 0–6 months",
+   "sex": null,
+   "life_stage_type": "infant",
+   "age_min": 0,
+   "age_max": 0.5
+  },
+  {
+   "code": "infant_7_12mo",
+   "label": "Infants, 7–12 months",
+   "sex": null,
+   "life_stage_type": "infant",
+   "age_min": 0.5,
+   "age_max": 1
+  },
+  {
+   "code": "child_1_3",
+   "label": "Children, 1–3 years",
+   "sex": null,
+   "life_stage_type": "child",
+   "age_min": 1,
+   "age_max": 3
+  },
+  {
+   "code": "child_4_8",
+   "label": "Children, 4–8 years",
+   "sex": null,
+   "life_stage_type": "child",
+   "age_min": 4,
+   "age_max": 8
+  },
+  {
+   "code": "male_9_13",
+   "label": "Males, 9–13 years",
+   "sex": "male",
+   "life_stage_type": "normal",
+   "age_min": 9,
+   "age_max": 13
+  },
+  {
+   "code": "male_14_18",
+   "label": "Males, 14–18 years",
+   "sex": "male",
+   "life_stage_type": "normal",
+   "age_min": 14,
+   "age_max": 18
+  },
+  {
+   "code": "male_19_30",
+   "label": "Males, 19–30 years",
+   "sex": "male",
+   "life_stage_type": "normal",
+   "age_min": 19,
+   "age_max": 30
+  },
+  {
+   "code": "male_31_50",
+   "label": "Males, 31–50 years",
+   "sex": "male",
+   "life_stage_type": "normal",
+   "age_min": 31,
+   "age_max": 50
+  },
+  {
+   "code": "male_51_70",
+   "label": "Males, 51–70 years",
+   "sex": "male",
+   "life_stage_type": "normal",
+   "age_min": 51,
+   "age_max": 70
+  },
+  {
+   "code": "male_71_plus",
+   "label": "Males, >70 years",
+   "sex": "male",
+   "life_stage_type": "normal",
+   "age_min": 71,
+   "age_max": 150
+  },
+  {
+   "code": "female_9_13",
+   "label": "Females, 9–13 years",
+   "sex": "female",
+   "life_stage_type": "normal",
+   "age_min": 9,
+   "age_max": 13
+  },
+  {
+   "code": "female_14_18",
+   "label": "Females, 14–18 years",
+   "sex": "female",
+   "life_stage_type": "normal",
+   "age_min": 14,
+   "age_max": 18
+  },
+  {
+   "code": "female_19_30",
+   "label": "Females, 19–30 years",
+   "sex": "female",
+   "life_stage_type": "normal",
+   "age_min": 19,
+   "age_max": 30
+  },
+  {
+   "code": "female_31_50",
+   "label": "Females, 31–50 years",
+   "sex": "female",
+   "life_stage_type": "normal",
+   "age_min": 31,
+   "age_max": 50
+  },
+  {
+   "code": "female_51_70",
+   "label": "Females, 51–70 years",
+   "sex": "female",
+   "life_stage_type": "normal",
+   "age_min": 51,
+   "age_max": 70
+  },
+  {
+   "code": "female_71_plus",
+   "label": "Females, >70 years",
+   "sex": "female",
+   "life_stage_type": "normal",
+   "age_min": 71,
+   "age_max": 150
+  },
+  {
+   "code": "pregnancy_14_18",
+   "label": "Pregnancy, 14–18 years",
+   "sex": "female",
+   "life_stage_type": "pregnancy",
+   "age_min": 14,
+   "age_max": 18
+  },
+  {
+   "code": "pregnancy_19_30",
+   "label": "Pregnancy, 19–30 years",
+   "sex": "female",
+   "life_stage_type": "pregnancy",
+   "age_min": 19,
+   "age_max": 30
+  },
+  {
+   "code": "pregnancy_31_50",
+   "label": "Pregnancy, 31–50 years",
+   "sex": "female",
+   "life_stage_type": "pregnancy",
+   "age_min": 31,
+   "age_max": 50
+  },
+  {
+   "code": "lactation_14_18",
+   "label": "Lactation, 14–18 years",
+   "sex": "female",
+   "life_stage_type": "lactation",
+   "age_min": 14,
+   "age_max": 18
+  },
+  {
+   "code": "lactation_19_30",
+   "label": "Lactation, 19–30 years",
+   "sex": "female",
+   "life_stage_type": "lactation",
+   "age_min": 19,
+   "age_max": 30
+  },
+  {
+   "code": "lactation_31_50",
+   "label": "Lactation, 31–50 years",
+   "sex": "female",
+   "life_stage_type": "lactation",
+   "age_min": 31,
+   "age_max": 50
+  }
+ ],
+ "nutrients": {
+  "protein_g": {
+   "label": "Protein",
+   "unit": "g/d",
+   "trackable": true,
+   "foods_column": "protein_g"
+  },
+  "carbs_g": {
+   "label": "Carbohydrate",
+   "unit": "g/d",
+   "trackable": true,
+   "foods_column": "carbs_g"
+  },
+  "fiber_g": {
+   "label": "Total Fiber",
+   "unit": "g/d",
+   "trackable": true,
+   "foods_column": "fiber_g"
+  },
+  "vita_rae_mcg": {
+   "label": "Vitamin A",
+   "unit": "µg RAE/d",
+   "trackable": true,
+   "foods_column": "vita_rae_mcg"
+  },
+  "vitc_mg": {
+   "label": "Vitamin C",
+   "unit": "mg/d",
+   "trackable": true,
+   "foods_column": "vitc_mg"
+  },
+  "vitd_mcg": {
+   "label": "Vitamin D",
+   "unit": "µg/d",
+   "trackable": true,
+   "foods_column": "vitd_mcg"
+  },
+  "vitb12_mcg": {
+   "label": "Vitamin B12",
+   "unit": "µg/d",
+   "trackable": true,
+   "foods_column": "vitb12_mcg"
+  },
+  "folate_mcg": {
+   "label": "Folate",
+   "unit": "µg DFE/d",
+   "trackable": true,
+   "foods_column": "folate_mcg"
+  },
+  "calcium_mg": {
+   "label": "Calcium",
+   "unit": "mg/d",
+   "trackable": true,
+   "foods_column": "calcium_mg"
+  },
+  "iron_mg": {
+   "label": "Iron",
+   "unit": "mg/d",
+   "trackable": true,
+   "foods_column": "iron_mg"
+  },
+  "zinc_mg": {
+   "label": "Zinc",
+   "unit": "mg/d",
+   "trackable": true,
+   "foods_column": "zinc_mg"
+  },
+  "magnesium_mg": {
+   "label": "Magnesium",
+   "unit": "mg/d",
+   "trackable": true,
+   "foods_column": "magnesium_mg"
+  },
+  "potassium_mg": {
+   "label": "Potassium",
+   "unit": "mg/d",
+   "trackable": true,
+   "foods_column": "potassium_mg"
+  },
+  "sodium_mg": {
+   "label": "Sodium",
+   "unit": "mg/d",
+   "trackable": true,
+   "foods_column": "sodium_mg"
+  },
+  "iodine_mcg": {
+   "label": "Iodine",
+   "unit": "µg/d",
+   "trackable": true,
+   "foods_column": "iodine_mcg"
+  },
+  "vite_mg": {
+   "label": "Vitamin E",
+   "unit": "mg/d",
+   "trackable": false
+  },
+  "vitk_mcg": {
+   "label": "Vitamin K",
+   "unit": "µg/d",
+   "trackable": false
+  },
+  "thiamin_mg": {
+   "label": "Thiamin (B1)",
+   "unit": "mg/d",
+   "trackable": false
+  },
+  "riboflavin_mg": {
+   "label": "Riboflavin (B2)",
+   "unit": "mg/d",
+   "trackable": false
+  },
+  "niacin_mg": {
+   "label": "Niacin (B3)",
+   "unit": "mg/d",
+   "trackable": false
+  },
+  "vitb6_mg": {
+   "label": "Vitamin B6",
+   "unit": "mg/d",
+   "trackable": false
+  },
+  "pantothenic_acid_mg": {
+   "label": "Pantothenic Acid (B5)",
+   "unit": "mg/d",
+   "trackable": false
+  },
+  "biotin_mcg": {
+   "label": "Biotin (B7)",
+   "unit": "µg/d",
+   "trackable": false
+  },
+  "choline_mg": {
+   "label": "Choline",
+   "unit": "mg/d",
+   "trackable": false
+  },
+  "copper_mcg": {
+   "label": "Copper",
+   "unit": "µg/d",
+   "trackable": false
+  },
+  "chromium_mcg": {
+   "label": "Chromium",
+   "unit": "µg/d",
+   "trackable": false
+  },
+  "fluoride_mg": {
+   "label": "Fluoride",
+   "unit": "mg/d",
+   "trackable": false
+  },
+  "manganese_mg": {
+   "label": "Manganese",
+   "unit": "mg/d",
+   "trackable": false
+  },
+  "molybdenum_mcg": {
+   "label": "Molybdenum",
+   "unit": "µg/d",
+   "trackable": false
+  },
+  "phosphorus_mg": {
+   "label": "Phosphorus",
+   "unit": "mg/d",
+   "trackable": false
+  },
+  "selenium_mcg": {
+   "label": "Selenium",
+   "unit": "µg/d",
+   "trackable": false
+  },
+  "boron_mg": {
+   "label": "Boron",
+   "unit": "mg/d",
+   "trackable": false
+  },
+  "nickel_mg": {
+   "label": "Nickel",
+   "unit": "mg/d",
+   "trackable": false
+  },
+  "water_l": {
+   "label": "Total Water",
+   "unit": "L/d",
+   "trackable": false
+  },
+  "linoleic_acid_g": {
+   "label": "Linoleic Acid (n-6)",
+   "unit": "g/d",
+   "trackable": false
+  },
+  "ala_g": {
+   "label": "α-Linolenic Acid (n-3)",
+   "unit": "g/d",
+   "trackable": false
+  },
+  "protein_g_per_kg": {
+   "label": "Protein (EAR basis)",
+   "unit": "g/kg body weight/d",
+   "trackable": false
+  }
+ },
+ "values": {
+  "infant_0_6mo": {
+   "vita_rae_mcg": {
+    "ai": 400,
+    "ul": 600
+   },
+   "vitc_mg": {
+    "ai": 40
+   },
+   "vitd_mcg": {
+    "ai": 10,
+    "ul": 25
+   },
+   "vite_mg": {
+    "ai": 4
+   },
+   "vitk_mcg": {
+    "ai": 2
+   },
+   "thiamin_mg": {
+    "ai": 0.2
+   },
+   "riboflavin_mg": {
+    "ai": 0.3
+   },
+   "niacin_mg": {
+    "ai": 2
+   },
+   "vitb6_mg": {
+    "ai": 0.1
+   },
+   "folate_mcg": {
+    "ai": 65
+   },
+   "vitb12_mcg": {
+    "ai": 0.4
+   },
+   "pantothenic_acid_mg": {
+    "ai": 1.7
+   },
+   "biotin_mcg": {
+    "ai": 5
+   },
+   "choline_mg": {
+    "ai": 125
+   },
+   "calcium_mg": {
+    "ai": 200,
+    "ul": 1000
+   },
+   "chromium_mcg": {
+    "ai": 0.2
+   },
+   "copper_mcg": {
+    "ai": 200
+   },
+   "fluoride_mg": {
+    "ai": 0.01,
+    "ul": 0.7
+   },
+   "iodine_mcg": {
+    "ai": 110
+   },
+   "iron_mg": {
+    "ai": 0.27,
+    "ul": 40
+   },
+   "magnesium_mg": {
+    "ai": 30
+   },
+   "manganese_mg": {
+    "ai": 0.003
+   },
+   "molybdenum_mcg": {
+    "ai": 2
+   },
+   "phosphorus_mg": {
+    "ai": 100
+   },
+   "selenium_mcg": {
+    "ai": 15,
+    "ul": 45
+   },
+   "zinc_mg": {
+    "ai": 2,
+    "ul": 4
+   },
+   "potassium_mg": {
+    "ai": 400
+   },
+   "sodium_mg": {
+    "ai": 110
+   },
+   "chloride_g": {
+    "ai": 0.18
+   },
+   "water_l": {
+    "ai": 0.7
+   },
+   "carbs_g": {
+    "ai": 60
+   },
+   "linoleic_acid_g": {
+    "ai": 4.4
+   },
+   "ala_g": {
+    "ai": 0.5
+   },
+   "protein_g": {
+    "ai": 9.1
+   }
+  },
+  "infant_7_12mo": {
+   "vita_rae_mcg": {
+    "ai": 500,
+    "ul": 600
+   },
+   "vitc_mg": {
+    "ai": 50
+   },
+   "vitd_mcg": {
+    "ai": 10,
+    "ul": 38
+   },
+   "vite_mg": {
+    "ai": 5
+   },
+   "vitk_mcg": {
+    "ai": 2.5
+   },
+   "thiamin_mg": {
+    "ai": 0.3
+   },
+   "riboflavin_mg": {
+    "ai": 0.4
+   },
+   "niacin_mg": {
+    "ai": 4
+   },
+   "vitb6_mg": {
+    "ai": 0.3
+   },
+   "folate_mcg": {
+    "ai": 80
+   },
+   "vitb12_mcg": {
+    "ai": 0.5
+   },
+   "pantothenic_acid_mg": {
+    "ai": 1.8
+   },
+   "biotin_mcg": {
+    "ai": 6
+   },
+   "choline_mg": {
+    "ai": 150
+   },
+   "calcium_mg": {
+    "ai": 260,
+    "ul": 1500
+   },
+   "chromium_mcg": {
+    "ai": 5.5
+   },
+   "copper_mcg": {
+    "ai": 220
+   },
+   "fluoride_mg": {
+    "ai": 0.5,
+    "ul": 0.9
+   },
+   "iodine_mcg": {
+    "ai": 130
+   },
+   "iron_mg": {
+    "ai": 11,
+    "ear": 6.9,
+    "ul": 40
+   },
+   "magnesium_mg": {
+    "ai": 75
+   },
+   "manganese_mg": {
+    "ai": 0.6
+   },
+   "molybdenum_mcg": {
+    "ai": 3
+   },
+   "phosphorus_mg": {
+    "ai": 275
+   },
+   "selenium_mcg": {
+    "ai": 20,
+    "ul": 60
+   },
+   "zinc_mg": {
+    "ai": 3,
+    "ul": 5
+   },
+   "potassium_mg": {
+    "ai": 860
+   },
+   "sodium_mg": {
+    "ai": 370
+   },
+   "chloride_g": {
+    "ai": 0.57
+   },
+   "water_l": {
+    "ai": 0.8
+   },
+   "carbs_g": {
+    "ai": 95
+   },
+   "linoleic_acid_g": {
+    "ai": 4.6
+   },
+   "ala_g": {
+    "ai": 0.5
+   },
+   "protein_g": {
+    "ai": 11
+   },
+   "protein_g_per_kg": {
+    "ear": 1
+   }
+  },
+  "child_1_3": {
+   "vita_rae_mcg": {
+    "rda": 300,
+    "ear": 210,
+    "ul": 600
+   },
+   "vitc_mg": {
+    "rda": 15,
+    "ear": 13,
+    "ul": 400
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 63
+   },
+   "vite_mg": {
+    "rda": 6,
+    "ear": 5,
+    "ul": 200
+   },
+   "vitk_mcg": {
+    "ai": 30
+   },
+   "thiamin_mg": {
+    "rda": 0.5,
+    "ear": 0.4
+   },
+   "riboflavin_mg": {
+    "rda": 0.5,
+    "ear": 0.4
+   },
+   "niacin_mg": {
+    "rda": 6,
+    "ear": 5,
+    "ul": 10
+   },
+   "vitb6_mg": {
+    "rda": 0.5,
+    "ear": 0.4,
+    "ul": 30
+   },
+   "folate_mcg": {
+    "rda": 150,
+    "ear": 120,
+    "ul": 300
+   },
+   "vitb12_mcg": {
+    "rda": 0.9,
+    "ear": 0.7
+   },
+   "pantothenic_acid_mg": {
+    "ai": 2
+   },
+   "biotin_mcg": {
+    "ai": 8
+   },
+   "choline_mg": {
+    "ai": 200
+   },
+   "calcium_mg": {
+    "rda": 700,
+    "ear": 500,
+    "ul": 2500
+   },
+   "chromium_mcg": {
+    "ai": 11
+   },
+   "copper_mcg": {
+    "rda": 340,
+    "ear": 260,
+    "ul": 1000
+   },
+   "fluoride_mg": {
+    "ai": 0.7,
+    "ul": 1.3
+   },
+   "iodine_mcg": {
+    "rda": 90,
+    "ear": 65,
+    "ul": 200
+   },
+   "iron_mg": {
+    "rda": 7,
+    "ear": 3,
+    "ul": 40
+   },
+   "magnesium_mg": {
+    "rda": 80,
+    "ear": 65,
+    "ul": 65
+   },
+   "manganese_mg": {
+    "ai": 1.2,
+    "ul": 2
+   },
+   "molybdenum_mcg": {
+    "rda": 17,
+    "ear": 13,
+    "ul": 300
+   },
+   "phosphorus_mg": {
+    "rda": 460,
+    "ear": 380
+   },
+   "selenium_mcg": {
+    "rda": 20,
+    "ear": 17,
+    "ul": 90
+   },
+   "zinc_mg": {
+    "rda": 3,
+    "ear": 2.5,
+    "ul": 7
+   },
+   "potassium_mg": {
+    "ai": 2000
+   },
+   "sodium_mg": {
+    "ai": 800
+   },
+   "chloride_g": {
+    "ai": 1.5
+   },
+   "water_l": {
+    "ai": 1.3
+   },
+   "carbs_g": {
+    "rda": 130,
+    "ear": 100
+   },
+   "fiber_g": {
+    "ai": 19
+   },
+   "linoleic_acid_g": {
+    "ai": 7
+   },
+   "ala_g": {
+    "ai": 0.7
+   },
+   "protein_g": {
+    "rda": 13
+   },
+   "protein_g_per_kg": {
+    "ear": 0.87
+   },
+   "boron_mg": {
+    "ul": 3
+   },
+   "nickel_mg": {
+    "ul": 0.2
+   },
+   "phosphorus_g": {
+    "ul": 3
+   }
+  },
+  "child_4_8": {
+   "vita_rae_mcg": {
+    "rda": 400,
+    "ear": 275,
+    "ul": 900
+   },
+   "vitc_mg": {
+    "rda": 25,
+    "ear": 22,
+    "ul": 650
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 75
+   },
+   "vite_mg": {
+    "rda": 7,
+    "ear": 6,
+    "ul": 300
+   },
+   "vitk_mcg": {
+    "ai": 55
+   },
+   "thiamin_mg": {
+    "rda": 0.6,
+    "ear": 0.5
+   },
+   "riboflavin_mg": {
+    "rda": 0.6,
+    "ear": 0.5
+   },
+   "niacin_mg": {
+    "rda": 8,
+    "ear": 6,
+    "ul": 15
+   },
+   "vitb6_mg": {
+    "rda": 0.6,
+    "ear": 0.5,
+    "ul": 40
+   },
+   "folate_mcg": {
+    "rda": 200,
+    "ear": 160,
+    "ul": 400
+   },
+   "vitb12_mcg": {
+    "rda": 1.2,
+    "ear": 1
+   },
+   "pantothenic_acid_mg": {
+    "ai": 3
+   },
+   "biotin_mcg": {
+    "ai": 12
+   },
+   "choline_mg": {
+    "ai": 250
+   },
+   "calcium_mg": {
+    "rda": 1000,
+    "ear": 800,
+    "ul": 2500
+   },
+   "chromium_mcg": {
+    "ai": 15
+   },
+   "copper_mcg": {
+    "rda": 440,
+    "ear": 340,
+    "ul": 3000
+   },
+   "fluoride_mg": {
+    "ai": 1,
+    "ul": 2.2
+   },
+   "iodine_mcg": {
+    "rda": 90,
+    "ear": 65,
+    "ul": 300
+   },
+   "iron_mg": {
+    "rda": 10,
+    "ear": 4.1,
+    "ul": 40
+   },
+   "magnesium_mg": {
+    "rda": 130,
+    "ear": 110,
+    "ul": 110
+   },
+   "manganese_mg": {
+    "ai": 1.5,
+    "ul": 3
+   },
+   "molybdenum_mcg": {
+    "rda": 22,
+    "ear": 17,
+    "ul": 600
+   },
+   "phosphorus_mg": {
+    "rda": 500,
+    "ear": 405
+   },
+   "selenium_mcg": {
+    "rda": 30,
+    "ear": 23,
+    "ul": 150
+   },
+   "zinc_mg": {
+    "rda": 5,
+    "ear": 4,
+    "ul": 12
+   },
+   "potassium_mg": {
+    "ai": 2300
+   },
+   "sodium_mg": {
+    "ai": 1000
+   },
+   "chloride_g": {
+    "ai": 1.9
+   },
+   "water_l": {
+    "ai": 1.7
+   },
+   "carbs_g": {
+    "rda": 130,
+    "ear": 100
+   },
+   "fiber_g": {
+    "ai": 25
+   },
+   "linoleic_acid_g": {
+    "ai": 10
+   },
+   "ala_g": {
+    "ai": 0.9
+   },
+   "protein_g": {
+    "rda": 19
+   },
+   "protein_g_per_kg": {
+    "ear": 0.76
+   },
+   "boron_mg": {
+    "ul": 6
+   },
+   "nickel_mg": {
+    "ul": 0.3
+   },
+   "phosphorus_g": {
+    "ul": 3
+   }
+  },
+  "male_9_13": {
+   "vita_rae_mcg": {
+    "rda": 600,
+    "ear": 445,
+    "ul": 1700
+   },
+   "vitc_mg": {
+    "rda": 45,
+    "ear": 39,
+    "ul": 1200
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 11,
+    "ear": 9,
+    "ul": 600
+   },
+   "vitk_mcg": {
+    "ai": 60
+   },
+   "thiamin_mg": {
+    "rda": 0.9,
+    "ear": 0.7
+   },
+   "riboflavin_mg": {
+    "rda": 0.9,
+    "ear": 0.8
+   },
+   "niacin_mg": {
+    "rda": 12,
+    "ear": 9,
+    "ul": 20
+   },
+   "vitb6_mg": {
+    "rda": 1,
+    "ear": 0.8,
+    "ul": 60
+   },
+   "folate_mcg": {
+    "rda": 300,
+    "ear": 250,
+    "ul": 600
+   },
+   "vitb12_mcg": {
+    "rda": 1.8,
+    "ear": 1.5
+   },
+   "pantothenic_acid_mg": {
+    "ai": 4
+   },
+   "biotin_mcg": {
+    "ai": 20
+   },
+   "choline_mg": {
+    "ai": 375
+   },
+   "calcium_mg": {
+    "rda": 1300,
+    "ear": 1100,
+    "ul": 3000
+   },
+   "chromium_mcg": {
+    "ai": 25
+   },
+   "copper_mcg": {
+    "rda": 700,
+    "ear": 540,
+    "ul": 5000
+   },
+   "fluoride_mg": {
+    "ai": 2,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 120,
+    "ear": 73,
+    "ul": 600
+   },
+   "iron_mg": {
+    "rda": 8,
+    "ear": 5.9,
+    "ul": 40
+   },
+   "magnesium_mg": {
+    "rda": 240,
+    "ear": 200,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 1.9,
+    "ul": 6
+   },
+   "molybdenum_mcg": {
+    "rda": 34,
+    "ear": 26,
+    "ul": 1100
+   },
+   "phosphorus_mg": {
+    "rda": 1250,
+    "ear": 1055
+   },
+   "selenium_mcg": {
+    "rda": 40,
+    "ear": 35,
+    "ul": 280
+   },
+   "zinc_mg": {
+    "rda": 8,
+    "ear": 7,
+    "ul": 23
+   },
+   "potassium_mg": {
+    "ai": 2500
+   },
+   "sodium_mg": {
+    "ai": 1200
+   },
+   "chloride_g": {
+    "ai": 2.3
+   },
+   "water_l": {
+    "ai": 2.4
+   },
+   "carbs_g": {
+    "rda": 130,
+    "ear": 100
+   },
+   "fiber_g": {
+    "ai": 31
+   },
+   "linoleic_acid_g": {
+    "ai": 12
+   },
+   "ala_g": {
+    "ai": 1.2
+   },
+   "protein_g": {
+    "rda": 34
+   },
+   "protein_g_per_kg": {
+    "ear": 0.76
+   },
+   "boron_mg": {
+    "ul": 11
+   },
+   "nickel_mg": {
+    "ul": 0.6
+   },
+   "phosphorus_g": {
+    "ul": 4
+   }
+  },
+  "male_14_18": {
+   "vita_rae_mcg": {
+    "rda": 900,
+    "ear": 630,
+    "ul": 2800
+   },
+   "vitc_mg": {
+    "rda": 75,
+    "ear": 63,
+    "ul": 1800
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 15,
+    "ear": 12,
+    "ul": 800
+   },
+   "vitk_mcg": {
+    "ai": 75
+   },
+   "thiamin_mg": {
+    "rda": 1.2,
+    "ear": 1
+   },
+   "riboflavin_mg": {
+    "rda": 1.3,
+    "ear": 1.1
+   },
+   "niacin_mg": {
+    "rda": 16,
+    "ear": 12,
+    "ul": 30
+   },
+   "vitb6_mg": {
+    "rda": 1.3,
+    "ear": 1.1,
+    "ul": 80
+   },
+   "folate_mcg": {
+    "rda": 400,
+    "ear": 330,
+    "ul": 800
+   },
+   "vitb12_mcg": {
+    "rda": 2.4,
+    "ear": 2
+   },
+   "pantothenic_acid_mg": {
+    "ai": 5
+   },
+   "biotin_mcg": {
+    "ai": 25
+   },
+   "choline_mg": {
+    "ai": 550
+   },
+   "calcium_mg": {
+    "rda": 1300,
+    "ear": 1100,
+    "ul": 3000
+   },
+   "chromium_mcg": {
+    "ai": 35
+   },
+   "copper_mcg": {
+    "rda": 890,
+    "ear": 685,
+    "ul": 8000
+   },
+   "fluoride_mg": {
+    "ai": 3,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 150,
+    "ear": 95,
+    "ul": 900
+   },
+   "iron_mg": {
+    "rda": 11,
+    "ear": 7.7,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 410,
+    "ear": 340,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 2.2,
+    "ul": 9
+   },
+   "molybdenum_mcg": {
+    "rda": 43,
+    "ear": 34,
+    "ul": 1700
+   },
+   "phosphorus_mg": {
+    "rda": 1250,
+    "ear": 1055
+   },
+   "selenium_mcg": {
+    "rda": 55,
+    "ear": 45,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 11,
+    "ear": 8.5,
+    "ul": 34
+   },
+   "potassium_mg": {
+    "ai": 3000
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 2.3
+   },
+   "water_l": {
+    "ai": 3.3
+   },
+   "carbs_g": {
+    "rda": 130,
+    "ear": 100
+   },
+   "fiber_g": {
+    "ai": 38
+   },
+   "linoleic_acid_g": {
+    "ai": 16
+   },
+   "ala_g": {
+    "ai": 1.6
+   },
+   "protein_g": {
+    "rda": 52
+   },
+   "protein_g_per_kg": {
+    "ear": 0.73
+   },
+   "boron_mg": {
+    "ul": 17
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 4
+   }
+  },
+  "male_19_30": {
+   "vita_rae_mcg": {
+    "rda": 900,
+    "ear": 625,
+    "ul": 3000
+   },
+   "vitc_mg": {
+    "rda": 90,
+    "ear": 75,
+    "ul": 2000
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 15,
+    "ear": 12,
+    "ul": 1000
+   },
+   "vitk_mcg": {
+    "ai": 120
+   },
+   "thiamin_mg": {
+    "rda": 1.2,
+    "ear": 1
+   },
+   "riboflavin_mg": {
+    "rda": 1.3,
+    "ear": 1.1
+   },
+   "niacin_mg": {
+    "rda": 16,
+    "ear": 12,
+    "ul": 35
+   },
+   "vitb6_mg": {
+    "rda": 1.3,
+    "ear": 1.1,
+    "ul": 100
+   },
+   "folate_mcg": {
+    "rda": 400,
+    "ear": 320,
+    "ul": 1000
+   },
+   "vitb12_mcg": {
+    "rda": 2.4,
+    "ear": 2
+   },
+   "pantothenic_acid_mg": {
+    "ai": 5
+   },
+   "biotin_mcg": {
+    "ai": 30
+   },
+   "choline_mg": {
+    "ai": 550
+   },
+   "calcium_mg": {
+    "rda": 1000,
+    "ear": 800,
+    "ul": 2500
+   },
+   "chromium_mcg": {
+    "ai": 35
+   },
+   "copper_mcg": {
+    "rda": 900,
+    "ear": 700,
+    "ul": 10000
+   },
+   "fluoride_mg": {
+    "ai": 4,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 150,
+    "ear": 95,
+    "ul": 1100
+   },
+   "iron_mg": {
+    "rda": 8,
+    "ear": 6,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 400,
+    "ear": 330,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 2.3,
+    "ul": 11
+   },
+   "molybdenum_mcg": {
+    "rda": 45,
+    "ear": 34,
+    "ul": 2000
+   },
+   "phosphorus_mg": {
+    "rda": 700,
+    "ear": 580
+   },
+   "selenium_mcg": {
+    "rda": 55,
+    "ear": 45,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 11,
+    "ear": 9.4,
+    "ul": 40
+   },
+   "potassium_mg": {
+    "ai": 3400
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 2.3
+   },
+   "water_l": {
+    "ai": 3.7
+   },
+   "carbs_g": {
+    "rda": 130,
+    "ear": 100
+   },
+   "fiber_g": {
+    "ai": 38
+   },
+   "linoleic_acid_g": {
+    "ai": 17
+   },
+   "ala_g": {
+    "ai": 1.6
+   },
+   "protein_g": {
+    "rda": 56
+   },
+   "protein_g_per_kg": {
+    "ear": 0.66
+   },
+   "boron_mg": {
+    "ul": 20
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 4
+   }
+  },
+  "male_31_50": {
+   "vita_rae_mcg": {
+    "rda": 900,
+    "ear": 625,
+    "ul": 3000
+   },
+   "vitc_mg": {
+    "rda": 90,
+    "ear": 75,
+    "ul": 2000
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 15,
+    "ear": 12,
+    "ul": 1000
+   },
+   "vitk_mcg": {
+    "ai": 120
+   },
+   "thiamin_mg": {
+    "rda": 1.2,
+    "ear": 1
+   },
+   "riboflavin_mg": {
+    "rda": 1.3,
+    "ear": 1.1
+   },
+   "niacin_mg": {
+    "rda": 16,
+    "ear": 12,
+    "ul": 35
+   },
+   "vitb6_mg": {
+    "rda": 1.3,
+    "ear": 1.1,
+    "ul": 100
+   },
+   "folate_mcg": {
+    "rda": 400,
+    "ear": 320,
+    "ul": 1000
+   },
+   "vitb12_mcg": {
+    "rda": 2.4,
+    "ear": 2
+   },
+   "pantothenic_acid_mg": {
+    "ai": 5
+   },
+   "biotin_mcg": {
+    "ai": 30
+   },
+   "choline_mg": {
+    "ai": 550
+   },
+   "calcium_mg": {
+    "rda": 1000,
+    "ear": 800,
+    "ul": 2500
+   },
+   "chromium_mcg": {
+    "ai": 35
+   },
+   "copper_mcg": {
+    "rda": 900,
+    "ear": 700,
+    "ul": 10000
+   },
+   "fluoride_mg": {
+    "ai": 4,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 150,
+    "ear": 95,
+    "ul": 1100
+   },
+   "iron_mg": {
+    "rda": 8,
+    "ear": 6,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 420,
+    "ear": 350,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 2.3,
+    "ul": 11
+   },
+   "molybdenum_mcg": {
+    "rda": 45,
+    "ear": 34,
+    "ul": 2000
+   },
+   "phosphorus_mg": {
+    "rda": 700,
+    "ear": 580
+   },
+   "selenium_mcg": {
+    "rda": 55,
+    "ear": 45,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 11,
+    "ear": 9.4,
+    "ul": 40
+   },
+   "potassium_mg": {
+    "ai": 3400
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 2.3
+   },
+   "water_l": {
+    "ai": 3.7
+   },
+   "carbs_g": {
+    "rda": 130,
+    "ear": 100
+   },
+   "fiber_g": {
+    "ai": 38
+   },
+   "linoleic_acid_g": {
+    "ai": 17
+   },
+   "ala_g": {
+    "ai": 1.6
+   },
+   "protein_g": {
+    "rda": 56
+   },
+   "protein_g_per_kg": {
+    "ear": 0.66
+   },
+   "boron_mg": {
+    "ul": 20
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 4
+   }
+  },
+  "male_51_70": {
+   "vita_rae_mcg": {
+    "rda": 900,
+    "ear": 625,
+    "ul": 3000
+   },
+   "vitc_mg": {
+    "rda": 90,
+    "ear": 75,
+    "ul": 2000
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 15,
+    "ear": 12,
+    "ul": 1000
+   },
+   "vitk_mcg": {
+    "ai": 120
+   },
+   "thiamin_mg": {
+    "rda": 1.2,
+    "ear": 1
+   },
+   "riboflavin_mg": {
+    "rda": 1.3,
+    "ear": 1.1
+   },
+   "niacin_mg": {
+    "rda": 16,
+    "ear": 12,
+    "ul": 35
+   },
+   "vitb6_mg": {
+    "rda": 1.7,
+    "ear": 1.4,
+    "ul": 100
+   },
+   "folate_mcg": {
+    "rda": 400,
+    "ear": 320,
+    "ul": 1000
+   },
+   "vitb12_mcg": {
+    "rda": 2.4,
+    "ear": 2
+   },
+   "pantothenic_acid_mg": {
+    "ai": 5
+   },
+   "biotin_mcg": {
+    "ai": 30
+   },
+   "choline_mg": {
+    "ai": 550
+   },
+   "calcium_mg": {
+    "rda": 1000,
+    "ear": 800,
+    "ul": 2000
+   },
+   "chromium_mcg": {
+    "ai": 30
+   },
+   "copper_mcg": {
+    "rda": 900,
+    "ear": 700,
+    "ul": 10000
+   },
+   "fluoride_mg": {
+    "ai": 4,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 150,
+    "ear": 95,
+    "ul": 1100
+   },
+   "iron_mg": {
+    "rda": 8,
+    "ear": 6,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 420,
+    "ear": 350,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 2.3,
+    "ul": 11
+   },
+   "molybdenum_mcg": {
+    "rda": 45,
+    "ear": 34,
+    "ul": 2000
+   },
+   "phosphorus_mg": {
+    "rda": 700,
+    "ear": 580
+   },
+   "selenium_mcg": {
+    "rda": 55,
+    "ear": 45,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 11,
+    "ear": 9.4,
+    "ul": 40
+   },
+   "potassium_mg": {
+    "ai": 3400
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 2
+   },
+   "water_l": {
+    "ai": 3.7
+   },
+   "carbs_g": {
+    "rda": 130,
+    "ear": 100
+   },
+   "fiber_g": {
+    "ai": 30
+   },
+   "linoleic_acid_g": {
+    "ai": 14
+   },
+   "ala_g": {
+    "ai": 1.6
+   },
+   "protein_g": {
+    "rda": 56
+   },
+   "protein_g_per_kg": {
+    "ear": 0.66
+   },
+   "boron_mg": {
+    "ul": 20
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 4
+   }
+  },
+  "male_71_plus": {
+   "vita_rae_mcg": {
+    "rda": 900,
+    "ear": 625,
+    "ul": 3000
+   },
+   "vitc_mg": {
+    "rda": 90,
+    "ear": 75,
+    "ul": 2000
+   },
+   "vitd_mcg": {
+    "rda": 20,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 15,
+    "ear": 12,
+    "ul": 1000
+   },
+   "vitk_mcg": {
+    "ai": 120
+   },
+   "thiamin_mg": {
+    "rda": 1.2,
+    "ear": 1
+   },
+   "riboflavin_mg": {
+    "rda": 1.3,
+    "ear": 1.1
+   },
+   "niacin_mg": {
+    "rda": 16,
+    "ear": 12,
+    "ul": 35
+   },
+   "vitb6_mg": {
+    "rda": 1.7,
+    "ear": 1.4,
+    "ul": 100
+   },
+   "folate_mcg": {
+    "rda": 400,
+    "ear": 320,
+    "ul": 1000
+   },
+   "vitb12_mcg": {
+    "rda": 2.4,
+    "ear": 2
+   },
+   "pantothenic_acid_mg": {
+    "ai": 5
+   },
+   "biotin_mcg": {
+    "ai": 30
+   },
+   "choline_mg": {
+    "ai": 550
+   },
+   "calcium_mg": {
+    "rda": 1200,
+    "ear": 1000,
+    "ul": 2000
+   },
+   "chromium_mcg": {
+    "ai": 30
+   },
+   "copper_mcg": {
+    "rda": 900,
+    "ear": 700,
+    "ul": 10000
+   },
+   "fluoride_mg": {
+    "ai": 4,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 150,
+    "ear": 95,
+    "ul": 1100
+   },
+   "iron_mg": {
+    "rda": 8,
+    "ear": 6,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 420,
+    "ear": 350,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 2.3,
+    "ul": 11
+   },
+   "molybdenum_mcg": {
+    "rda": 45,
+    "ear": 34,
+    "ul": 2000
+   },
+   "phosphorus_mg": {
+    "rda": 700,
+    "ear": 580
+   },
+   "selenium_mcg": {
+    "rda": 55,
+    "ear": 45,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 11,
+    "ear": 9.4,
+    "ul": 40
+   },
+   "potassium_mg": {
+    "ai": 3400
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 1.8
+   },
+   "water_l": {
+    "ai": 3.7
+   },
+   "carbs_g": {
+    "rda": 130,
+    "ear": 100
+   },
+   "fiber_g": {
+    "ai": 30
+   },
+   "linoleic_acid_g": {
+    "ai": 14
+   },
+   "ala_g": {
+    "ai": 1.6
+   },
+   "protein_g": {
+    "rda": 56
+   },
+   "protein_g_per_kg": {
+    "ear": 0.66
+   },
+   "boron_mg": {
+    "ul": 20
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 3
+   }
+  },
+  "female_9_13": {
+   "vita_rae_mcg": {
+    "rda": 600,
+    "ear": 420,
+    "ul": 1700
+   },
+   "vitc_mg": {
+    "rda": 45,
+    "ear": 39,
+    "ul": 1200
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 11,
+    "ear": 9,
+    "ul": 600
+   },
+   "vitk_mcg": {
+    "ai": 60
+   },
+   "thiamin_mg": {
+    "rda": 0.9,
+    "ear": 0.7
+   },
+   "riboflavin_mg": {
+    "rda": 0.9,
+    "ear": 0.8
+   },
+   "niacin_mg": {
+    "rda": 12,
+    "ear": 9,
+    "ul": 20
+   },
+   "vitb6_mg": {
+    "rda": 1,
+    "ear": 0.8,
+    "ul": 60
+   },
+   "folate_mcg": {
+    "rda": 300,
+    "ear": 250,
+    "ul": 600
+   },
+   "vitb12_mcg": {
+    "rda": 1.8,
+    "ear": 1.5
+   },
+   "pantothenic_acid_mg": {
+    "ai": 4
+   },
+   "biotin_mcg": {
+    "ai": 20
+   },
+   "choline_mg": {
+    "ai": 375
+   },
+   "calcium_mg": {
+    "rda": 1300,
+    "ear": 1100,
+    "ul": 3000
+   },
+   "chromium_mcg": {
+    "ai": 21
+   },
+   "copper_mcg": {
+    "rda": 700,
+    "ear": 540,
+    "ul": 5000
+   },
+   "fluoride_mg": {
+    "ai": 2,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 120,
+    "ear": 73,
+    "ul": 600
+   },
+   "iron_mg": {
+    "rda": 8,
+    "ear": 5.7,
+    "ul": 40
+   },
+   "magnesium_mg": {
+    "rda": 240,
+    "ear": 200,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 1.6,
+    "ul": 6
+   },
+   "molybdenum_mcg": {
+    "rda": 34,
+    "ear": 26,
+    "ul": 1100
+   },
+   "phosphorus_mg": {
+    "rda": 1250,
+    "ear": 1055
+   },
+   "selenium_mcg": {
+    "rda": 40,
+    "ear": 35,
+    "ul": 280
+   },
+   "zinc_mg": {
+    "rda": 8,
+    "ear": 7,
+    "ul": 23
+   },
+   "potassium_mg": {
+    "ai": 2300
+   },
+   "sodium_mg": {
+    "ai": 1200
+   },
+   "chloride_g": {
+    "ai": 2.3
+   },
+   "water_l": {
+    "ai": 2.1
+   },
+   "carbs_g": {
+    "rda": 130,
+    "ear": 100
+   },
+   "fiber_g": {
+    "ai": 26
+   },
+   "linoleic_acid_g": {
+    "ai": 10
+   },
+   "ala_g": {
+    "ai": 1
+   },
+   "protein_g": {
+    "rda": 34
+   },
+   "protein_g_per_kg": {
+    "ear": 0.76
+   },
+   "boron_mg": {
+    "ul": 11
+   },
+   "nickel_mg": {
+    "ul": 0.6
+   },
+   "phosphorus_g": {
+    "ul": 4
+   }
+  },
+  "female_14_18": {
+   "vita_rae_mcg": {
+    "rda": 700,
+    "ear": 485,
+    "ul": 2800
+   },
+   "vitc_mg": {
+    "rda": 65,
+    "ear": 56,
+    "ul": 1800
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 15,
+    "ear": 12,
+    "ul": 800
+   },
+   "vitk_mcg": {
+    "ai": 75
+   },
+   "thiamin_mg": {
+    "rda": 1,
+    "ear": 0.9
+   },
+   "riboflavin_mg": {
+    "rda": 1,
+    "ear": 0.9
+   },
+   "niacin_mg": {
+    "rda": 14,
+    "ear": 11,
+    "ul": 30
+   },
+   "vitb6_mg": {
+    "rda": 1.2,
+    "ear": 1,
+    "ul": 80
+   },
+   "folate_mcg": {
+    "rda": 400,
+    "ear": 330,
+    "ul": 800
+   },
+   "vitb12_mcg": {
+    "rda": 2.4,
+    "ear": 2
+   },
+   "pantothenic_acid_mg": {
+    "ai": 5
+   },
+   "biotin_mcg": {
+    "ai": 25
+   },
+   "choline_mg": {
+    "ai": 400
+   },
+   "calcium_mg": {
+    "rda": 1300,
+    "ear": 1100,
+    "ul": 3000
+   },
+   "chromium_mcg": {
+    "ai": 24
+   },
+   "copper_mcg": {
+    "rda": 890,
+    "ear": 685,
+    "ul": 8000
+   },
+   "fluoride_mg": {
+    "ai": 3,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 150,
+    "ear": 95,
+    "ul": 900
+   },
+   "iron_mg": {
+    "rda": 15,
+    "ear": 7.9,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 360,
+    "ear": 340,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 1.6,
+    "ul": 9
+   },
+   "molybdenum_mcg": {
+    "rda": 43,
+    "ear": 34,
+    "ul": 1700
+   },
+   "phosphorus_mg": {
+    "rda": 1250,
+    "ear": 1055
+   },
+   "selenium_mcg": {
+    "rda": 55,
+    "ear": 45,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 9,
+    "ear": 7.3,
+    "ul": 34
+   },
+   "potassium_mg": {
+    "ai": 2300
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 2.3
+   },
+   "water_l": {
+    "ai": 2.3
+   },
+   "carbs_g": {
+    "rda": 130,
+    "ear": 100
+   },
+   "fiber_g": {
+    "ai": 26
+   },
+   "linoleic_acid_g": {
+    "ai": 11
+   },
+   "ala_g": {
+    "ai": 1.1
+   },
+   "protein_g": {
+    "rda": 46
+   },
+   "protein_g_per_kg": {
+    "ear": 0.71
+   },
+   "boron_mg": {
+    "ul": 17
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 4
+   }
+  },
+  "female_19_30": {
+   "vita_rae_mcg": {
+    "rda": 700,
+    "ear": 500,
+    "ul": 3000
+   },
+   "vitc_mg": {
+    "rda": 75,
+    "ear": 60,
+    "ul": 2000
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 15,
+    "ear": 12,
+    "ul": 1000
+   },
+   "vitk_mcg": {
+    "ai": 90
+   },
+   "thiamin_mg": {
+    "rda": 1.1,
+    "ear": 0.9
+   },
+   "riboflavin_mg": {
+    "rda": 1.1,
+    "ear": 0.9
+   },
+   "niacin_mg": {
+    "rda": 14,
+    "ear": 11,
+    "ul": 35
+   },
+   "vitb6_mg": {
+    "rda": 1.3,
+    "ear": 1.1,
+    "ul": 100
+   },
+   "folate_mcg": {
+    "rda": 400,
+    "ear": 320,
+    "ul": 1000
+   },
+   "vitb12_mcg": {
+    "rda": 2.4,
+    "ear": 2
+   },
+   "pantothenic_acid_mg": {
+    "ai": 5
+   },
+   "biotin_mcg": {
+    "ai": 30
+   },
+   "choline_mg": {
+    "ai": 425
+   },
+   "calcium_mg": {
+    "rda": 1000,
+    "ear": 800,
+    "ul": 2500
+   },
+   "chromium_mcg": {
+    "ai": 25
+   },
+   "copper_mcg": {
+    "rda": 900,
+    "ear": 700,
+    "ul": 10000
+   },
+   "fluoride_mg": {
+    "ai": 3,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 150,
+    "ear": 95,
+    "ul": 1100
+   },
+   "iron_mg": {
+    "rda": 18,
+    "ear": 8.1,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 310,
+    "ear": 255,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 1.8,
+    "ul": 11
+   },
+   "molybdenum_mcg": {
+    "rda": 45,
+    "ear": 34,
+    "ul": 2000
+   },
+   "phosphorus_mg": {
+    "rda": 700,
+    "ear": 580
+   },
+   "selenium_mcg": {
+    "rda": 55,
+    "ear": 45,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 8,
+    "ear": 6.8,
+    "ul": 40
+   },
+   "potassium_mg": {
+    "ai": 2600
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 2.3
+   },
+   "water_l": {
+    "ai": 2.7
+   },
+   "carbs_g": {
+    "rda": 130,
+    "ear": 100
+   },
+   "fiber_g": {
+    "ai": 25
+   },
+   "linoleic_acid_g": {
+    "ai": 12
+   },
+   "ala_g": {
+    "ai": 1.1
+   },
+   "protein_g": {
+    "rda": 46
+   },
+   "protein_g_per_kg": {
+    "ear": 0.66
+   },
+   "boron_mg": {
+    "ul": 20
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 4
+   }
+  },
+  "female_31_50": {
+   "vita_rae_mcg": {
+    "rda": 700,
+    "ear": 500,
+    "ul": 3000
+   },
+   "vitc_mg": {
+    "rda": 75,
+    "ear": 60,
+    "ul": 2000
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 15,
+    "ear": 12,
+    "ul": 1000
+   },
+   "vitk_mcg": {
+    "ai": 90
+   },
+   "thiamin_mg": {
+    "rda": 1.1,
+    "ear": 0.9
+   },
+   "riboflavin_mg": {
+    "rda": 1.1,
+    "ear": 0.9
+   },
+   "niacin_mg": {
+    "rda": 14,
+    "ear": 11,
+    "ul": 35
+   },
+   "vitb6_mg": {
+    "rda": 1.3,
+    "ear": 1.1,
+    "ul": 100
+   },
+   "folate_mcg": {
+    "rda": 400,
+    "ear": 320,
+    "ul": 1000
+   },
+   "vitb12_mcg": {
+    "rda": 2.4,
+    "ear": 2
+   },
+   "pantothenic_acid_mg": {
+    "ai": 5
+   },
+   "biotin_mcg": {
+    "ai": 30
+   },
+   "choline_mg": {
+    "ai": 425
+   },
+   "calcium_mg": {
+    "rda": 1000,
+    "ear": 800,
+    "ul": 2500
+   },
+   "chromium_mcg": {
+    "ai": 25
+   },
+   "copper_mcg": {
+    "rda": 900,
+    "ear": 700,
+    "ul": 10000
+   },
+   "fluoride_mg": {
+    "ai": 3,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 150,
+    "ear": 95,
+    "ul": 1100
+   },
+   "iron_mg": {
+    "rda": 18,
+    "ear": 8.1,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 320,
+    "ear": 265,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 1.8,
+    "ul": 11
+   },
+   "molybdenum_mcg": {
+    "rda": 45,
+    "ear": 34,
+    "ul": 2000
+   },
+   "phosphorus_mg": {
+    "rda": 700,
+    "ear": 580
+   },
+   "selenium_mcg": {
+    "rda": 55,
+    "ear": 45,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 8,
+    "ear": 6.8,
+    "ul": 40
+   },
+   "potassium_mg": {
+    "ai": 2600
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 2.3
+   },
+   "water_l": {
+    "ai": 2.7
+   },
+   "carbs_g": {
+    "rda": 130,
+    "ear": 100
+   },
+   "fiber_g": {
+    "ai": 25
+   },
+   "linoleic_acid_g": {
+    "ai": 12
+   },
+   "ala_g": {
+    "ai": 1.1
+   },
+   "protein_g": {
+    "rda": 46
+   },
+   "protein_g_per_kg": {
+    "ear": 0.66
+   },
+   "boron_mg": {
+    "ul": 20
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 4
+   }
+  },
+  "female_51_70": {
+   "vita_rae_mcg": {
+    "rda": 700,
+    "ear": 500,
+    "ul": 3000
+   },
+   "vitc_mg": {
+    "rda": 75,
+    "ear": 60,
+    "ul": 2000
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 15,
+    "ear": 12,
+    "ul": 1000
+   },
+   "vitk_mcg": {
+    "ai": 90
+   },
+   "thiamin_mg": {
+    "rda": 1.1,
+    "ear": 0.9
+   },
+   "riboflavin_mg": {
+    "rda": 1.1,
+    "ear": 0.9
+   },
+   "niacin_mg": {
+    "rda": 14,
+    "ear": 11,
+    "ul": 35
+   },
+   "vitb6_mg": {
+    "rda": 1.5,
+    "ear": 1.3,
+    "ul": 100
+   },
+   "folate_mcg": {
+    "rda": 400,
+    "ear": 320,
+    "ul": 1000
+   },
+   "vitb12_mcg": {
+    "rda": 2.4,
+    "ear": 2
+   },
+   "pantothenic_acid_mg": {
+    "ai": 5
+   },
+   "biotin_mcg": {
+    "ai": 30
+   },
+   "choline_mg": {
+    "ai": 425
+   },
+   "calcium_mg": {
+    "rda": 1200,
+    "ear": 1000,
+    "ul": 2000
+   },
+   "chromium_mcg": {
+    "ai": 20
+   },
+   "copper_mcg": {
+    "rda": 900,
+    "ear": 700,
+    "ul": 10000
+   },
+   "fluoride_mg": {
+    "ai": 3,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 150,
+    "ear": 95,
+    "ul": 1100
+   },
+   "iron_mg": {
+    "rda": 8,
+    "ear": 5,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 320,
+    "ear": 265,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 1.8,
+    "ul": 11
+   },
+   "molybdenum_mcg": {
+    "rda": 45,
+    "ear": 34,
+    "ul": 2000
+   },
+   "phosphorus_mg": {
+    "rda": 700,
+    "ear": 580
+   },
+   "selenium_mcg": {
+    "rda": 55,
+    "ear": 45,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 8,
+    "ear": 6.8,
+    "ul": 40
+   },
+   "potassium_mg": {
+    "ai": 2600
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 2
+   },
+   "water_l": {
+    "ai": 2.7
+   },
+   "carbs_g": {
+    "rda": 130,
+    "ear": 100
+   },
+   "fiber_g": {
+    "ai": 21
+   },
+   "linoleic_acid_g": {
+    "ai": 11
+   },
+   "ala_g": {
+    "ai": 1.1
+   },
+   "protein_g": {
+    "rda": 46
+   },
+   "protein_g_per_kg": {
+    "ear": 0.66
+   },
+   "boron_mg": {
+    "ul": 20
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 4
+   }
+  },
+  "female_71_plus": {
+   "vita_rae_mcg": {
+    "rda": 700,
+    "ear": 500,
+    "ul": 3000
+   },
+   "vitc_mg": {
+    "rda": 75,
+    "ear": 60,
+    "ul": 2000
+   },
+   "vitd_mcg": {
+    "rda": 20,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 15,
+    "ear": 12,
+    "ul": 1000
+   },
+   "vitk_mcg": {
+    "ai": 90
+   },
+   "thiamin_mg": {
+    "rda": 1.1,
+    "ear": 0.9
+   },
+   "riboflavin_mg": {
+    "rda": 1.1,
+    "ear": 0.9
+   },
+   "niacin_mg": {
+    "rda": 14,
+    "ear": 11,
+    "ul": 35
+   },
+   "vitb6_mg": {
+    "rda": 1.5,
+    "ear": 1.3,
+    "ul": 100
+   },
+   "folate_mcg": {
+    "rda": 400,
+    "ear": 320,
+    "ul": 1000
+   },
+   "vitb12_mcg": {
+    "rda": 2.4,
+    "ear": 2
+   },
+   "pantothenic_acid_mg": {
+    "ai": 5
+   },
+   "biotin_mcg": {
+    "ai": 30
+   },
+   "choline_mg": {
+    "ai": 425
+   },
+   "calcium_mg": {
+    "rda": 1200,
+    "ear": 1000,
+    "ul": 2000
+   },
+   "chromium_mcg": {
+    "ai": 20
+   },
+   "copper_mcg": {
+    "rda": 900,
+    "ear": 700,
+    "ul": 10000
+   },
+   "fluoride_mg": {
+    "ai": 3,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 150,
+    "ear": 95,
+    "ul": 1100
+   },
+   "iron_mg": {
+    "rda": 8,
+    "ear": 5,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 320,
+    "ear": 265,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 1.8,
+    "ul": 11
+   },
+   "molybdenum_mcg": {
+    "rda": 45,
+    "ear": 34,
+    "ul": 2000
+   },
+   "phosphorus_mg": {
+    "rda": 700,
+    "ear": 580
+   },
+   "selenium_mcg": {
+    "rda": 55,
+    "ear": 45,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 8,
+    "ear": 6.8,
+    "ul": 40
+   },
+   "potassium_mg": {
+    "ai": 2600
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 1.8
+   },
+   "water_l": {
+    "ai": 2.7
+   },
+   "carbs_g": {
+    "rda": 130,
+    "ear": 100
+   },
+   "fiber_g": {
+    "ai": 21
+   },
+   "linoleic_acid_g": {
+    "ai": 11
+   },
+   "ala_g": {
+    "ai": 1.1
+   },
+   "protein_g": {
+    "rda": 46
+   },
+   "protein_g_per_kg": {
+    "ear": 0.66
+   },
+   "boron_mg": {
+    "ul": 20
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 3
+   }
+  },
+  "pregnancy_14_18": {
+   "vita_rae_mcg": {
+    "rda": 750,
+    "ear": 530,
+    "ul": 2800
+   },
+   "vitc_mg": {
+    "rda": 80,
+    "ear": 66,
+    "ul": 1800
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 15,
+    "ear": 12,
+    "ul": 800
+   },
+   "vitk_mcg": {
+    "ai": 75
+   },
+   "thiamin_mg": {
+    "rda": 1.4,
+    "ear": 1.2
+   },
+   "riboflavin_mg": {
+    "rda": 1.4,
+    "ear": 1.2
+   },
+   "niacin_mg": {
+    "rda": 18,
+    "ear": 14,
+    "ul": 30
+   },
+   "vitb6_mg": {
+    "rda": 1.9,
+    "ear": 1.6,
+    "ul": 80
+   },
+   "folate_mcg": {
+    "rda": 600,
+    "ear": 520,
+    "ul": 800
+   },
+   "vitb12_mcg": {
+    "rda": 2.6,
+    "ear": 2.2
+   },
+   "pantothenic_acid_mg": {
+    "ai": 6
+   },
+   "biotin_mcg": {
+    "ai": 30
+   },
+   "choline_mg": {
+    "ai": 450
+   },
+   "calcium_mg": {
+    "rda": 1300,
+    "ear": 1000,
+    "ul": 3000
+   },
+   "chromium_mcg": {
+    "ai": 29
+   },
+   "copper_mcg": {
+    "rda": 1000,
+    "ear": 785,
+    "ul": 8000
+   },
+   "fluoride_mg": {
+    "ai": 3,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 220,
+    "ear": 160,
+    "ul": 900
+   },
+   "iron_mg": {
+    "rda": 27,
+    "ear": 23,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 400,
+    "ear": 335,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 2,
+    "ul": 9
+   },
+   "molybdenum_mcg": {
+    "rda": 50,
+    "ear": 40,
+    "ul": 1700
+   },
+   "phosphorus_mg": {
+    "rda": 1250,
+    "ear": 1055
+   },
+   "selenium_mcg": {
+    "rda": 60,
+    "ear": 49,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 12,
+    "ear": 10.5,
+    "ul": 34
+   },
+   "potassium_mg": {
+    "ai": 2600
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 2.3
+   },
+   "water_l": {
+    "ai": 3
+   },
+   "carbs_g": {
+    "rda": 175,
+    "ear": 135
+   },
+   "fiber_g": {
+    "ai": 28
+   },
+   "linoleic_acid_g": {
+    "ai": 13
+   },
+   "ala_g": {
+    "ai": 1.4
+   },
+   "protein_g": {
+    "rda": 71
+   },
+   "protein_g_per_kg": {
+    "ear": 0.88
+   },
+   "boron_mg": {
+    "ul": 17
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 3.5
+   }
+  },
+  "pregnancy_19_30": {
+   "vita_rae_mcg": {
+    "rda": 770,
+    "ear": 550,
+    "ul": 3000
+   },
+   "vitc_mg": {
+    "rda": 85,
+    "ear": 70,
+    "ul": 2000
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 15,
+    "ear": 12,
+    "ul": 1000
+   },
+   "vitk_mcg": {
+    "ai": 90
+   },
+   "thiamin_mg": {
+    "rda": 1.4,
+    "ear": 1.2
+   },
+   "riboflavin_mg": {
+    "rda": 1.4,
+    "ear": 1.2
+   },
+   "niacin_mg": {
+    "rda": 18,
+    "ear": 14,
+    "ul": 35
+   },
+   "vitb6_mg": {
+    "rda": 1.9,
+    "ear": 1.6,
+    "ul": 100
+   },
+   "folate_mcg": {
+    "rda": 600,
+    "ear": 520,
+    "ul": 1000
+   },
+   "vitb12_mcg": {
+    "rda": 2.6,
+    "ear": 2.2
+   },
+   "pantothenic_acid_mg": {
+    "ai": 6
+   },
+   "biotin_mcg": {
+    "ai": 30
+   },
+   "choline_mg": {
+    "ai": 450
+   },
+   "calcium_mg": {
+    "rda": 1000,
+    "ear": 800,
+    "ul": 2500
+   },
+   "chromium_mcg": {
+    "ai": 30
+   },
+   "copper_mcg": {
+    "rda": 1000,
+    "ear": 800,
+    "ul": 10000
+   },
+   "fluoride_mg": {
+    "ai": 3,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 220,
+    "ear": 160,
+    "ul": 1100
+   },
+   "iron_mg": {
+    "rda": 27,
+    "ear": 22,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 350,
+    "ear": 290,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 2,
+    "ul": 11
+   },
+   "molybdenum_mcg": {
+    "rda": 50,
+    "ear": 40,
+    "ul": 2000
+   },
+   "phosphorus_mg": {
+    "rda": 700,
+    "ear": 580
+   },
+   "selenium_mcg": {
+    "rda": 60,
+    "ear": 49,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 11,
+    "ear": 9.5,
+    "ul": 40
+   },
+   "potassium_mg": {
+    "ai": 2900
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 2.3
+   },
+   "water_l": {
+    "ai": 3
+   },
+   "carbs_g": {
+    "rda": 175,
+    "ear": 135
+   },
+   "fiber_g": {
+    "ai": 28
+   },
+   "linoleic_acid_g": {
+    "ai": 13
+   },
+   "ala_g": {
+    "ai": 1.4
+   },
+   "protein_g": {
+    "rda": 71
+   },
+   "protein_g_per_kg": {
+    "ear": 0.88
+   },
+   "boron_mg": {
+    "ul": 20
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 3.5
+   }
+  },
+  "pregnancy_31_50": {
+   "vita_rae_mcg": {
+    "rda": 770,
+    "ear": 550,
+    "ul": 3000
+   },
+   "vitc_mg": {
+    "rda": 85,
+    "ear": 70,
+    "ul": 2000
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 15,
+    "ear": 12,
+    "ul": 1000
+   },
+   "vitk_mcg": {
+    "ai": 90
+   },
+   "thiamin_mg": {
+    "rda": 1.4,
+    "ear": 1.2
+   },
+   "riboflavin_mg": {
+    "rda": 1.4,
+    "ear": 1.2
+   },
+   "niacin_mg": {
+    "rda": 18,
+    "ear": 14,
+    "ul": 35
+   },
+   "vitb6_mg": {
+    "rda": 1.9,
+    "ear": 1.6,
+    "ul": 100
+   },
+   "folate_mcg": {
+    "rda": 600,
+    "ear": 520,
+    "ul": 1000
+   },
+   "vitb12_mcg": {
+    "rda": 2.6,
+    "ear": 2.2
+   },
+   "pantothenic_acid_mg": {
+    "ai": 6
+   },
+   "biotin_mcg": {
+    "ai": 30
+   },
+   "choline_mg": {
+    "ai": 450
+   },
+   "calcium_mg": {
+    "rda": 1000,
+    "ear": 800,
+    "ul": 2500
+   },
+   "chromium_mcg": {
+    "ai": 30
+   },
+   "copper_mcg": {
+    "rda": 1000,
+    "ear": 800,
+    "ul": 10000
+   },
+   "fluoride_mg": {
+    "ai": 3,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 220,
+    "ear": 160,
+    "ul": 1100
+   },
+   "iron_mg": {
+    "rda": 27,
+    "ear": 22,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 360,
+    "ear": 300,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 2,
+    "ul": 11
+   },
+   "molybdenum_mcg": {
+    "rda": 50,
+    "ear": 40,
+    "ul": 2000
+   },
+   "phosphorus_mg": {
+    "rda": 700,
+    "ear": 580
+   },
+   "selenium_mcg": {
+    "rda": 60,
+    "ear": 49,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 11,
+    "ear": 9.5,
+    "ul": 40
+   },
+   "potassium_mg": {
+    "ai": 2900
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 2.3
+   },
+   "water_l": {
+    "ai": 3
+   },
+   "carbs_g": {
+    "rda": 175,
+    "ear": 135
+   },
+   "fiber_g": {
+    "ai": 28
+   },
+   "linoleic_acid_g": {
+    "ai": 13
+   },
+   "ala_g": {
+    "ai": 1.4
+   },
+   "protein_g": {
+    "rda": 71
+   },
+   "protein_g_per_kg": {
+    "ear": 0.88
+   },
+   "boron_mg": {
+    "ul": 20
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 3.5
+   }
+  },
+  "lactation_14_18": {
+   "vita_rae_mcg": {
+    "rda": 1200,
+    "ear": 885,
+    "ul": 2800
+   },
+   "vitc_mg": {
+    "rda": 115,
+    "ear": 96,
+    "ul": 1800
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 19,
+    "ear": 16,
+    "ul": 800
+   },
+   "vitk_mcg": {
+    "ai": 75
+   },
+   "thiamin_mg": {
+    "rda": 1.4,
+    "ear": 1.2
+   },
+   "riboflavin_mg": {
+    "rda": 1.6,
+    "ear": 1.3
+   },
+   "niacin_mg": {
+    "rda": 17,
+    "ear": 13,
+    "ul": 30
+   },
+   "vitb6_mg": {
+    "rda": 2,
+    "ear": 1.7,
+    "ul": 80
+   },
+   "folate_mcg": {
+    "rda": 500,
+    "ear": 450,
+    "ul": 800
+   },
+   "vitb12_mcg": {
+    "rda": 2.8,
+    "ear": 2.4
+   },
+   "pantothenic_acid_mg": {
+    "ai": 7
+   },
+   "biotin_mcg": {
+    "ai": 35
+   },
+   "choline_mg": {
+    "ai": 550
+   },
+   "calcium_mg": {
+    "rda": 1300,
+    "ear": 1000,
+    "ul": 3000
+   },
+   "chromium_mcg": {
+    "ai": 44
+   },
+   "copper_mcg": {
+    "rda": 1300,
+    "ear": 985,
+    "ul": 8000
+   },
+   "fluoride_mg": {
+    "ai": 3,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 290,
+    "ear": 209,
+    "ul": 900
+   },
+   "iron_mg": {
+    "rda": 10,
+    "ear": 7,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 360,
+    "ear": 300,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 2.6,
+    "ul": 9
+   },
+   "molybdenum_mcg": {
+    "rda": 50,
+    "ear": 35,
+    "ul": 1700
+   },
+   "phosphorus_mg": {
+    "rda": 1250,
+    "ear": 1055
+   },
+   "selenium_mcg": {
+    "rda": 70,
+    "ear": 59,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 13,
+    "ear": 10.9,
+    "ul": 34
+   },
+   "potassium_mg": {
+    "ai": 2500
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 2.3
+   },
+   "water_l": {
+    "ai": 3.8
+   },
+   "carbs_g": {
+    "rda": 210,
+    "ear": 160
+   },
+   "fiber_g": {
+    "ai": 29
+   },
+   "linoleic_acid_g": {
+    "ai": 13
+   },
+   "ala_g": {
+    "ai": 1.3
+   },
+   "protein_g": {
+    "rda": 71
+   },
+   "protein_g_per_kg": {
+    "ear": 1.05
+   },
+   "boron_mg": {
+    "ul": 17
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 4
+   }
+  },
+  "lactation_19_30": {
+   "vita_rae_mcg": {
+    "rda": 1300,
+    "ear": 900,
+    "ul": 3000
+   },
+   "vitc_mg": {
+    "rda": 120,
+    "ear": 100,
+    "ul": 2000
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 19,
+    "ear": 16,
+    "ul": 1000
+   },
+   "vitk_mcg": {
+    "ai": 90
+   },
+   "thiamin_mg": {
+    "rda": 1.4,
+    "ear": 1.2
+   },
+   "riboflavin_mg": {
+    "rda": 1.6,
+    "ear": 1.3
+   },
+   "niacin_mg": {
+    "rda": 17,
+    "ear": 13,
+    "ul": 35
+   },
+   "vitb6_mg": {
+    "rda": 2,
+    "ear": 1.7,
+    "ul": 100
+   },
+   "folate_mcg": {
+    "rda": 500,
+    "ear": 450,
+    "ul": 1000
+   },
+   "vitb12_mcg": {
+    "rda": 2.8,
+    "ear": 2.4
+   },
+   "pantothenic_acid_mg": {
+    "ai": 7
+   },
+   "biotin_mcg": {
+    "ai": 35
+   },
+   "choline_mg": {
+    "ai": 550
+   },
+   "calcium_mg": {
+    "rda": 1000,
+    "ear": 800,
+    "ul": 2500
+   },
+   "chromium_mcg": {
+    "ai": 45
+   },
+   "copper_mcg": {
+    "rda": 1300,
+    "ear": 1000,
+    "ul": 10000
+   },
+   "fluoride_mg": {
+    "ai": 3,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 290,
+    "ear": 209,
+    "ul": 1100
+   },
+   "iron_mg": {
+    "rda": 9,
+    "ear": 6.5,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 310,
+    "ear": 255,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 2.6,
+    "ul": 11
+   },
+   "molybdenum_mcg": {
+    "rda": 50,
+    "ear": 36,
+    "ul": 2000
+   },
+   "phosphorus_mg": {
+    "rda": 700,
+    "ear": 580
+   },
+   "selenium_mcg": {
+    "rda": 70,
+    "ear": 59,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 12,
+    "ear": 10.4,
+    "ul": 40
+   },
+   "potassium_mg": {
+    "ai": 2800
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 2.3
+   },
+   "water_l": {
+    "ai": 3.8
+   },
+   "carbs_g": {
+    "rda": 210,
+    "ear": 160
+   },
+   "fiber_g": {
+    "ai": 29
+   },
+   "linoleic_acid_g": {
+    "ai": 13
+   },
+   "ala_g": {
+    "ai": 1.3
+   },
+   "protein_g": {
+    "rda": 71
+   },
+   "protein_g_per_kg": {
+    "ear": 1.05
+   },
+   "boron_mg": {
+    "ul": 20
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 4
+   }
+  },
+  "lactation_31_50": {
+   "vita_rae_mcg": {
+    "rda": 1300,
+    "ear": 900,
+    "ul": 3000
+   },
+   "vitc_mg": {
+    "rda": 120,
+    "ear": 100,
+    "ul": 2000
+   },
+   "vitd_mcg": {
+    "rda": 15,
+    "ear": 10,
+    "ul": 100
+   },
+   "vite_mg": {
+    "rda": 19,
+    "ear": 16,
+    "ul": 1000
+   },
+   "vitk_mcg": {
+    "ai": 90
+   },
+   "thiamin_mg": {
+    "rda": 1.4,
+    "ear": 1.2
+   },
+   "riboflavin_mg": {
+    "rda": 1.6,
+    "ear": 1.3
+   },
+   "niacin_mg": {
+    "rda": 17,
+    "ear": 13,
+    "ul": 35
+   },
+   "vitb6_mg": {
+    "rda": 2,
+    "ear": 1.7,
+    "ul": 100
+   },
+   "folate_mcg": {
+    "rda": 500,
+    "ear": 450,
+    "ul": 1000
+   },
+   "vitb12_mcg": {
+    "rda": 2.8,
+    "ear": 2.4
+   },
+   "pantothenic_acid_mg": {
+    "ai": 7
+   },
+   "biotin_mcg": {
+    "ai": 35
+   },
+   "choline_mg": {
+    "ai": 550
+   },
+   "calcium_mg": {
+    "rda": 1000,
+    "ear": 800,
+    "ul": 2500
+   },
+   "chromium_mcg": {
+    "ai": 45
+   },
+   "copper_mcg": {
+    "rda": 1300,
+    "ear": 1000,
+    "ul": 10000
+   },
+   "fluoride_mg": {
+    "ai": 3,
+    "ul": 10
+   },
+   "iodine_mcg": {
+    "rda": 290,
+    "ear": 209,
+    "ul": 1100
+   },
+   "iron_mg": {
+    "rda": 9,
+    "ear": 6.5,
+    "ul": 45
+   },
+   "magnesium_mg": {
+    "rda": 320,
+    "ear": 265,
+    "ul": 350
+   },
+   "manganese_mg": {
+    "ai": 2.6,
+    "ul": 11
+   },
+   "molybdenum_mcg": {
+    "rda": 50,
+    "ear": 36,
+    "ul": 2000
+   },
+   "phosphorus_mg": {
+    "rda": 700,
+    "ear": 580
+   },
+   "selenium_mcg": {
+    "rda": 70,
+    "ear": 59,
+    "ul": 400
+   },
+   "zinc_mg": {
+    "rda": 12,
+    "ear": 10.4,
+    "ul": 40
+   },
+   "potassium_mg": {
+    "ai": 2800
+   },
+   "sodium_mg": {
+    "ai": 1500
+   },
+   "chloride_g": {
+    "ai": 2.3
+   },
+   "water_l": {
+    "ai": 3.8
+   },
+   "carbs_g": {
+    "rda": 210,
+    "ear": 160
+   },
+   "fiber_g": {
+    "ai": 29
+   },
+   "linoleic_acid_g": {
+    "ai": 13
+   },
+   "ala_g": {
+    "ai": 1.3
+   },
+   "protein_g": {
+    "rda": 71
+   },
+   "protein_g_per_kg": {
+    "ear": 1.05
+   },
+   "boron_mg": {
+    "ul": 20
+   },
+   "nickel_mg": {
+    "ul": 1
+   },
+   "phosphorus_g": {
+    "ul": 4
+   }
+  }
+ },
+ "amdr": {
+  "children_1_3": {
+   "fat": {
+    "min_percent": 30,
+    "max_percent": 40
+   },
+   "n6_polyunsaturated": {
+    "min_percent": 5,
+    "max_percent": 10
+   },
+   "n3_polyunsaturated": {
+    "min_percent": 0.6,
+    "max_percent": 1.2
+   },
+   "carbohydrate": {
+    "min_percent": 45,
+    "max_percent": 65
+   },
+   "protein": {
+    "min_percent": 5,
+    "max_percent": 20
+   }
+  },
+  "children_4_18": {
+   "fat": {
+    "min_percent": 25,
+    "max_percent": 35
+   },
+   "n6_polyunsaturated": {
+    "min_percent": 5,
+    "max_percent": 10
+   },
+   "n3_polyunsaturated": {
+    "min_percent": 0.6,
+    "max_percent": 1.2
+   },
+   "carbohydrate": {
+    "min_percent": 45,
+    "max_percent": 65
+   },
+   "protein": {
+    "min_percent": 10,
+    "max_percent": 30
+   }
+  },
+  "adults": {
+   "fat": {
+    "min_percent": 20,
+    "max_percent": 35
+   },
+   "n6_polyunsaturated": {
+    "min_percent": 5,
+    "max_percent": 10
+   },
+   "n3_polyunsaturated": {
+    "min_percent": 0.6,
+    "max_percent": 1.2
+   },
+   "carbohydrate": {
+    "min_percent": 45,
+    "max_percent": 65
+   },
+   "protein": {
+    "min_percent": 10,
+    "max_percent": 35
+   }
+  }
+ },
+ "sodium_cdrr": [
+  {
+   "age_min": 1,
+   "age_max": 3,
+   "mg_per_day": 1200
+  },
+  {
+   "age_min": 4,
+   "age_max": 8,
+   "mg_per_day": 1500
+  },
+  {
+   "age_min": 9,
+   "age_max": 13,
+   "mg_per_day": 1800
+  },
+  {
+   "age_min": 14,
+   "age_max": 18,
+   "mg_per_day": 2300
+  },
+  {
+   "age_min": 19,
+   "age_max": 150,
+   "mg_per_day": 2300
+  }
+ ]
+}
