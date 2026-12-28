@@ -10,8 +10,8 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from psycopg.rows import dict_row
 
-from cnr_api.clinical import reference
-from cnr_api.clinical.routes import database
+from cnr_api.clinical import refeeding, reference
+from cnr_api.clinical.routes import database, load_nfpe
 from cnr_api.core.config import settings
 from cnr_api.fhir import (
     assessment,
@@ -19,6 +19,8 @@ from cnr_api.fhir import (
     diagnosis_structured,
     growth,
     intervention,
+    nutrition_assessment,
+    questionnaire,
     screening,
 )
 
@@ -128,3 +130,58 @@ async def intervene(request: Request):
         return answer(error.outcome, error.status)
     except growth.Refused as error:
         return answer(growth.outcome(error.message, error.code), error.status)
+
+
+def assessment_bundle_now(body, now):
+    ref, error = None, None
+    parameters = body.get("parameter") if isinstance(body, dict) else None
+    wanted = any(isinstance(p, dict) and p.get("name") == "interpretNfpe"
+                 and p.get("valueBoolean") is True
+                 for p in (parameters if isinstance(parameters, list) else []))
+    if wanted:
+        try:
+            ref = load_nfpe()
+        except refeeding.ReferenceError_ as failed:
+            error = str(failed)
+    return nutrition_assessment.assess(body, settings.fhir_base_url, now, ref, error)
+
+
+async def operation(request, run):
+    """Parse the body, run a pure FHIR operation and map what it refuses."""
+    try:
+        body = json.loads(await request.body(), parse_constant=_not_json)
+    except ValueError:
+        return answer(growth.outcome("Invalid JSON body."), 400)
+    now = datetime.datetime.now(datetime.UTC).isoformat(timespec="milliseconds")
+    try:
+        return answer(await run_in_threadpool(run, body, now.replace("+00:00", "Z")))
+    except nutrition_assessment.Failed as error:
+        return answer(error.outcome, error.status)
+    except growth.Refused as error:
+        return answer(growth.outcome(error.message, error.code), error.status)
+
+
+@router.post("/Bundle/$nutrition-assessment")
+async def bundle_assessment(request: Request):
+    return await operation(request, assessment_bundle_now)
+
+
+@router.post("/QuestionnaireResponse/$validate")
+async def validate_questionnaire_response(request: Request):
+    def run(body, now):
+        return nutrition_assessment.validate_response(body, settings.fhir_base_url, now)
+
+    return await operation(request, run)
+
+
+@router.get("/Questionnaire")
+def questionnaires():
+    return answer(questionnaire.search_bundle(settings.fhir_base_url))
+
+
+@router.get("/Questionnaire/{form}")
+def one_questionnaire(form: str):
+    found = questionnaire.resource(settings.fhir_base_url, form)
+    if not found:
+        return answer(growth.outcome(f"Questionnaire/{form} not found.", "not-found"), 404)
+    return answer(found)

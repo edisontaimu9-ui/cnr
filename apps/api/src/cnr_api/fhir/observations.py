@@ -248,23 +248,40 @@ def _range(spec, label, definition, result, report):
     return [{side: _quantity(v, unit) for side, v in bounds.items()}], computed
 
 
-def build_observations(base, now, link, readers, new_uuid=uuid.uuid4):
-    """link: patient, encounter, performer, effective. readers: (part, path) pairs.
+def _canonical(definition, spec, result):
+    """A registry quantity or integer in the canonical unit, for BMI and MUST."""
+    if not result or not definition or definition["kind"] not in ("quantity", "integer"):
+        return None
+    if definition.get("normalise"):
+        return result[0]["valueQuantity"]["value"]
+    return spec["raw"]["value"] if definition["kind"] == "quantity" else spec["raw"]
 
-    Returns (entries, issues); issues are (severity, code, message, path).
-    """
-    now_ms = parse_time(now)[0]
-    default = link.get("effective") or now
-    entries, issues, seen = [], [], set()
 
-    for part, path in readers:
-        def error(code, message, path=path):
+class Builder:
+    """The Observations of one request. Duplicates are checked across all of them."""
+
+    def __init__(self, base, now, link, new_uuid=uuid.uuid4, issues=None):
+        self.base, self.link, self.new_uuid = base, link, new_uuid
+        self.now_ms = parse_time(now)[0]
+        self.default = link.get("effective") or now
+        self.issues = [] if issues is None else issues
+        self.entries, self.measures, self.seen = [], [], set()
+
+    def from_part(self, part, path):
+        def report(code, message):
+            self.issues.append(("error", code, message, path))
+
+        spec = _spec(part, report)
+        return self.build(spec, path) if spec else None
+
+    def build(self, spec, path):
+        """One measure from a spec, or None with the reasons reported."""
+        base, link, issues = self.base, self.link, self.issues
+
+        def error(code, message):
             issues.append(("error", code, message, path))
 
         before = len(issues)
-        spec = _spec(part, error)
-        if not spec:
-            continue
         custom, key = spec["custom"], spec["key"]
         if custom:
             definition, area, label = None, spec["area"], custom["display"]
@@ -275,25 +292,27 @@ def build_observations(base, now, link, readers, new_uuid=uuid.uuid4):
                 error("code-invalid", f'Unknown measurement "{key}". Registered codes: '
                                       f"{', '.join(ITEMS)}. For anything else pass "
                                       "system + code + display.")
-                continue
+                return None
             area, label, code_key = definition["area"], key, key
             if spec["area"] and spec["area"] != area:
                 error("business-rule",
                       f'{key} belongs to the "{area}" area, not "{spec["area"]}".')
-                continue
+                return None
             coding = {"system": LOINC, "code": definition["loinc"],
                       "display": definition["display"]} if definition.get("loinc") else {
                 "system": _system(base, "assessment-item"), "code": key,
                 "display": definition["display"]}
 
-        effective = spec["effective"] or default
+        effective = spec["effective"] or self.default
         at = parse_time(effective)
         if not at:
             error("invalid", f'effectiveDateTime "{effective}" is not a valid FHIR date or '
                              "dateTime (a time of day needs a timezone, e.g. "
                              "2026-10-10T08:30:00+02:00).")
-        elif at[0] > now_ms + (5 * 60000 if at[1] == "instant" else 86400000):
+        elif at[0] > self.now_ms + (5 * 60000 if at[1] == "instant" else 86400000):
             error("value", f"effectiveDateTime {effective} is in the future.")
+        if at and link.get("born") is not None and at[0] < link["born"]:
+            error("value", f"effectiveDateTime {effective} is before the patient's birth date.")
 
         absent, result = spec["absent"], None
         if absent is not None:
@@ -330,18 +349,18 @@ def build_observations(base, now, link, readers, new_uuid=uuid.uuid4):
                 error("code-invalid", f"interpretation must be one of {', '.join(FLAGS)}.")
 
         if at:
-            if (code_key, at[0]) in seen:
+            if (code_key, at[0]) in self.seen:
                 error("duplicate", f"{label} appears more than once for {effective}.")
-            seen.add((code_key, at[0]))
+            self.seen.add((code_key, at[0]))
         if any(issue[0] == "error" for issue in issues[before:]):
-            continue
+            return None
 
         domain, category = AREAS[area]
         fields, _, converted = result or ({}, None, None)
         notes = [{"text": t} for t in (spec["note"], converted) if t]
         resource = {
             "resourceType": "Observation",
-            "status": "final",
+            "status": spec.get("status", "final"),
             "category": [
                 {"coding": [{"system": OBS_CATEGORY,
                              "code": (definition or {}).get("cat", category)}]},
@@ -363,7 +382,24 @@ def build_observations(base, now, link, readers, new_uuid=uuid.uuid4):
             **({"interpretation": [{"coding": [{"system": INTERPRETATION, "code": flag}]}]}
                if flag else {}),
             **({"referenceRange": reference_range} if reference_range else {}),
+            **({"derivedFrom": [{"reference": spec["derived"]}]} if spec.get("derived") else {}),
             **({"note": notes} if notes else {}),
         }
-        entries.append({"fullUrl": f"urn:uuid:{new_uuid()}", "resource": resource})
-    return entries, issues
+        entry = {"fullUrl": f"urn:uuid:{self.new_uuid()}", "resource": resource}
+        measure = {**entry, "key": key if not custom else code_key, "label": label,
+                   "area": area, "canon": _canonical(definition, spec, result),
+                   "at": at, "effective": effective}
+        self.entries.append(entry)
+        self.measures.append(measure)
+        return measure
+
+
+def build_observations(base, now, link, readers, new_uuid=uuid.uuid4):
+    """link: patient, encounter, performer, effective. readers: (part, path) pairs.
+
+    Returns (entries, issues); issues are (severity, code, message, path).
+    """
+    builder = Builder(base, now, link, new_uuid)
+    for part, path in readers:
+        builder.from_part(part, path)
+    return builder.entries, builder.issues
