@@ -10,7 +10,7 @@ jobs:
     env:
       SRC_URL: ${{ secrets.SUPABASE_DB_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Check the secret is set
         run: test -n "$SRC_URL" || { echo "Add the SUPABASE_DB_URL secret first"; exit 1; }
       - name: Start a throwaway Postgres
