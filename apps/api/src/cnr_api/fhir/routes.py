@@ -15,6 +15,7 @@ from cnr_api.clinical.routes import database, load_nfpe
 from cnr_api.core.config import settings
 from cnr_api.fhir import (
     assessment,
+    context,
     diagnosis,
     diagnosis_structured,
     document,
@@ -25,6 +26,7 @@ from cnr_api.fhir import (
     questionnaire,
     r4,
     screening,
+    terminology,
 )
 
 log = logging.getLogger(__name__)
@@ -228,3 +230,27 @@ async def validate_resource(request: Request):
         return r4.validate(body, settings.fhir_base_url)
 
     return await operation(request, run)
+
+
+@router.post("/Bundle/$care-context")
+async def care_context(request: Request):
+    def run(body, now):
+        return context.care_context(body, settings.fhir_base_url, now)
+
+    return await operation(request, run)
+
+
+@router.post("/ConceptMap/$translate")
+async def translate(request: Request):
+    def run(body, now):
+        return terminology.translate(body, settings.fhir_base_url)
+
+    return await operation(request, run)
+
+
+@router.get("/ConceptMap/{name}")
+def one_concept_map(name: str):
+    found = terminology.concept_map(settings.fhir_base_url, name)
+    if not found:
+        return answer(growth.outcome(f"ConceptMap/{name} not found.", "not-found"), 404)
+    return answer(found)
