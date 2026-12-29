@@ -21,7 +21,7 @@ in the same commit that ports them.
 
 ## 2. Gaps in partly ported groups
 - [x] Foods: list, read and change (`/foods`, `/foods/{id}`), by-category, baby-foods, label, bulk
-- [ ] Foods: convert (needs the measure display code)
+- [x] Foods: convert (local foods only)
 - [ ] Foods: lookup, substitutes, compare (need the external food sources)
 - [ ] Paediatric: preterm, growth-velocity, catch-up, enteral-feeds, plan, reference
 - [ ] FHIR reads: metadata, AuditEvent, CodeSystem, OperationDefinition, StructureDefinition
@@ -46,7 +46,9 @@ in the same commit that ports them.
 
 ## 4. Food tools and growth tables
 - [ ] Recipes, meals, ingredients
-- [ ] Measures, glycaemic index, exchange lists
+- [x] Measures: units, scoop sizes, unit conversion (printed reference tables left out:
+      copied from books, to be loaded from private data)
+- [ ] Glycaemic index, exchange lists
 - [ ] Formulas, drug interactions, packaged foods
 - [ ] Per-indicator growth routes (weight-for-age and the like)
 

@@ -54,9 +54,9 @@ def _plain(value):
 
 
 def _round(value, places=2):
-    if value is None or not math.isfinite(value):
-        return None
     scale = 10**places
+    if value is None or not math.isfinite(value * scale):
+        return None
     return _plain(math.floor(value * scale + 0.5) / scale)
 
 

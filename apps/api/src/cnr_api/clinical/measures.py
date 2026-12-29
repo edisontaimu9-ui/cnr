@@ -75,13 +75,13 @@ def parse_quantity(text):
     text = str(text).strip()
     match = re.fullmatch(r"([0-9]+)?\s*([¼½¾⅓⅔⅛⅜⅝⅞⅕⅙])", text)
     if match:
-        return int(match[1] or 0) + FRACTIONS[match[2]]
+        return float(match[1] or 0) + FRACTIONS[match[2]]
     match = re.fullmatch(r"([0-9]+)\s+([0-9]+)/([0-9]+)", text)
-    if match and int(match[3]):
-        return int(match[1]) + int(match[2]) / int(match[3])
+    if match and float(match[3]):
+        return float(match[1]) + float(match[2]) / float(match[3])
     match = re.fullmatch(r"([0-9]+)/([0-9]+)", text)
-    if match and int(match[2]):
-        return int(match[1]) / int(match[2])
+    if match and float(match[2]):
+        return float(match[1]) / float(match[2])
     return float(text) if re.fullmatch(r"[0-9]*\.?[0-9]+", text) else None
 
 
