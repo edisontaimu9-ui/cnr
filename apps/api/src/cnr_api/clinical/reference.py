@@ -77,6 +77,17 @@ def exchange_rows(conn):
     return [row[0] for row in conn.execute(query)]
 
 
+def enteral_formulas(conn):
+    query = "select to_jsonb(t) from public.enteral_formulas as t limit 1000"
+    return [row[0] for row in conn.execute(query)]
+
+
+def enteral_formula(conn, formula_id):
+    query = "select to_jsonb(t) from public.enteral_formulas as t where t.id::text = %s limit 1"
+    found = conn.execute(query, (formula_id,)).fetchone()
+    return found[0] if found else None
+
+
 def carb_counting_rows(conn):
     query = (
         "select to_jsonb(t) from public.clinical_reference_values as t "

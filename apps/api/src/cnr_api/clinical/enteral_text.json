@@ -1,0 +1,102 @@
+{
+ "source": "Edge Nutrition, Tube Feeding Calculation Guide (www.edge-clinical.com), 12-step method",
+ "disclaimer": "Calculation aid only. Check that the patient is safe to feed enterally (functional gut, low or no vasopressors), confirm the formula values against your facility formulary card, and individualise to the patient and local protocol. Not a prescription.",
+ "guide": {
+  "max_adult_rate_ml_per_hr": 150,
+  "refeeding_adult_kcal_per_kg": [
+   10,
+   20
+  ],
+  "refeeding_paediatric_pct_of_goal": [
+   40,
+   50
+  ],
+  "refeeding_adult_fluid_ml_per_day_below": 2000,
+  "trophic_adult_rate_ml_per_hr": [
+   10,
+   20
+  ],
+  "min_flush_ml": 30,
+  "adult_flush_ml_per_flush_below": 300,
+  "adult_flush_ml_start": [
+   100,
+   150
+  ],
+  "typical_delivery_pct": 65,
+  "buffer_hours": [
+   20,
+   22
+  ],
+  "advancement_ml_per_step_adult": 10,
+  "advancement_interval_hours": 4
+ },
+ "sections": {
+  "steps": [
+   "Check the patient is safe to feed enterally (functional gut, low or no vasopressors)",
+   "1. Calculate calories from medications",
+   "2. Is the patient at refeeding syndrome risk?",
+   "3. Daily kcal, protein and fluid needs",
+   "4. Choose the formula",
+   "5. Choose how to provide it: trophic, bolus, continuous, cyclic or volume-based",
+   "6. Volume per day = kcal needs / formula kcal per ml (volume-based: round to the nearest 100 ml and skip to step 8)",
+   "7. Rate = volume / hours per day, rounded; then ml per day = rate x hours, kcal = ml x kcal per ml, litres = ml / 1000",
+   "8. Protein = litres x g protein per litre; add protein modulars if short",
+   "9. Fluid from formula = litres x ml water per litre",
+   "10. Free water flush = remaining fluid / flushes per day, minimum 30 ml Q4, round to 5 ml",
+   "11. Total fluid = formula water + flushes",
+   "12. Write the final EN prescription"
+  ],
+  "limits": {
+   "max_adult_rate_ml_per_hr": 150,
+   "refeeding_adult_kcal_per_kg": [
+    10,
+    20
+   ],
+   "refeeding_paediatric_pct_of_goal": [
+    40,
+    50
+   ],
+   "refeeding_adult_fluid_ml_per_day_below": 2000,
+   "trophic_adult_rate_ml_per_hr": [
+    10,
+    20
+   ],
+   "min_flush_ml": 30,
+   "adult_flush_ml_per_flush_below": 300,
+   "adult_flush_ml_start": [
+    100,
+    150
+   ],
+   "typical_delivery_pct": 65,
+   "buffer_hours": [
+    20,
+    22
+   ],
+   "advancement_ml_per_step_adult": 10,
+   "advancement_interval_hours": 4
+  },
+  "quick_math": {
+   "1 L": "1000 ml",
+   "1 kg": "2.2 lb",
+   "1 inch": "2.54 cm",
+   "BMI": "kg/m2",
+   "flush_Q4": "every 4 hours, 6 times/day",
+   "flush_Q6": "every 6 hours, 4 times/day",
+   "percentage_example": "15% of calories from protein in 1000 ml: 1000 x 0.15 = 150 kcal; 150 / 4 = 38 g protein"
+  },
+  "modes": {
+   "trophic": "Adult 10-20 ml/hr plus free water flushes plus protein modulars if available",
+   "bolus": "Volume per feed x feeds per day",
+   "continuous": "Rate over 24 hours or fewer",
+   "cyclic": "Rate over a set cycle of hours",
+   "volume_based": "Prescribe the volume; nursing sets the rate. Do not calculate the rate"
+  },
+  "request_fields": {
+   "formula": "one of: formula_id, formula_name (looked up in enteral_formulas) or inline {kcal_per_ml, protein_g_per_l, water_ml_per_l}; inline values override looked-up ones",
+   "needs": "kcal_needs, protein_needs_g, fluid_needs_ml (optional: defaults to 30 ml/kg when weight_kg is sent), weight_kg, medication_kcal",
+   "feeding": "mode, hours_per_day (default 24), feeds_per_day (bolus, default 6), trophic_rate_ml_hr, flush_every_hours (default 4)",
+   "flags": "refeeding_risk (+ refeeding_kcal_per_kg 10-20, or refeeding_start_pct 40-50 for paediatric), patient_type adult|paediatric, mechanically_ventilated, high_risk_tolerance",
+   "adequacy": "delivered_pct, delivered_volume_ml, protein_modular {protein_g_per_serving, kcal_per_serving}"
+  }
+ }
+}

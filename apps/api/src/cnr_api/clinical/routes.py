@@ -16,6 +16,7 @@ from cnr_api.clinical import (
     diabetes,
     dietary,
     energy,
+    enteral,
     food_energy,
     growth,
     mealplan,
@@ -445,6 +446,57 @@ async def carb_counting_calculator(name: str, request: Request):
     if body is None:
         return failure("Invalid JSON body")
     return await run_in_threadpool(carb_answer, name, carb_counting.CALCULATORS[name], body)
+
+
+@router.get("/enteral-nutrition/reference")
+def enteral_reference(request: Request):
+    try:
+        data = enteral.reference_catalog(first_values(request).get("section"))
+    except muac.InputError as error:
+        return failure(str(error))
+    return success("Enteral nutrition reference", data)
+
+
+def enteral_answer(body):
+    """Reads enteral_formulas only when formula_id or formula_name is sent."""
+    if not isinstance(body, dict):
+        return failure("Body must be a JSON object")
+    has_id, has_name = enteral.wants_row(body)
+    notes = []
+    try:
+        if has_id or has_name:
+            try:
+                with database() as conn:
+                    if has_id:
+                        row = reference.enteral_formula(conn, str(body["formula_id"]))
+                    else:
+                        rows = reference.enteral_formulas(conn)
+            except psycopg.Error:
+                log.warning("could not read enteral_formulas", exc_info=True)
+                return failure("Could not read enteral_formulas", 502)
+            if not has_id:
+                row = enteral.pick_by_name(rows, body["formula_name"])
+            elif row is None:
+                return failure(f"No enteral formula with id '{body['formula_id']}'", 404)
+            body, notes = enteral.with_row(body, row)
+        data = enteral.compute(body)
+    except enteral.NotFound as error:
+        return failure(str(error), error.status)
+    except muac.InputError as error:
+        return failure(str(error))
+    data["notes"] = notes + data["notes"]
+    return success("Enteral nutrition: calculate", data)
+
+
+@router.post("/enteral-nutrition/calculate")
+async def calculate_enteral(request: Request):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    return await run_in_threadpool(enteral_answer, body)
 
 
 @router.get("/care-plan/reference")

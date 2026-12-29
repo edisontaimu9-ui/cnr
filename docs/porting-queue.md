@@ -41,7 +41,7 @@ in the same commit that ports them.
       `glycaemic_index_data`
 - [x] Carb counting. All its rows come from `clinical_reference_values` (condition
       `carb_counting`, seed kept out of this repo)
-- [ ] Enteral nutrition
+- [x] Enteral nutrition. calculate reads `enteral_formulas` only when a formula is named
 - [ ] Critical care
 - [ ] Burns
 - [ ] Stress factors
