@@ -63,6 +63,25 @@ def paediatric_rows(conn):
     return [row[0] for row in conn.execute(query)]
 
 
+def renal_rows(conn):
+    query = (
+        "select to_jsonb(t) from public.clinical_reference_values as t "
+        "where t.condition = 'renal_nutrition' and t.active "
+        "order by t.topic, t.sort_order limit 1000"
+    )
+    return [row[0] for row in conn.execute(query)]
+
+
+def exchange_rows(conn):
+    query = "select to_jsonb(t) from public.exchange_lists as t limit 500"
+    return [row[0] for row in conn.execute(query)]
+
+
+def renal_food_rows(conn):
+    query = "select to_jsonb(t) from public.renal_foods as t limit 500"
+    return [row[0] for row in conn.execute(query)]
+
+
 def biochemistry_rows(conn):
     query = (
         "select to_jsonb(t) from public.clinical_reference_values as t "

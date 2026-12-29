@@ -22,6 +22,8 @@ from cnr_api.clinical import (
     paediatric,
     refeeding,
     reference,
+    renal,
+    renal_food_link,
     resolve,
 )
 from cnr_api.core.config import settings
@@ -237,6 +239,85 @@ async def calculate_food_energy(request: Request):
     except muac.InputError as error:
         return failure(str(error))
     return {"status": "success", "message": "Food energy", "data": data}
+
+
+def renal_tables():
+    """The private book tables. Empty when they cannot be read."""
+    try:
+        with database() as conn:
+            return renal.handbook_tables(reference.renal_rows(conn))
+    except psycopg.Error:
+        log.warning("could not read the renal reference rows", exc_info=True)
+        return {}
+
+
+def renal_answer(message, build):
+    try:
+        data = build()
+    except muac.InputError as error:
+        return failure(str(error))
+    except renal.TablesMissing as error:
+        return failure(str(error), 503)
+    return success(message, data)
+
+
+@router.get("/renal-nutrition/reference")
+def renal_reference(request: Request):
+    section = first_values(request).get("section")
+    return renal_answer("Renal nutrition reference tables",
+                        lambda: renal.reference_catalog(section, renal_tables()))
+
+
+@router.get("/renal-nutrition/emergency-diet")
+def renal_emergency_diet():
+    return renal_answer("Emergency dialysis diet plan (Box 35.3)",
+                        lambda: renal.emergency_diet(renal_tables()))
+
+
+def food_list(read, name, unread):
+    """A food list for the renal food plan. A failed read is reported, not fatal."""
+    try:
+        with database() as conn:
+            return read(conn)
+    except psycopg.Error:
+        log.warning("could not read %s", name, exc_info=True)
+        unread.append(f"{name} could not be read.")
+        return []
+
+
+def renal_food_plan(body):
+    unread = []
+    exchange = food_list(reference.exchange_rows, "exchange_lists", unread)
+    foods = food_list(reference.renal_food_rows, "renal_foods", unread)
+    data = renal_food_link.link(body, exchange, foods, renal_tables())
+    data["warnings"] += unread
+    return data
+
+
+RENAL = {
+    "stage": renal.stage,
+    "requirements": lambda body: renal.requirements(body, renal_tables()),
+    "labs": lambda body: renal.labs(body, renal_tables()),
+    "adequacy": renal.adequacy,
+    "plan": lambda body: renal.plan(body, renal_tables()),
+}
+
+
+@router.post("/renal-nutrition/{name}")
+async def renal_calculator(name: str, request: Request):
+    if name != "food-plan" and name not in RENAL:
+        return failure("Not found", 404)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    if name == "food-plan":
+        message, build = "Renal targets linked to the food exchange list", renal_food_plan
+    else:
+        message, build = f"Renal nutrition: {name}", RENAL[name]
+    return await run_in_threadpool(renal_answer, message, lambda: build(body))
 
 
 @router.get("/care-plan/reference")

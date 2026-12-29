@@ -1,0 +1,168 @@
+{
+ "kdoqi_2020": [
+  {
+   "id": "1.0.1",
+   "topic": "screening",
+   "text": "Consider routine nutrition screening at least twice a year in CKD 3-5D and transplant, to find people at risk of protein-energy wasting.",
+   "grade": "opinion"
+  },
+  {
+   "id": "1.0.3",
+   "topic": "assessment",
+   "text": "A renal dietitian should do a full nutrition assessment within 90 days of starting dialysis, then yearly, or sooner if screening or a referral calls for it.",
+   "grade": "opinion"
+  },
+  {
+   "id": "1.1.5",
+   "topic": "weight monitoring",
+   "text": "Measure weight and BMI at least monthly on hemodialysis or peritoneal dialysis, every 3 months in CKD 4-5 or after transplant, every 6 months in CKD 1-3.",
+   "grade": "opinion"
+  },
+  {
+   "id": "1.2.1",
+   "topic": "biomarkers",
+   "text": "nPCR, albumin and prealbumin are complementary tools. They are affected by non-nutritional factors and are not read alone.",
+   "grade": "opinion"
+  },
+  {
+   "id": "1.5.1",
+   "topic": "composite index",
+   "text": "In CKD 5D use the 7-point Subjective Global Assessment.",
+   "grade": "1B"
+  },
+  {
+   "id": "1.6.2",
+   "topic": "diet record",
+   "text": "A 3-day food record covering dialysis and non-dialysis days is the preferred intake method in CKD 3-5D.",
+   "grade": "2C"
+  },
+  {
+   "id": "3.0.1",
+   "topic": "protein",
+   "text": "CKD 3-5, stable, no diabetes: under close supervision, 0.55-0.60 g/kg/day, or 0.28-0.43 g/kg/day with keto/amino acid analogs.",
+   "grade": "1A (quality of life 2C)"
+  },
+  {
+   "id": "3.0.2",
+   "topic": "protein",
+   "text": "CKD 3-5 with diabetes: 0.6-0.8 g/kg/day under close supervision.",
+   "grade": "opinion"
+  },
+  {
+   "id": "3.0.3",
+   "topic": "protein",
+   "text": "Stable hemodialysis or peritoneal dialysis, no diabetes: 1.0-1.2 g/kg/day.",
+   "grade": "1C (hemodialysis), opinion (peritoneal dialysis)"
+  },
+  {
+   "id": "3.0.4",
+   "topic": "protein",
+   "text": "Dialysis with diabetes: 1.0-1.2 g/kg/day, higher if needed to keep glucose steady.",
+   "grade": "opinion"
+  },
+  {
+   "id": "3.1.1",
+   "topic": "energy",
+   "text": "CKD 1-5D and transplant, stable: 25-35 kcal/kg/day, set by age, sex, activity, body composition, weight goals, stage and illness.",
+   "grade": "1C (opinion for transplant)"
+  },
+  {
+   "id": "3.2.1",
+   "topic": "protein type",
+   "text": "Not enough evidence to prefer plant or animal protein.",
+   "grade": "1B"
+  },
+  {
+   "id": "6.1.1",
+   "topic": "acid load",
+   "text": "CKD 1-4: more fruit and vegetables is suggested to lower net acid production.",
+   "grade": "2C"
+  },
+  {
+   "id": "6.1.2",
+   "topic": "bicarbonate",
+   "text": "CKD 3-5D: lower net acid production with bicarbonate or citrate supplementation.",
+   "grade": "1C"
+  },
+  {
+   "id": "6.1.3",
+   "topic": "bicarbonate",
+   "text": "CKD 3-5D: keep serum bicarbonate at 24-26 mmol/L.",
+   "grade": "opinion"
+  },
+  {
+   "id": "6.2.1",
+   "topic": "calcium",
+   "text": "CKD 3-4 not on active vitamin D analogs: 800-1,000 mg/day total elemental calcium, counting food, supplements and calcium binders.",
+   "grade": "2B"
+  },
+  {
+   "id": "6.2.2",
+   "topic": "calcium",
+   "text": "CKD 5D: adjust calcium for vitamin D analogs and calcimimetics to avoid hypercalcemia.",
+   "grade": "opinion"
+  },
+  {
+   "id": "6.3.1",
+   "topic": "phosphorus",
+   "text": "CKD 3-5D: adjust dietary phosphorus to keep serum phosphate in the normal range.",
+   "grade": "1B"
+  },
+  {
+   "id": "6.3.2",
+   "topic": "phosphorus",
+   "text": "Consider how well each source is absorbed (additives, animal, plant) when restricting phosphorus.",
+   "grade": "opinion"
+  },
+  {
+   "id": "6.3.3",
+   "topic": "phosphorus",
+   "text": "After transplant with low phosphate, a high-phosphorus intake can be considered.",
+   "grade": "opinion"
+  },
+  {
+   "id": "6.4.1",
+   "topic": "potassium",
+   "text": "CKD 3-5D and transplant: adjust potassium intake to keep serum potassium normal.",
+   "grade": "opinion"
+  },
+  {
+   "id": "6.4.2",
+   "topic": "potassium",
+   "text": "With high or low potassium, set intake by the patient's needs and clinician judgement.",
+   "grade": "2D (opinion for transplant)"
+  },
+  {
+   "id": "6.5.1",
+   "topic": "sodium",
+   "text": "CKD 3-5, 5D and transplant: under 100 mmol/day (under 2.3 g/day sodium) for blood pressure and volume control.",
+   "grade": "1B (CKD 3-5), 1C (5D, transplant)"
+  },
+  {
+   "id": "6.5.2",
+   "topic": "sodium",
+   "text": "CKD 3-5: the same limit also lowers proteinuria alongside drugs.",
+   "grade": "2A"
+  },
+  {
+   "id": "6.5.3",
+   "topic": "sodium",
+   "text": "CKD 3-5D: less sodium helps volume control and dry weight.",
+   "grade": "2B"
+  }
+ ],
+ "known_issues": [
+  "Krause Table 35.9 cites KDOQI 2000. KDOQI 2020 replaces it for protein, energy, sodium and calcium, and gives no numeric potassium or phosphorus target. Every target here comes from KDOQI 2020, and the Table 35.9 figures are returned as legacy_krause only.",
+  "Protein on dialysis: Krause 1.2 g/kg (hemodialysis) and 1.2-1.5 g/kg (peritoneal dialysis) against KDOQI 2020 1.0-1.2 g/kg for both. Without dialysis: 0.6-1.0 g/kg against 0.55-0.60 g/kg (0.6-0.8 with diabetes).",
+  "Energy: Krause 35 kcal/kg (hemodialysis) and 30-35 against KDOQI 2020 25-35 kcal/kg for all stages, set individually.",
+  "Sodium: Krause 1.5-2 g/day (1.5-4 g on peritoneal dialysis) against KDOQI 2020 under 2.3 g/day (100 mmol).",
+  "Phosphate range on dialysis: Krause Table 35.10 accepts 3-6 mg/dL. KDOQI 2020 6.3.1 aims for the normal range. Both are returned by /labs.",
+  "Bicarbonate: Krause 22-25 mEq/L against the KDOQI 2020 target of 24-26 mmol/L (CKD 3-5D).",
+  "Adjusted body weight: the KDOQI 2020 weight table prints two formulas. The general row gives IBW + (actual - IBW) x 0.25. The rule for when to adjust nutrient prescriptions (under 95% or over 115% of standard weight) gives edema-free weight + (standard - edema-free) x 0.25. The two give different answers. The API uses the second for 'auto' and returns both. The table's standard weight comes from NHANES II tables, which are not in the API, so Hamwi IBW stands in. KDOQI 1.1.6 also says to use clinical judgement for the weight.",
+  "Transplant cholesterol: the Krause table prints 'CHO under 400 mg/day' (footnote: CHO = cholesterol) while the chapter text says under 300 mg/day.",
+  "Salt substitute: Table 35.10 suggests it for low potassium, while Box 35.3 says never to use it in an emergency. They apply to different situations.",
+  "Naming: KDOQI 2020 writes nPCR, Krause writes nPNA. Both are accepted and treated as the same measure.",
+  "KDOQI 2020 makes no protein, sodium or potassium statement for CKD stages 1-2, and no protein statement for transplant recipients. Those targets are returned as null with the reason.",
+  "Both documents set targets for metabolically stable patients. Acute illness, inflammation, catabolism and refeeding change them."
+ ]
+}

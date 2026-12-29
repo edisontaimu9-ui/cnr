@@ -33,7 +33,9 @@ in the same commit that ports them.
       walking miles, to be loaded from private data)
 
 ## 3. Clinical calculators
-- [ ] Renal nutrition
+- [x] Renal nutrition. Load its book tables into `clinical_reference_values` (condition
+      `renal_nutrition`, seed kept out of this repo). food-plan reads `exchange_lists` and
+      `renal_foods`
 - [ ] Diabetes
 - [ ] Carb counting
 - [ ] Enteral nutrition
