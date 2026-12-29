@@ -27,7 +27,8 @@ in the same commit that ports them.
 - [x] Paediatric: growth-velocity, enteral-feeds. Load their rows into
       `clinical_reference_values` (seed kept out of this repo)
 - [x] FHIR reads: metadata, AuditEvent, CodeSystem, OperationDefinition, StructureDefinition
-- [ ] Reference routes: care plan, dietary assessment, NFPE, biochemistry, refeeding
+- [x] Reference routes: care plan, dietary assessment, NFPE, biochemistry, refeeding
+- [ ] Lists: `/nfpe/{sites,findings,systems,aspen}`, `/biochemistry/{lookup,analytes}`
 - [ ] Energy: factors, food-energy
 
 ## 3. Clinical calculators

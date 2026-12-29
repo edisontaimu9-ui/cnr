@@ -1,7 +1,9 @@
 """Calculators. No database. Not authenticated yet, so not for live traffic."""
 
 import datetime
+import json
 import logging
+from pathlib import Path
 
 import psycopg
 from fastapi import APIRouter, Request
@@ -208,6 +210,23 @@ async def energy_requirements(request: Request):
     return {"status": "success", "message": "Energy requirement estimate", "data": data}
 
 
+REFERENCE_TEXT = json.loads(Path(__file__).with_name("reference_text.json").read_text("utf-8"))
+
+
+def success(message, data):
+    return {"status": "success", "message": message, "data": data}
+
+
+@router.get("/care-plan/reference")
+def care_plan_reference():
+    return success("Care plan reference", REFERENCE_TEXT["care-plan"])
+
+
+@router.get("/dietary-assessment/reference")
+def dietary_assessment_reference():
+    return success("Dietary assessment reference", REFERENCE_TEXT["dietary-assessment"])
+
+
 def load_refeeding():
     try:
         with database() as conn:
@@ -217,6 +236,17 @@ def load_refeeding():
             "Could not read clinical_reference_values. Run sql/039 and sql/040 in Supabase if the "
             "table or the refeeding rows do not exist yet.") from error
     return refeeding.Reference(rows)
+
+
+@router.get("/refeeding/reference")
+def refeeding_reference(request: Request):
+    try:
+        data = refeeding.reference_catalog(load_refeeding(), first_values(request).get("section"))
+    except refeeding.ReferenceError_ as error:
+        return failure(str(error), 503)
+    except muac.InputError as error:
+        return failure(str(error))
+    return success("ASPEN refeeding reference values (stored in clinical_reference_values)", data)
 
 
 @router.post("/refeeding/{name}")
@@ -255,6 +285,19 @@ def load_biochemistry():
     return loaded
 
 
+@router.get("/biochemistry/reference")
+def biochemistry_reference(request: Request):
+    try:
+        loaded = load_biochemistry()
+    except refeeding.ReferenceError_ as error:
+        return failure(str(error), 503)
+    result = biochemistry.reference_catalog(loaded, first_values(request))
+    if not result["ok"]:
+        return failure(result["error"])
+    return success("Biochemistry reference values (stored in clinical_reference_values)",
+                   result["data"])
+
+
 @router.post("/biochemistry/interpret")
 async def interpret_biochemistry(request: Request):
     try:
@@ -286,6 +329,16 @@ def load_nfpe():
         raise refeeding.ReferenceError_(
             "clinical_reference_values has no NFPE rows. Run sql/048 in Supabase to seed them.")
     return loaded
+
+
+@router.get("/nfpe/reference")
+def nfpe_reference():
+    try:
+        loaded = load_nfpe()
+    except refeeding.ReferenceError_ as error:
+        return failure(str(error), 503)
+    return success("NFPE reference values (stored in clinical_reference_values)",
+                   nfpe.reference_catalog(loaded))
 
 
 @router.post("/nfpe/interpret")

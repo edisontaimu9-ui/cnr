@@ -1,0 +1,314 @@
+{
+ "care-plan": {
+  "endpoint": "POST /care-plan/adime",
+  "required": [
+   "patient.sex",
+   "patient.age_years or age_months",
+   "anthropometry.weight_kg"
+  ],
+  "sections": {
+   "patient": "{name?, id?, sex, age_years|age_months, setting?: hospital|outpatient|community, pregnancy?: {trimester}, lactation?: {months_postpartum}}",
+   "anthropometry": "{weight_kg, height_cm?, usual_weight_kg?, weight_loss_pct?, weight_loss_days?, weight_loss_intentional?, muac_mm?, waist_cm?, oedema?}",
+   "clinical": "{conditions?: [text], symptoms?: [text], appetite?: good|fair|poor, context?: acute|chronic|social (for the malnutrition criteria), goal?: maintenance|weight_loss|weight_gain, stress?: [{id}], etiologies?: [{diagnosis: 'NC-3.2' or a list of codes, text, status?: confirmed|suspected (default suspected), basis?, condition?: one of conditions}] (the clinician's 'related to' for a diagnosis; the only way a medical condition becomes a cause), intake?: {days_negligible?, days_below_75pct?, days_below_50pct?} (days of inadequate intake, for the ASPEN refeeding screen; the 75% and 50% rows also need context acute|chronic), prefeeding_electrolytes_severely_low?: boolean (delays refeeding per ASPEN), author?}",
+   "activity": "{pal_category?: sedentary|low_active|active|very_active, pal?, activity_factor?, activities?}",
+   "biochemistry": "[{analyte, value, unit}] (up to 40), as for POST /biochemistry/interpret",
+   "nfpe": "{sites?, findings?, aspen?} as for POST /nfpe/interpret",
+   "diet": "{days: [...]} as for POST /dietary-assessment, or {energy_kcal, protein_g} as a reported intake",
+   "meal_plan": "true, or {days?, meals_per_day?, diet?, avoid?, month?, ...} as for POST /meal-plan/generate (ages 2 and over)"
+  },
+  "returns": "adime {assessment, diagnosis, intervention, monitoring_evaluation}, note {format: markdown, text}, assumptions, warnings, sections_unavailable, missing_information, clinical_warnings, data_completeness",
+  "limits": [
+   "missing_information lists clinically important items the request did not contain, by domain (dietary_intake, symptoms, biochemical, medical_history, nfpe, anthropometric), ranked essential, important or useful, each with why it matters and the request field that would supply it (supply_as). Nothing missing is ever filled in or assumed normal. A field sent as an empty list (symptoms: []) counts as provided: none reported. clinical_warnings are structured findings {id, severity: critical|high|moderate|info, domain, message, basis, action}, each tied to the supplied facts it rests on; input problems (a misspelt field, a yes/no field sent as text, a lab row without a unit, figures that contradict each other) appear there with domain data_quality and never cause an error. data_completeness counts the gaps by rank. The plain-text warnings list is unchanged.",
+   "Diagnoses are provisional and rule-based. The 'related to' part is never taken from clinical.conditions: a medical condition is context (adime.diagnosis.context_conditions) and becomes a cause only when the clinician links it under clinical.etiologies. Otherwise the cause is a reported symptom that limits intake (marked provisional) or 'cause not stated'.",
+   "Each diagnosis separates evidence.confirmed (measured, or computed from measured data) from evidence.provisional (leans on an estimated need, a single reported intake, or a self-reported symptom, with the assumption stated). evidence_status is 'provisional_only' when nothing is confirmed. A finding with no value behind it is not used and is listed under not_supported.",
+   "Codes and term names are checked against the NCP terminology edition the Worker is configured for (NCP_TERMINOLOGY_VERSION, default 2006) from the ncp_diagnosis_terms table. A code that is unknown, from another edition, or a '(specify)' term without its nutrient or analyte is not generated and is reported under diagnosis.terminology.issues. If the table cannot be read, diagnoses are kept but marked not validated.",
+   "Duplicates: the same code is merged, repeated findings are counted once, and a diagnosis whose every finding already supports a higher-priority one is suppressed (adime.diagnosis.suppressed, with the reason).",
+   "Condition-specific targets (kidney, diabetes, critical care, burns, pregnancy) come from their own endpoints; this note points to them.",
+   "Energy: resting energy expenditure (REE) and the total energy requirement are reported separately (requirements.energy.resting_energy_expenditure, total_energy_estimate). When no equation-based total applies, the weight-based estimate is marked provisional (energy_is_provisional) and no weight-gain or weight-loss allowance is added to it.",
+   "Refeeding risk, adults (18 and over): screened against ASPEN 2020 Table 3 (assessment.refeeding_screen): BMI, weight loss over its timeframe (needs weight_loss_days), duration of inadequate intake (clinical.intake) and pre-feeding potassium, phosphate and magnesium (biochemistry). Anything not supplied is listed under missing_information and never assumed normal; status 'cannot_exclude' means risk was not found but could not be ruled out. Muscle loss, fat loss and comorbidity severity are not scored. Electrolyte monitoring and thiamin text come from the stored ASPEN reference.",
+   "Refeeding risk: prescription.refeeding gives the starting target (initial) and the eventual goal separately. The starting target comes from the stored ASPEN refeeding reference (the same calculator as POST /refeeding/initiation); if that reference cannot be read, no starting number is invented.",
+   "Monitoring and evaluation: every indicator in adime.monitoring_evaluation.indicators has indicator, target, frequency and review_timeframe, plus baseline, target_status (patient_specific, provisional_estimate, protocol, reference_range or clinician_to_set) and risk_tier. Targets are worked out from the patient's own weight, prescription, baseline results and growth z-scores. When one cannot be, it is marked clinician_to_set with what is needed (targets_to_set) and is never guessed.",
+   "Monitoring frequency follows clinical risk (monitoring_evaluation.risk): refeeding risk high, moderate or not excluded, high nutrition risk, or routine, crossed with the setting. Refeeding schedules (electrolytes, vital signs, daily weights, intake and output, goal review) are read from the stored ASPEN reference; if it cannot be read, a conservative interim is used and a warning says so. Other frequencies are suggestions to set to local protocol.",
+   "Children up to 19 years use the WHO growth references. Acute malnutrition is managed by protocol, with no kcal figure set."
+  ],
+  "source": "Composed from the API's own engines: WHO growth references, IOM/Mifflin-St Jeor energy (Krause 16th ed. ch. 2), biochemistry and NFPE references (clinical_reference_values), DRI dietary assessment, Academy/ASPEN malnutrition characteristics, NCP terminology (2006 edition)"
+ },
+ "dietary-assessment": {
+  "purpose": "Nutrient intake analysis, comparison with requirements and identification of dietary gaps (POST /dietary-assessment).",
+  "input": {
+   "days": "Up to 7 days. Each day has exactly one of: meals (each {meal_type?, ingredients}), ingredients, or intake (nutrient totals).",
+   "ingredients": "Items {food_id | food_name, quantity, unit?}. At most 40 across the request (each is a food lookup).",
+   "intake": "Nutrient totals for one day, e.g. the total_nutrients from /meals/analyze. Keys: kcal, protein_g, carbs_g, fat_g, fiber_g and any assessable nutrient.",
+   "person": "age (or life_stage), sex, life_stage_type (normal, pregnancy, lactation). Optional: weight_kg, height_cm, pal_category, trimester, months_postpartum, energy_target_kcal.",
+   "suggest_foods": "Default true. Adds the foods richest in the top gap nutrients (per 100 g).",
+   "assessment_method": "Optional. How the intake was collected: 24h_recall, food_record_weighed, food_record_estimated, ffq, diet_history, other. Echoed with what it represents (recent or habitual intake) and its limits.",
+   "pal": "Optional (1 to 2.5). Used for the misreporting screen. Falls back to pal_category, then 1.55."
+  },
+  "assessable_nutrients": [
+   {
+    "nutrient": "protein_g",
+    "label": "Protein",
+    "unit": "g/d",
+    "foods_column": "protein_g",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "carbs_g",
+    "label": "Carbohydrate",
+    "unit": "g/d",
+    "foods_column": "carbs_g",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "fiber_g",
+    "label": "Total Fiber",
+    "unit": "g/d",
+    "foods_column": "fiber_g",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "vita_rae_mcg",
+    "label": "Vitamin A",
+    "unit": "µg RAE/d",
+    "foods_column": "vita_rae_mcg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "vitc_mg",
+    "label": "Vitamin C",
+    "unit": "mg/d",
+    "foods_column": "vitc_mg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "vitd_mcg",
+    "label": "Vitamin D",
+    "unit": "µg/d",
+    "foods_column": "vitd_mcg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "vitb12_mcg",
+    "label": "Vitamin B12",
+    "unit": "µg/d",
+    "foods_column": "vitb12_mcg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "folate_mcg",
+    "label": "Folate",
+    "unit": "µg DFE/d",
+    "foods_column": "folate_mcg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "calcium_mg",
+    "label": "Calcium",
+    "unit": "mg/d",
+    "foods_column": "calcium_mg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "iron_mg",
+    "label": "Iron",
+    "unit": "mg/d",
+    "foods_column": "iron_mg",
+    "unit_conversion": null,
+    "caveat": "Absorption depends on the whole diet (phytate lowers it, vitamin C raises it). This is a screen against the DRI, not an absorption estimate."
+   },
+   {
+    "nutrient": "zinc_mg",
+    "label": "Zinc",
+    "unit": "mg/d",
+    "foods_column": "zinc_mg",
+    "unit_conversion": null,
+    "caveat": "Absorption depends on the whole diet (phytate lowers it). This is a screen against the DRI."
+   },
+   {
+    "nutrient": "magnesium_mg",
+    "label": "Magnesium",
+    "unit": "mg/d",
+    "foods_column": "magnesium_mg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "potassium_mg",
+    "label": "Potassium",
+    "unit": "mg/d",
+    "foods_column": "potassium_mg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "sodium_mg",
+    "label": "Sodium",
+    "unit": "mg/d",
+    "foods_column": "sodium_mg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "iodine_mcg",
+    "label": "Iodine",
+    "unit": "µg/d",
+    "foods_column": "iodine_mcg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "thiamin_mg",
+    "label": "Thiamin (B1)",
+    "unit": "mg/d",
+    "foods_column": "thiamin_mg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "riboflavin_mg",
+    "label": "Riboflavin (B2)",
+    "unit": "mg/d",
+    "foods_column": "riboflavin_mg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "niacin_mg",
+    "label": "Niacin (B3)",
+    "unit": "mg/d",
+    "foods_column": "niacin_mg",
+    "unit_conversion": null,
+    "caveat": "Food tables give preformed niacin only, while the DRI is in niacin equivalents (tryptophan adds to it), so intake is understated."
+   },
+   {
+    "nutrient": "vitb6_mg",
+    "label": "Vitamin B6",
+    "unit": "mg/d",
+    "foods_column": "vitb6_mg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "vite_mg",
+    "label": "Vitamin E",
+    "unit": "mg/d",
+    "foods_column": "vite_mg",
+    "unit_conversion": null,
+    "caveat": "The DRI counts alpha-tocopherol only. Check what the food table reports."
+   },
+   {
+    "nutrient": "pantothenic_acid_mg",
+    "label": "Pantothenic Acid (B5)",
+    "unit": "mg/d",
+    "foods_column": "pantothenic_acid_mg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "biotin_mcg",
+    "label": "Biotin (B7)",
+    "unit": "µg/d",
+    "foods_column": "biotin_mcg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "phosphorus_mg",
+    "label": "Phosphorus",
+    "unit": "mg/d",
+    "foods_column": "phosphorus_mg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "selenium_mcg",
+    "label": "Selenium",
+    "unit": "µg/d",
+    "foods_column": "selenium_mcg",
+    "unit_conversion": null,
+    "caveat": null
+   },
+   {
+    "nutrient": "copper_mcg",
+    "label": "Copper",
+    "unit": "µg/d",
+    "foods_column": "copper_mg",
+    "unit_conversion": "foods column copper_mg is converted (x1000)",
+    "caveat": null
+   },
+   {
+    "nutrient": "manganese_mg",
+    "label": "Manganese",
+    "unit": "mg/d",
+    "foods_column": "manganese_mcg",
+    "unit_conversion": "foods column manganese_mcg is converted (x0.001)",
+    "caveat": null
+   }
+  ],
+  "statuses": {
+   "below_ear": "Intake below the EAR: likely inadequate (gap_level likely_inadequate).",
+   "between_ear_and_rda": "Between the EAR and the RDA: borderline (gap_level borderline).",
+   "below_rda": "Below the RDA where no EAR exists: borderline.",
+   "meets_rda": "At or above the RDA: adequate.",
+   "below_ai": "Below the AI: possibly low. An AI shortfall does not prove inadequacy (gap_level possibly_low).",
+   "meets_ai": "At or above the AI: adequate.",
+   "above_cdrr": "Sodium above the chronic disease risk reduction intake.",
+   "within_cdrr": "Sodium within the CDRR."
+  },
+  "method_notes": [
+   "Average intake over the assessed days is compared with the DRI of the resolved life stage.",
+   "UL is checked against average intake from food. For several nutrients the UL covers supplements or fortification only, and the entry says so.",
+   "Energy target is the caller's own, or the IOM EER when weight, height and PAL are supplied.",
+   "Macronutrient shares use Atwater factors 4/4/9 against the AMDR for the age.",
+   "Misreporting screen: BMR from the Schofield (1985) weight-only equations (needs sex and weight_kg). EI:BMR is compared with PAL x exp(+/-2S/100), where S = sqrt(23^2/days + 8.5^2 + 15^2) (Goldberg/Black). It flags possible under- or over-reporting and does not exclude anyone. Not applied in pregnancy or lactation."
+  ],
+  "assessment_methods": [
+   {
+    "id": "24h_recall",
+    "label": "24 h recall",
+    "represents": "recent intake",
+    "note": "A single recall describes one day, not usual intake. Repeat on non-consecutive days (ideally unannounced) and adjust for day-to-day variation to estimate usual intake."
+   },
+   {
+    "id": "food_record_weighed",
+    "label": "Weighed food record",
+    "represents": "recent intake",
+    "note": "Most precise portion data, but the burden is high and recording can change what people eat. 3 to 7 days is the usual period."
+   },
+   {
+    "id": "food_record_estimated",
+    "label": "Estimated (non-weighed) food record",
+    "represents": "recent intake",
+    "note": "Portions are estimated with household measures, models or photos, so they are less precise than weighing. Recording can change what people eat."
+   },
+   {
+    "id": "ffq",
+    "label": "Food frequency questionnaire",
+    "represents": "habitual intake",
+    "note": "Describes habitual intake from a fixed food list with estimated portions. It ranks people better than it measures absolute intake, and it needs a population-specific food list and validation."
+   },
+   {
+    "id": "diet_history",
+    "label": "Diet history",
+    "represents": "habitual intake",
+    "note": "An interviewer-led review of the usual pattern. Quality depends on the interviewer and on the person's memory."
+   },
+   {
+    "id": "other",
+    "label": "Other or mixed method",
+    "represents": "unspecified",
+    "note": "State how the intake was collected so the result can be interpreted."
+   }
+  ],
+  "source": "NASEM Dietary Reference Intakes (EAR, RDA, AI, UL, AMDR, sodium CDRR) from src/dri_data.js; energy target from the IOM EER in src/energyEngine.js"
+ }
+}

@@ -333,3 +333,19 @@ CALCULATORS = {
     "severity": severity,
     "initiation": initiation,
 }
+
+
+def reference_catalog(ref, section):
+    """The section names with row counts, or one section's rows."""
+    topics = sorted(ref.topics)
+    if section:
+        if section not in ref.topics:
+            raise InputError(f"Unknown section '{section}'. Sections: {', '.join(topics)}")
+        columns = ("item_key", "band_min", "band_max", "min_inclusive", "max_inclusive", "value",
+                   "unit", "source", "notes")
+        return {"section": section,
+                "rows": [{name: row.get(name) for name in columns} for row in ref.topics[section]]}
+    return {"condition": "refeeding", "sections": topics,
+            "note": "GET /refeeding/reference?section=<name> returns the rows of one section. Rows "
+                    "live in clinical_reference_values and can be edited in Supabase.",
+            "counts": {name: len(ref.topics[name]) for name in topics}}

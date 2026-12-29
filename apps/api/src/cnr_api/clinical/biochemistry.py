@@ -757,3 +757,42 @@ def interpret(body, ref):
         "disclaimers": {s: ref["meta"][s] for s in used if ref["meta"].get(s)},
         "source": SOURCE,
     }})
+
+
+def _public_row(row):
+    return _plain({"item_key": row["item_key"], "band_min": row["min"], "band_max": row["max"],
+                   "min_inclusive": row["min_inclusive"], "max_inclusive": row["max_inclusive"],
+                   "value": row["value"], "unit": row["unit"], "source": row["source"],
+                   "notes": row["notes"]})
+
+
+def reference_catalog(ref, query):
+    """The sets and their sections, or one section's rows. Returns ok/data/error."""
+    wanted = None
+    if _present(query.get("set")):
+        wanted = str(query["set"]).lower().replace("pediatric", "paediatric", 1)
+        if wanted not in (ADULT, PAED):
+            return {"ok": False, "error": "'set' must be adult or paediatric"}
+    sets = [wanted] if wanted else [ADULT, PAED]
+    if _present(query.get("section")):
+        section = str(query["section"])
+        if not wanted:
+            return {"ok": False, "error": "Send 'set' (adult or paediatric) together with 'section'"}
+        rows = [r for r in ref["sets"][wanted] if r["topic"] == section]
+        if not rows:
+            names = ", ".join(dict.fromkeys(r["topic"] for r in ref["sets"][wanted]))
+            return {"ok": False, "error": f"Unknown section '{section[:60]}' in the {wanted} set. "
+                                          f"Sections: {names}"}
+        return {"ok": True, "data": {"set": wanted, "section": section,
+                                     "rows": [_public_row(r) for r in rows]}}
+    out = {}
+    for name in sets:
+        rows = ref["sets"][name]
+        topics = {}
+        for row in rows:
+            topics[row["topic"]] = topics.get(row["topic"], 0) + 1
+        out[name] = {"condition": CONDITIONS[name], "loaded": bool(rows), "rows": len(rows),
+                     "sections": topics, "disclaimer": ref["meta"].get(name)}
+    return {"ok": True, "data": {"sets": out, "note": (
+        "GET /biochemistry/reference?set=adult|paediatric&section=<name> returns the rows of one "
+        "section. Rows live in clinical_reference_values and can be edited in Supabase.")}}

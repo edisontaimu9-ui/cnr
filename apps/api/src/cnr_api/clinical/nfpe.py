@@ -73,7 +73,8 @@ def _known(**fields):
 
 
 def index_rows(rows):
-    ref = {"sites": [], "aspen": {}, "systems": [], "findings": [], "meta": None}
+    ref = {"sites": [], "aspen": {}, "systems": [], "findings": [], "meta": None,
+           "procedure": None}
     for raw in rows:
         if raw.get("condition") != CONDITION or raw.get("active") is False:
             continue
@@ -83,7 +84,9 @@ def index_rows(rows):
         if topic == "meta" and row["key"] == "disclaimer":
             ref["meta"] = row["value"].get("text")
         elif topic == "sites":
-            if row["key"] != "procedure_notes":
+            if row["key"] == "procedure_notes":
+                ref["procedure"] = row["value"].get("text")
+            else:
                 ref["sites"].append(row)
         elif topic == "aspen":
             ref["aspen"][row["key"]] = row
@@ -403,3 +406,14 @@ def interpret(body, ref):
         return {"ok": True, "data": _plain(_interpret(body, ref))}
     except Refused as error:
         return {"ok": False, "error": str(error), "status": error.status}
+
+
+def reference_catalog(ref):
+    sections = {"meta": 1 if ref["meta"] else 0, "sites": len(ref["sites"]) + bool(ref["procedure"]),
+                "aspen": len(ref["aspen"]), "systems": len(ref["systems"]),
+                "findings": len(ref["findings"])}
+    return {"condition": CONDITION, "rows": sum(sections.values()), "sections": sections,
+            "disclaimer": ref["meta"],
+            "note": "GET /nfpe/sites, /nfpe/findings, /nfpe/systems and /nfpe/aspen return the "
+                    "rows. Rows live in clinical_reference_values and can be edited in Supabase.",
+            "source": SOURCE}
