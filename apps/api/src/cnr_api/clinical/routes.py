@@ -14,6 +14,7 @@ from cnr_api.clinical import (
     biochemistry,
     dietary,
     energy,
+    food_energy,
     growth,
     mealplan,
     muac,
@@ -215,6 +216,27 @@ REFERENCE_TEXT = json.loads(Path(__file__).with_name("reference_text.json").read
 
 def success(message, data):
     return {"status": "success", "message": message, "data": data}
+
+
+@router.get("/energy/factors")
+def energy_factors():
+    return {"status": "success", "message": "Energy engine factors, equations and reference tables",
+            "data": energy.factor_catalog()}
+
+
+@router.post("/energy/food-energy")
+async def calculate_food_energy(request: Request):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    try:
+        data = food_energy.compute(body)
+    except muac.InputError as error:
+        return failure(str(error))
+    return {"status": "success", "message": "Food energy", "data": data}
 
 
 @router.get("/care-plan/reference")

@@ -1,7 +1,9 @@
 """Energy requirements. A straight port of the old API's energyEngine.js and BMI-percentile lookup.
 
 Source: Krause and Mahan, 16th ed., ch. 2 (IOM 2002/2005; Mifflin et al. 1990). Estimates only.
-Not ported yet: activity_log (database activity table), /energy/factors and /energy/food-energy.
+Not ported yet: activity_log (database activity table).
+/energy/factors leaves out the tables printed in the book (this repo is public): the DRI
+reference EER table, the REE measurement protocol and the walking miles per PAL category.
 """
 
 import logging
@@ -9,7 +11,7 @@ import math
 import re
 import sys
 
-from cnr_api.clinical import growth, muac
+from cnr_api.clinical import food_energy, growth, muac
 from cnr_api.clinical.muac import InputError
 
 log = logging.getLogger(__name__)
@@ -729,4 +731,84 @@ def enrich_percentile(body, fetch):
         "bmi_for_age_percentile": whole(growth.normal_cdf(z) * 1000) / 10,
         "bmi_percentile_source": f"WHO BMI-for-age {ages_text}, {table_sex}, {js(months)} months"
         f"{standing}; BMI {js(whole(bmi * 10) / 10)}, z {js(growth.rnd(z, 2) + 0)}, {method}",
+    }
+
+
+PAL_CATEGORIES = (("sedentary", "Sedentary", 1, 1.4), ("low_active", "Low active", 1.4, 1.6),
+                  ("active", "Active", 1.6, 1.9), ("very_active", "Very active", 1.9, 2.5))
+# In the order of ACTIVITIES.
+ACTIVITY_GROUPS = (("daily", 7), ("mild", 4), ("moderate", 3), ("vigorous", 10))
+DELTA_PAL_PER_10_MIN = (
+    0, 0, 0.005, 0.024, 0.024, 0.032, 0.033, 0.014, 0.014, 0.014, 0.018, 0.022, 0.024, 0.033,
+    0.037, 0.038, 0.043, 0.045, 0.055, 0.057, 0.061, 0.067, 0.088, 0.105)
+STRESS_INPUTS = {
+    "fever": [
+        {"name": "temperature_c", "type": "number", "unit": "C",
+         "description": "Body temperature. 13% REE increase per degree C above 37."},
+        {"name": "temperature_f", "type": "number", "unit": "F",
+         "description": "Alternative to temperature_c. 7% REE increase per degree F above 98.6."},
+    ],
+    "custom": [
+        {"name": "multiplier", "type": "number", "unit": "x REE",
+         "description": "Between 0.5 and 3. For example 1.2 for +20%."},
+        {"name": "label", "type": "string",
+         "description": "What the factor represents, shown in the result."},
+        {"name": "source", "type": "string",
+         "description": "Optional citation for the factor."},
+    ],
+}
+
+
+def _equation_entry(eq):
+    return {
+        "id": eq["id"], "label": eq["label"], "kind": eq["kind"], "sex": eq["sex"],
+        "age_min_years": eq["from"], "age_max_years": None if eq["to"] >= 200 else eq["to"],
+        "bmi_min": eq["low"], "bmi_max": eq["high"], "weight_status": eq["status"],
+        "intercept": eq["a"], "age_coefficient": eq["b"], "weight_coefficient": eq["w"],
+        "height_m_coefficient": eq["h"], "energy_deposition_kcal": eq["dep"],
+        "pa_coefficients": dict(zip(PAL_LEVELS, eq["pa"], strict=True)),
+    }
+
+
+def factor_catalog():
+    """The factors and equations the estimate uses (GET /energy/factors)."""
+    groups = [group for group, count in ACTIVITY_GROUPS for _ in range(count)]
+    activities = [
+        {"id": key, "label": label, "group": group, "mets": mets,
+         "delta_pal_per_10min": per_ten, "delta_pal_per_hour": per_hour}
+        for (key, (label, mets, per_hour)), group, per_ten
+        in zip(ACTIVITIES.items(), groups, DELTA_PAL_PER_10_MIN, strict=True)
+    ]
+    return {
+        "source": SOURCE,
+        "activity_factors": [
+            {"id": key, "label": label, "min": low, "max": high,
+             "min_percent": whole(low * 100), "max_percent": whole(high * 100),
+             "source": ACTIVITY_SOURCE, "evidence": ACTIVITY_EVIDENCE}
+            for key, (label, low, high) in ACTIVITY_FACTORS.items()
+        ],
+        "stress_factors": [
+            {"id": key, "label": label, "source": source, "evidence": evidence,
+             "inputs": STRESS_INPUTS[key]}
+            for key, (label, source, evidence) in STRESS.items()
+        ],
+        "pal_categories": [
+            {"id": key, "label": label, "min": low, "max": high}
+            for key, label, low, high in PAL_CATEGORIES
+        ],
+        "activities": activities,
+        "iom_equations": [_equation_entry(eq) for eq in EQUATIONS],
+        "infant_equation": {
+            "formula": "EER = 89 x weight_kg - 100 + energy deposition",
+            "energy_deposition_kcal": [
+                {"fromMonths": start, "toMonths": end, "kcal": kcal}
+                for start, end, kcal in INFANT_DEPOSITION
+            ],
+        },
+        "pregnancy_add_kcal": {str(k): v for k, v in PREGNANCY_ADD.items()},
+        "lactation_add_kcal": dict(LACTATION_ADD),
+        "rq_reference": [{"rq": rq, "fuel": fuel} for rq, fuel in RQ_REFERENCE],
+        "food_energy": food_energy.catalog(),
+        "combining_rule": "REE x stress factors, then x (1 + activity fraction). IOM equations "
+                          "stand alone. TEF is never added separately.",
     }

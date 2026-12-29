@@ -29,7 +29,8 @@ in the same commit that ports them.
 - [x] FHIR reads: metadata, AuditEvent, CodeSystem, OperationDefinition, StructureDefinition
 - [x] Reference routes: care plan, dietary assessment, NFPE, biochemistry, refeeding
 - [x] Lists: `/nfpe/{sites,findings,systems,aspen}`, `/biochemistry/{lookup,analytes}`
-- [ ] Energy: factors, food-energy
+- [x] Energy: factors, food-energy (factors leaves out the printed DRI EER table, REE protocol and
+      walking miles, to be loaded from private data)
 
 ## 3. Clinical calculators
 - [ ] Renal nutrition
