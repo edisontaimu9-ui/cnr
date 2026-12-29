@@ -14,7 +14,7 @@ in the same commit that ports them.
 - [x] API keys, admin key management, rate limits, FHIR scopes
 - [ ] Developer portal keys (`/developer/keys`): needs a login service to replace Supabase Auth
 - [x] FHIR audit log (AuditEvent), with `GET /fhir/AuditEvent`
-- [ ] CORS headers, before any browser app calls this API
+- [x] CORS headers
 - [ ] Security alerts and key usage figures
 
 ## 2. Gaps in partly ported groups

@@ -7,6 +7,7 @@ from cnr_api.auth.routes import router as admin_router
 from cnr_api.careplan.routes import router as care_plan_router
 from cnr_api.clinical.routes import router as clinical_router
 from cnr_api.core import checks
+from cnr_api.core.cors import cors
 from cnr_api.fhir.audit import router as audit_router
 from cnr_api.fhir.routes import router as fhir_router
 from cnr_api.foods.routes import router as foods_router
@@ -25,6 +26,7 @@ app.include_router(admin_router)
 
 
 app.middleware("http")(access_control)
+app.middleware("http")(cors)  # added last, so it runs first
 
 
 @app.get("/health")
