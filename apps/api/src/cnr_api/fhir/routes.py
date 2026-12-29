@@ -15,6 +15,7 @@ from cnr_api.clinical.routes import database, load_nfpe
 from cnr_api.core.config import settings
 from cnr_api.fhir import (
     assessment,
+    conformance,
     context,
     diagnosis,
     diagnosis_structured,
@@ -254,3 +255,48 @@ def one_concept_map(name: str):
     if not found:
         return answer(growth.outcome(f"ConceptMap/{name} not found.", "not-found"), 404)
     return answer(found)
+
+
+@router.get("/metadata")
+def metadata():
+    return answer(conformance.capability_statement(settings.fhir_base_url))
+
+
+def load_diagnosis_terms():
+    with database() as conn, conn.cursor(row_factory=dict_row) as cursor:
+        cursor.execute("select * from ncp_diagnosis_terms order by code limit 200")
+        return cursor.fetchall()
+
+
+# Before /CodeSystem/{name}, which would otherwise catch it.
+@router.get("/CodeSystem/ncp-diagnosis")
+def ncp_diagnosis_code_system():
+    try:
+        rows = load_diagnosis_terms()
+    except psycopg.Error:
+        log.exception("could not read ncp_diagnosis_terms")
+        return answer(growth.outcome("Terminology query failed", "exception"), 500)
+    return answer(conformance.ncp_code_system(
+        settings.fhir_base_url, rows, diagnosis_structured.DEFAULT_EDITION))
+
+
+def definition(kind, name):
+    found = conformance.resource(settings.fhir_base_url, kind, name)
+    if found is None:
+        return answer(growth.outcome(f"{kind}/{name} not found.", "not-found"), 404)
+    return answer(found)
+
+
+@router.get("/CodeSystem/{name}")
+def code_system(name: str):
+    return definition("CodeSystem", name)
+
+
+@router.get("/OperationDefinition/{name}")
+def operation_definition(name: str):
+    return definition("OperationDefinition", name)
+
+
+@router.get("/StructureDefinition/{name}")
+def structure_definition(name: str):
+    return definition("StructureDefinition", name)

@@ -24,7 +24,7 @@ in the same commit that ports them.
 - [x] Foods: convert (local foods only)
 - [ ] Foods: lookup, substitutes, compare (need the external food sources)
 - [ ] Paediatric: preterm, growth-velocity, catch-up, enteral-feeds, plan, reference
-- [ ] FHIR reads: metadata, AuditEvent, CodeSystem, OperationDefinition, StructureDefinition
+- [x] FHIR reads: metadata, AuditEvent, CodeSystem, OperationDefinition, StructureDefinition
 - [ ] Reference routes: care plan, dietary assessment, NFPE, biochemistry, refeeding
 - [ ] Energy: factors, food-energy
 

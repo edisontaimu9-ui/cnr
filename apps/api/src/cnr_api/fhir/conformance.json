@@ -1,0 +1,6224 @@
+{
+ "metadata": {
+  "resourceType": "CapabilityStatement",
+  "status": "draft",
+  "date": "2026-10-11",
+  "kind": "instance",
+  "software": {
+   "name": "Chakudya Nutrition Registry (CNR) FHIR facade",
+   "version": "phase-10-governance"
+  },
+  "implementation": {
+   "description": "Stateless FHIR facade covering the Nutrition Care Process (screening, assessment, diagnosis, intervention, monitoring & evaluation) plus paediatric growth classification. No storage: the caller's EHR persists returned resources. Not yet registered with any OpenHIM/HIE instance.",
+   "url": "__BASE__/fhir"
+  },
+  "fhirVersion": "4.0.1",
+  "format": [
+   "application/fhir+json",
+   "json"
+  ],
+  "rest": [
+   {
+    "mode": "server",
+    "resource": [
+     {
+      "type": "Observation",
+      "interaction": [],
+      "operation": [
+       {
+        "name": "evaluate-growth",
+        "definition": "__BASE__/fhir/OperationDefinition/Observation-evaluate-growth",
+        "documentation": "POST a FHIR Parameters resource (sex + gestationalAgeWeeks|birthDate + one or more measurement parts) and get back a growth-classification Observation (or a Bundle of them). Covers Fenton preterm (22-50 weeks gestation) and WHO 2007 BMI-for-age (5y1m-19y0m) only — see chakudya-api README, Fenton Preterm / BMI-for-Age sections."
+       },
+       {
+        "name": "screen",
+        "definition": "__BASE__/fhir/OperationDefinition/Observation-screen",
+        "documentation": "NCP screening for adults: MUST (default), NRS-2002 (tool=nrs-2002), MNA (tool=mna), SGA (tool=sga), PG-SGA (tool=pg-sga) or NACS classification (tool=nacs). Returns a Bundle containing one screening Observation."
+       },
+       {
+        "name": "assess-nutrition",
+        "definition": "__BASE__/fhir/OperationDefinition/Observation-assess-nutrition",
+        "documentation": "NCP Step 1 (adults): BMI, % weight change, Mifflin-St Jeor energy needs, protein needs, intake adequacy, GLIM criteria, and generic FH/AD/BD/PD/CH indicators. Returns a Bundle of Observations."
+       }
+      ]
+     },
+     {
+      "type": "Condition",
+      "interaction": [],
+      "operation": [
+       {
+        "name": "diagnose",
+        "definition": "__BASE__/fhir/OperationDefinition/Condition-diagnose",
+        "documentation": "NCP Step 2: shapes clinician-supplied PES statements (problem, etiology, signs/symptoms) into Condition resources, stored as structured components plus the readable statement, with evidence Observations and Provenance. Does not choose the diagnosis."
+       }
+      ]
+     },
+     {
+      "type": "CarePlan",
+      "interaction": [],
+      "operation": [
+       {
+        "name": "intervene",
+        "definition": "__BASE__/fhir/OperationDefinition/CarePlan-intervene",
+        "documentation": "NCP Step 3: shapes clinician-supplied goals, nutrition orders (oral diet, supplement, enteral formula), education, counseling, coordination, follow-up and referrals into a CarePlan Bundle (CarePlan, Goal, NutritionOrder, ServiceRequest, Task) linked to the nutrition diagnosis, with Provenance."
+       },
+       {
+        "name": "monitor",
+        "definition": "__BASE__/fhir/OperationDefinition/CarePlan-monitor",
+        "documentation": "NCP Step 4 follow-up: validates follow-up Observations and QuestionnaireResponses, links them to the patient, encounter and plan, compares them with baseline, updates Goal status, and creates plan-review Tasks and a draft revised CarePlan when goals are not met, with Provenance."
+       }
+      ]
+     },
+     {
+      "type": "Goal",
+      "interaction": [],
+      "operation": [
+       {
+        "name": "evaluate",
+        "definition": "__BASE__/fhir/OperationDefinition/Goal-evaluate",
+        "documentation": "NCP Step 4 (monitoring & evaluation): compares current values against baseline/target and returns Goals with achievementStatus plus the outcome Observations."
+       }
+      ]
+     },
+     {
+      "type": "CodeSystem",
+      "interaction": [
+       {
+        "code": "read"
+       }
+      ],
+      "documentation": "Every code system the facade emits, incl. 'ncp-diagnosis' (NCP nutrition diagnostic terminology, 2006 edition)."
+     },
+     {
+      "type": "OperationDefinition",
+      "interaction": [
+       {
+        "code": "read"
+       }
+      ],
+      "documentation": "One per operation listed here (id = <Resource>-<operation>)."
+     },
+     {
+      "type": "StructureDefinition",
+      "interaction": [
+       {
+        "code": "read"
+       }
+      ],
+      "documentation": "The Extensions the facade attaches to resources."
+     },
+     {
+      "type": "Questionnaire",
+      "interaction": [
+       {
+        "code": "read"
+       },
+       {
+        "code": "search-type"
+       }
+      ],
+      "documentation": "The built-in assessment forms: nutrition-screening (MUST inputs), nfpe and diet-history. GET /fhir/Questionnaire lists them."
+     },
+     {
+      "type": "QuestionnaireResponse",
+      "interaction": [],
+      "operation": [
+       {
+        "name": "validate",
+        "definition": "__BASE__/fhir/OperationDefinition/QuestionnaireResponse-validate",
+        "documentation": "Checks a QuestionnaireResponse against a built-in Questionnaire (linkIds, answer types, units, ranges, options, required items) and returns an OperationOutcome. Nothing is stored."
+       }
+      ]
+     },
+     {
+      "type": "Bundle",
+      "interaction": [],
+      "operation": [
+       {
+        "name": "nutrition-assessment",
+        "definition": "__BASE__/fhir/OperationDefinition/Bundle-nutrition-assessment",
+        "documentation": "NCP step 1 foundation: validates a Patient and Encounter (or references to them) and anthropometric, biochemical, clinical, dietary and NFPE data plus QuestionnaireResponses, and returns one collection Bundle of linked Patient, Encounter, QuestionnaireResponse and Observation resources, with BMI and (from the screening form) MUST computed."
+       },
+       {
+        "name": "ncp-document",
+        "definition": "__BASE__/fhir/OperationDefinition/Bundle-ncp-document",
+        "documentation": "NCP Step 5: assembles the Step 1-4 resources into one complete ADIME Composition document Bundle (Assessment, Diagnosis, Intervention, Monitoring/Evaluation), identified and validated for structure and references."
+       },
+       {
+        "name": "care-context",
+        "definition": "__BASE__/fhir/OperationDefinition/Bundle-care-context",
+        "documentation": "NCP Step 6: shapes clinician-supplied Organization, Practitioner, PractitionerRole and CareTeam details into linked resources (who did the assessment, their role, the facility, the multidisciplinary team) for use as the author, custodian and care team of the ADIME document."
+       },
+       {
+        "name": "validate-document",
+        "definition": "__BASE__/fhir/OperationDefinition/Bundle-validate-document",
+        "documentation": "Checks an ADIME document Bundle (structure, section placement, references, patient consistency, ADIME links) and returns an OperationOutcome."
+       }
+      ],
+      "supportedProfile": [
+       "__BASE__/fhir/StructureDefinition/adime-document-bundle"
+      ]
+     },
+     {
+      "type": "Composition",
+      "profile": "http://hl7.org/fhir/StructureDefinition/Composition",
+      "supportedProfile": [
+       "__BASE__/fhir/StructureDefinition/adime-composition"
+      ],
+      "interaction": []
+     },
+     {
+      "type": "Provenance",
+      "profile": "http://hl7.org/fhir/StructureDefinition/Provenance",
+      "supportedProfile": [
+       "__BASE__/fhir/StructureDefinition/ncp-document-provenance"
+      ],
+      "interaction": []
+     },
+     {
+      "type": "CareTeam",
+      "profile": "http://hl7.org/fhir/StructureDefinition/CareTeam",
+      "supportedProfile": [
+       "__BASE__/fhir/StructureDefinition/ncp-care-team"
+      ],
+      "interaction": []
+     },
+     {
+      "type": "AuditEvent",
+      "profile": "http://hl7.org/fhir/StructureDefinition/AuditEvent",
+      "supportedProfile": [
+       "__BASE__/fhir/StructureDefinition/ncp-audit-event"
+      ],
+      "interaction": [
+       {
+        "code": "read",
+        "documentation": "Admin only."
+       },
+       {
+        "code": "search-type",
+        "documentation": "Admin only. No request bodies or query strings are ever recorded."
+       }
+      ],
+      "searchParam": [
+       {
+        "name": "date",
+        "type": "date",
+        "documentation": "ge/le/gt/lt/eq prefix on AuditEvent.recorded, e.g. date=ge2026-10-01"
+       },
+       {
+        "name": "outcome",
+        "type": "token",
+        "documentation": "0 success, 4 minor failure (4xx), 8 serious failure (5xx)"
+       },
+       {
+        "name": "agent-name",
+        "type": "string",
+        "documentation": "Label of the API key that made the request"
+       }
+      ]
+     },
+     {
+      "type": "ConceptMap",
+      "profile": "http://hl7.org/fhir/StructureDefinition/ConceptMap",
+      "interaction": [
+       {
+        "code": "read"
+       }
+      ],
+      "operation": [
+       {
+        "name": "translate",
+        "definition": "__BASE__/fhir/OperationDefinition/ConceptMap-translate",
+        "documentation": "Translate a Chakudya code to LOINC, HL7 practitioner-role or v3 ObservationInterpretation. Nothing is guessed: no mapping is a negative result."
+       }
+      ]
+     },
+     {
+      "type": "StructureDefinition",
+      "interaction": [
+       {
+        "code": "read"
+       }
+      ]
+     },
+     {
+      "type": "CodeSystem",
+      "interaction": [
+       {
+        "code": "read"
+       }
+      ]
+     },
+     {
+      "type": "OperationDefinition",
+      "interaction": [
+       {
+        "code": "read"
+       }
+      ]
+     },
+     {
+      "type": "Questionnaire",
+      "interaction": [
+       {
+        "code": "read"
+       },
+       {
+        "code": "search-type"
+       }
+      ]
+     }
+    ],
+    "security": {
+     "cors": true,
+     "service": [
+      {
+       "text": "API key sent as a Bearer token"
+      }
+     ],
+     "description": "Authentication is REQUIRED for every operation except the conformance reads (metadata, CodeSystem, OperationDefinition, StructureDefinition, ConceptMap, Questionnaire). Credential: an API key (create one for free on the developer portal), sent as 'Authorization: Bearer <key>'. Access is by scope: system/<ResourceType>.<read|write|*>; consumer keys and the admin role carry system/*.*, the reviewer role system/*.read. Reading AuditEvent always needs a credential with the admin role or an explicit system/AuditEvent.read scope. Not SMART App Launch: there is no authorization-code flow, patient or encounter context, or launch."
+    },
+    "operation": [
+     {
+      "name": "validate",
+      "definition": "__BASE__/fhir/OperationDefinition/validate",
+      "documentation": "Structural R4 check of one resource or Bundle (not the HL7 FHIR Validator). Returns an OperationOutcome."
+     }
+    ]
+   }
+  ]
+ },
+ "CodeSystem": {
+  "ncp-step": {
+   "resourceType": "CodeSystem",
+   "id": "ncp-step",
+   "url": "__BASE__/fhir/CodeSystem/ncp-step",
+   "version": "1",
+   "name": "NcpStep",
+   "title": "Nutrition Care Process step",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Which step of the Nutrition Care Process a resource belongs to. Used as a category on Observation, Condition, Goal, CarePlan and ServiceRequest, and as the section code in the ADIME document.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 5,
+   "concept": [
+    {
+     "code": "nutrition-screening",
+     "display": "Nutrition screening"
+    },
+    {
+     "code": "nutrition-assessment",
+     "display": "Nutrition assessment"
+    },
+    {
+     "code": "nutrition-diagnosis",
+     "display": "Nutrition diagnosis"
+    },
+    {
+     "code": "nutrition-intervention",
+     "display": "Nutrition intervention"
+    },
+    {
+     "code": "nutrition-monitoring",
+     "display": "Nutrition monitoring and evaluation"
+    }
+   ]
+  },
+  "ncp-assessment-domain": {
+   "resourceType": "CodeSystem",
+   "id": "ncp-assessment-domain",
+   "url": "__BASE__/fhir/CodeSystem/ncp-assessment-domain",
+   "version": "1",
+   "name": "NcpAssessmentDomain",
+   "title": "NCP nutrition assessment domain",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "The five data domains of the nutrition assessment step.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 5,
+   "concept": [
+    {
+     "code": "FH",
+     "display": "Food/nutrition-related history"
+    },
+    {
+     "code": "AD",
+     "display": "Anthropometric measurements"
+    },
+    {
+     "code": "BD",
+     "display": "Biochemical data, medical tests and procedures"
+    },
+    {
+     "code": "PD",
+     "display": "Nutrition-focused physical findings"
+    },
+    {
+     "code": "CH",
+     "display": "Client history"
+    }
+   ]
+  },
+  "ncp-diagnosis-domain": {
+   "resourceType": "CodeSystem",
+   "id": "ncp-diagnosis-domain",
+   "url": "__BASE__/fhir/CodeSystem/ncp-diagnosis-domain",
+   "version": "1",
+   "name": "NcpDiagnosisDomain",
+   "title": "NCP nutrition diagnosis domain",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "The three domains of nutrition diagnoses.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 3,
+   "concept": [
+    {
+     "code": "intake",
+     "display": "Nutrition intake"
+    },
+    {
+     "code": "clinical",
+     "display": "Nutrition clinical"
+    },
+    {
+     "code": "behavioral-environmental",
+     "display": "Nutrition behavioral/environmental"
+    }
+   ]
+  },
+  "ncp-intervention-domain": {
+   "resourceType": "CodeSystem",
+   "id": "ncp-intervention-domain",
+   "url": "__BASE__/fhir/CodeSystem/ncp-intervention-domain",
+   "version": "1",
+   "name": "NcpInterventionDomain",
+   "title": "NCP nutrition intervention domain",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Intervention strategies carried as ServiceRequests. Food/nutrient delivery is carried as NutritionOrder resources instead.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 5,
+   "concept": [
+    {
+     "code": "education",
+     "display": "Nutrition education"
+    },
+    {
+     "code": "counseling",
+     "display": "Nutrition counseling"
+    },
+    {
+     "code": "coordination",
+     "display": "Coordination of nutrition care"
+    },
+    {
+     "code": "follow-up",
+     "display": "Nutrition follow-up"
+    },
+    {
+     "code": "referral",
+     "display": "Referral to another professional or service"
+    }
+   ]
+  },
+  "ncp-monitoring-action": {
+   "resourceType": "CodeSystem",
+   "id": "ncp-monitoring-action",
+   "url": "__BASE__/fhir/CodeSystem/ncp-monitoring-action",
+   "version": "1",
+   "name": "NcpMonitoringAction",
+   "title": "NCP monitoring action",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "What a Task created by CarePlan/$monitor asks for.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 1,
+   "concept": [
+    {
+     "code": "plan-review",
+     "display": "Review and revise the nutrition care plan",
+     "definition": "A goal is worsening, unchanged, not achieved or past its due date unmet; the dietitian reviews the intervention."
+    }
+   ]
+  },
+  "ncp-document-type": {
+   "resourceType": "CodeSystem",
+   "id": "ncp-document-type",
+   "url": "__BASE__/fhir/CodeSystem/ncp-document-type",
+   "version": "1",
+   "name": "NcpDocumentType",
+   "title": "NCP document type",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Composition type for documents assembled by Bundle/$ncp-document.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 1,
+   "concept": [
+    {
+     "code": "adime-note",
+     "display": "Nutrition Care Process (ADIME) note"
+    }
+   ]
+  },
+  "ncp-care-role": {
+   "resourceType": "CodeSystem",
+   "id": "ncp-care-role",
+   "url": "__BASE__/fhir/CodeSystem/ncp-care-role",
+   "version": "1",
+   "name": "NcpCareRole",
+   "title": "NCP care team role",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Professional role of a practitioner in a nutrition care team, used on PractitionerRole.code and CareTeam.participant.role by Bundle/$care-context. A role that is not in this list is sent as text only; it is never guessed into a code.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 15,
+   "concept": [
+    {
+     "code": "dietitian",
+     "display": "Dietitian"
+    },
+    {
+     "code": "nutritionist",
+     "display": "Nutritionist"
+    },
+    {
+     "code": "nutrition-assistant",
+     "display": "Nutrition assistant"
+    },
+    {
+     "code": "physician",
+     "display": "Physician"
+    },
+    {
+     "code": "clinical-officer",
+     "display": "Clinical officer"
+    },
+    {
+     "code": "nurse",
+     "display": "Nurse"
+    },
+    {
+     "code": "pharmacist",
+     "display": "Pharmacist"
+    },
+    {
+     "code": "speech-language-therapist",
+     "display": "Speech and language therapist"
+    },
+    {
+     "code": "physiotherapist",
+     "display": "Physiotherapist"
+    },
+    {
+     "code": "occupational-therapist",
+     "display": "Occupational therapist"
+    },
+    {
+     "code": "psychologist",
+     "display": "Psychologist"
+    },
+    {
+     "code": "social-worker",
+     "display": "Social worker"
+    },
+    {
+     "code": "diabetes-educator",
+     "display": "Diabetes educator"
+    },
+    {
+     "code": "community-health-worker",
+     "display": "Community health worker"
+    },
+    {
+     "code": "other",
+     "display": "Other team role"
+    }
+   ]
+  },
+  "ncp-indicator": {
+   "resourceType": "CodeSystem",
+   "id": "ncp-indicator",
+   "url": "__BASE__/fhir/CodeSystem/ncp-indicator",
+   "version": "1",
+   "name": "NcpIndicator",
+   "title": "Chakudya nutrition indicators",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Indicators computed by Observation/$assess-nutrition and $screen. This list is a fragment: callers may also send their own indicator codes in this system via the 'indicator' parameter when they give no code system.",
+   "caseSensitive": true,
+   "content": "fragment",
+   "concept": [
+    {
+     "code": "usual-weight",
+     "display": "Usual weight"
+    },
+    {
+     "code": "weight-change-percent",
+     "display": "Weight change (positive = loss)"
+    },
+    {
+     "code": "energy-requirement",
+     "display": "Energy requirement"
+    },
+    {
+     "code": "protein-requirement",
+     "display": "Protein requirement"
+    },
+    {
+     "code": "energy-intake-adequacy",
+     "display": "Energy intake vs requirement"
+    },
+    {
+     "code": "energy-intake",
+     "display": "Energy intake"
+    },
+    {
+     "code": "protein-intake-adequacy",
+     "display": "Protein intake vs requirement"
+    },
+    {
+     "code": "protein-intake",
+     "display": "Protein intake"
+    },
+    {
+     "code": "glim-malnutrition",
+     "display": "GLIM malnutrition criteria"
+    },
+    {
+     "code": "must-risk-category",
+     "display": "MUST risk category"
+    },
+    {
+     "code": "nrs-initial-screening-positive",
+     "display": "NRS-2002 initial screening positive",
+     "definition": "Any of the four initial questions answered yes."
+    },
+    {
+     "code": "nrs-nutritional-status-score",
+     "display": "NRS-2002 impaired nutritional status score (0-3)"
+    },
+    {
+     "code": "nrs-disease-severity-score",
+     "display": "NRS-2002 severity of disease score (0-3)"
+    },
+    {
+     "code": "nrs-age-adjustment",
+     "display": "NRS-2002 age adjustment",
+     "definition": "1 if age is 70 or over, else 0."
+    },
+    {
+     "code": "nrs-risk-category",
+     "display": "NRS-2002 risk category"
+    },
+    {
+     "code": "mna-screening-score",
+     "display": "MNA screening score (0-14)",
+     "definition": "Items A-F of the Mini Nutritional Assessment."
+    },
+    {
+     "code": "mna-assessment-score",
+     "display": "MNA assessment score (0-16)",
+     "definition": "Items G-R; present only when the screening score is 11 or less."
+    },
+    {
+     "code": "mna-risk-category",
+     "display": "MNA risk category",
+     "definition": "From the Malnutrition Indicator Score when the assessment was done, otherwise from the screening score."
+    },
+    {
+     "code": "sga-weight-loss-percent-6-months",
+     "display": "SGA weight loss over 6 months (%)",
+     "definition": "Positive = loss."
+    },
+    {
+     "code": "sga-weight-change-6-months-grade",
+     "display": "SGA weight change over 6 months (A/B/C)",
+     "definition": "0-<5% loss A, 5-10% B, >10% C."
+    },
+    {
+     "code": "sga-weight-change-2-weeks-grade",
+     "display": "SGA weight change over 2 weeks (A/B/C)"
+    },
+    {
+     "code": "sga-dietary-intake-grade",
+     "display": "SGA dietary intake (A/B/C)"
+    },
+    {
+     "code": "sga-gi-symptoms-grade",
+     "display": "SGA gastrointestinal symptoms (A/B/C)",
+     "definition": "None daily for over 2 weeks A, some B, all four C."
+    },
+    {
+     "code": "sga-functional-capacity-grade",
+     "display": "SGA functional capacity (A/B/C)"
+    },
+    {
+     "code": "sga-functional-change-2-weeks-grade",
+     "display": "SGA functional capacity change over 2 weeks (A/B/C)"
+    },
+    {
+     "code": "sga-physical-exam-finding",
+     "display": "SGA physical examination finding",
+     "definition": "One component per graded site; the site is in code.text."
+    },
+    {
+     "code": "pgsga-weight-loss-percent",
+     "display": "PG-SGA weight loss (%)",
+     "definition": "Over 1 month when 1-month data exist, else over 6 months (the period is in code.text). Positive = loss."
+    },
+    {
+     "code": "pgsga-box1-weight-score",
+     "display": "PG-SGA Box 1 weight score",
+     "definition": "Worksheet 1 points, plus 1 if weight decreased in the past 2 weeks."
+    },
+    {
+     "code": "pgsga-box2-food-intake-score",
+     "display": "PG-SGA Box 2 food intake score",
+     "definition": "Higher of the two Box 2 answers."
+    },
+    {
+     "code": "pgsga-box3-symptoms-score",
+     "display": "PG-SGA Box 3 symptoms score",
+     "definition": "Sum of the symptoms checked."
+    },
+    {
+     "code": "pgsga-box4-activity-score",
+     "display": "PG-SGA Box 4 activities and function score"
+    },
+    {
+     "code": "pgsga-short-form-score",
+     "display": "PG-SGA short form score (A)",
+     "definition": "Additive score of Boxes 1-4."
+    },
+    {
+     "code": "pgsga-disease-score",
+     "display": "PG-SGA disease score (B)",
+     "definition": "Worksheet 2: 1 point per condition, including age over 65."
+    },
+    {
+     "code": "pgsga-metabolic-score",
+     "display": "PG-SGA metabolic demand score (C)",
+     "definition": "Worksheet 3: fever (intensity or duration, whichever is greater) plus corticosteroids."
+    },
+    {
+     "code": "pgsga-physical-exam-score",
+     "display": "PG-SGA physical exam score (D)",
+     "definition": "Worksheet 4: the clinician's overall rating of total body deficit, 0-3."
+    },
+    {
+     "code": "pgsga-triage-category",
+     "display": "PG-SGA triage category",
+     "definition": "From the total score A+B+C+D."
+    },
+    {
+     "code": "pgsga-global-category",
+     "display": "PG-SGA global category (Stage A/B/C)",
+     "definition": "Entered by the assessor; never computed."
+    },
+    {
+     "code": "pgsga-nutrition-impact-symptom",
+     "display": "PG-SGA nutrition impact symptom",
+     "definition": "One component per symptom checked in Box 3; the symptom is in code.text and the points are the value."
+    },
+    {
+     "code": "pgsga-body-composition-rating",
+     "display": "PG-SGA global body composition rating (0-3)",
+     "definition": "Muscle, fat or fluid rating from Worksheet 4, recorded only; the rating is in code.text."
+    },
+    {
+     "code": "nacs-muac",
+     "display": "MUAC (mm)",
+     "definition": "Mid-upper arm circumference of the left arm, in millimetres."
+    },
+    {
+     "code": "nacs-muac-status",
+     "display": "NACS MUAC nutritional status",
+     "definition": "Cutoffs depend on age group and pregnancy/postpartum status."
+    },
+    {
+     "code": "nacs-bmi",
+     "display": "BMI (NACS, adults)",
+     "definition": "kg/m2, rounded to 1 decimal before banding."
+    },
+    {
+     "code": "nacs-bmi-status",
+     "display": "NACS adult BMI nutritional status"
+    },
+    {
+     "code": "nacs-bmi-for-age-z-score",
+     "display": "BMI-for-age z-score (5-17 years)",
+     "definition": "As supplied by the caller."
+    },
+    {
+     "code": "nacs-bmi-for-age-status",
+     "display": "NACS BMI-for-age nutritional status"
+    },
+    {
+     "code": "nacs-pre-pregnancy-bmi",
+     "display": "Pre-pregnancy BMI",
+     "definition": "kg/m2, rounded to 1 decimal before banding."
+    },
+    {
+     "code": "nacs-pre-pregnancy-bmi-category",
+     "display": "Pre-pregnancy BMI category"
+    },
+    {
+     "code": "nacs-edema-grade",
+     "display": "Bilateral pitting edema grade",
+     "definition": "0 none, 1 grade +, 2 grade ++, 3 grade +++; the grade text is in code.text."
+    },
+    {
+     "code": "nacs-edema-disposition",
+     "display": "Management route for bilateral pitting edema",
+     "definition": "As stated in the NACS guide."
+    }
+   ]
+  },
+  "screening-tool": {
+   "resourceType": "CodeSystem",
+   "id": "screening-tool",
+   "url": "__BASE__/fhir/CodeSystem/screening-tool",
+   "version": "1",
+   "name": "ScreeningTool",
+   "title": "Nutrition screening tools",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Validated screening tools supported by Observation/$screen.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 6,
+   "concept": [
+    {
+     "code": "must",
+     "display": "MUST score (adult)",
+     "definition": "Malnutrition Universal Screening Tool: BMI score + weight-loss score + acute-disease score."
+    },
+    {
+     "code": "nrs-2002",
+     "display": "NRS-2002 (adult)",
+     "definition": "Nutritional Risk Screening 2002: initial screening, then nutritional-status + disease-severity score, +1 if age 70 or over."
+    },
+    {
+     "code": "mna",
+     "display": "MNA (older adults)",
+     "definition": "Mini Nutritional Assessment: screening items A-F (max 14), then assessment items G-R (max 16) when the screening score is 11 or less; total max 30."
+    },
+    {
+     "code": "sga",
+     "display": "SGA (adult)",
+     "definition": "Subjective Global Assessment: history and physical-examination descriptors under columns A, B, C, then an overall rating A, B or C entered by the assessor."
+    },
+    {
+     "code": "pg-sga",
+     "display": "PG-SGA (adult)",
+     "definition": "Scored Patient-Generated Subjective Global Assessment: boxes 1-4 (A) + disease (B) + metabolic demand (C) + physical exam (D), triaged 0-1, 2-3, 4-8, 9 or more."
+    },
+    {
+     "code": "nacs",
+     "display": "NACS classification",
+     "definition": "NACS User's Guide Module 2 classification: MUAC by age group and pregnancy status, adult BMI, BMI-for-age z-score, pre-pregnancy BMI and bilateral pitting edema. Children and adults."
+    }
+   ]
+  },
+  "must-risk": {
+   "resourceType": "CodeSystem",
+   "id": "must-risk",
+   "url": "__BASE__/fhir/CodeSystem/must-risk",
+   "version": "1",
+   "name": "MustRisk",
+   "title": "MUST risk category",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "MUST total score 0 = low, 1 = medium, 2 or more = high risk.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 3,
+   "concept": [
+    {
+     "code": "low",
+     "display": "Low risk"
+    },
+    {
+     "code": "medium",
+     "display": "Medium risk"
+    },
+    {
+     "code": "high",
+     "display": "High risk"
+    }
+   ]
+  },
+  "nrs-risk": {
+   "resourceType": "CodeSystem",
+   "id": "nrs-risk",
+   "url": "__BASE__/fhir/CodeSystem/nrs-risk",
+   "version": "1",
+   "name": "NrsRisk",
+   "title": "NRS-2002 risk category",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Total score 3 or more = at risk; below 3 = re-screen weekly; an all-negative initial screening skips final screening.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 3,
+   "concept": [
+    {
+     "code": "at-risk",
+     "display": "Nutritionally at risk",
+     "definition": "Age-adjusted total score 3 or more: initiate a nutritional care plan."
+    },
+    {
+     "code": "not-at-risk",
+     "display": "Not at risk",
+     "definition": "Age-adjusted total score below 3: re-screen weekly."
+    },
+    {
+     "code": "final-screening-not-required",
+     "display": "Final screening not required",
+     "definition": "All four initial questions answered no: re-screen weekly."
+    }
+   ]
+  },
+  "mna-risk": {
+   "resourceType": "CodeSystem",
+   "id": "mna-risk",
+   "url": "__BASE__/fhir/CodeSystem/mna-risk",
+   "version": "1",
+   "name": "MnaRisk",
+   "title": "MNA risk category",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Malnutrition Indicator Score: 24-30 normal, 17-23.5 at risk, below 17 malnourished. When only screening was done: 12-14 normal.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 3,
+   "concept": [
+    {
+     "code": "normal",
+     "display": "Normal nutritional status",
+     "definition": "Total 24-30, or screening score 12-14."
+    },
+    {
+     "code": "at-risk",
+     "display": "At risk of malnutrition",
+     "definition": "Total 17-23.5."
+    },
+    {
+     "code": "malnourished",
+     "display": "Malnourished",
+     "definition": "Total below 17."
+    }
+   ]
+  },
+  "sga-grade": {
+   "resourceType": "CodeSystem",
+   "id": "sga-grade",
+   "url": "__BASE__/fhir/CodeSystem/sga-grade",
+   "version": "1",
+   "name": "SgaGrade",
+   "title": "SGA form column",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Column of the SGA form that a descriptor or examination finding sits in.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 3,
+   "concept": [
+    {
+     "code": "A",
+     "display": "Column A"
+    },
+    {
+     "code": "B",
+     "display": "Column B"
+    },
+    {
+     "code": "C",
+     "display": "Column C"
+    }
+   ]
+  },
+  "sga-rating": {
+   "resourceType": "CodeSystem",
+   "id": "sga-rating",
+   "url": "__BASE__/fhir/CodeSystem/sga-rating",
+   "version": "1",
+   "name": "SgaRating",
+   "title": "SGA overall rating",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Overall SGA rating entered by the assessor. The labels are Detsky's standard wording, not printed on the form.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 3,
+   "concept": [
+    {
+     "code": "A",
+     "display": "A: well nourished"
+    },
+    {
+     "code": "B",
+     "display": "B: moderately malnourished or suspected malnutrition"
+    },
+    {
+     "code": "C",
+     "display": "C: severely malnourished"
+    }
+   ]
+  },
+  "pgsga-triage": {
+   "resourceType": "CodeSystem",
+   "id": "pgsga-triage",
+   "url": "__BASE__/fhir/CodeSystem/pgsga-triage",
+   "version": "1",
+   "name": "PgsgaTriage",
+   "title": "PG-SGA triage category",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Nutritional triage by PG-SGA total score as printed on the form: 0-1, 2-3, 4-8, 9 or more.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 4,
+   "concept": [
+    {
+     "code": "no-intervention",
+     "display": "No intervention required",
+     "definition": "Total 0-1: re-assess routinely during treatment."
+    },
+    {
+     "code": "education-and-symptom-management",
+     "display": "Education and symptom management",
+     "definition": "Total 2-3: patient and family education, with pharmacologic intervention as indicated by the symptom survey and lab values."
+    },
+    {
+     "code": "dietitian-intervention",
+     "display": "Requires dietitian intervention",
+     "definition": "Total 4-8: dietitian, in conjunction with nurse or physician as indicated by symptoms."
+    },
+    {
+     "code": "critical-need",
+     "display": "Critical need",
+     "definition": "Total 9 or more: critical need for improved symptom management and/or nutrient intervention options."
+    }
+   ]
+  },
+  "pgsga-category": {
+   "resourceType": "CodeSystem",
+   "id": "pgsga-category",
+   "url": "__BASE__/fhir/CodeSystem/pgsga-category",
+   "version": "1",
+   "name": "PgsgaCategory",
+   "title": "PG-SGA global category",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Global PG-SGA category rating entered by the assessor (Worksheet 5). The form lists descriptors per stage but no rule to compute it.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 3,
+   "concept": [
+    {
+     "code": "A",
+     "display": "Stage A",
+     "definition": "Well-nourished."
+    },
+    {
+     "code": "B",
+     "display": "Stage B",
+     "definition": "Moderate or suspected malnutrition."
+    },
+    {
+     "code": "C",
+     "display": "Stage C",
+     "definition": "Severely malnourished."
+    }
+   ]
+  },
+  "nacs-status": {
+   "resourceType": "CodeSystem",
+   "id": "nacs-status",
+   "url": "__BASE__/fhir/CodeSystem/nacs-status",
+   "version": "1",
+   "name": "NacsStatus",
+   "title": "NACS nutritional status",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Nutritional status classes as printed in the NACS User's Guide Module 2. Not one scale: children's MUAC uses sam/mam/normal, adult MUAC uses sam/moderate-malnutrition/normal, adult BMI and BMI-for-age use the severe/moderate/mild/normal/overweight/obesity classes.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 8,
+   "concept": [
+    {
+     "code": "sam",
+     "display": "Severe acute malnutrition (SAM)",
+     "definition": "MUAC under the severe cutoff, or bilateral pitting edema."
+    },
+    {
+     "code": "mam",
+     "display": "Moderate acute malnutrition (MAM)",
+     "definition": "Children's MUAC between the severe and normal cutoffs."
+    },
+    {
+     "code": "severe-malnutrition",
+     "display": "Severe malnutrition",
+     "definition": "Adult BMI under 16, or BMI-for-age z-score under -3."
+    },
+    {
+     "code": "moderate-malnutrition",
+     "display": "Moderate malnutrition",
+     "definition": "Adult BMI 16 to under 17, BMI-for-age z-score -3 to under -2, or adult MUAC between the SAM and normal cutoffs."
+    },
+    {
+     "code": "mild-malnutrition",
+     "display": "Mild malnutrition",
+     "definition": "Adult BMI 17 to under 18.5."
+    },
+    {
+     "code": "normal",
+     "display": "Normal nutritional status"
+    },
+    {
+     "code": "overweight",
+     "display": "Overweight",
+     "definition": "Adult BMI 25 to under 30, or BMI-for-age z-score over +1 to +2."
+    },
+    {
+     "code": "obesity",
+     "display": "Obesity",
+     "definition": "Adult BMI 30 or more, or BMI-for-age z-score over +2."
+    }
+   ]
+  },
+  "nacs-disposition": {
+   "resourceType": "CodeSystem",
+   "id": "nacs-disposition",
+   "url": "__BASE__/fhir/CodeSystem/nacs-disposition",
+   "version": "1",
+   "name": "NacsDisposition",
+   "title": "NACS management route for bilateral pitting edema",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "The guide states: grade +++ is admitted for inpatient management of severe acute malnutrition; grades + or ++ with appetite and no medical complications are treated on an outpatient basis. Other combinations are not stated.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 3,
+   "concept": [
+    {
+     "code": "inpatient-sam-management",
+     "display": "Inpatient management of SAM",
+     "definition": "Grade +++, even with appetite and no medical complications."
+    },
+    {
+     "code": "outpatient-sam-treatment",
+     "display": "Outpatient treatment of SAM",
+     "definition": "Grade + or ++ with appetite and no medical complications."
+    },
+    {
+     "code": "not-stated-by-guide",
+     "display": "Not stated by the guide",
+     "definition": "Grade + or ++ without appetite or with medical complications: the clinician decides."
+    }
+   ]
+  },
+  "nacs-prepregnancy-bmi": {
+   "resourceType": "CodeSystem",
+   "id": "nacs-prepregnancy-bmi",
+   "url": "__BASE__/fhir/CodeSystem/nacs-prepregnancy-bmi",
+   "version": "1",
+   "name": "NacsPrepregnancyBmi",
+   "title": "NACS recommended pre-pregnancy BMI category",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Underweight under 18.5, normal weight 18.5-24.9, overweight 25.0-29.9, obese 30 or more.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 4,
+   "concept": [
+    {
+     "code": "underweight",
+     "display": "Underweight"
+    },
+    {
+     "code": "normal-weight",
+     "display": "Normal weight"
+    },
+    {
+     "code": "overweight",
+     "display": "Overweight"
+    },
+    {
+     "code": "obese",
+     "display": "Obese"
+    }
+   ]
+  },
+  "who-adult-bmi-class": {
+   "resourceType": "CodeSystem",
+   "id": "who-adult-bmi-class",
+   "url": "__BASE__/fhir/CodeSystem/who-adult-bmi-class",
+   "version": "1",
+   "name": "WhoAdultBmiClass",
+   "title": "WHO adult BMI class",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "WHO adult (18+) BMI classification.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 8,
+   "concept": [
+    {
+     "code": "severe-thinness",
+     "display": "Severe thinness",
+     "definition": "BMI < 16.0"
+    },
+    {
+     "code": "moderate-thinness",
+     "display": "Moderate thinness",
+     "definition": "BMI 16.0-16.99"
+    },
+    {
+     "code": "mild-thinness",
+     "display": "Mild thinness",
+     "definition": "BMI 17.0-18.49"
+    },
+    {
+     "code": "normal",
+     "display": "Normal range",
+     "definition": "BMI 18.5-24.99"
+    },
+    {
+     "code": "overweight",
+     "display": "Overweight (pre-obese)",
+     "definition": "BMI 25.0-29.99"
+    },
+    {
+     "code": "obesity-class-1",
+     "display": "Obesity class I",
+     "definition": "BMI 30.0-34.99"
+    },
+    {
+     "code": "obesity-class-2",
+     "display": "Obesity class II",
+     "definition": "BMI 35.0-39.99"
+    },
+    {
+     "code": "obesity-class-3",
+     "display": "Obesity class III",
+     "definition": "BMI >= 40"
+    }
+   ]
+  },
+  "weight-loss-significance": {
+   "resourceType": "CodeSystem",
+   "id": "weight-loss-significance",
+   "url": "__BASE__/fhir/CodeSystem/weight-loss-significance",
+   "version": "1",
+   "name": "WeightLossSignificance",
+   "title": "Weight-loss significance",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Significance of % weight loss over the standard intervals (1 week, 1, 3 and 6 months). Never extrapolated to other intervals.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 4,
+   "concept": [
+    {
+     "code": "not-significant",
+     "display": "Not significant"
+    },
+    {
+     "code": "significant",
+     "display": "Significant"
+    },
+    {
+     "code": "severe",
+     "display": "Severe"
+    },
+    {
+     "code": "no-standard-threshold",
+     "display": "No standard threshold for this interval"
+    }
+   ]
+  },
+  "glim": {
+   "resourceType": "CodeSystem",
+   "id": "glim",
+   "url": "__BASE__/fhir/CodeSystem/glim",
+   "version": "1",
+   "name": "Glim",
+   "title": "GLIM malnutrition criteria",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Components and severity values of the GLIM criteria evaluation (Cederholm 2019).",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 6,
+   "concept": [
+    {
+     "code": "phenotypic-criteria-met",
+     "display": "Phenotypic criteria met"
+    },
+    {
+     "code": "etiologic-criteria-met",
+     "display": "Etiologic criteria met"
+    },
+    {
+     "code": "malnutrition-criteria-met",
+     "display": "GLIM malnutrition criteria met"
+    },
+    {
+     "code": "severity",
+     "display": "Severity"
+    },
+    {
+     "code": "moderate",
+     "display": "Moderate malnutrition (stage 1)"
+    },
+    {
+     "code": "severe",
+     "display": "Severe malnutrition (stage 2)"
+    }
+   ]
+  },
+  "growth-metric": {
+   "resourceType": "CodeSystem",
+   "id": "growth-metric",
+   "url": "__BASE__/fhir/CodeSystem/growth-metric",
+   "version": "1",
+   "name": "GrowthMetric",
+   "title": "Growth metric",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Component codes of a growth-classification Observation.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 7,
+   "concept": [
+    {
+     "code": "z-score",
+     "display": "Z-score"
+    },
+    {
+     "code": "percentile",
+     "display": "Percentile"
+    },
+    {
+     "code": "status",
+     "display": "Growth status"
+    },
+    {
+     "code": "indicator",
+     "display": "Growth indicator",
+     "definition": "Which WHO indicator this Observation is (see growth-indicator)"
+    },
+    {
+     "code": "scheme",
+     "display": "Fixed MUAC scheme",
+     "definition": "impow, who_hiv_2008 or cmam"
+    },
+    {
+     "code": "reason",
+     "display": "Reason",
+     "definition": "Why an acute-malnutrition signal was raised"
+    },
+    {
+     "code": "oedema-assessed",
+     "display": "Oedema assessed",
+     "definition": "Always false: bilateral pitting oedema cannot be assessed from measurements"
+    }
+   ]
+  },
+  "growth-indicator": {
+   "resourceType": "CodeSystem",
+   "id": "growth-indicator",
+   "url": "__BASE__/fhir/CodeSystem/growth-indicator",
+   "version": "1",
+   "name": "GrowthIndicator",
+   "title": "Growth indicator",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "The WHO growth indicators evaluated by Observation/$evaluate-growth for a child from birth to 19 years.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 8,
+   "concept": [
+    {
+     "code": "length-height-for-age",
+     "display": "Length/height-for-age",
+     "definition": "WHO 2006 (0-60 months) and WHO 2007 (5-19 years)"
+    },
+    {
+     "code": "weight-for-age",
+     "display": "Weight-for-age",
+     "definition": "WHO 2006 (0-60 months) and WHO 2007 (to 10 years)"
+    },
+    {
+     "code": "weight-for-length-height",
+     "display": "Weight-for-length/height",
+     "definition": "WHO 2006, 0-60 months"
+    },
+    {
+     "code": "bmi-for-age",
+     "display": "BMI-for-age",
+     "definition": "WHO 2006 under 5 years; WHO 2007 (Malawi MoH annex) for 5-19 years"
+    },
+    {
+     "code": "hc-for-age",
+     "display": "Head circumference-for-age",
+     "definition": "WHO 2006, 0-60 months"
+    },
+    {
+     "code": "muac-for-age",
+     "display": "MUAC-for-age",
+     "definition": "WHO 2006, 3-60 months"
+    },
+    {
+     "code": "muac-fixed-cutoffs",
+     "display": "MUAC fixed cut-offs",
+     "definition": "who_hiv_2008 chart or IMPOW 115/125 mm"
+    },
+    {
+     "code": "acute-malnutrition-signals",
+     "display": "Acute malnutrition signals",
+     "definition": "Weight-for-length/height plus MUAC summary; oedema is not assessed"
+    }
+   ]
+  },
+  "acute-malnutrition-level": {
+   "resourceType": "CodeSystem",
+   "id": "acute-malnutrition-level",
+   "url": "__BASE__/fhir/CodeSystem/acute-malnutrition-level",
+   "version": "1",
+   "name": "AcuteMalnutritionLevel",
+   "title": "Acute malnutrition level",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Signal level from weight-for-length/height and MUAC (IMPOW 115/125 mm). A screening aid, not a diagnosis.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 3,
+   "concept": [
+    {
+     "code": "none",
+     "display": "None"
+    },
+    {
+     "code": "moderate",
+     "display": "Moderate"
+    },
+    {
+     "code": "severe",
+     "display": "Severe"
+    }
+   ]
+  },
+  "growth-status": {
+   "resourceType": "CodeSystem",
+   "id": "growth-status",
+   "url": "__BASE__/fhir/CodeSystem/growth-status",
+   "version": "1",
+   "name": "GrowthStatus",
+   "title": "Growth status",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Plain-language status from the Fenton preterm chart and the WHO growth indicators (birth to 19 years).",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 30,
+   "concept": [
+    {
+     "code": "small",
+     "display": "Small",
+     "definition": "Fenton: z < -2"
+    },
+    {
+     "code": "appropriate",
+     "display": "Appropriate",
+     "definition": "Fenton: z within +/-2"
+    },
+    {
+     "code": "large",
+     "display": "Large",
+     "definition": "Fenton: z > +2"
+    },
+    {
+     "code": "normal",
+     "display": "Normal",
+     "definition": "Within the normal range of the indicator"
+    },
+    {
+     "code": "severe thinness",
+     "display": "Severe thinness",
+     "definition": "WHO BMI-for-age 5-19: below -3 SD"
+    },
+    {
+     "code": "thinness",
+     "display": "Thinness",
+     "definition": "WHO BMI-for-age 5-19: -3 SD to below -2 SD"
+    },
+    {
+     "code": "overweight",
+     "display": "Overweight",
+     "definition": "BMI-for-age or weight-for-length/height: above +2 SD (5-19: above +1 SD)"
+    },
+    {
+     "code": "obesity",
+     "display": "Obesity",
+     "definition": "BMI-for-age or weight-for-length/height: above +3 SD (5-19: above +2 SD)"
+    },
+    {
+     "code": "possible risk of overweight",
+     "display": "Possible risk of overweight",
+     "definition": "Under 5: above +1 SD to +2 SD"
+    },
+    {
+     "code": "moderate wasting",
+     "display": "Moderate wasting",
+     "definition": "Under 5: -3 SD to below -2 SD"
+    },
+    {
+     "code": "severe wasting",
+     "display": "Severe wasting",
+     "definition": "Under 5: below -3 SD"
+    },
+    {
+     "code": "stunted",
+     "display": "Stunted",
+     "definition": "Length/height-for-age: -3 SD to below -2 SD"
+    },
+    {
+     "code": "severely stunted",
+     "display": "Severely stunted",
+     "definition": "Length/height-for-age: below -3 SD"
+    },
+    {
+     "code": "tall",
+     "display": "Tall",
+     "definition": "Length/height-for-age: above +2 SD"
+    },
+    {
+     "code": "very tall",
+     "display": "Very tall",
+     "definition": "Length/height-for-age: above +3 SD"
+    },
+    {
+     "code": "underweight",
+     "display": "Underweight",
+     "definition": "Weight-for-age: -3 SD to below -2 SD"
+    },
+    {
+     "code": "severely underweight",
+     "display": "Severely underweight",
+     "definition": "Weight-for-age: below -3 SD"
+    },
+    {
+     "code": "high weight-for-age",
+     "display": "High weight-for-age",
+     "definition": "Weight-for-age: above +2 SD"
+    },
+    {
+     "code": "very high weight-for-age",
+     "display": "Very high weight-for-age",
+     "definition": "Weight-for-age: above +3 SD"
+    },
+    {
+     "code": "severe microcephaly",
+     "display": "Severe microcephaly",
+     "definition": "Head circumference below -3 SD"
+    },
+    {
+     "code": "microcephaly",
+     "display": "Microcephaly",
+     "definition": "Head circumference -3 SD to below -2 SD"
+    },
+    {
+     "code": "macrocephaly",
+     "display": "Macrocephaly",
+     "definition": "Head circumference above +2 SD"
+    },
+    {
+     "code": "severe macrocephaly",
+     "display": "Severe macrocephaly",
+     "definition": "Head circumference above +3 SD"
+    },
+    {
+     "code": "very low",
+     "display": "Very low",
+     "definition": "MUAC-for-age: below -3 SD"
+    },
+    {
+     "code": "low",
+     "display": "Low",
+     "definition": "MUAC-for-age: -3 SD to below -2 SD"
+    },
+    {
+     "code": "within expected range",
+     "display": "Within expected range",
+     "definition": "MUAC-for-age: -2 SD to +2 SD"
+    },
+    {
+     "code": "high",
+     "display": "High",
+     "definition": "MUAC-for-age: above +2 SD"
+    },
+    {
+     "code": "very high",
+     "display": "Very high",
+     "definition": "MUAC-for-age: above +3 SD"
+    },
+    {
+     "code": "moderate",
+     "display": "Moderate",
+     "definition": "Fixed MUAC cut-offs: moderate"
+    },
+    {
+     "code": "severe",
+     "display": "Severe",
+     "definition": "Fixed MUAC cut-offs: severe"
+    }
+   ]
+  },
+  "assessment-item": {
+   "resourceType": "CodeSystem",
+   "id": "assessment-item",
+   "url": "__BASE__/fhir/CodeSystem/assessment-item",
+   "version": "1",
+   "name": "AssessmentItem",
+   "title": "Nutrition assessment items",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Assessment items that have no LOINC code: nutrition-impact symptoms, dietary intake summary items and nutrition-focused physical examination (NFPE) findings recorded by POST /fhir/Bundle/$nutrition-assessment and the built-in Questionnaires.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 35,
+   "concept": [
+    {
+     "code": "weight-change-percent",
+     "display": "Weight change from usual weight (% ; positive = loss)",
+     "definition": "Anthropometry item."
+    },
+    {
+     "code": "nausea",
+     "display": "Nausea",
+     "definition": "Clinical finding item."
+    },
+    {
+     "code": "vomiting",
+     "display": "Vomiting",
+     "definition": "Clinical finding item."
+    },
+    {
+     "code": "diarrhoea",
+     "display": "Diarrhoea",
+     "definition": "Clinical finding item."
+    },
+    {
+     "code": "constipation",
+     "display": "Constipation",
+     "definition": "Clinical finding item."
+    },
+    {
+     "code": "dysphagia",
+     "display": "Difficulty swallowing",
+     "definition": "Clinical finding item."
+    },
+    {
+     "code": "energy-intake-kcal",
+     "display": "Energy intake",
+     "definition": "Dietary intake item."
+    },
+    {
+     "code": "protein-intake-g",
+     "display": "Protein intake",
+     "definition": "Dietary intake item."
+    },
+    {
+     "code": "fat-intake-g",
+     "display": "Fat intake",
+     "definition": "Dietary intake item."
+    },
+    {
+     "code": "carbohydrate-intake-g",
+     "display": "Carbohydrate intake",
+     "definition": "Dietary intake item."
+    },
+    {
+     "code": "fluid-intake",
+     "display": "Fluid intake",
+     "definition": "Dietary intake item."
+    },
+    {
+     "code": "intake-percent-of-requirement",
+     "display": "Intake as % of estimated requirement",
+     "definition": "Dietary intake item."
+    },
+    {
+     "code": "meals-per-day",
+     "display": "Meals per day",
+     "definition": "Dietary intake item."
+    },
+    {
+     "code": "food-group-count",
+     "display": "Number of food groups consumed",
+     "definition": "Dietary intake item."
+    },
+    {
+     "code": "appetite",
+     "display": "Appetite",
+     "definition": "Dietary intake item."
+    },
+    {
+     "code": "dietary-notes",
+     "display": "Dietary history notes",
+     "definition": "Dietary intake item."
+    },
+    {
+     "code": "temple-muscle",
+     "display": "Temple (temporalis) muscle",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "clavicle-muscle",
+     "display": "Clavicle (pectoralis / deltoid) muscle",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "shoulder-muscle",
+     "display": "Shoulder (deltoid) muscle",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "scapula-muscle",
+     "display": "Scapula (trapezius / supraspinatus / infraspinatus) muscle",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "interosseous-muscle",
+     "display": "Interosseous muscle (back of hand)",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "thigh-muscle",
+     "display": "Thigh (quadriceps) muscle",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "calf-muscle",
+     "display": "Calf (gastrocnemius) muscle",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "orbital-fat",
+     "display": "Orbital fat pads",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "triceps-fat",
+     "display": "Triceps / upper arm fat",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "rib-fat",
+     "display": "Ribs / thoracic fat",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "oedema",
+     "display": "Pitting oedema grade (0-3)",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "ascites",
+     "display": "Ascites",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "pallor",
+     "display": "Pallor",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "angular-stomatitis",
+     "display": "Angular stomatitis",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "glossitis",
+     "display": "Glossitis",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "bitot-spots",
+     "display": "Bitot's spots",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "hair-changes",
+     "display": "Hair changes",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "skin-changes",
+     "display": "Skin changes",
+     "definition": "Nutrition-focused physical finding item."
+    },
+    {
+     "code": "goitre",
+     "display": "Goitre",
+     "definition": "Nutrition-focused physical finding item."
+    }
+   ]
+  },
+  "nfpe-severity": {
+   "resourceType": "CodeSystem",
+   "id": "nfpe-severity",
+   "url": "__BASE__/fhir/CodeSystem/nfpe-severity",
+   "version": "1",
+   "name": "NfpeSeverity",
+   "title": "NFPE finding severity",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Severity of a muscle or fat finding at an NFPE site. The grade is the examiner's judgement; Chakudya records it and never derives it.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 4,
+   "concept": [
+    {
+     "code": "normal",
+     "display": "Normal",
+     "definition": "No loss or deficit found at this site."
+    },
+    {
+     "code": "mild",
+     "display": "Mild",
+     "definition": "Mild loss or deficit, as judged by the examiner."
+    },
+    {
+     "code": "moderate",
+     "display": "Moderate",
+     "definition": "Moderate loss or deficit, as judged by the examiner."
+    },
+    {
+     "code": "severe",
+     "display": "Severe",
+     "definition": "Severe loss or deficit, as judged by the examiner."
+    }
+   ]
+  },
+  "appetite-level": {
+   "resourceType": "CodeSystem",
+   "id": "appetite-level",
+   "url": "__BASE__/fhir/CodeSystem/appetite-level",
+   "version": "1",
+   "name": "AppetiteLevel",
+   "title": "Appetite level",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Reported appetite, as recorded in the dietary intake summary.",
+   "caseSensitive": true,
+   "content": "complete",
+   "count": 4,
+   "concept": [
+    {
+     "code": "good",
+     "display": "Good"
+    },
+    {
+     "code": "fair",
+     "display": "Fair"
+    },
+    {
+     "code": "poor",
+     "display": "Poor"
+    },
+    {
+     "code": "none",
+     "display": "No appetite"
+    }
+   ]
+  }
+ },
+ "OperationDefinition": {
+  "Observation-evaluate-growth": {
+   "resourceType": "OperationDefinition",
+   "id": "Observation-evaluate-growth",
+   "url": "__BASE__/fhir/OperationDefinition/Observation-evaluate-growth",
+   "version": "1",
+   "name": "ObservationEvaluateGrowth",
+   "title": "Evaluate paediatric growth",
+   "status": "active",
+   "kind": "operation",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Classifies growth with the Fenton preterm chart (22-50 weeks gestation) or, from birthDate, with every WHO indicator the measurements allow from birth to 19 years: length/height-for-age, weight-for-age, weight-for-length/height, BMI-for-age, head circumference-for-age, MUAC-for-age, fixed MUAC cut-offs and acute-malnutrition signals. Returns an Observation or a Bundle of Observations. Stateless: nothing is stored.",
+   "affectsState": false,
+   "code": "evaluate-growth",
+   "resource": [
+    "Observation"
+   ],
+   "system": false,
+   "type": true,
+   "instance": false,
+   "parameter": [
+    {
+     "name": "sex",
+     "use": "in",
+     "min": 1,
+     "max": "1",
+     "type": "code",
+     "documentation": "male | female"
+    },
+    {
+     "name": "gestationalAgeWeeks",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "22-50. Use this or birthDate."
+    },
+    {
+     "name": "gestationalAgeDays",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "0-6, with gestationalAgeWeeks."
+    },
+    {
+     "name": "birthDate",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "date",
+     "documentation": "Use this or gestationalAgeWeeks."
+    },
+    {
+     "name": "referenceYear",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "Fenton reference year, if not the default."
+    },
+    {
+     "name": "measured",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "lying | standing. How length/height was measured; default lying under 24 months, standing from 24."
+    },
+    {
+     "name": "muacScheme",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "impow | who_hiv_2008 | cmam. Fixed MUAC scheme; default impow."
+    },
+    {
+     "name": "effectiveDateTime",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "dateTime",
+     "documentation": "When the measurements apply. Defaults to now."
+    },
+    {
+     "name": "measurement",
+     "use": "in",
+     "min": 1,
+     "max": "*",
+     "type": "Element",
+     "documentation": "One or more measurements.",
+     "part": [
+      {
+       "name": "type",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "code",
+       "documentation": "weight | length | hc | bmi | muac (muac in cm or mm; each type at most once; length is length or height, see measured)"
+      },
+      {
+       "name": "value",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "The measured value with unit."
+      }
+     ]
+    },
+    {
+     "name": "return",
+     "use": "out",
+     "min": 1,
+     "max": "1",
+     "type": "Bundle",
+     "documentation": "A Bundle on success; an OperationOutcome on failure (400 malformed, 422 valid but unsupported)."
+    }
+   ]
+  },
+  "Observation-screen": {
+   "resourceType": "OperationDefinition",
+   "id": "Observation-screen",
+   "url": "__BASE__/fhir/OperationDefinition/Observation-screen",
+   "version": "1",
+   "name": "ObservationScreen",
+   "title": "Nutrition screening (MUST, NRS-2002, MNA, SGA, PG-SGA or NACS classification)",
+   "status": "active",
+   "kind": "operation",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "tool=must (default): Malnutrition Universal Screening Tool score and risk category; provide bmi, or weight + height; and weightLossPercent3to6Months, or usualWeight + weight. tool=nrs-2002: two-stage NRS-2002 as printed in the source appendix (initial screening, then nutritional status + disease severity + age 70+); disease severity and impaired general condition are clinician inputs. tool=mna: Mini Nutritional Assessment as printed on the Nestle form; screening items A-F always, assessment items G-R only when the screening score is 11 or less (12-14 stops at normal). Measured items are scored from raw values, judgement items are sent as the printed option score. tool=sga: Subjective Global Assessment as printed on the NEMO form; history descriptors are mapped to their printed columns, % weight loss is derived, physical-examination grades are checked against the columns the form has, and the overall A/B/C rating is the assessor's own input (the form gives no rule to compute it). tool=pg-sga: scored PG-SGA as printed on the form (v3.22.15): total = boxes 1-4 + disease + metabolic demand + physical exam, triaged 0-1, 2-3, 4-8, 9 or more; the physical-exam score is the clinician's overall deficit rating and the Stage A/B/C category is an optional assessor input. tool=nacs: NACS User's Guide Module 2 classification, children and adults: MUAC by age group and pregnancy status, adult BMI, BMI-for-age z-score, pre-pregnancy BMI, and bilateral pitting edema (severe malnutrition on its own). Each indicator is reported separately; a single value is set only when exactly one was classified. Units are never guessed: weight kg|g, height cm|m. Stateless: nothing is stored.",
+   "affectsState": false,
+   "code": "screen",
+   "resource": [
+    "Observation"
+   ],
+   "system": false,
+   "type": true,
+   "instance": false,
+   "parameter": [
+    {
+     "name": "tool",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "must (default) | nrs-2002 | mna | sga | pg-sga | nacs"
+    },
+    {
+     "name": "bmi",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "BMI in kg/m2. Alternative to weight + height."
+    },
+    {
+     "name": "weight",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "Quantity",
+     "documentation": "Current weight."
+    },
+    {
+     "name": "height",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "Quantity",
+     "documentation": "Height."
+    },
+    {
+     "name": "weightLossPercent3to6Months",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "MUST: unplanned weight loss over 3-6 months, in percent (0 if none)."
+    },
+    {
+     "name": "usualWeight",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "Quantity",
+     "documentation": "MUST: usual weight; with weight it derives the loss."
+    },
+    {
+     "name": "acuteDiseaseNoIntake",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "MUST (required): acutely ill AND no nutritional intake, or likely none, for more than 5 days."
+    },
+    {
+     "name": "ageYears",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "NRS-2002: age in years. Use this or birthDate."
+    },
+    {
+     "name": "birthDate",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "date",
+     "documentation": "NRS-2002: use this or ageYears."
+    },
+    {
+     "name": "weightLossPercent",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "NRS-2002 (required): weight loss in percent, 0 if none."
+    },
+    {
+     "name": "weightLossPeriodMonths",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "NRS-2002: months over which the loss occurred. Required when weightLossPercent > 0."
+    },
+    {
+     "name": "intakePercentOfRequirement",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "NRS-2002 (required): intake in the preceding week as % of normal requirement."
+    },
+    {
+     "name": "impairedGeneralCondition",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "NRS-2002: required when BMI is 20.5 or below."
+    },
+    {
+     "name": "diseaseSeverityScore",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "NRS-2002: severity of disease 0 absent, 1 mild, 2 moderate, 3 severe. Required when initial screening is positive."
+    },
+    {
+     "name": "severelyIll",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "NRS-2002 initial question 4. Defaults to diseaseSeverityScore = 3."
+    },
+    {
+     "name": "reducedIntakeLastWeek",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "NRS-2002 initial question 3. Defaults to intakePercentOfRequirement < 100."
+    },
+    {
+     "name": "foodIntakeDeclineScore",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "MNA A (required): food intake over the past 3 months. 0 severe decrease, 1 moderate decrease, 2 no decrease."
+    },
+    {
+     "name": "weightLossKg3Months",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "MNA B: kg lost over the last 3 months (0 or negative if none): over 3 scores 0, 1 to 3 scores 2, none scores 3. Required unless weightLossUnknown is true."
+    },
+    {
+     "name": "weightLossUnknown",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "MNA B: true when the patient does not know whether weight was lost (scores 1)."
+    },
+    {
+     "name": "mobilityScore",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "MNA C (required): 0 bed or chair bound, 1 gets out of bed/chair but does not go out, 2 goes out."
+    },
+    {
+     "name": "psychologicalStressOrAcuteDisease",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "MNA D (required): psychological stress or acute disease in the past 3 months (true scores 0, false 2)."
+    },
+    {
+     "name": "neuropsychologicalScore",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "MNA E (required): 0 severe dementia or depression, 1 mild dementia, 2 no psychological problems."
+    },
+    {
+     "name": "livesIndependently",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "MNA G: lives independently, not in a nursing home or hospital. Required when the screening score is 11 or less."
+    },
+    {
+     "name": "moreThan3PrescriptionDrugs",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "MNA H: more than 3 prescription drugs per day."
+    },
+    {
+     "name": "pressureSoresOrUlcers",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "MNA I: pressure sores or skin ulcers."
+    },
+    {
+     "name": "fullMealsPerDay",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "MNA J: full meals eaten daily (1 or fewer 0, 2 scores 1, 3 or more scores 2)."
+    },
+    {
+     "name": "dairyDaily",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "MNA K: at least one serving of dairy products per day."
+    },
+    {
+     "name": "legumesOrEggsTwiceWeekly",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "MNA K: two or more servings of legumes or eggs per week."
+    },
+    {
+     "name": "meatFishPoultryDaily",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "MNA K: meat, fish or poultry every day. K scores 0 for 0-1 yes, 0.5 for 2, 1 for 3."
+    },
+    {
+     "name": "fruitOrVegetablesTwoPlusServings",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "MNA L: two or more servings of fruit or vegetables per day."
+    },
+    {
+     "name": "fluidCupsPerDay",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "MNA M: cups of fluid per day (under 3 scores 0, 3 to 5 scores 0.5, over 5 scores 1)."
+    },
+    {
+     "name": "modeOfFeedingScore",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "MNA N: 0 unable to eat without assistance, 1 self-fed with some difficulty, 2 self-fed without any problem."
+    },
+    {
+     "name": "selfViewNutritionScore",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "MNA O: 0 views self as malnourished, 1 uncertain, 2 sees no nutritional problem."
+    },
+    {
+     "name": "selfViewHealthScore",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "MNA P: health compared with others of the same age: 0 not as good, 0.5 does not know, 1 as good, 2 better."
+    },
+    {
+     "name": "midArmCircumferenceCm",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "MNA Q: mid-arm circumference in cm (under 21 scores 0, 21 to 22 scores 0.5, over 22 scores 1)."
+    },
+    {
+     "name": "calfCircumferenceCm",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "MNA R: calf circumference in cm (under 31 scores 0, 31 or more scores 1)."
+    },
+    {
+     "name": "weightLossPercent6Months",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "SGA: weight loss over 6 months in percent (negative = gain). Alternative to usualWeight + weight."
+    },
+    {
+     "name": "weightChange2Weeks",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "SGA (required): no-change-normal-weight | increase-within-5-percent | increase-1-level-above | no-change-below-usual-weight | increase-within-5-10-percent | decrease."
+    },
+    {
+     "name": "weightChange2WeeksGrade",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "SGA: A or B, required when weightChange2Weeks is increase-1-level-above (listed in both columns)."
+    },
+    {
+     "name": "dietaryIntake",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "SGA (required): no-change-adequate | no-change-inadequate | suboptimal-diet | full-liquid | hypocaloric-liquid | starvation | borderline-increasing | borderline-decreasing | poor-no-change | poor-increasing | poor-decreasing."
+    },
+    {
+     "name": "dietaryIntakeGrade",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "SGA: B or C, required when dietaryIntake is poor-no-change (listed in both columns)."
+    },
+    {
+     "name": "nauseaDailyOver2Weeks",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "SGA (required): nausea daily for more than 2 weeks."
+    },
+    {
+     "name": "vomitingDailyOver2Weeks",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "SGA (required): vomiting daily for more than 2 weeks."
+    },
+    {
+     "name": "diarrhoeaDailyOver2Weeks",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "SGA (required): diarrhoea daily for more than 2 weeks."
+    },
+    {
+     "name": "anorexiaDailyOver2Weeks",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "SGA (required): anorexia daily for more than 2 weeks. GI grade: none A, one to three B, all four C."
+    },
+    {
+     "name": "functionalCapacity",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "SGA (required): no-dysfunction | difficulty-with-activities | bed-chair-ridden."
+    },
+    {
+     "name": "functionalChange2Weeks",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "SGA (required): improved | no-change | regressed."
+    },
+    {
+     "name": "overallRating",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "SGA (required): the assessor's overall rating, A, B or C. Never computed."
+    },
+    {
+     "name": "underEyesFat",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "SGA exam grade A or C (the form has no B for this site). Same for tricepsFat, bicepsFat, calf, knee, interosseousMuscle."
+    },
+    {
+     "name": "temple",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "SGA exam grade A, B or C. Same for clavicle, shoulder, scapulaRibs, quadriceps, oedema, ascites. All exam sites are optional."
+    },
+    {
+     "name": "weightOneMonthAgo",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "Quantity",
+     "documentation": "PG-SGA: weight one month ago; with weight it derives the 1-month loss. 1-month data take priority over 6-month."
+    },
+    {
+     "name": "weightSixMonthsAgo",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "Quantity",
+     "documentation": "PG-SGA: weight six months ago; used only when there is no 1-month data."
+    },
+    {
+     "name": "weightLossPercent1Month",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "PG-SGA: weight loss over 1 month in percent (negative = gain). Alternative to weightOneMonthAgo + weight. One of the 1-month or 6-month inputs is required."
+    },
+    {
+     "name": "pgsgaWeightChange2Weeks",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "PG-SGA Box 1 (required): decreased (1 point) | not-changed | increased."
+    },
+    {
+     "name": "pgsgaIntakeVsUsual",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "PG-SGA Box 2 (required): unchanged | more-than-usual | less-than-usual (1 point)."
+    },
+    {
+     "name": "pgsgaCurrentIntake",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "PG-SGA Box 2: normal-food-less-than-normal-amount (1) | little-solid-food (2) | only-liquids (3) | only-nutritional-supplements (3) | very-little-of-anything (4) | only-tube-feeding-or-parenteral (0). Box 2 takes the higher of the two answers."
+    },
+    {
+     "name": "pgsgaSymptom",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "code",
+     "documentation": "PG-SGA Box 3 (at least one required, repeatable): no-problems-eating (0, cannot be combined) | no-appetite (3) | nausea (1) | vomiting (3) | constipation (1) | diarrhoea (3) | dry-mouth (1) | mouth-sores (2) | smells-bother-me (1) | taste-changes (1) | feel-full-quickly (1) | problems-swallowing (2) | fatigue (1) | pain (3) | other (1). Points are added."
+    },
+    {
+     "name": "pgsgaActivity",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "PG-SGA Box 4 (required): normal (0) | fairly-normal-activities (1) | in-bed-or-chair-less-than-half-day (2) | little-activity-most-of-day-in-bed-or-chair (3) | bed-ridden (3)."
+    },
+    {
+     "name": "cancer",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "PG-SGA Worksheet 2: 1 point each for cancer, aids, pulmonaryOrCardiacCachexia, chronicRenalInsufficiency, decubitusOpenWoundOrFistula, trauma (all booleans; not sent = absent). Age over 65 adds 1 from ageYears or birthDate (required for PG-SGA)."
+    },
+    {
+     "name": "feverTemperatureC",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "PG-SGA Worksheet 3: highest temperature in degrees Celsius. Above 37.2 scores 1, 38.3 or more 2, 38.8 or more 3. Not sent = no fever."
+    },
+    {
+     "name": "feverDurationHours",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "PG-SGA Worksheet 3: required when feverTemperatureC is above 37.2. Under 72 hours scores 1, 72 hours 2, over 72 hours 3. The greater of intensity and duration is scored."
+    },
+    {
+     "name": "corticosteroidPrednisoneEquivalentMgPerDay",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "PG-SGA Worksheet 3: under 10 mg scores 1, 10 to under 30 mg 2, 30 mg or more 3. Not sent or 0 = none."
+    },
+    {
+     "name": "physicalExamDeficit",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "PG-SGA Worksheet 4 (required): the clinician's overall rating of total body deficit: none (0) | mild (1) | moderate (2) | severe (3). Muscle deficit takes precedence over fat or fluid on the form. Never computed."
+    },
+    {
+     "name": "muscleStatusRating",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "PG-SGA Worksheet 4, optional, recorded only: global muscle rating 0-3. Same for fatStoresRating and fluidStatusRating."
+    },
+    {
+     "name": "pgsgaGlobalCategory",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "PG-SGA Worksheet 5, optional: the assessor's Stage A, B or C. Never computed."
+    },
+    {
+     "name": "ageMonths",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "NACS: age in months (required under 5 years; alternatively birthDate). ageYears (5 or over) also works."
+    },
+    {
+     "name": "pregnantOrPostpartum",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "NACS: pregnant or up to 6 months postpartum. Selects the pregnancy MUAC column; BMI is refused (422) for this group."
+    },
+    {
+     "name": "muacMm",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "NACS: mid-upper arm circumference in millimetres (50 to 500). Not for infants under 6 months (422)."
+    },
+    {
+     "name": "bmiForAgeZScore",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "NACS: BMI-for-age z-score for 5 to 17 years (Observation/$evaluate-growth can compute it). Under 18 a bmi or weight + height alone is a 400."
+    },
+    {
+     "name": "prePregnancyBmi",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "NACS: pre-pregnancy BMI; reported as underweight, normal weight, overweight or obese."
+    },
+    {
+     "name": "edemaGrade",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "NACS: bilateral pitting edema grade 0-3 (0 none, 1 +, 2 ++, 3 +++). Above 0 needs edemaBothFeetOrLegs."
+    },
+    {
+     "name": "edemaBothFeetOrLegs",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "NACS: edema is in both feet or both legs. Only then is it a sign of severe malnutrition; the result is SAM and no anthropometry is classified."
+    },
+    {
+     "name": "hasAppetite",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "NACS: required for edema grade 1 or 2 (outpatient route needs appetite)."
+    },
+    {
+     "name": "hasMedicalComplications",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "NACS: required for edema grade 1 or 2 (outpatient route needs no medical complications)."
+    },
+    {
+     "name": "subject",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "Patient reference, e.g. \"Patient/123\"."
+    },
+    {
+     "name": "effectiveDateTime",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "dateTime",
+     "documentation": "When the measurements apply. Defaults to now."
+    },
+    {
+     "name": "return",
+     "use": "out",
+     "min": 1,
+     "max": "1",
+     "type": "Bundle",
+     "documentation": "A Bundle on success; an OperationOutcome on failure (400 malformed, 422 valid but unsupported)."
+    }
+   ]
+  },
+  "Observation-assess-nutrition": {
+   "resourceType": "OperationDefinition",
+   "id": "Observation-assess-nutrition",
+   "url": "__BASE__/fhir/OperationDefinition/Observation-assess-nutrition",
+   "version": "1",
+   "name": "ObservationAssessNutrition",
+   "title": "Nutrition assessment (adults)",
+   "status": "active",
+   "kind": "operation",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "NCP step 1 for adults (18+): BMI and WHO class, % weight change, Mifflin-St Jeor energy needs, protein needs, intake adequacy, GLIM criteria, and generic FH/AD/BD/PD/CH indicators. Children are redirected (422) to Observation/$evaluate-growth. Units are never guessed: weight kg|g, height cm|m. Stateless: nothing is stored.",
+   "affectsState": false,
+   "code": "assess-nutrition",
+   "resource": [
+    "Observation"
+   ],
+   "system": false,
+   "type": true,
+   "instance": false,
+   "parameter": [
+    {
+     "name": "subject",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "Patient reference, e.g. \"Patient/123\"."
+    },
+    {
+     "name": "effectiveDateTime",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "dateTime",
+     "documentation": "When the measurements apply. Defaults to now."
+    },
+    {
+     "name": "sex",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "male | female (needed for energy requirement)."
+    },
+    {
+     "name": "ageYears",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "Age in years. Use this or birthDate."
+    },
+    {
+     "name": "birthDate",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "date",
+     "documentation": "Use this or ageYears."
+    },
+    {
+     "name": "weight",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "Quantity",
+     "documentation": "Current weight."
+    },
+    {
+     "name": "height",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "Quantity",
+     "documentation": "Height."
+    },
+    {
+     "name": "usualWeight",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "Quantity",
+     "documentation": "Usual weight."
+    },
+    {
+     "name": "usualWeightPeriodDays",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "Days over which the change occurred; significance is graded only for 1 week, 1, 3 or 6 months."
+    },
+    {
+     "name": "requirementWeight",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "Quantity",
+     "documentation": "Weight to use for requirements (e.g. adjusted). Defaults to weight."
+    },
+    {
+     "name": "energyFactor",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "Clinician-chosen activity/stress factor applied to BEE. No default."
+    },
+    {
+     "name": "proteinGPerKg",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "Clinician-chosen protein target in g/kg/day. No default."
+    },
+    {
+     "name": "energyIntakeKcalPerDay",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "Measured/estimated energy intake."
+    },
+    {
+     "name": "proteinIntakeGPerDay",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "Measured/estimated protein intake."
+    },
+    {
+     "name": "screeningPositive",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "Result of a validated screen. GLIM is skipped when false."
+    },
+    {
+     "name": "muscleMass",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "none | mild-moderate | severe (GLIM)."
+    },
+    {
+     "name": "inflammation",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "none | acute-disease-or-injury | chronic-disease (GLIM)."
+    },
+    {
+     "name": "intakePercentOfRequirement",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "GLIM reduced intake, if not derivable."
+    },
+    {
+     "name": "intakeReductionDays",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "How long intake has been reduced (GLIM)."
+    },
+    {
+     "name": "malabsorption",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "Reduced assimilation / GI condition (GLIM)."
+    },
+    {
+     "name": "glimBmiCutoffSet",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "default | asian"
+    },
+    {
+     "name": "indicator",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Element",
+     "documentation": "A generic assessment indicator.",
+     "part": [
+      {
+       "name": "domain",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "code",
+       "documentation": "FH | AD | BD | PD | CH"
+      },
+      {
+       "name": "display",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Indicator name. Display and/or code is required."
+      },
+      {
+       "name": "code",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Indicator code."
+      },
+      {
+       "name": "system",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "uri",
+       "documentation": "Code system for 'code'. Defaults to the ncp-indicator system."
+      },
+      {
+       "name": "value",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "Element",
+       "documentation": "Quantity, string, boolean, decimal or integer."
+      },
+      {
+       "name": "effectiveDateTime",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "dateTime",
+       "documentation": "Overrides the operation-level time."
+      }
+     ]
+    },
+    {
+     "name": "return",
+     "use": "out",
+     "min": 1,
+     "max": "1",
+     "type": "Bundle",
+     "documentation": "A Bundle on success; an OperationOutcome on failure (400 malformed, 422 valid but unsupported)."
+    }
+   ]
+  },
+  "Condition-diagnose": {
+   "resourceType": "OperationDefinition",
+   "id": "Condition-diagnose",
+   "url": "__BASE__/fhir/OperationDefinition/Condition-diagnose",
+   "version": "1",
+   "name": "ConditionDiagnose",
+   "title": "Nutrition diagnosis (PES statement)",
+   "status": "active",
+   "kind": "operation",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "NCP step 2. Shapes clinician-supplied PES statements into Condition resources; it does not choose the diagnosis. problemCode values such as NI-5.2 are resolved against the NCP diagnostic terminology (CodeSystem ncp-diagnosis). Stateless: nothing is stored.",
+   "affectsState": false,
+   "code": "diagnose",
+   "resource": [
+    "Condition"
+   ],
+   "system": false,
+   "type": true,
+   "instance": false,
+   "parameter": [
+    {
+     "name": "subject",
+     "use": "in",
+     "min": 1,
+     "max": "1",
+     "type": "string",
+     "documentation": "Patient reference, e.g. \"Patient/123\"."
+    },
+    {
+     "name": "encounter",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "Encounter reference, e.g. \"Encounter/456\"; set on each Condition and on inline evidence Observations."
+    },
+    {
+     "name": "author",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "A reference (\"Practitioner/123\") or the dietitian's name. Sets Condition.recorder and creates a Provenance resource per diagnosis."
+    },
+    {
+     "name": "asserter",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "Who asserts the diagnosis, if not the author: a reference or a name."
+    },
+    {
+     "name": "source",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "string",
+     "documentation": "Where the information came from, e.g. \"patient interview\", \"medical record\". Needs author; listed in Provenance.entity."
+    },
+    {
+     "name": "effectiveDateTime",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "dateTime",
+     "documentation": "Default measurement time for inline evidence observations. Defaults to now."
+    },
+    {
+     "name": "diagnosis",
+     "use": "in",
+     "min": 1,
+     "max": "*",
+     "type": "Element",
+     "documentation": "One PES statement.",
+     "part": [
+      {
+       "name": "problemCode",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "NI-/NC-/NB- term code (resolves problem and domain), a public shortcut, or your own code with problemSystem."
+      },
+      {
+       "name": "problemSystem",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "uri",
+       "documentation": "Your own code system for problemCode."
+      },
+      {
+       "name": "problemDisplay",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Display for your own code."
+      },
+      {
+       "name": "problemSpecify",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Required for terms marked \"(specify)\"."
+      },
+      {
+       "name": "domain",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "code",
+       "documentation": "intake | clinical | behavioral-environmental. Derived from problemCode when omitted."
+      },
+      {
+       "name": "problem",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Diagnosis label. Required unless problemCode is an NI/NC/NB term."
+      },
+      {
+       "name": "etiology",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "string",
+       "documentation": "The \"related to\" part, as text. At least one etiology (here or as etiologyItem) is required."
+      },
+      {
+       "name": "signsSymptoms",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "string",
+       "documentation": "The \"as evidenced by\" part, as text. At least one sign (here or as signItem) is required."
+      },
+      {
+       "name": "severity",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "code",
+       "documentation": "mild | moderate | severe"
+      },
+      {
+       "name": "verificationStatus",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "code",
+       "documentation": "provisional (default) | confirmed"
+      },
+      {
+       "name": "evidence",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "string",
+       "documentation": "References to supporting Observations (e.g. urn:uuid)."
+      },
+      {
+       "name": "recordedDate",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "dateTime",
+       "documentation": "Defaults to now. Must be valid and not in the future."
+      },
+      {
+       "name": "etiologyItem",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "Element",
+       "documentation": "A structured etiology: parts text (required) and optionally system + code + display. Stored as its own CodeableConcept in the pes-statement extension."
+      },
+      {
+       "name": "signItem",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "Element",
+       "documentation": "A structured sign or symptom: parts text, optional system + code + display, optional evidence (an Observation reference, repeatable) and optional observation (an inline measurement with the same parts as $nutrition-assessment: code, value, effectiveDateTime, ...). An inline observation is validated, returned in the Bundle and linked from Condition.evidence; text defaults to a description of it."
+      },
+      {
+       "name": "additionalCoding",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "Element",
+       "documentation": "An extra coding for the problem (parts system, code, display), e.g. ICD-10 or SNOMED CT alongside the NCP term. Carried as given; the code is not verified against its code system."
+      }
+     ]
+    },
+    {
+     "name": "return",
+     "use": "out",
+     "min": 1,
+     "max": "1",
+     "type": "Bundle",
+     "documentation": "A Bundle of Conditions (plus evidence Observations and Provenance resources when requested); an OperationOutcome on failure (400 malformed, all structured-input errors listed together)."
+    }
+   ]
+  },
+  "CarePlan-intervene": {
+   "resourceType": "OperationDefinition",
+   "id": "CarePlan-intervene",
+   "url": "__BASE__/fhir/OperationDefinition/CarePlan-intervene",
+   "version": "1",
+   "name": "CarePlanIntervene",
+   "title": "Nutrition intervention plan",
+   "status": "active",
+   "kind": "operation",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "NCP step 3. Shapes clinician-supplied goals, nutrition orders (oral diet, oral supplement, enteral formula), education, counseling, care coordination, follow-up and referrals into a CarePlan Bundle with Goals, NutritionOrders, ServiceRequests and Tasks, linked to the nutrition diagnosis. Defaults to status draft / intent proposal. Goal dates, measures and units, order units, and diagnosis references are validated and every problem is reported together. Stateless: nothing is stored.",
+   "affectsState": false,
+   "code": "intervene",
+   "resource": [
+    "CarePlan"
+   ],
+   "system": false,
+   "type": true,
+   "instance": false,
+   "parameter": [
+    {
+     "name": "subject",
+     "use": "in",
+     "min": 1,
+     "max": "1",
+     "type": "string",
+     "documentation": "Patient reference, e.g. \"Patient/123\"."
+    },
+    {
+     "name": "resource",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Resource",
+     "documentation": "The Bundle returned by Condition/$diagnose (or Conditions). The plan addresses its Condition(s); explicit addresses must resolve in it and belong to the same patient. subject defaults to the Condition's patient."
+    },
+    {
+     "name": "addresses",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "string",
+     "documentation": "Condition references the plan addresses. Defaults to every Condition in resource."
+    },
+    {
+     "name": "encounter",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "Encounter reference, e.g. \"Encounter/456\"."
+    },
+    {
+     "name": "author",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "A reference (\"Practitioner/123\") or the dietitian's name. Sets CarePlan.author, ServiceRequest/Task requester and creates a Provenance for the plan."
+    },
+    {
+     "name": "source",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "string",
+     "documentation": "Where the plan content came from, e.g. \"dietitian assessment\". Needs author; listed in Provenance.entity."
+    },
+    {
+     "name": "endDate",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "date",
+     "documentation": "End of the plan's period (CarePlan.period.end)."
+    },
+    {
+     "name": "title",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "Care plan title."
+    },
+    {
+     "name": "status",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "draft (default) | active"
+    },
+    {
+     "name": "intent",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "proposal (default) | plan | order"
+    },
+    {
+     "name": "effectiveDateTime",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "dateTime",
+     "documentation": "When the measurements apply. Defaults to now."
+    },
+    {
+     "name": "goal",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Element",
+     "documentation": "A goal.",
+     "part": [
+      {
+       "name": "description",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "string",
+       "documentation": "Goal text."
+      },
+      {
+       "name": "measure",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "What is measured."
+      },
+      {
+       "name": "measureCode",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Code for the measure."
+      },
+      {
+       "name": "measureSystem",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "uri",
+       "documentation": "System for measureCode."
+      },
+      {
+       "name": "direction",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "code",
+       "documentation": "increase | decrease | maintain"
+      },
+      {
+       "name": "baseline",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "Starting value."
+      },
+      {
+       "name": "target",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "Target value."
+      },
+      {
+       "name": "dueDate",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "date",
+       "documentation": "Due date."
+      },
+      {
+       "name": "startDate",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "dateTime",
+       "documentation": "Start date."
+      },
+      {
+       "name": "priority",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "code",
+       "documentation": "high | medium | low"
+      }
+     ]
+    },
+    {
+     "name": "nutritionOrder",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Element",
+     "documentation": "A nutrition order.",
+     "part": [
+      {
+       "name": "kind",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "code",
+       "documentation": "oral-diet | supplement | enteral-formula"
+      },
+      {
+       "name": "type",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Diet or supplement type."
+      },
+      {
+       "name": "nutrient",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "Element",
+       "documentation": "oral-diet nutrient target: parts name (string) and amount (Quantity)."
+      },
+      {
+       "name": "texture",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "string",
+       "documentation": "oral-diet texture."
+      },
+      {
+       "name": "fluidConsistency",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "string",
+       "documentation": "oral-diet fluid consistency."
+      },
+      {
+       "name": "instruction",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Free-text instruction."
+      },
+      {
+       "name": "productName",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "supplement / enteral-formula product."
+      },
+      {
+       "name": "quantity",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "supplement quantity."
+      },
+      {
+       "name": "baseFormulaType",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "enteral-formula base type."
+      },
+      {
+       "name": "route",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "enteral-formula route."
+      },
+      {
+       "name": "rate",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "enteral-formula rate."
+      },
+      {
+       "name": "maxVolume",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "enteral-formula maximum volume. mL or L; stored in mL."
+      },
+      {
+       "name": "timesPerDay",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "integer",
+       "documentation": "Schedule: times per day (1-24)."
+      },
+      {
+       "name": "startDate",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "date",
+       "documentation": "Schedule: first day."
+      },
+      {
+       "name": "endDate",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "date",
+       "documentation": "Schedule: last day."
+      },
+      {
+       "name": "foodPreference",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "string",
+       "documentation": "Food preferences (foodPreferenceModifier)."
+      },
+      {
+       "name": "excludeFood",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "string",
+       "documentation": "Foods to exclude (excludeFoodModifier)."
+      },
+      {
+       "name": "allergyIntolerance",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "string",
+       "documentation": "AllergyIntolerance references that apply to the order."
+      }
+     ]
+    },
+    {
+     "name": "education",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Element",
+     "documentation": "Nutrition education.",
+     "part": [
+      {
+       "name": "topic",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "string",
+       "documentation": "Topic."
+      },
+      {
+       "name": "audience",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Audience."
+      },
+      {
+       "name": "method",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Method."
+      },
+      {
+       "name": "note",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Note."
+      },
+      {
+       "name": "assignedTo",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Who carries it out: a reference or a name. Creates a Task."
+      },
+      {
+       "name": "dueDate",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "dateTime",
+       "documentation": "Due date. Creates a Task."
+      },
+      {
+       "name": "priority",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "code",
+       "documentation": "routine | urgent | asap | stat"
+      }
+     ]
+    },
+    {
+     "name": "counseling",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Element",
+     "documentation": "Nutrition counseling.",
+     "part": [
+      {
+       "name": "topic",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "string",
+       "documentation": "Topic."
+      },
+      {
+       "name": "approach",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Approach."
+      },
+      {
+       "name": "note",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Note."
+      },
+      {
+       "name": "assignedTo",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Who carries it out: a reference or a name. Creates a Task."
+      },
+      {
+       "name": "dueDate",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "dateTime",
+       "documentation": "Due date. Creates a Task."
+      },
+      {
+       "name": "priority",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "code",
+       "documentation": "routine | urgent | asap | stat"
+      }
+     ]
+    },
+    {
+     "name": "coordination",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Element",
+     "documentation": "Coordination of nutrition care.",
+     "part": [
+      {
+       "name": "reason",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "string",
+       "documentation": "Reason."
+      },
+      {
+       "name": "with",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "With whom."
+      },
+      {
+       "name": "note",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Note."
+      },
+      {
+       "name": "assignedTo",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Who carries it out: a reference or a name. Creates a Task."
+      },
+      {
+       "name": "dueDate",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "dateTime",
+       "documentation": "Due date. Creates a Task."
+      },
+      {
+       "name": "priority",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "code",
+       "documentation": "routine | urgent | asap | stat"
+      }
+     ]
+    },
+    {
+     "name": "followUp",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Element",
+     "documentation": "A dated follow-up review. Creates a ServiceRequest and a Task.",
+     "part": [
+      {
+       "name": "reason",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "string",
+       "documentation": "What the follow-up is for."
+      },
+      {
+       "name": "dueDate",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "dateTime",
+       "documentation": "When it is due (not in the past)."
+      },
+      {
+       "name": "assignedTo",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Who does the follow-up."
+      },
+      {
+       "name": "method",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "e.g. in-person, phone, home visit."
+      },
+      {
+       "name": "monitor",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "string",
+       "documentation": "What to re-measure."
+      },
+      {
+       "name": "priority",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "code",
+       "documentation": "routine | urgent | asap | stat"
+      },
+      {
+       "name": "note",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Note."
+      }
+     ]
+    },
+    {
+     "name": "referral",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Element",
+     "documentation": "A referral to another professional or service. Creates a ServiceRequest (category referral) and a Task owned by the performer when given.",
+     "part": [
+      {
+       "name": "to",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "string",
+       "documentation": "The service or professional referred to, e.g. HIV clinic, physiotherapy."
+      },
+      {
+       "name": "reason",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "string",
+       "documentation": "Why."
+      },
+      {
+       "name": "performer",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "The receiving professional or service: a reference or a name."
+      },
+      {
+       "name": "priority",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "code",
+       "documentation": "routine | urgent | asap | stat"
+      },
+      {
+       "name": "dueDate",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "dateTime",
+       "documentation": "By when the referral should be acted on."
+      },
+      {
+       "name": "note",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Note."
+      }
+     ]
+    },
+    {
+     "name": "return",
+     "use": "out",
+     "min": 1,
+     "max": "1",
+     "type": "Bundle",
+     "documentation": "A Bundle: CarePlan, Goals, NutritionOrders, ServiceRequests, Tasks, plus Provenance when author is given and an OperationOutcome of warnings; an OperationOutcome on failure (400, every problem listed)."
+    }
+   ]
+  },
+  "Goal-evaluate": {
+   "resourceType": "OperationDefinition",
+   "id": "Goal-evaluate",
+   "url": "__BASE__/fhir/OperationDefinition/Goal-evaluate",
+   "version": "1",
+   "name": "GoalEvaluate",
+   "title": "Nutrition monitoring and evaluation",
+   "status": "active",
+   "kind": "operation",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "NCP step 4. Compares current values to baseline/target and returns Goals with achievementStatus plus outcome Observations. Direction of change is not guessed without a baseline; all quantities must share one unit. Stateless: nothing is stored.",
+   "affectsState": false,
+   "code": "evaluate",
+   "resource": [
+    "Goal"
+   ],
+   "system": false,
+   "type": true,
+   "instance": false,
+   "parameter": [
+    {
+     "name": "subject",
+     "use": "in",
+     "min": 1,
+     "max": "1",
+     "type": "string",
+     "documentation": "Patient reference, e.g. \"Patient/123\"."
+    },
+    {
+     "name": "effectiveDateTime",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "dateTime",
+     "documentation": "When the measurements apply. Defaults to now."
+    },
+    {
+     "name": "goal",
+     "use": "in",
+     "min": 1,
+     "max": "*",
+     "type": "Element",
+     "documentation": "A goal to evaluate.",
+     "part": [
+      {
+       "name": "description",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "string",
+       "documentation": "Goal text."
+      },
+      {
+       "name": "direction",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "code",
+       "documentation": "increase | decrease | maintain"
+      },
+      {
+       "name": "current",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "Value measured now."
+      },
+      {
+       "name": "target",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "Required for increase/decrease."
+      },
+      {
+       "name": "baseline",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "Without it, direction of change is not assessed."
+      },
+      {
+       "name": "lowerBound",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "maintain: lower limit."
+      },
+      {
+       "name": "upperBound",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "maintain: upper limit."
+      },
+      {
+       "name": "measure",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "What is measured."
+      },
+      {
+       "name": "measureCode",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Code for the measure."
+      },
+      {
+       "name": "measureSystem",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "uri",
+       "documentation": "System for measureCode."
+      },
+      {
+       "name": "noChangeTolerance",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "decimal",
+       "documentation": "Fraction of the baseline-to-target gap counted as no change. Default 0.02."
+      }
+     ]
+    },
+    {
+     "name": "return",
+     "use": "out",
+     "min": 1,
+     "max": "1",
+     "type": "Bundle",
+     "documentation": "A Bundle on success; an OperationOutcome on failure (400 malformed, 422 valid but unsupported)."
+    }
+   ]
+  },
+  "CarePlan-monitor": {
+   "resourceType": "OperationDefinition",
+   "id": "CarePlan-monitor",
+   "url": "__BASE__/fhir/OperationDefinition/CarePlan-monitor",
+   "version": "1",
+   "name": "CarePlanMonitor",
+   "title": "Nutrition monitoring and evaluation (follow-up)",
+   "status": "active",
+   "kind": "operation",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "NCP step 4. Records a follow-up against a care plan: validates follow-up observations and repeated questionnaires (same rules as $nutrition-assessment), links them to the patient, encounter and plan, compares them with baseline and previous values, evaluates each Goal (achievementStatus, outcome, patient response) and, when goals are worsening, unchanged, not achieved or overdue, creates plan-review Tasks and a draft successor CarePlan. Units are never converted. The original plan is never edited and nobody is notified. Stateless: nothing is stored.",
+   "affectsState": false,
+   "code": "monitor",
+   "resource": [
+    "CarePlan"
+   ],
+   "system": false,
+   "type": true,
+   "instance": false,
+   "parameter": [
+    {
+     "name": "subject",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "Patient reference, e.g. \"Patient/123\"."
+    },
+    {
+     "name": "encounter",
+     "use": "in",
+     "min": 1,
+     "max": "1",
+     "type": "string",
+     "documentation": "Encounter reference, e.g. \"Encounter/456\". Every follow-up result is linked to it."
+    },
+    {
+     "name": "resource",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Resource",
+     "documentation": "The Bundle returned by CarePlan/$intervene (one CarePlan and its Goals). subject defaults to the plan's patient."
+    },
+    {
+     "name": "baseline",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Resource",
+     "documentation": "The Bundle from $nutrition-assessment (or Observations) holding the baseline values. The earliest matching value is the baseline."
+    },
+    {
+     "name": "previous",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Resource",
+     "documentation": "Bundles from earlier $monitor calls, so change from the previous visit can be shown."
+    },
+    {
+     "name": "effectiveDateTime",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "dateTime",
+     "documentation": "When the measurements apply. Defaults to now."
+    },
+    {
+     "name": "author",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "A reference (\"Practitioner/123\") or the dietitian's name. Sets performer and requester and creates a Provenance."
+    },
+    {
+     "name": "source",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "string",
+     "documentation": "Where the follow-up information came from. Needs author."
+    },
+    {
+     "name": "ageYears",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "As in $nutrition-assessment."
+    },
+    {
+     "name": "reviewDueDate",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "date",
+     "documentation": "Due date of the plan-review Tasks."
+    },
+    {
+     "name": "observation",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Element",
+     "documentation": "A follow-up measurement; the same parts as $nutrition-assessment (code, value, domain, effectiveDateTime, interpretation, referenceLow/High, note, dataAbsentReason, system+display for custom codes)."
+    },
+    {
+     "name": "questionnaireResponse",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Resource",
+     "documentation": "A QuestionnaireResponse for a repeated assessment (nutrition-screening, nfpe, diet-history)."
+    },
+    {
+     "name": "goal",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Element",
+     "documentation": "Per-goal input. With reference (a Goal in the plan): current, response, lowerBound, upperBound, baseline, noChangeTolerance. Without reference: a new goal (description, direction, measure, measureCode, baseline, target, dueDate, current, ...).",
+     "part": [
+      {
+       "name": "reference",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Reference of a Goal in the supplied plan."
+      },
+      {
+       "name": "current",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "Value measured now; otherwise the follow-up Observation for the goal's measure is used."
+      },
+      {
+       "name": "response",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "The patient's response (adherence, barriers, comments); recorded as a Goal note."
+      },
+      {
+       "name": "baseline",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "Overrides the goal's baseline."
+      },
+      {
+       "name": "lowerBound",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "maintain goals: lower limit."
+      },
+      {
+       "name": "upperBound",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "maintain goals: upper limit."
+      },
+      {
+       "name": "noChangeTolerance",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "decimal",
+       "documentation": "Fraction of the baseline-to-target gap counted as no change. Default 0.02."
+      }
+     ]
+    },
+    {
+     "name": "return",
+     "use": "out",
+     "min": 1,
+     "max": "1",
+     "type": "Bundle",
+     "documentation": "A Bundle: follow-up QuestionnaireResponses and Observations (step 4, linked to patient, encounter and plan, with change from baseline), updated Goals, plan-review Tasks, a draft successor CarePlan when goals need review, Provenance when author is given, and an OperationOutcome of warnings and information; an OperationOutcome on failure (400, every problem listed)."
+    }
+   ]
+  },
+  "Bundle-nutrition-assessment": {
+   "resourceType": "OperationDefinition",
+   "id": "Bundle-nutrition-assessment",
+   "url": "__BASE__/fhir/OperationDefinition/Bundle-nutrition-assessment",
+   "version": "1",
+   "name": "BundleNutritionAssessment",
+   "title": "Structured nutrition assessment",
+   "status": "active",
+   "kind": "operation",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "NCP step 1 foundation. Validates a Patient (or takes a reference), an Encounter (or a reference) and the assessment data, and returns one collection Bundle of Patient, Encounter, QuestionnaireResponses and Observations linked to them: anthropometry, biochemical, clinical findings, dietary intake and NFPE. Units are never guessed and plausibility, timestamps and missing data are checked; several problems are reported at once. Computes BMI (with the WHO adult class for 18+) and the MUST score when the nutrition-screening form is submitted. Does not grade NFPE findings or invent reference ranges. Stateless: nothing is stored.",
+   "affectsState": false,
+   "code": "nutrition-assessment",
+   "resource": [
+    "Bundle"
+   ],
+   "system": false,
+   "type": true,
+   "instance": false,
+   "parameter": [
+    {
+     "name": "patient",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "Resource",
+     "documentation": "A Patient resource (identifier or name needed; telecom, address etc. are not carried). Give this or subject."
+    },
+    {
+     "name": "subject",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "A reference to an existing patient, e.g. \"Patient/123\". Give this or patient."
+    },
+    {
+     "name": "encounter",
+     "use": "in",
+     "min": 1,
+     "max": "1",
+     "type": "Resource",
+     "documentation": "An Encounter resource (status and class required), or a reference string such as \"Encounter/456\"."
+    },
+    {
+     "name": "effectiveDateTime",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "dateTime",
+     "documentation": "Default time of the observations. Defaults to the encounter's period.start, else now."
+    },
+    {
+     "name": "author",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "A reference (\"Practitioner/123\") or the assessor's name; set as performer."
+    },
+    {
+     "name": "ageYears",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "Age in whole years if no full Patient.birthDate; used for the WHO adult BMI class and the MUST adult check."
+    },
+    {
+     "name": "observation",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Element",
+     "documentation": "One measurement, up to 100. Registered codes (see GET /fhir/CodeSystem/assessment-item and the LOINC items in the README) or a custom system + code + display.",
+     "part": [
+      {
+       "name": "code",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "code",
+       "documentation": "Registered measurement code, e.g. weight, height, hemoglobin, systolic-bp, energy-intake-kcal, temple-muscle. With system: your own code."
+      },
+      {
+       "name": "value",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "A Quantity with unit (quantities), integer, boolean, code (appetite, NFPE severity) or string, depending on the code. Absent only with dataAbsentReason."
+      },
+      {
+       "name": "domain",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "code",
+       "documentation": "anthropometry | biochemical | clinical | dietary | nfpe. Checked against a registered code; required for a custom code."
+      },
+      {
+       "name": "effectiveDateTime",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "dateTime",
+       "documentation": "When this was measured; overrides the default."
+      },
+      {
+       "name": "referenceLow",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "The lab's own lower reference limit, same unit as the value. Gives an interpretation flag."
+      },
+      {
+       "name": "referenceHigh",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "Quantity",
+       "documentation": "The lab's own upper reference limit, same unit as the value."
+      },
+      {
+       "name": "interpretation",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "code",
+       "documentation": "N | L | H | LL | HH | A | AA, if you want to state it."
+      },
+      {
+       "name": "dataAbsentReason",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "code",
+       "documentation": "unknown | asked-unknown | not-asked | asked-declined | not-performed | not-applicable, instead of a value."
+      },
+      {
+       "name": "note",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Free-text note."
+      },
+      {
+       "name": "system",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "uri",
+       "documentation": "Code system of a custom code."
+      },
+      {
+       "name": "display",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Display of a custom code; required with system."
+      }
+     ]
+    },
+    {
+     "name": "interpretNfpe",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "true adds ONE derived Observation (status preliminary) that matches the NFPE grades and signs entered in this request to the printed Krause Appendix 11 descriptors, possible nutrition etiologies (with the nonnutritional causes to exclude) and the Academy/ASPEN criteria. The entered findings are not changed and Chakudya does not grade them. Needs sql/048."
+    },
+    {
+     "name": "nfpeContext",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "acute | chronic | social: the Academy/ASPEN malnutrition context. Without it the ASPEN criteria are not applied."
+    },
+    {
+     "name": "energyIntakePercent",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "Intake as % of estimated energy requirement (ASPEN), with energyIntakeDays."
+    },
+    {
+     "name": "energyIntakeDays",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "For how many days that intake has lasted."
+    },
+    {
+     "name": "weightLossPercent",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "decimal",
+     "documentation": "% of usual weight lost (ASPEN), with weightLossDays."
+    },
+    {
+     "name": "weightLossDays",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "integer",
+     "documentation": "Over how many days the weight was lost."
+    },
+    {
+     "name": "gripStrengthReduced",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "boolean",
+     "documentation": "Grip strength measurably reduced against the device's normative standards (ASPEN)."
+    },
+    {
+     "name": "questionnaireResponse",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Resource",
+     "documentation": "A QuestionnaireResponse, up to 10. Built-in forms (GET /fhir/Questionnaire) are validated item by item and their answers become Observations; other forms are checked structurally."
+    },
+    {
+     "name": "return",
+     "use": "out",
+     "min": 1,
+     "max": "1",
+     "type": "Bundle",
+     "documentation": "A Bundle on success; an OperationOutcome on failure (400 malformed, 422 valid but unsupported)."
+    }
+   ]
+  },
+  "QuestionnaireResponse-validate": {
+   "resourceType": "OperationDefinition",
+   "id": "QuestionnaireResponse-validate",
+   "url": "__BASE__/fhir/OperationDefinition/QuestionnaireResponse-validate",
+   "version": "1",
+   "name": "QuestionnaireResponseValidate",
+   "title": "Validate a nutrition questionnaire response",
+   "status": "active",
+   "kind": "operation",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Checks a QuestionnaireResponse against a built-in Questionnaire (GET /fhir/Questionnaire): linkIds, answer types, units and ranges, answer options and required items. A form that is not built in is checked structurally only. Stateless: nothing is stored.",
+   "affectsState": false,
+   "code": "validate",
+   "resource": [
+    "QuestionnaireResponse"
+   ],
+   "system": false,
+   "type": true,
+   "instance": false,
+   "parameter": [
+    {
+     "name": "resource",
+     "use": "in",
+     "min": 1,
+     "max": "1",
+     "type": "QuestionnaireResponse",
+     "documentation": "The QuestionnaireResponse to check."
+    },
+    {
+     "name": "return",
+     "use": "out",
+     "min": 1,
+     "max": "1",
+     "type": "OperationOutcome",
+     "documentation": "An OperationOutcome listing every issue (200 even when invalid; check issue severity). Nothing is built or stored."
+    }
+   ]
+  },
+  "Bundle-ncp-document": {
+   "resourceType": "OperationDefinition",
+   "id": "Bundle-ncp-document",
+   "url": "__BASE__/fhir/OperationDefinition/Bundle-ncp-document",
+   "version": "1",
+   "name": "BundleNcpDocument",
+   "title": "ADIME document",
+   "status": "active",
+   "kind": "operation",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "NCP step 5: assembles resources or Bundles returned by the other NCP operations into one complete ADIME Composition document Bundle (assessment, diagnosis, intervention, monitoring and evaluation sections; screening when present). The document gets an identifier, a status and a narrative, and is validated before it is returned: structure, section placement, internal references, one patient, and links between diagnosis, care plan, goals and follow-up. Broken references are an error (422). Pass whole Bundles to keep urn:uuid links valid. Patient, Encounter, QuestionnaireResponse and (from $care-context) Practitioner, PractitionerRole, Organization and CareTeam entries are carried as supporting entries: the author is resolved to the PractitionerRole, the facility becomes Composition.custodian and the CareTeam is linked from the CarePlan. Stateless: nothing is stored.",
+   "affectsState": false,
+   "code": "ncp-document",
+   "resource": [
+    "Bundle"
+   ],
+   "system": false,
+   "type": true,
+   "instance": false,
+   "parameter": [
+    {
+     "name": "subject",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "Patient reference, e.g. \"Patient/123\". Optional when a supplied Bundle (from $nutrition-assessment) has a Patient entry: its urn:uuid is used."
+    },
+    {
+     "name": "author",
+     "use": "in",
+     "min": 1,
+     "max": "1",
+     "type": "string",
+     "documentation": "A reference (\"Practitioner/123\") or the dietitian's name."
+    },
+    {
+     "name": "resource",
+     "use": "in",
+     "min": 1,
+     "max": "*",
+     "type": "Resource",
+     "documentation": "Observation, Condition, Goal, NutritionOrder, ServiceRequest, Task or CarePlan; or a Bundle of them."
+    },
+    {
+     "name": "title",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "Document title."
+    },
+    {
+     "name": "date",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "dateTime",
+     "documentation": "Document date. Defaults to now."
+    },
+    {
+     "name": "encounter",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "Encounter reference. Defaults to the Encounter entry of a supplied $nutrition-assessment Bundle."
+    },
+    {
+     "name": "status",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "code",
+     "documentation": "Composition status: preliminary, final (default) or amended."
+    },
+    {
+     "name": "custodian",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "Facility that holds the note: a reference or a name. Defaults to the author's top-level organization from a $care-context Bundle."
+    },
+    {
+     "name": "return",
+     "use": "out",
+     "min": 1,
+     "max": "1",
+     "type": "Bundle",
+     "documentation": "A Bundle on success; an OperationOutcome on failure (400 malformed, 422 valid but unsupported)."
+    }
+   ]
+  },
+  "Bundle-care-context": {
+   "resourceType": "OperationDefinition",
+   "id": "Bundle-care-context",
+   "url": "__BASE__/fhir/OperationDefinition/Bundle-care-context",
+   "version": "1",
+   "name": "BundleCareContext",
+   "title": "Professional and institutional context",
+   "status": "active",
+   "kind": "operation",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "NCP step 6: shapes the people and the facility behind a nutrition note into linked Organization, Practitioner, PractitionerRole and CareTeam resources (collection Bundle, urn:uuid links). Parts refer to each other by a local id, or by a reference to a resource the caller already holds. Chakudya does not look anyone up or verify registration numbers. Pass the Bundle to $ncp-document as a resource: the author is resolved to the PractitionerRole, the facility becomes Composition.custodian and the CareTeam is linked from the CarePlan. Stateless: nothing is stored.",
+   "affectsState": false,
+   "code": "care-context",
+   "resource": [
+    "Bundle"
+   ],
+   "system": false,
+   "type": true,
+   "instance": false,
+   "parameter": [
+    {
+     "name": "subject",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "Patient reference, e.g. \"Patient/123\". Required with a careTeam."
+    },
+    {
+     "name": "encounter",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "string",
+     "documentation": "Encounter reference for the care team, e.g. \"Encounter/456\"."
+    },
+    {
+     "name": "organization",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Resource",
+     "documentation": "A facility or department.",
+     "part": [
+      {
+       "name": "id",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Local id used by other parts to refer to this organization."
+      },
+      {
+       "name": "name",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Name (a name or an identifier is required)."
+      },
+      {
+       "name": "identifier",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Facility code or registration number."
+      },
+      {
+       "name": "identifierSystem",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "uri",
+       "documentation": "System of the identifier."
+      },
+      {
+       "name": "type",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "prov, dept, team, govt, edu, other ... (HL7 organization-type) or free text."
+      },
+      {
+       "name": "partOf",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Local id (or reference) of the parent organization."
+      },
+      {
+       "name": "address",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Address as text."
+      },
+      {
+       "name": "city",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "City."
+      },
+      {
+       "name": "district",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "District."
+      },
+      {
+       "name": "country",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Country."
+      },
+      {
+       "name": "phone",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Phone."
+      },
+      {
+       "name": "email",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Email."
+      }
+     ]
+    },
+    {
+     "name": "practitioner",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Resource",
+     "documentation": "A clinician.",
+     "part": [
+      {
+       "name": "id",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Local id."
+      },
+      {
+       "name": "name",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Full name; the last word is taken as the family name."
+      },
+      {
+       "name": "family",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Family name (use with given)."
+      },
+      {
+       "name": "given",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "string",
+       "documentation": "Given name."
+      },
+      {
+       "name": "identifier",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Registration or licence number (not verified)."
+      },
+      {
+       "name": "identifierSystem",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "uri",
+       "documentation": "System of the identifier."
+      },
+      {
+       "name": "qualification",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "Resource",
+       "documentation": "A professional qualification.",
+       "part": [
+        {
+         "name": "code",
+         "use": "in",
+         "min": 1,
+         "max": "1",
+         "type": "string",
+         "documentation": "e.g. \"Registered Dietitian\"."
+        },
+        {
+         "name": "identifier",
+         "use": "in",
+         "min": 0,
+         "max": "1",
+         "type": "string",
+         "documentation": "Certificate or licence number."
+        },
+        {
+         "name": "issuer",
+         "use": "in",
+         "min": 0,
+         "max": "1",
+         "type": "string",
+         "documentation": "Local id or reference of the issuing organization, or its name."
+        },
+        {
+         "name": "periodStart",
+         "use": "in",
+         "min": 0,
+         "max": "1",
+         "type": "dateTime",
+         "documentation": "Valid from."
+        },
+        {
+         "name": "periodEnd",
+         "use": "in",
+         "min": 0,
+         "max": "1",
+         "type": "dateTime",
+         "documentation": "Valid to."
+        }
+       ]
+      },
+      {
+       "name": "phone",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Phone."
+      },
+      {
+       "name": "email",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Email."
+      }
+     ]
+    },
+    {
+     "name": "role",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Resource",
+     "documentation": "A practitioner's role at an organization.",
+     "part": [
+      {
+       "name": "id",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Local id (needed for a care team member to refer to it)."
+      },
+      {
+       "name": "practitioner",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "string",
+       "documentation": "Local id or \"Practitioner/123\"."
+      },
+      {
+       "name": "organization",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Local id or reference."
+      },
+      {
+       "name": "role",
+       "use": "in",
+       "min": 1,
+       "max": "1",
+       "type": "string",
+       "documentation": "dietitian, nutritionist, physician, nurse ... (see the ncp-care-role code system); any other text is kept as text."
+      },
+      {
+       "name": "specialty",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Specialty, as text."
+      },
+      {
+       "name": "location",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Ward or clinic, as text."
+      },
+      {
+       "name": "periodStart",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "dateTime",
+       "documentation": "Role start."
+      },
+      {
+       "name": "periodEnd",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "dateTime",
+       "documentation": "Role end."
+      }
+     ]
+    },
+    {
+     "name": "careTeam",
+     "use": "in",
+     "min": 0,
+     "max": "*",
+     "type": "Resource",
+     "documentation": "The multidisciplinary team around the patient.",
+     "part": [
+      {
+       "name": "name",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Team name."
+      },
+      {
+       "name": "status",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "code",
+       "documentation": "proposed, active (default), suspended, inactive or entered-in-error."
+      },
+      {
+       "name": "managingOrganization",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Local id or reference."
+      },
+      {
+       "name": "reason",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "string",
+       "documentation": "Why the team exists, as text."
+      },
+      {
+       "name": "periodStart",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "dateTime",
+       "documentation": "Team start."
+      },
+      {
+       "name": "periodEnd",
+       "use": "in",
+       "min": 0,
+       "max": "1",
+       "type": "dateTime",
+       "documentation": "Team end."
+      },
+      {
+       "name": "member",
+       "use": "in",
+       "min": 1,
+       "max": "*",
+       "type": "Resource",
+       "documentation": "A team member: give a role, or a practitioner with memberRole.",
+       "part": [
+        {
+         "name": "role",
+         "use": "in",
+         "min": 0,
+         "max": "1",
+         "type": "string",
+         "documentation": "Local id or reference of a PractitionerRole."
+        },
+        {
+         "name": "practitioner",
+         "use": "in",
+         "min": 0,
+         "max": "1",
+         "type": "string",
+         "documentation": "Local id or reference of a Practitioner."
+        },
+        {
+         "name": "memberRole",
+         "use": "in",
+         "min": 0,
+         "max": "1",
+         "type": "string",
+         "documentation": "Role in the team when a practitioner is given."
+        },
+        {
+         "name": "onBehalfOf",
+         "use": "in",
+         "min": 0,
+         "max": "1",
+         "type": "string",
+         "documentation": "Local id or reference of the organization represented."
+        },
+        {
+         "name": "periodStart",
+         "use": "in",
+         "min": 0,
+         "max": "1",
+         "type": "dateTime",
+         "documentation": "Member start."
+        },
+        {
+         "name": "periodEnd",
+         "use": "in",
+         "min": 0,
+         "max": "1",
+         "type": "dateTime",
+         "documentation": "Member end."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "return",
+     "use": "out",
+     "min": 1,
+     "max": "1",
+     "type": "Bundle",
+     "documentation": "A Bundle on success; an OperationOutcome on failure (400 malformed, 422 valid but unsupported)."
+    }
+   ]
+  },
+  "ConceptMap-translate": {
+   "resourceType": "OperationDefinition",
+   "id": "ConceptMap-translate",
+   "url": "__BASE__/fhir/OperationDefinition/ConceptMap-translate",
+   "version": "1",
+   "name": "ConceptMapTranslate",
+   "title": "Translate a code",
+   "status": "active",
+   "kind": "operation",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Translates one Chakudya code to LOINC, the HL7 practitioner-role code system or v3 ObservationInterpretation using the published ConceptMaps (GET /fhir/ConceptMap/{id}). Only true mappings are returned; a code with no mapping gives result=false. Nothing is guessed. Open even when authentication is enforced: it only reads published reference data. Stateless: nothing is stored.",
+   "affectsState": false,
+   "code": "translate",
+   "resource": [
+    "ConceptMap"
+   ],
+   "system": false,
+   "type": true,
+   "instance": false,
+   "parameter": [
+    {
+     "name": "url",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "uri",
+     "documentation": "ConceptMap url or id (e.g. assessment-item-to-loinc). Omitted: every map whose source system matches is tried."
+    },
+    {
+     "name": "system",
+     "use": "in",
+     "min": 1,
+     "max": "1",
+     "type": "uri",
+     "documentation": "Source code system, e.g. the assessment-item or ncp-care-role system URL."
+    },
+    {
+     "name": "code",
+     "use": "in",
+     "min": 1,
+     "max": "1",
+     "type": "code",
+     "documentation": "Source code."
+    },
+    {
+     "name": "targetSystem",
+     "use": "in",
+     "min": 0,
+     "max": "1",
+     "type": "uri",
+     "documentation": "Restrict to a target system, e.g. http://loinc.org."
+    },
+    {
+     "name": "return",
+     "use": "out",
+     "min": 1,
+     "max": "1",
+     "type": "Parameters",
+     "documentation": "Parameters: result (boolean), message, and one match part (equivalence, concept, source) per mapping."
+    }
+   ]
+  },
+  "validate": {
+   "resourceType": "OperationDefinition",
+   "id": "validate",
+   "url": "__BASE__/fhir/OperationDefinition/validate",
+   "version": "1",
+   "name": "Validate",
+   "title": "Check a resource against R4 structure",
+   "status": "active",
+   "kind": "operation",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "System-level structural check of one resource or Bundle: element names, required elements, cardinality, required value-set bindings, primitive formats, references, extensions and the main invariants for the resource types this facade emits, plus the min-cardinality of any Chakudya profile claimed in meta.profile. This is NOT the HL7 FHIR Validator: it does not load StructureDefinitions or check terminology beyond required bindings. Always returns 200 with an OperationOutcome. Stateless: nothing is stored.",
+   "affectsState": false,
+   "code": "validate",
+   "system": true,
+   "type": false,
+   "instance": false,
+   "parameter": [
+    {
+     "name": "resource",
+     "use": "in",
+     "min": 1,
+     "max": "1",
+     "type": "Resource",
+     "documentation": "The resource or Bundle to check."
+    },
+    {
+     "name": "return",
+     "use": "out",
+     "min": 1,
+     "max": "1",
+     "type": "OperationOutcome",
+     "documentation": "An OperationOutcome: errors, warnings, or one information issue when no structural error was found."
+    }
+   ]
+  },
+  "Bundle-validate-document": {
+   "resourceType": "OperationDefinition",
+   "id": "Bundle-validate-document",
+   "url": "__BASE__/fhir/OperationDefinition/Bundle-validate-document",
+   "version": "1",
+   "name": "BundleValidateDocument",
+   "title": "Validate an ADIME document",
+   "status": "active",
+   "kind": "operation",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Checks a document Bundle: Composition first and complete, the four ADIME sections each with entries or an emptyReason, narrative on every section with entries, unique fullUrls, every internal reference resolving, resources in the section their NCP step says, one patient throughout, and links between diagnosis, care plan, goals and follow-up. Returns an OperationOutcome (200): errors, warnings and, when valid, one information issue. Stateless: nothing is stored.",
+   "affectsState": false,
+   "code": "validate-document",
+   "resource": [
+    "Bundle"
+   ],
+   "system": false,
+   "type": true,
+   "instance": false,
+   "parameter": [
+    {
+     "name": "resource",
+     "use": "in",
+     "min": 1,
+     "max": "1",
+     "type": "Bundle",
+     "documentation": "The document Bundle to check."
+    },
+    {
+     "name": "return",
+     "use": "out",
+     "min": 1,
+     "max": "1",
+     "type": "Bundle",
+     "documentation": "A Bundle on success; an OperationOutcome on failure (400 malformed, 422 valid but unsupported)."
+    }
+   ]
+  }
+ },
+ "StructureDefinition": {
+  "addresses-condition": {
+   "resourceType": "StructureDefinition",
+   "id": "addresses-condition",
+   "url": "__BASE__/fhir/StructureDefinition/addresses-condition",
+   "version": "1",
+   "name": "AddressesCondition",
+   "title": "addresses-condition",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "The nutrition diagnosis (Condition) this order addresses.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "NutritionOrder"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "The nutrition diagnosis (Condition) this order addresses.",
+      "definition": "The nutrition diagnosis (Condition) this order addresses.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/addresses-condition"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "Reference"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "goal-baseline": {
+   "resourceType": "StructureDefinition",
+   "id": "goal-baseline",
+   "url": "__BASE__/fhir/StructureDefinition/goal-baseline",
+   "version": "1",
+   "name": "GoalBaseline",
+   "title": "goal-baseline",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Baseline value the goal started from.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Goal"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "Baseline value the goal started from.",
+      "definition": "Baseline value the goal started from.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/goal-baseline"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "Quantity"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "goal-direction": {
+   "resourceType": "StructureDefinition",
+   "id": "goal-direction",
+   "url": "__BASE__/fhir/StructureDefinition/goal-direction",
+   "version": "1",
+   "name": "GoalDirection",
+   "title": "goal-direction",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Intended direction of change: increase | decrease | maintain.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Goal"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "Intended direction of change: increase | decrease | maintain.",
+      "definition": "Intended direction of change: increase | decrease | maintain.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/goal-direction"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "code"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "goal-progress-fraction": {
+   "resourceType": "StructureDefinition",
+   "id": "goal-progress-fraction",
+   "url": "__BASE__/fhir/StructureDefinition/goal-progress-fraction",
+   "version": "1",
+   "name": "GoalProgressFraction",
+   "title": "goal-progress-fraction",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Progress from baseline to target (1 = reached, negative = moved away).",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Goal"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "Progress from baseline to target (1 = reached, negative = moved away).",
+      "definition": "Progress from baseline to target (1 = reached, negative = moved away).",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/goal-progress-fraction"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "decimal"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "baseline-observation": {
+   "resourceType": "StructureDefinition",
+   "id": "baseline-observation",
+   "url": "__BASE__/fhir/StructureDefinition/baseline-observation",
+   "version": "1",
+   "name": "BaselineObservation",
+   "title": "baseline-observation",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "The baseline Observation a follow-up value was compared with.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Observation"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "The baseline Observation a follow-up value was compared with.",
+      "definition": "The baseline Observation a follow-up value was compared with.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/baseline-observation"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "Reference"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "change-from-baseline": {
+   "resourceType": "StructureDefinition",
+   "id": "change-from-baseline",
+   "url": "__BASE__/fhir/StructureDefinition/change-from-baseline",
+   "version": "1",
+   "name": "ChangeFromBaseline",
+   "title": "change-from-baseline",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Follow-up value minus the baseline value, in the same unit.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Observation"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "Follow-up value minus the baseline value, in the same unit.",
+      "definition": "Follow-up value minus the baseline value, in the same unit.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/change-from-baseline"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "Quantity"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "percent-change-from-baseline": {
+   "resourceType": "StructureDefinition",
+   "id": "percent-change-from-baseline",
+   "url": "__BASE__/fhir/StructureDefinition/percent-change-from-baseline",
+   "version": "1",
+   "name": "PercentChangeFromBaseline",
+   "title": "percent-change-from-baseline",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Change from the baseline value as a percentage of the baseline.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Observation"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "Change from the baseline value as a percentage of the baseline.",
+      "definition": "Change from the baseline value as a percentage of the baseline.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/percent-change-from-baseline"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "decimal"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "previous-observation": {
+   "resourceType": "StructureDefinition",
+   "id": "previous-observation",
+   "url": "__BASE__/fhir/StructureDefinition/previous-observation",
+   "version": "1",
+   "name": "PreviousObservation",
+   "title": "previous-observation",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "The most recent earlier Observation of the same measurement.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Observation"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "The most recent earlier Observation of the same measurement.",
+      "definition": "The most recent earlier Observation of the same measurement.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/previous-observation"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "Reference"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "change-from-previous": {
+   "resourceType": "StructureDefinition",
+   "id": "change-from-previous",
+   "url": "__BASE__/fhir/StructureDefinition/change-from-previous",
+   "version": "1",
+   "name": "ChangeFromPrevious",
+   "title": "change-from-previous",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Follow-up value minus the previous value, in the same unit.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Observation"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "Follow-up value minus the previous value, in the same unit.",
+      "definition": "Follow-up value minus the previous value, in the same unit.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/change-from-previous"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "Quantity"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "growth-reference-used": {
+   "resourceType": "StructureDefinition",
+   "id": "growth-reference-used",
+   "url": "__BASE__/fhir/StructureDefinition/growth-reference-used",
+   "version": "1",
+   "name": "GrowthReferenceUsed",
+   "title": "growth-reference-used",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Which growth reference produced the classification (Fenton, or a WHO 2006/2007 standard such as who-2006-weight-for-age).",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Observation"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "Which growth reference produced the classification (Fenton, or a WHO 2006/2007 standard such as who-2006-weight-for-age).",
+      "definition": "Which growth reference produced the classification (Fenton, or a WHO 2006/2007 standard such as who-2006-weight-for-age).",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/growth-reference-used"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "string"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "gestational-age": {
+   "resourceType": "StructureDefinition",
+   "id": "gestational-age",
+   "url": "__BASE__/fhir/StructureDefinition/gestational-age",
+   "version": "1",
+   "name": "GestationalAge",
+   "title": "gestational-age",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Gestational age used, as weeks+days, e.g. 32w3d.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Observation"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "Gestational age used, as weeks+days, e.g. 32w3d.",
+      "definition": "Gestational age used, as weeks+days, e.g. 32w3d.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/gestational-age"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "string"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "postnatal-age-months": {
+   "resourceType": "StructureDefinition",
+   "id": "postnatal-age-months",
+   "url": "__BASE__/fhir/StructureDefinition/postnatal-age-months",
+   "version": "1",
+   "name": "PostnatalAgeMonths",
+   "title": "postnatal-age-months",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Postnatal age in completed months at the time of measurement.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Observation"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "Postnatal age in completed months at the time of measurement.",
+      "definition": "Postnatal age in completed months at the time of measurement.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/postnatal-age-months"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "string"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "period-days": {
+   "resourceType": "StructureDefinition",
+   "id": "period-days",
+   "url": "__BASE__/fhir/StructureDefinition/period-days",
+   "version": "1",
+   "name": "PeriodDays",
+   "title": "period-days",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Number of days over which a change was measured.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Observation"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "Number of days over which a change was measured.",
+      "definition": "Number of days over which a change was measured.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/period-days"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "integer"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "pes-etiology": {
+   "resourceType": "StructureDefinition",
+   "id": "pes-etiology",
+   "url": "__BASE__/fhir/StructureDefinition/pes-etiology",
+   "version": "1",
+   "name": "PesEtiology",
+   "title": "pes-etiology",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "The \"related to\" part of the PES statement.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Condition"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "The \"related to\" part of the PES statement.",
+      "definition": "The \"related to\" part of the PES statement.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/pes-etiology"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "string"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "pes-signs-symptoms": {
+   "resourceType": "StructureDefinition",
+   "id": "pes-signs-symptoms",
+   "url": "__BASE__/fhir/StructureDefinition/pes-signs-symptoms",
+   "version": "1",
+   "name": "PesSignsSymptoms",
+   "title": "pes-signs-symptoms",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "The \"as evidenced by\" part of the PES statement.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Condition"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "The \"as evidenced by\" part of the PES statement.",
+      "definition": "The \"as evidenced by\" part of the PES statement.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/pes-signs-symptoms"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "string"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "pes-specify": {
+   "resourceType": "StructureDefinition",
+   "id": "pes-specify",
+   "url": "__BASE__/fhir/StructureDefinition/pes-specify",
+   "version": "1",
+   "name": "PesSpecify",
+   "title": "pes-specify",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "The specifying detail for diagnosis terms marked \"(specify)\", e.g. Iron.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Condition"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "The specifying detail for diagnosis terms marked \"(specify)\", e.g. Iron.",
+      "definition": "The specifying detail for diagnosis terms marked \"(specify)\", e.g. Iron.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/pes-specify"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "string"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "pes-statement": {
+   "resourceType": "StructureDefinition",
+   "id": "pes-statement",
+   "url": "__BASE__/fhir/StructureDefinition/pes-statement",
+   "version": "1",
+   "name": "PesStatement",
+   "title": "pes-statement",
+   "status": "active",
+   "date": "2026-10-10",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "The PES statement as components: statement (the readable sentence), problem, etiology (repeatable CodeableConcept) and signSymptom (repeatable; description plus evidence references to Observations).",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "Condition"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "The PES statement as components: statement (the readable sentence), problem, etiology (repeatable CodeableConcept) and signSymptom (repeatable; description plus evidence references to Observations).",
+      "definition": "The PES statement as components: statement (the readable sentence), problem, etiology (repeatable CodeableConcept) and signSymptom (repeatable; description plus evidence references to Observations).",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.extension:statement",
+      "path": "Extension.extension",
+      "sliceName": "statement",
+      "min": 1,
+      "max": "1"
+     },
+     {
+      "id": "Extension.extension:problem",
+      "path": "Extension.extension",
+      "sliceName": "problem",
+      "min": 1,
+      "max": "1"
+     },
+     {
+      "id": "Extension.extension:etiology",
+      "path": "Extension.extension",
+      "sliceName": "etiology",
+      "min": 0,
+      "max": "*"
+     },
+     {
+      "id": "Extension.extension:signSymptom",
+      "path": "Extension.extension",
+      "sliceName": "signSymptom",
+      "min": 0,
+      "max": "*"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/pes-statement"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "max": "0"
+     }
+    ]
+   }
+  },
+  "adime-document-bundle": {
+   "resourceType": "StructureDefinition",
+   "id": "adime-document-bundle",
+   "url": "__BASE__/fhir/StructureDefinition/adime-document-bundle",
+   "version": "1",
+   "name": "AdimeDocumentBundle",
+   "title": "Chakudya ADIME document Bundle",
+   "status": "active",
+   "date": "2026-10-11",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "A document Bundle holding one ADIME Composition and the resources it cites (assessment, diagnosis, intervention, monitoring and evaluation). Constraint profile on the FHIR R4 base resource; not an implementation guide.",
+   "fhirVersion": "4.0.1",
+   "kind": "resource",
+   "abstract": false,
+   "type": "Bundle",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Bundle",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Bundle.identifier",
+      "path": "Bundle.identifier",
+      "short": "Persistent document identifier (urn:uuid)",
+      "min": 1
+     },
+     {
+      "id": "Bundle.type",
+      "path": "Bundle.type",
+      "min": 1,
+      "fixedCode": "document"
+     },
+     {
+      "id": "Bundle.timestamp",
+      "path": "Bundle.timestamp",
+      "min": 1
+     },
+     {
+      "id": "Bundle.entry",
+      "path": "Bundle.entry",
+      "min": 1
+     },
+     {
+      "id": "Bundle.entry.fullUrl",
+      "path": "Bundle.entry.fullUrl",
+      "short": "Every entry is addressable so references resolve inside the document",
+      "min": 1
+     }
+    ]
+   }
+  },
+  "adime-composition": {
+   "resourceType": "StructureDefinition",
+   "id": "adime-composition",
+   "url": "__BASE__/fhir/StructureDefinition/adime-composition",
+   "version": "1",
+   "name": "AdimeComposition",
+   "title": "Chakudya ADIME Composition",
+   "status": "active",
+   "date": "2026-10-11",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "The nutrition care process note: Assessment, Diagnosis, Intervention, Monitoring and evaluation sections, with the author, the facility that holds it and a status. Constraint profile on the FHIR R4 base resource; not an implementation guide.",
+   "fhirVersion": "4.0.1",
+   "kind": "resource",
+   "abstract": false,
+   "type": "Composition",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Composition",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Composition.identifier",
+      "path": "Composition.identifier",
+      "min": 1
+     },
+     {
+      "id": "Composition.subject",
+      "path": "Composition.subject",
+      "min": 1
+     },
+     {
+      "id": "Composition.author",
+      "path": "Composition.author",
+      "min": 1
+     },
+     {
+      "id": "Composition.custodian",
+      "path": "Composition.custodian",
+      "short": "Facility holding the note (from $care-context)",
+      "mustSupport": true
+     },
+     {
+      "id": "Composition.encounter",
+      "path": "Composition.encounter",
+      "mustSupport": true
+     },
+     {
+      "id": "Composition.section",
+      "path": "Composition.section",
+      "short": "The four ADIME sections (screening is optional): assessment, diagnosis, intervention, monitoring",
+      "min": 4
+     },
+     {
+      "id": "Composition.section.code",
+      "path": "Composition.section.code",
+      "short": "ncp-step code of the section",
+      "min": 1
+     }
+    ]
+   }
+  },
+  "ncp-document-provenance": {
+   "resourceType": "StructureDefinition",
+   "id": "ncp-document-provenance",
+   "url": "__BASE__/fhir/StructureDefinition/ncp-document-provenance",
+   "version": "1",
+   "name": "NcpDocumentProvenance",
+   "title": "Chakudya ADIME document provenance",
+   "status": "active",
+   "date": "2026-10-11",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Who assembled and authored an ADIME document, when, and from which earlier records. Constraint profile on the FHIR R4 base resource; not an implementation guide.",
+   "fhirVersion": "4.0.1",
+   "kind": "resource",
+   "abstract": false,
+   "type": "Provenance",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Provenance",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Provenance.target",
+      "path": "Provenance.target",
+      "min": 1
+     },
+     {
+      "id": "Provenance.recorded",
+      "path": "Provenance.recorded",
+      "min": 1
+     },
+     {
+      "id": "Provenance.agent",
+      "path": "Provenance.agent",
+      "min": 1
+     },
+     {
+      "id": "Provenance.agent.who",
+      "path": "Provenance.agent.who",
+      "min": 1
+     }
+    ]
+   }
+  },
+  "ncp-care-team": {
+   "resourceType": "StructureDefinition",
+   "id": "ncp-care-team",
+   "url": "__BASE__/fhir/StructureDefinition/ncp-care-team",
+   "version": "1",
+   "name": "NcpCareTeam",
+   "title": "Chakudya nutrition care team",
+   "status": "active",
+   "date": "2026-10-11",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "The multidisciplinary team around one patient. Constraint profile on the FHIR R4 base resource; not an implementation guide.",
+   "fhirVersion": "4.0.1",
+   "kind": "resource",
+   "abstract": false,
+   "type": "CareTeam",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/CareTeam",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "CareTeam.subject",
+      "path": "CareTeam.subject",
+      "min": 1
+     },
+     {
+      "id": "CareTeam.participant",
+      "path": "CareTeam.participant",
+      "min": 1
+     },
+     {
+      "id": "CareTeam.participant.member",
+      "path": "CareTeam.participant.member",
+      "min": 1
+     },
+     {
+      "id": "CareTeam.participant.role",
+      "path": "CareTeam.participant.role",
+      "mustSupport": true
+     }
+    ]
+   }
+  },
+  "ncp-audit-event": {
+   "resourceType": "StructureDefinition",
+   "id": "ncp-audit-event",
+   "url": "__BASE__/fhir/StructureDefinition/ncp-audit-event",
+   "version": "1",
+   "name": "NcpAuditEvent",
+   "title": "Chakudya FHIR request audit event",
+   "status": "active",
+   "date": "2026-10-11",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "One audited request to the facade. Contains no request body, no query string and no patient identifier unless the operator opted in. Constraint profile on the FHIR R4 base resource; not an implementation guide.",
+   "fhirVersion": "4.0.1",
+   "kind": "resource",
+   "abstract": false,
+   "type": "AuditEvent",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/AuditEvent",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "AuditEvent.recorded",
+      "path": "AuditEvent.recorded",
+      "min": 1
+     },
+     {
+      "id": "AuditEvent.agent",
+      "path": "AuditEvent.agent",
+      "min": 1
+     },
+     {
+      "id": "AuditEvent.agent.requestor",
+      "path": "AuditEvent.agent.requestor",
+      "min": 1
+     },
+     {
+      "id": "AuditEvent.source.observer",
+      "path": "AuditEvent.source.observer",
+      "min": 1
+     },
+     {
+      "id": "AuditEvent.outcome",
+      "path": "AuditEvent.outcome",
+      "min": 1
+     }
+    ]
+   }
+  }
+ }
+}

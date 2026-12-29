@@ -1,0 +1,172 @@
+{
+ "base": "https://registry.example",
+ "hashes": {
+  "metadata": "cc4fa7bd6c7020b8bfdda0965b41615f28076125921687e88b1fb5b0f637d6c8",
+  "CodeSystem/ncp-step": "cfa2d59824d441e69e973e8dc596ab994354b3b26a7b50267f439a7d37d75233",
+  "CodeSystem/ncp-assessment-domain": "8391d48cdc52fc1c3a1f3a8dee0912add6f459da4f7da6c80253f9e029abe7a2",
+  "CodeSystem/ncp-diagnosis-domain": "5115b8bb428e6898cb7abc15bb785a4fa4795855ae1637ee8ddb02edbc679dd0",
+  "CodeSystem/ncp-intervention-domain": "709687199a20455a7db13b36823b6b447b846df7b3063613abc0d55f9d8c08e2",
+  "CodeSystem/ncp-monitoring-action": "847495d310c77bdfd3c92ce6c75528a4bada3bef9a1fe7be7f6a66457d9ce654",
+  "CodeSystem/ncp-document-type": "57bb4aea0f28c9564f921df7e9b4eb0b2967280145c308758a1c5f8aa7f4c015",
+  "CodeSystem/ncp-care-role": "f794a1da01a95a5aef3ce56293521f4d334648db16e59535036c538fbbb8baf0",
+  "CodeSystem/ncp-indicator": "0b55585043d6a9c017662327d228ed12cfbc15d6ea78a2391502de698b8216b2",
+  "CodeSystem/screening-tool": "b4a22220e04ebfc93b1d85f85ac9cf74d698e9cd64efb5e2d899e91ceae74a43",
+  "CodeSystem/must-risk": "3de7e87a08d703ed410030242159e80506e5bd2b68a517653d561557ec9dd029",
+  "CodeSystem/nrs-risk": "2a0f43ef1c2a94adc5a9dec0959beb5cabb052c1b8a1721568b9734a89f1d8db",
+  "CodeSystem/mna-risk": "4b34039cbd31cc1d149d4dca9ece273bf4435ce2094bc38d92595f8bb84f5e2c",
+  "CodeSystem/sga-grade": "44348b599bc35234dc05bc126242ee8d4840f781943a964a8c50d3bc0d55feb4",
+  "CodeSystem/sga-rating": "0e0775c2306e901ecc4c8111d03979057692003a3ebccee776595c3bda24f861",
+  "CodeSystem/pgsga-triage": "db65ba7a492037c8d61582a0ce0ec59e0ea57300aef228a2237cf608560dcb7f",
+  "CodeSystem/pgsga-category": "8f7a694c446e1097274cf4d7a8a2eefb842b819e4c6da5fa6bd17022ac9e8a39",
+  "CodeSystem/nacs-status": "30b11ccd782928a082ac191d6520355ebd03c4fa622500542c4d42990e526c20",
+  "CodeSystem/nacs-disposition": "1ac15e080d01a2da5ce4f01e92abdc4be3697ba94127188c84c8f2499e1435be",
+  "CodeSystem/nacs-prepregnancy-bmi": "e025a11aa863d76a723d4c620cd927d4799ce09c16616b738e63e54d79882f6e",
+  "CodeSystem/who-adult-bmi-class": "28f5022f7b401c7008c221390e4cc4f0357c40621af9b1373c0f1b98a8dba212",
+  "CodeSystem/weight-loss-significance": "3d9d72fb94089a1285ef4b00d212d1f190295cc51d2e78699cbc0edcad12d491",
+  "CodeSystem/glim": "a816587e478939aae299ef6a076dd0eb3628a4d60d7e3ec0d1f56578f0686c31",
+  "CodeSystem/growth-metric": "7947625bcdd1d76225f116dc2b4f8b8e7d2db126a83457b9d458274065daaf65",
+  "CodeSystem/growth-indicator": "f39e8a97893f3cf9b57e60730367e166de3e2496bf185fa2c53a01f303589147",
+  "CodeSystem/acute-malnutrition-level": "f47f5e0e99ad7f4560d93f8d2826ce3e8e0d4c2f97814770c1913046badb5fc6",
+  "CodeSystem/growth-status": "23412235ed42899908c6663d5b422eb0b46add0b7d3f17bd54e84170e917c9c0",
+  "CodeSystem/assessment-item": "52f043a61de5cea876b74a948514ecb23d072feac1539a2f911c13fb11b7a782",
+  "CodeSystem/nfpe-severity": "97dbfaba6e1cdb424a7dd697dd24f127f3a33dc29f4f595f117ae1f3aad5e6e8",
+  "CodeSystem/appetite-level": "a2cea43f0d22a715975a3e7e02326a4fc46aa594fbd8003523720099f98da0f1",
+  "OperationDefinition/Observation-evaluate-growth": "212a2976dec6995872e0f08d631ae92cb4d7dae1635872834e6176725eaac948",
+  "OperationDefinition/Observation-screen": "981e7a5a43114ccdea248324577e3fd1d464a5ab27a7fcb65e2af894cda07a22",
+  "OperationDefinition/Observation-assess-nutrition": "556216ce91909f702de537d7a4c6bdc4a4125c6c2838fd2b6ac75c2c20d576ab",
+  "OperationDefinition/Condition-diagnose": "3ebe53144fc1ce5921eda2dff70a29e7e3a52252c756c01c33852d5df0072add",
+  "OperationDefinition/CarePlan-intervene": "e63c307075bbb3fd32d6bf90beb78dc3d881916255aa0fcedb2eab1ce50c93f7",
+  "OperationDefinition/Goal-evaluate": "1229b60bdc0a9aeb778325ddc532df5db1e6b7aa7f35b7ff014a14e91a4ffc9b",
+  "OperationDefinition/CarePlan-monitor": "a6cc214c401cdbdf01661b91322ebd494dae783ef1884a1d223af9fd3a789e64",
+  "OperationDefinition/Bundle-nutrition-assessment": "59ce8dc4e2ab3908a8e48661d73240cec83b6e8f6b9ac494ae4584fd7669dd02",
+  "OperationDefinition/QuestionnaireResponse-validate": "0f214b83b09bdda5c99e6b2ade7f6af817d5b73f77b5db2d5ec26e52adbab53d",
+  "OperationDefinition/Bundle-ncp-document": "ba4ccdc40faf84dac44525828a7c9dd8453b4b83d20b9d49675b32c2e981adc7",
+  "OperationDefinition/Bundle-care-context": "1df6a475d83c7b1ea7727134e9547d03499e4286b27b24e82069c275079f94c8",
+  "OperationDefinition/ConceptMap-translate": "6959a5536545a39e8ccc0c8b6c68923b5382b241f83726e705932791f1376731",
+  "OperationDefinition/validate": "d3ef7644f1e67c9052139349a8401fdafd3c7af37e087b35451d4308c0b86daa",
+  "OperationDefinition/Bundle-validate-document": "818c74415489bfb2b1912ca002162a76f741a2f86114828970771fa632a3c679",
+  "StructureDefinition/addresses-condition": "3908568abd9b61a052d68ebb36c950f4f938d93a6028d8c5a6e4ee63c4b21995",
+  "StructureDefinition/goal-baseline": "e54e424b3c4c9272a740eef02e340e5c974dcd9d952847aa9f6616e7569e0513",
+  "StructureDefinition/goal-direction": "3241e5d4965a89a8196fd0924b1d7ba61ffc846dbee3478c677fd43a501006d9",
+  "StructureDefinition/goal-progress-fraction": "5becc2e0d58f69a8dd823e924dbb442ef794437362865ea6b78e884cdfa870b6",
+  "StructureDefinition/baseline-observation": "24855cef0ebc1e23bf95cac72e898919f934cf30c2f4a58eece6c646adab7eed",
+  "StructureDefinition/change-from-baseline": "0c677ffbd8a11ef1d079ad9e124881335fda6f07d82235bf9f0c9d65b6582303",
+  "StructureDefinition/percent-change-from-baseline": "37287f23079ee0259931f7555cd18f8656846c23eaa0c6b4e14aed75aaf89881",
+  "StructureDefinition/previous-observation": "652a23b687406f1e31421c40f383f9d34a72fb56deb6ba03185859b46a389778",
+  "StructureDefinition/change-from-previous": "6ee7dabc99d7fdd4fb749266e25174040ce1523bb49ee200dc1e5b3704a5b6b6",
+  "StructureDefinition/growth-reference-used": "6a56a9539c48b424208f2367c5b9f0a7e30f4222540f4c1c310503f453f9948a",
+  "StructureDefinition/gestational-age": "4072ac85b46562cdca7617e035586dc160ef613bad2d527df0ac43a3b28b9dad",
+  "StructureDefinition/postnatal-age-months": "ffd2b84ab4359e43634144644226a89e1dea1b69d5ac2216c3301d2608f231e1",
+  "StructureDefinition/period-days": "e6e7789187d96bb2e5c8b6677cdfb9c102ed63356777497e69dd9d9bef3b303f",
+  "StructureDefinition/pes-etiology": "661958f55b26f5f95de54ecdb0d6bb00889fb2401b7302518ad3e93731793d03",
+  "StructureDefinition/pes-signs-symptoms": "4b67eb522fb9924bd9b5e9b1df1dc3ad6b509dabc5ae0a12d3e6f77af7c14285",
+  "StructureDefinition/pes-specify": "5e539f18173302062344f9a662b020a52a1fc772a805a3edc1427ecc17726915",
+  "StructureDefinition/pes-statement": "d97dc52880c2f8440b52abf97402f957aeb062b92fa08b57d304174ec3399ede",
+  "StructureDefinition/adime-document-bundle": "39811e5b204764d07ae1e8a6b7fae43579708e9213044706c1365afb7edc456e",
+  "StructureDefinition/adime-composition": "664e4a92824f01d769ffe406e470e6ddd64585c0e22a2f589a69845d2068cf8e",
+  "StructureDefinition/ncp-document-provenance": "1d4925c2ee5edd25cdd5a704de64eca925849dda09fe7c8c020075cfc1336dd6",
+  "StructureDefinition/ncp-care-team": "7c58511b050f254e9becbda574d80449f7c9b2c86325772de35e139e9e51b187",
+  "StructureDefinition/ncp-audit-event": "2841a0303a36ef66cca4c03ea855b1b60b339ac4dd7db4200b56457b04a55284"
+ },
+ "rows": [
+  {
+   "code": "NI-9.1",
+   "term": "Made-up intake term",
+   "domain": "intake",
+   "class_name": "Invented class",
+   "specify_required": true,
+   "use_with_caution": null
+  },
+  {
+   "code": "NC-9.2",
+   "term": "Made-up clinical term",
+   "domain": "clinical",
+   "class_name": "Invented class",
+   "specify_required": false,
+   "use_with_caution": true
+  }
+ ],
+ "ncp": {
+  "resourceType": "CodeSystem",
+  "id": "ncp-diagnosis",
+  "url": "https://registry.example/fhir/CodeSystem/ncp-diagnosis",
+  "version": "2006",
+  "name": "NcpDiagnosisTerminology",
+  "title": "Nutrition Care Process nutrition diagnostic terminology (2006 edition)",
+  "status": "active",
+  "date": "2026-10-10",
+  "publisher": "Chakudya Nutrition Registry",
+  "description": "Nutrition diagnostic terms (Intake NI, Clinical NC, Behavioral-Environmental NB), 2006 edition. The terminology belongs to the Academy of Nutrition and Dietetics; it is served here as reference data for coding PES statements.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 2,
+  "property": [
+   {
+    "code": "domain",
+    "description": "intake | clinical | behavioral-environmental",
+    "type": "code"
+   },
+   {
+    "code": "class",
+    "description": "Terminology class name",
+    "type": "string"
+   },
+   {
+    "code": "specify-required",
+    "description": "The term is marked (specify) in the terminology",
+    "type": "boolean"
+   },
+   {
+    "code": "use-with-caution",
+    "description": "The term is marked (use with caution) in the terminology",
+    "type": "boolean"
+   }
+  ],
+  "concept": [
+   {
+    "code": "NI-9.1",
+    "display": "Made-up intake term",
+    "property": [
+     {
+      "code": "domain",
+      "valueCode": "intake"
+     },
+     {
+      "code": "class",
+      "valueString": "Invented class"
+     },
+     {
+      "code": "specify-required",
+      "valueBoolean": true
+     },
+     {
+      "code": "use-with-caution",
+      "valueBoolean": false
+     }
+    ]
+   },
+   {
+    "code": "NC-9.2",
+    "display": "Made-up clinical term",
+    "property": [
+     {
+      "code": "domain",
+      "valueCode": "clinical"
+     },
+     {
+      "code": "class",
+      "valueString": "Invented class"
+     },
+     {
+      "code": "specify-required",
+      "valueBoolean": false
+     },
+     {
+      "code": "use-with-caution",
+      "valueBoolean": true
+     }
+    ]
+   }
+  ]
+ }
+}
