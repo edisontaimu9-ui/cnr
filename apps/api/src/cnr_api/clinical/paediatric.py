@@ -398,3 +398,232 @@ def energy(body):
         "disclaimer": "Estimates. Re-assess against weight gain and clinical course. A dietitian "
         "should review a sick child's targets.",
     }
+
+
+# ── preterm ──────────────────────────────────────────────────────────────────
+
+SOURCES |= {
+    "aspen_handbook": "ASPEN Pediatric and Neonatal Nutrition Support Handbook, 3rd ed. (2024)",
+    "preterm": "ESPGHAN (European Society for Paediatric Gastroenterology, Hepatology and "
+    "Nutrition) preterm enteral nutrition guidelines",
+    "catch_up": "Standard clinical catch-up growth method: requirement for weight-age x ideal "
+    "weight for length/height / actual weight",
+}
+# (label, upper weight in g, upper weight included, protein min, max) g/kg/day
+PRETERM_BANDS = (
+    ("Birth/current weight < 1000 g", 1000, False, 3.5, 4.5),
+    ("1000-1500 g", 1500, True, 3.5, 4.5),
+    ("1500-2000 g", 2000, True, 3, 4),
+    ("2000-2500 g", 2500, True, 2.5, 3.5),
+    ("> 2500 g", math.inf, True, 2, 2.5),
+)
+
+
+def monitoring(values):
+    """Weight loss, regain and growth rates against the preterm targets."""
+    def read(*names):
+        found = [num(values.get(name)) for name in names] if isinstance(values, dict) else []
+        return found if found and all(math.isfinite(v) for v in found) else None
+
+    out = {}
+    if (found := read("birth_weight_g", "nadir_weight_g")) and found[0] > 0:
+        birth, nadir = found
+        loss = rnd((birth - nadir) / birth * 100, 1)
+        out["initial_weight_loss"] = {"percent": loss, "limit_percent": 15,
+                                      "status": "within_limit" if loss <= 15 else "above_limit"}
+    if found := read("days_to_regain_birth_weight"):
+        out["regain_birth_weight"] = {"days": found[0], "expected_days": {"min": 10, "max": 14},
+                                      "status": "on_time" if found[0] <= 14 else "late"}
+    span = read("days")
+    days = span[0] if span and span[0] > 0 else None
+    if days and (found := read("weight_g_start", "weight_g_end")) and found[0] > 0:
+        start, end = found
+        rate = rnd((end - start) / days / ((start + end) / 2 / 1000), 1)
+        status = "below_target" if rate < 15 else "above_target" if rate > 20 else "within_target"
+        out["weight_gain"] = {"g_per_kg_day": rate, "target": {"min": 15, "max": 20},
+                              "g_per_day": rnd((end - start) / days, 1), "status": status,
+                              "basis": "Uses the average of the start and end weight."}
+    if days and (found := read("length_cm_start", "length_cm_end")):
+        weekly = rnd((found[1] - found[0]) / days * 7, 2)
+        out["length"] = {"cm_per_week": weekly, "target": "more than 1 cm/week",
+                         "status": "meets_target" if weekly > 1 else "below_target"}
+    if days and (found := read("hc_cm_start", "hc_cm_end")):
+        weekly = rnd((found[1] - found[0]) / days * 7, 2)
+        status = ("below_target" if weekly < 0.8
+                  else "above_target" if weekly > 1 else "within_target")
+        out["head_circumference"] = {"cm_per_week": weekly, "target": {"min": 0.8, "max": 1},
+                                     "status": status}
+    if not out:
+        raise InputError("'monitoring' had no complete set of values. See GET "
+                         "/paediatric/reference?section=preterm")
+    return out
+
+
+def preterm(body):
+    check_object(body)
+    grams = num(body.get("weight_g"))
+    if math.isnan(grams) and body.get("weight_kg") is not None:
+        grams = num(body["weight_kg"]) * 1000
+    if not 300 <= grams <= 6000:
+        raise InputError("'weight_g' is required: the birth or current weight in grams (300-6000)")
+    kg = grams / 1000
+    label, _, _, low, high = next(
+        b for b in PRETERM_BANDS if (grams <= b[1] if b[2] else grams < b[1]))
+    data = {
+        "weight_g": grams,
+        "requirements": {
+            "fluid": {"ml_per_kg_day": {"min": 120, "max": 200},
+                      "ml_per_day": {"min": whole(120 * kg), "max": whole(200 * kg)}},
+            "energy": {"kcal_per_kg_day": {"min": 110, "max": 130},
+                       "kcal_per_day": {"min": whole(110 * kg), "max": whole(130 * kg)}},
+            "protein": {"band": label, "g_per_kg_day": {"min": low, "max": high},
+                        "g_per_day": {"min": rnd(low * kg, 1), "max": rnd(high * kg, 1)}},
+        },
+        "protein_energy_ratio": {
+            "protein_kcal_percent_at_mid": rnd((low + high) / 2 * 4 / 120 * 100, 1)},
+        "monitoring_targets": {
+            "initial_weight_loss": "Up to 15% of birth weight, regained within 10-14 days",
+            "weight": "Daily, gain 15-20 g/kg/day",
+            "length": "Weekly, more than 1 cm/week",
+            "head_circumference": "Weekly, 0.8-1 cm/week",
+        },
+        "notes": [("Enteral requirements. Parenteral nutrition and fortifier choices follow the "
+                  "unit's protocol. Plot growth on a preterm chart (POST "
+                  "/fenton-preterm/profile).")],
+        "sources": [SOURCES["preterm"], SOURCES["aspen_handbook"]],
+    }
+    if isinstance(body.get("monitoring"), (dict, list)):
+        data["monitoring"] = monitoring(body["monitoring"])
+    return data
+
+
+# ── catch-up growth ──────────────────────────────────────────────────────────
+
+
+def ideal_weight_lookup(body):
+    """What to look up in the WHO weight-for-length/height table, or None."""
+    if not isinstance(body, dict) or given(body, "ideal_weight_kg"):
+        return None
+    sex = SEXES.get(str(body.get("sex") or "").strip().lower())
+    age = body.get("age_months")
+    if age is None:
+        age = num(body.get("age_years")) * 12
+    age, height = num(age), num(body.get("height_cm"))
+    if not sex or not math.isfinite(age) or not math.isfinite(height) or age > 60:
+        return None
+    measured = body.get("measured")
+    return {"sex": "girls" if sex == "female" else "boys", "age_months": math.floor(age),
+            "height_cm": height,
+            "measured": measured if measured in ("lying", "standing") else None}
+
+
+def catch_up(body, found=None):
+    """Energy and protein for a child below the ideal weight for length/height.
+
+    found is (ideal weight in kg, source) from the route's WHO lookup.
+    """
+    sex, age, weight, height = parse_child(body)
+    if given(body, "ideal_weight_kg"):
+        ideal = num(body["ideal_weight_kg"])
+        if not 0.5 <= ideal <= 150:
+            raise InputError("'ideal_weight_kg' must be 0.5-150")
+        ideal_source = "supplied by the caller"
+    elif found:
+        ideal, ideal_source = found
+    else:
+        raise InputError(
+            "The ideal weight for length/height is needed. Send 'ideal_weight_kg', or for a child "
+            "under 5 years send 'height_cm' (length if under 2 years) and the WHO median is "
+            "looked up. For older children use the median BMI-for-age weight at the child's height")
+
+    weight_age = age
+    age_note = ("Chronological age was used as the weight-age. If the child is much smaller than "
+                "expected for age, send weight_age_months (the age at which this weight is the "
+                "median).")
+    if given(body, "weight_age_months"):
+        weight_age = num(body["weight_age_months"])
+        if not 0 <= weight_age <= MAX_MONTHS:
+            raise InputError("'weight_age_months' must be 0-216")
+        age_note = "Weight-age supplied by the caller."
+    fao = dri_fao(sex, weight_age)
+    if not fao:
+        raise InputError("Could not find the energy or protein reference for that weight-age")
+    kcal_reference, band = fao
+    protein_reference = in_band(PROTEIN_RDA, weight_age)[3]
+
+    energy_per_kg = kcal_reference * ideal / weight
+    protein_per_kg = protein_reference * ideal / weight
+    percent_ideal = rnd(weight / ideal * 100, 1)
+    waterlow = ("no wasting" if percent_ideal >= 90 else "mild wasting" if percent_ideal >= 80
+                else "moderate wasting" if percent_ideal >= 70 else "severe wasting")
+
+    years = age / 12
+    coefficients, _ = band_for(SCHOFIELD if height is not None else WHO_1985, years)
+    if height is not None:
+        per_kg, per_cm, constant = coefficients[sex]
+        bmr = per_kg * weight + per_cm * height + constant
+    else:
+        per_kg, constant = coefficients[sex]
+        bmr = per_kg * weight + constant
+    _, low, high = STRESS_CONDITIONS["growth_failure"]
+
+    kcal_day = whole(energy_per_kg * weight)
+    percent_protein = rnd(protein_per_kg * weight * 4 / kcal_day * 100, 1)
+    amdr = [7, 16] if age < 12 else [5, 20] if age < 48 else [10, 30]
+    warnings = []
+    if percent_ideal >= 100:
+        warnings.append("The weight is at or above the ideal weight for length/height, so "
+                        "catch-up weight gain is not indicated by this method.")
+    if percent_ideal < 70:
+        warnings.append("Severe wasting. Start with a stabilisation protocol (for example for "
+                        "severe acute malnutrition) and watch for refeeding syndrome before "
+                        "moving to catch-up targets.")
+    if energy_per_kg > 220:
+        warnings.append("The calculated energy is very high. Check the weight, height and ideal "
+                        "weight.")
+    return {
+        "inputs_used": {"sex": sex, "age_months": rnd(age, 1), "weight_kg": weight,
+                        "height_cm": height, "weight_age_months": rnd(weight_age, 1)},
+        "ideal_weight_kg": rnd(ideal, 2),
+        "ideal_weight_source": ideal_source,
+        "weight_deficit_kg": rnd(max(0, ideal - weight), 2),
+        "percent_of_ideal_weight": percent_ideal,
+        "waterlow_weight_for_height": waterlow,
+        "energy": {
+            "reference_kcal_per_kg_day_for_weight_age": kcal_reference,
+            "reference_age_band": band,
+            "catch_up_kcal_per_kg_day": rnd(energy_per_kg, 0),
+            "catch_up_kcal_per_day": kcal_day,
+            "formula": "Reference kcal/kg for weight-age x ideal weight for length/height / "
+                       "actual weight",
+            "source": SOURCES["dri_fao_2004"],
+        },
+        "protein": {
+            "reference_g_per_kg_day_for_weight_age": protein_reference,
+            "catch_up_g_per_kg_day": rnd(protein_per_kg, 2),
+            "catch_up_g_per_day": rnd(protein_per_kg * weight, 1),
+            "percent_of_energy": percent_protein,
+            "amdr_percent": amdr,
+            "formula": "Reference g/kg for weight-age x ideal weight for length/height / actual "
+                       "weight",
+            "source": SOURCES["iom_protein"],
+        },
+        "alternative_stress_factor_method": {
+            "label": "BMR x growth-failure stress factor (1.5-2)",
+            "bmr_method": "Schofield (1985)" if height is not None else "WHO (1985)",
+            "bmr_kcal": whole(bmr),
+            "kcal_per_day": {"low": whole(bmr * low), "high": whole(bmr * high)},
+            "kcal_per_kg_day": {"low": rnd(bmr * low / weight, 0),
+                                "high": rnd(bmr * high / weight, 0)},
+        },
+        # The velocity table is from a handbook; it waits for the private data load.
+        "reference_normal_velocity": None,
+        "goal": "Catch-up growth means gaining faster than the reference velocity until the "
+                "weight reaches the ideal weight for length/height. Re-weigh at least weekly and "
+                "adjust.",
+        "warnings": warnings,
+        "notes": [age_note, ("The two methods are different ways to the same target. Use the one "
+                  "your unit prefers and check the child's weight gain.")],
+        "sources": [SOURCES[k] for k in (
+            "catch_up", "dri_fao_2004", "iom_protein", "schofield", "who_1985")],
+    }

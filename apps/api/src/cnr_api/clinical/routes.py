@@ -93,7 +93,34 @@ PAEDIATRIC = {
     "energy": paediatric.energy,
     "protein": paediatric.protein,
     "fluid": paediatric.fluid,
+    "preterm": paediatric.preterm,
+    "catch-up": paediatric.catch_up,
 }
+
+
+def lookup_ideal_weight(query):
+    """The WHO median weight at this length/height, as (kg, source)."""
+    age = query["age_months"]
+    default = "lying" if age < 24 else "standing"
+    table, cm, _ = growth.to_table_position(
+        query["height_cm"], query["measured"] or default, age)
+    cm = growth.rnd(cm, 1)
+    low, high = (45, 110) if table == "lying" else (65, 120)
+    if not low <= cm <= high:
+        raise paediatric.InputError(
+            f"Length/height {cm:g} cm is outside the WHO table ({low} to {high} cm) for this age.")
+    with database() as conn:
+        rows = reference.fetcher(conn)(
+            "who_weight_for_length_height",
+            {"sex": query["sex"], "measured": table, "length_height_cm": f"{cm:.1f}"}, 1)
+    median = float(rows[0].get("lms_m") or 0) if rows else 0
+    if median <= 0:
+        raise paediatric.InputError(
+            "The WHO weight-for-length/height row was not found (has sql/025 been run and all "
+            "five seed parts loaded?).")
+    name = "length" if table == "lying" else "height"
+    origin = rows[0].get("source") or "WHO Child Growth Standards 2006"
+    return median, f"WHO median weight-for-{name} at {cm:g} cm ({origin})"
 
 
 @router.post("/paediatric/{name}")
@@ -107,8 +134,14 @@ async def paediatric_calculator(name: str, request: Request):
         body = None
     if body is None:
         return failure("Invalid JSON body")
+    extra = ()
+    if name == "catch-up" and (query := paediatric.ideal_weight_lookup(body)):
+        try:
+            extra = (await run_in_threadpool(lookup_ideal_weight, query),)
+        except paediatric.InputError as error:
+            return failure(f"{error} Send 'ideal_weight_kg' instead.", 422)
     try:
-        data = PAEDIATRIC[name](body)
+        data = PAEDIATRIC[name](body, *extra)
     except paediatric.InputError as error:
         return failure(str(error))
     return {"status": "success", "message": f"Paediatric nutrition: {name}", "data": data}
