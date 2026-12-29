@@ -327,7 +327,7 @@ def glycemic_targets(body, ref):
                 "low": t["percent_energy_low"], "high": t["percent_energy_high"]},
             "max_rate_mg_per_kg_per_min": t["max_rate_mg_per_kg_per_min"],
             **ceiling,
-            "standard_adult_reference_g_per_day": t["standard_adult_g_per_day"],
+            "standard_adult_reference_g_per_kg_per_day": t["standard_adult_g_per_day"],
             **span,
             "note": t["carbohydrate_note"],
         },
