@@ -20,7 +20,9 @@ in the same commit that ports them.
 - [ ] Security alerts and key usage figures
 
 ## 2. Gaps in partly ported groups
-- [ ] Foods: lookup, by-category, baby-foods, substitutes, compare, convert, label, bulk
+- [x] Foods: list, read and change (`/foods`, `/foods/{id}`), by-category, baby-foods, label, bulk
+- [ ] Foods: convert (needs the measure display code)
+- [ ] Foods: lookup, substitutes, compare (need the external food sources)
 - [ ] Paediatric: preterm, growth-velocity, catch-up, enteral-feeds, plan, reference
 - [ ] FHIR reads: metadata, AuditEvent, CodeSystem, OperationDefinition, StructureDefinition
 - [ ] Reference routes: care plan, dietary assessment, NFPE, biochemistry, refeeding
