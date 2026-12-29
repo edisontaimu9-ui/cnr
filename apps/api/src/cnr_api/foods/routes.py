@@ -4,11 +4,11 @@ Not yet ported: the old API's optional AI ranking hint. Not authenticated yet, s
 """
 
 import psycopg
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from cnr_api.core.config import settings
-from cnr_api.foods import autocomplete, categories, search, store
+from cnr_api.foods import autocomplete, categories, convert, search, store
 
 router = APIRouter(prefix="/foods", tags=["foods"])
 
@@ -46,6 +46,23 @@ def autocomplete_foods(q: str = "", expression: str = "", max_results: int = 4):
     max_results = min(max(max_results, 1), 10)
     with psycopg.connect(settings.database_url, connect_timeout=5) as conn:
         return autocomplete.run(store.Store(conn), q, max_results)
+
+
+def _convert(request: Request, food_id: str | None):
+    params = {k: request.query_params.getlist(k)[0] for k in request.query_params}
+    with psycopg.connect(settings.database_url, connect_timeout=5) as conn:
+        status, body = convert.run(store.Store(conn), params, food_id)
+    return JSONResponse(body, status_code=status)
+
+
+@router.get("/convert")
+def convert_food(request: Request):
+    return _convert(request, None)
+
+
+@router.get("/{food_id}/convert")
+def convert_food_by_id(request: Request, food_id: str):
+    return _convert(request, food_id)
 
 
 def local_categories():
