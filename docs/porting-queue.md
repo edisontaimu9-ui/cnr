@@ -8,7 +8,7 @@ in the same commit that ports them.
 - FHIR POST operations, `GET /fhir/Questionnaire`, `GET /fhir/ConceptMap/{name}`
 - `/care-plan/adime`, which runs biochemistry, NFPE, dietary assessment and meal plan
 - Foods: search, autocomplete, categories, local-categories
-- Paediatric: energy, protein, fluid, preterm, catch-up. Refeeding calculators. Growth and MUAC assessment
+- Paediatric: energy, protein, fluid, preterm, catch-up, plan, reference. Refeeding calculators. Growth and MUAC assessment
 
 ## 1. Access control
 - [x] API keys, admin key management, rate limits, FHIR scopes
@@ -23,9 +23,10 @@ in the same commit that ports them.
 - [x] Foods: list, read and change (`/foods`, `/foods/{id}`), by-category, baby-foods, label, bulk
 - [x] Foods: convert (local foods only)
 - [ ] Foods: lookup, substitutes, compare (need the external food sources)
-- [ ] Paediatric: growth-velocity, enteral-feeds, plan, reference. The velocity and feeding
-      tables come from a handbook, so load them from private data. catch-up returns
-      `reference_normal_velocity: null` until then
+- [ ] Paediatric: growth-velocity, enteral-feeds. Their tables come from a handbook, so load
+      them from private data. Until then catch-up returns `reference_normal_velocity: null`,
+      plan skips enteral feeds, and reference leaves out both sections and the activity
+      definitions
 - [x] FHIR reads: metadata, AuditEvent, CodeSystem, OperationDefinition, StructureDefinition
 - [ ] Reference routes: care plan, dietary assessment, NFPE, biochemistry, refeeding
 - [ ] Energy: factors, food-energy

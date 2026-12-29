@@ -95,7 +95,18 @@ PAEDIATRIC = {
     "fluid": paediatric.fluid,
     "preterm": paediatric.preterm,
     "catch-up": paediatric.catch_up,
+    "plan": paediatric.plan,
 }
+
+
+@router.get("/paediatric/reference")
+@router.get("/pediatric/reference")
+def paediatric_reference(request: Request):
+    try:
+        data = paediatric.reference_catalog(first_values(request).get("section"))
+    except paediatric.InputError as error:
+        return failure(str(error))
+    return {"status": "success", "message": "Paediatric nutrition reference tables", "data": data}
 
 
 def lookup_ideal_weight(query):
@@ -135,11 +146,18 @@ async def paediatric_calculator(name: str, request: Request):
     if body is None:
         return failure("Invalid JSON body")
     extra = ()
-    if name == "catch-up" and (query := paediatric.ideal_weight_lookup(body)):
+    wanted = name == "catch-up" or (
+        name == "plan" and isinstance(body, dict) and body.get("catch_up") is True
+        and not paediatric.given(body, "ideal_weight_kg"))
+    if wanted and (query := paediatric.ideal_weight_lookup(body)):
         try:
-            extra = (await run_in_threadpool(lookup_ideal_weight, query),)
+            found = await run_in_threadpool(lookup_ideal_weight, query)
         except paediatric.InputError as error:
             return failure(f"{error} Send 'ideal_weight_kg' instead.", 422)
+        if name == "plan":
+            body = {**body, "ideal_weight_kg": found[0]}
+        else:
+            extra = (found,)
     try:
         data = PAEDIATRIC[name](body, *extra)
     except paediatric.InputError as error:

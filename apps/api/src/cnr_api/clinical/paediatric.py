@@ -627,3 +627,131 @@ def catch_up(body, found=None):
         "sources": [SOURCES[k] for k in (
             "catch_up", "dri_fao_2004", "iom_protein", "schofield", "who_1985")],
     }
+
+
+# ── plan ─────────────────────────────────────────────────────────────────────
+
+
+def plan(body):
+    """Energy, protein and fluid in one call, plus catch-up when an ideal weight is sent."""
+    estimate = energy(body)
+    recommended = estimate["recommended"]
+    targets = protein({**body, "energy_kcal": recommended["kcal"] if recommended else None})
+    water = fluid(body)
+    data = {
+        "inputs_used": estimate["inputs_used"],
+        "energy": {k: estimate[k] for k in (
+            "recommended", "dri_fao_2004", "iom_eer", "bmr_estimates")},
+        "protein": targets["recommended"],
+        "protein_detail": {k: targets[k] for k in (
+            "healthy_child", "sick_child", "protein_vs_energy")},
+        "fluid": {k: water[k] for k in ("daily_ml", "ml_per_kg_day", "ml_per_hour", "formula")},
+        "macronutrient_distribution": estimate["macronutrient_distribution"],
+        "warnings": estimate["warnings"],
+        "notes": list(estimate["notes"]),
+        "sources": list(dict.fromkeys(
+            estimate["sources"] + targets["sources"] + water["sources"])),
+    }
+    if given(body, "ideal_weight_kg"):
+        try:
+            found = catch_up(body)
+        except InputError as error:
+            data["notes"].append(f"Catch-up not calculated: {error}")
+        else:
+            data["catch_up"] = {k: found[k] for k in (
+                "ideal_weight_kg", "percent_of_ideal_weight", "energy", "protein", "warnings")}
+    if given(body, "feeding_route"):
+        data["notes"].append("Enteral feeds not calculated: the feeding table is not loaded yet.")
+    data["disclaimer"] = ("Planning estimates for a dietitian or doctor to review. A sick "
+                          "child's targets change with the clinical course.")
+    return data
+
+
+# ── reference tables ─────────────────────────────────────────────────────────
+
+
+def ranges(table):
+    return {key: {"label": label, "min": low, "max": high}
+            for key, (label, low, high) in table.items()}
+
+
+def reference_sections():
+    """The tables these calculators use. The handbook velocity and feeding tables are left out."""
+    def equations(bands, names):
+        return [{"years": f"{start}-{min(end, 18):g}",
+                 **{sex: dict(zip(names, found[sex], strict=True)) for sex in ("male", "female")}}
+                for start, end, found in bands]
+
+    def age_rows(rows, first, unit):
+        return [{"age": f"{n}-{n + 1} {unit}", "girls": girls, "boys": boys}
+                for n, (girls, boys) in enumerate(rows, first)]
+
+    shares = (
+        ("Full-term infant (0-12 months)", [35, 65], [30, 55], [7, 16]),
+        ("1-3 years", [45, 65], [30, 40], [5, 20]),
+        ("4-18 years", [45, 65], [25, 35], [10, 30]),
+    )
+    return {
+        "fluid": {"source": SOURCES["holliday_segar"], "table": [
+            {"body_weight": "0-10 kg", "maintenance": "100-150 mL/kg/day"},
+            {"body_weight": "11-20 kg",
+             "maintenance": "1000 mL + 50 mL for each kg above 10 kg"},
+            {"body_weight": "Above 20 kg",
+             "maintenance": "1500 mL + 20 mL for each kg above 20 kg"},
+        ]},
+        "energy_equations": {
+            "schofield_1985": {"source": SOURCES["schofield"],
+                               "unit": "kcal/day = w x kg + h x cm + c",
+                               "bands": equations(SCHOFIELD, ("w", "h", "c"))},
+            "who_1985": {"source": SOURCES["who_1985"], "unit": "kcal/day = w x kg + c",
+                         "bands": equations(WHO_1985, ("w", "c"))},
+            "iom_eer": {"source": SOURCES["iom_eer"], "note": (
+                "Calculated by the energy engine (POST /energy/requirements). 0-35 months: "
+                "(89 x kg - 100) + 175, 56, 22 or 20 kcal by age. 3-18 years: sex-specific "
+                "equations with a PA coefficient. PA: boys 1.0/1.13/1.26/1.42, girls "
+                "1.0/1.16/1.31/1.56 (sedentary, low active, active, very active).")},
+        },
+        "activity_factors": ranges(ACTIVITY_LEVELS),
+        "stress_factors": ranges(STRESS_CONDITIONS),
+        "dri_fao_2004_tee": {"source": SOURCES["dri_fao_2004"], "unit": "kcal/kg/day",
+                             "months_0_12": age_rows(TEE_MONTHS, 0, "months"),
+                             "years_1_18": age_rows(TEE_YEARS, 1, "years")},
+        "macronutrient_distribution": {
+            "source": SOURCES["iom_amdr"], "unit": "% of energy",
+            "ranges": [dict(zip(("age", "carbohydrate", "fat", "protein"), row, strict=True))
+                       for row in shares]},
+        "protein": {
+            "healthy_growth": {"source": SOURCES["iom_protein"], "unit": "g/kg/day", "table": [
+                {"age": label, "value": value, "type": kind}
+                for label, _, _, value, kind in PROTEIN_RDA]},
+            "sick_child": {"source": SOURCES["aspen_protein"], "unit": "g/kg/day", "table": [
+                {"age": label, "min": low, "max": high}
+                for label, _, _, low, high in PROTEIN_SICK]},
+        },
+        "preterm": {
+            "source": SOURCES["preterm"],
+            "fluid_ml_per_kg_day": {"min": 120, "max": 200},
+            "energy_kcal_per_kg_day": {"min": 110, "max": 130},
+            "protein_g_per_kg_day": [{"weight": label, "min": low, "max": high}
+                                     for label, _, _, low, high in PRETERM_BANDS],
+            "monitoring": {
+                "initial_weight_loss_max_percent": 15,
+                "regain_birth_weight_days": {"min": 10, "max": 14},
+                "weight_gain_g_per_kg_day": {"min": 15, "max": 20},
+                "length_cm_per_week_min": 1,
+                "head_circumference_cm_per_week": {"min": 0.8, "max": 1},
+            },
+            "note": "Weight-band boundaries: an exact boundary belongs to the lower band, except "
+                    "1000 g, which belongs to 1000-1500 g.",
+        },
+        "sources": SOURCES,
+    }
+
+
+def reference_catalog(section=None):
+    sections = reference_sections()
+    if not section:
+        return {"sections": list(sections), **sections}
+    if section not in sections:
+        raise InputError(f"Unknown section '{section}'. Valid: {', '.join(sections)}")
+    return {"section": section, section: sections[section]}
