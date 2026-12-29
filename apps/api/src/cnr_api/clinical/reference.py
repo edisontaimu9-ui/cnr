@@ -77,6 +77,15 @@ def exchange_rows(conn):
     return [row[0] for row in conn.execute(query)]
 
 
+def carb_counting_rows(conn):
+    query = (
+        "select to_jsonb(t) from public.clinical_reference_values as t "
+        "where t.condition = 'carb_counting' and t.active "
+        "order by t.topic, t.sort_order limit 1000"
+    )
+    return [row[0] for row in conn.execute(query)]
+
+
 def diabetes_rows(conn):
     query = (
         "select to_jsonb(t) from public.clinical_reference_values as t "

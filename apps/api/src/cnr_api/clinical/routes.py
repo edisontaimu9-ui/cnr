@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 
 from cnr_api.clinical import (
     biochemistry,
+    carb_counting,
     diabetes,
     dietary,
     energy,
@@ -405,6 +406,45 @@ async def diabetes_calculator(name: str, request: Request):
         return await run_in_threadpool(DIABETES_READS[name], body)
     return await run_in_threadpool(diabetes_answer, f"Diabetes nutrition: {name}",
                                    lambda: DIABETES[name](body))
+
+
+def carb_answer(name, build, argument):
+    """Loads the rows, then runs one carb counting calculator or lookup."""
+    try:
+        with database() as conn:
+            rows = reference.carb_counting_rows(conn)
+    except psycopg.Error:
+        log.warning("could not read the carb counting rows", exc_info=True)
+        return failure("Could not read clinical_reference_values.", 503)
+    try:
+        data = build(argument, carb_counting.Reference(rows))
+    except carb_counting.RefError as error:
+        return failure(str(error), 503)
+    except muac.InputError as error:
+        return failure(str(error))
+    if name == "reference":
+        return success("Carb counting reference values (stored in clinical_reference_values)", data)
+    return success(f"Carb counting: {name}", data)
+
+
+@router.get("/carb-counting/{name}")
+def carb_counting_lookup(name: str, request: Request):
+    if name not in carb_counting.LOOKUPS:
+        return failure("Not found", 404)
+    return carb_answer(name, carb_counting.LOOKUPS[name], first_values(request))
+
+
+@router.post("/carb-counting/{name}")
+async def carb_counting_calculator(name: str, request: Request):
+    if name not in carb_counting.CALCULATORS:
+        return failure("Not found", 404)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    return await run_in_threadpool(carb_answer, name, carb_counting.CALCULATORS[name], body)
 
 
 @router.get("/care-plan/reference")

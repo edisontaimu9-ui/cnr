@@ -39,7 +39,8 @@ in the same commit that ports them.
 - [x] Diabetes. Load its book tables into `clinical_reference_values` (condition
       `diabetes_nutrition`, seed kept out of this repo). Reads `exchange_lists` and
       `glycaemic_index_data`
-- [ ] Carb counting
+- [x] Carb counting. All its rows come from `clinical_reference_values` (condition
+      `carb_counting`, seed kept out of this repo)
 - [ ] Enteral nutrition
 - [ ] Critical care
 - [ ] Burns
