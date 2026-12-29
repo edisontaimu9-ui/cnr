@@ -43,6 +43,18 @@ def retry_after(bucket, limit, now=None):
     return math.ceil((window + 1) * WINDOW - now) if count > limit else None
 
 
+def usage(key_id):
+    """Today's and the last seven days' requests (Malawi days)."""
+    today = datetime.datetime.now(MALAWI).date()
+    days = [f"usage:{key_id}:{today - datetime.timedelta(days=n)}" for n in range(7)]
+    try:
+        counts = [int(v or 0) for v in client().mget(days)]
+    except redis.RedisError:
+        log.warning("usage could not be read for key %s", key_id)
+        counts = [0]
+    return {"today": counts[0], "last_7_days": sum(counts)}
+
+
 def count_use(key_id):
     key = f"usage:{key_id}:{datetime.datetime.now(MALAWI).date().isoformat()}"
     try:

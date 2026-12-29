@@ -118,6 +118,9 @@ for _name in BURN_POSTS:
 def route_policy(resource, method, param="", action=""):
     if resource == "pediatric":
         resource = "paediatric"
+    if resource == "auth":
+        # New: sign-in routes, open to people without an API key.
+        return Policy("login", 10 if method == "POST" else 30)
     if resource == "developer":
         return Policy("login", 10 if method == "POST" else 30)
     if resource == "batch" and method == "POST":

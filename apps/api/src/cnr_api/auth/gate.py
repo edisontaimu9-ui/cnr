@@ -60,7 +60,8 @@ def check(request):
     rule = policy.route_policy(resource, method, param, action)
     token = bearer(request)
     opened = policy.is_open(resource, method, param)
-    caller = resolve(token) if token or not opened else None
+    # "login" routes carry a session token, not an API key, and check it themselves.
+    caller = resolve(token) if rule.auth != "login" and (token or not opened) else None
     request.state.caller = caller
 
     if resource == "fhir":
@@ -82,7 +83,7 @@ def check(request):
                                f"'{caller.role}')")
         return caller
 
-    # "login" and "secret" routes check their own credential; none are ported yet.
+    # "login" and "secret" routes check their own credential.
     if rule.auth == "key" and not opened and not caller:
         raise key_required()
 

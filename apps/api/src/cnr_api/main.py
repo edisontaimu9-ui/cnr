@@ -2,6 +2,9 @@ import logging
 
 from fastapi import FastAPI, Response
 
+from cnr_api.accounts.developer import router as developer_router
+from cnr_api.accounts.oauth import router as oauth_router
+from cnr_api.accounts.routes import router as accounts_router
 from cnr_api.auth.middleware import access_control
 from cnr_api.auth.routes import router as admin_router
 from cnr_api.careplan.routes import router as care_plan_router
@@ -23,6 +26,9 @@ app.include_router(care_plan_router)
 app.include_router(audit_router)
 app.include_router(fhir_router)
 app.include_router(admin_router)
+app.include_router(accounts_router)
+app.include_router(oauth_router)
+app.include_router(developer_router)
 
 
 app.middleware("http")(access_control)

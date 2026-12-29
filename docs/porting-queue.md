@@ -12,7 +12,9 @@ in the same commit that ports them.
 
 ## 1. Access control
 - [x] API keys, admin key management, rate limits, FHIR scopes
-- [ ] Developer portal keys (`/developer/keys`): needs a login service to replace Supabase Auth
+- [x] Email and password accounts (`/auth`), developer keys (`/developer/keys`), user import
+- [x] Google and Facebook sign-in
+- [ ] Docs site: account and admin pages use `/auth` instead of Supabase (when cnr is live)
 - [x] FHIR audit log (AuditEvent), with `GET /fhir/AuditEvent`
 - [x] CORS headers
 - [ ] Security alerts and key usage figures

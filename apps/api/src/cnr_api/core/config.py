@@ -15,5 +15,20 @@ class Settings(BaseSettings):
     fhir_audit_store: bool = True
     fhir_audit_include_patient: bool = False
 
+    # Account email, sent through the Gmail API. All four are needed to sign people up.
+    gmail_client_id: str = ""
+    gmail_client_secret: str = ""
+    gmail_refresh_token: str = ""
+    gmail_sender: str = ""
+    # Where emailed links point. Empty means the docs site's account page.
+    account_url: str = ""
+    # Where this API is reached, if not fhir_base_url. Used for sign-in redirects.
+    public_url: str = ""
+    # Social sign-in. A provider is off until both of its values are set.
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    facebook_client_id: str = ""
+    facebook_client_secret: str = ""
+
 
 settings = Settings()
