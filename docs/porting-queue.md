@@ -49,7 +49,8 @@ in the same commit that ports them.
       `stress_factors`, seed kept out of this repo)
 - [x] Micronutrients
 - [x] DRI
-- [ ] Fenton preterm
+- [x] Fenton preterm. LMS rows live in `fenton_preterm_lms` (schema in `infra/sql`, licensed
+      seed kept out of this repo)
 - [ ] Pregnancy
 - [ ] Weight management
 - [ ] Sports

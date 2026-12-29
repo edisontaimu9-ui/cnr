@@ -47,6 +47,16 @@ def fenton_row(conn):
     return find
 
 
+def fenton_curve(conn, year, sex, metric):
+    """Every row of one curve, for drawing the chart. Never return rows to a caller."""
+    query = (
+        "select to_jsonb(t) from public.fenton_preterm_lms as t "
+        "where t.reference_year = %s::numeric and t.sex::text = %s and t.metric::text = %s "
+        "order by t.time_days limit 500"
+    )
+    return [row[0] for row in conn.execute(query, (year, sex, metric))]
+
+
 def refeeding_rows(conn):
     query = (
         "select to_jsonb(t) from public.clinical_reference_values as t "

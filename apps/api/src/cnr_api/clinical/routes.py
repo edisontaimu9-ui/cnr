@@ -8,7 +8,7 @@ from pathlib import Path
 import psycopg
 from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from cnr_api.clinical import (
     biochemistry,
@@ -20,6 +20,7 @@ from cnr_api.clinical import (
     dri,
     energy,
     enteral,
+    fenton,
     food_energy,
     growth,
     mealplan,
@@ -923,3 +924,70 @@ async def generate_meal_plan(request: Request):
     except mealplan.Refused as error:
         return failure(str(error))
     return {"status": "success", "message": "Meal plan generated", "data": data}
+
+
+FENTON_MISSING = "Load the private Fenton seed into fenton_preterm_lms."
+FENTON_ROUTES = ("Fenton preterm route. Available: GET /fenton-preterm/classify, POST .../profile, "
+                 "POST .../growth, POST .../velocity, GET .../chart, GET .../references. "
+                 "not found")
+FENTON_POSTS = {
+    "profile": ("Fenton preterm growth profile", fenton.profile),
+    "growth": ("Fenton preterm growth trajectory", fenton.series),
+    "velocity": ("Fenton preterm growth velocity", lambda body, find: fenton.velocity(body)),
+}
+
+
+def fenton_answer(build):
+    """Runs build(conn) and turns its errors into answers."""
+    try:
+        with database() as conn:
+            return build(conn)
+    except muac.InputError as error:
+        return failure(str(error))
+    except fenton.NoRows:
+        return failure(f"No Fenton reference row for this age. {FENTON_MISSING}", 404)
+    except psycopg.Error:
+        log.warning("could not read fenton_preterm_lms", exc_info=True)
+        return failure("Could not read fenton_preterm_lms.", 503)
+
+
+def fenton_chart_image(conn, query):
+    sex, metric, year, points = fenton.parse_chart(query)
+    rows = reference.fenton_curve(conn, year, sex, metric)
+    if not rows:
+        raise fenton.NoRows
+    return Response(fenton.chart_svg(rows, sex, metric, year, points),
+                    media_type="image/svg+xml",
+                    headers={"Cache-Control": "public, max-age=3600"})
+
+
+@router.get("/fenton-preterm")
+def fenton_index():
+    return failure(FENTON_ROUTES, 404)
+
+
+@router.get("/fenton-preterm/{name}")
+def fenton_lookup(name: str, request: Request):
+    query = first_values(request)
+    if name == "references":
+        return success("Fenton preterm growth chart reference metadata", fenton.REFERENCES)
+    if name == "chart":
+        return fenton_answer(lambda conn: fenton_chart_image(conn, query))
+    if name != "classify":
+        return failure(FENTON_ROUTES, 404)
+    return fenton_answer(lambda conn: success(
+        "Fenton preterm growth chart classification",
+        fenton.classify_query(query, reference.fenton_row(conn))))
+
+
+@router.post("/fenton-preterm/{name}")
+async def fenton_calculator(name: str, request: Request):
+    if name not in FENTON_POSTS:
+        return failure("Method not allowed", 405)
+    try:
+        body = await request.json()
+    except ValueError:
+        return failure("Invalid JSON body")
+    message, calculate = FENTON_POSTS[name]
+    return await run_in_threadpool(fenton_answer, lambda conn: success(
+        message, calculate(body, reference.fenton_row(conn))))

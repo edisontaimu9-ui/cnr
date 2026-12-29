@@ -9,6 +9,7 @@ import datetime
 import math
 import re
 
+from cnr_api.clinical import fenton as fenton_chart
 from cnr_api.clinical import growth
 
 LOINC = "http://loinc.org"
@@ -55,12 +56,6 @@ STATUS_CODE = {status: code for code, statuses in INTERPRETATION.items() for sta
 SHORT_CODE = {"small": "L", "appropriate": "N", "large": "H", "severe thinness": "LL",
               "thinness": "L", "normal": "N", "overweight": "H", "obesity": "HH"}
 
-FENTON_NOTE = (
-    "Screening aid only, not a diagnosis. SGA/LGA labels are only valid AT BIRTH per Fenton's own "
-    "guidance; 'status' is a generic +/-2SD read usable at any age for interval growth monitoring. "
-    "Weight includes the WHO SD23 correction for extreme values; length/HC do not (matches "
-    "Fenton's own calculator)."
-)
 BMI_NOTE = (
     "Screening aid only, not a diagnosis. Cut-offs: severe thinness < -3SD, thinness < -2SD, "
     "normal -2SD to +1SD, overweight > +1SD, obesity > +2SD."
@@ -278,41 +273,6 @@ def _extension(base, name, value):
 
 # ── Fenton ───────────────────────────────────────────────────────────────────
 
-def _normal_cdf(z):
-    x = z / math.sqrt(2)
-    sign = -1 if x < 0 else 1
-    x = abs(x)
-    t = 1 / (1 + 0.3275911 * x)
-    y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t
-             + 0.254829592) * t * math.exp(-x * x)
-    return 0.5 * (1 + sign * y)
-
-
-def fenton_classify(row, value, metric):
-    """z-score, percentile and status from one LMS row. Weight gets the SD23 correction."""
-    power, median, spread = float(row["l"]), float(row["m"]), float(row["s"])
-    try:
-        if power != 0:
-            z = (math.pow(value / median, power) - 1) / (power * spread)
-        else:
-            z = math.log(value / median) / spread
-        if metric == "weight" and (z > 3 or z < -3):
-            sign = 1 if z > 3 else -1
-            sd3 = median * math.pow(1 + power * spread * (3 * sign), 1 / power)
-            sd2 = median * math.pow(1 + power * spread * (2 * sign), 1 / power)
-            step = sd3 - sd2 if sign > 0 else sd2 - sd3
-            z = 3 * sign + (value - sd3) / step
-    except (ValueError, ZeroDivisionError, OverflowError):
-        z = math.nan
-    if not math.isfinite(z):
-        raise Refused(f'measurement.value for "{metric}" is outside what the Fenton reference '
-                      "can classify.", 422)
-    percentile = growth.rnd(_normal_cdf(z) * 1000, 0) / 10
-    z = growth.rnd(z, 2) + 0  # the status is read from the z-score as shown
-    status = "small" if z < -2 else "large" if z > 2 else "appropriate"
-    return {"z": plain(z), "percentile": plain(percentile), "status": status}
-
-
 def fenton(base, parsed, fenton_row):
     sex = "boys" if parsed["sex"] == "male" else "girls"
     year, weeks, days = parsed["year"], parsed["weeks"], parsed["days"]
@@ -335,7 +295,10 @@ def fenton(base, parsed, fenton_row):
             raise Refused(
                 "Fenton reference row for this age (has sql/013 been run and the table seeded "
                 "for this reference_year/metric?) not found", 404, "not-found")
-        result = fenton_classify(row, value, metric)
+        result = fenton_chart.classify(row, value, metric)
+        if result is None:
+            raise Refused(f'measurement.value for "{metric}" is outside what the Fenton reference '
+                          "can classify.", 422)
         coding = [{"system": LOINC, **LOINC_CODES.get(metric, {})}]
         observations.append({
             "resourceType": "Observation",
@@ -350,7 +313,7 @@ def fenton(base, parsed, fenton_row):
                 _status(base, result["status"]),
             ],
             "interpretation": _interpretation(SHORT_CODE, result["status"]),
-            "note": [{"text": FENTON_NOTE}],
+            "note": [{"text": fenton_chart.NOTE}],
             "extension": [
                 _extension(base, "growth-reference-used", f"fenton-preterm-{text_of(year)}"),
                 _extension(base, "gestational-age", f"{text_of(weeks)}w{text_of(days)}d"),
