@@ -1,0 +1,869 @@
+{
+ "rows": [
+  {
+   "topic": "meta",
+   "item_key": "disclaimer",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "text": "Made-up disclaimer"
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 1
+  },
+  {
+   "topic": "meta",
+   "item_key": "disclaimer_fever",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "text": "Made-up disclaimer_fever"
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 2
+  },
+  {
+   "topic": "citation",
+   "item_key": "harris_benedict",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "text": "Made-up citation harris_benedict"
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 3
+  },
+  {
+   "topic": "citation",
+   "item_key": "barak",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "text": "Made-up citation barak"
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 4
+  },
+  {
+   "topic": "citation",
+   "item_key": "adjustments",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "text": "Made-up citation adjustments"
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 5
+  },
+  {
+   "topic": "citation",
+   "item_key": "fever",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "text": "Made-up citation fever"
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 6
+  },
+  {
+   "topic": "rules",
+   "item_key": "stress_factor_usage",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "text": "Made-up usage rule."
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 7
+  },
+  {
+   "topic": "harris_benedict",
+   "item_key": "male",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "intercept": 100,
+    "weight": 10,
+    "height": 4,
+    "age": 5,
+    "formula": "made-up male"
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 8
+  },
+  {
+   "topic": "harris_benedict",
+   "item_key": "female",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "intercept": 500,
+    "weight": 8,
+    "height": 2,
+    "age": 3,
+    "formula": "made-up female"
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 9
+  },
+  {
+   "topic": "stress_factor",
+   "item_key": "alpha",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "condition": "Alpha",
+    "factor_range": "1.1 - 1.2",
+    "factor_low": 1.1,
+    "factor_high": 1.2
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 10
+  },
+  {
+   "topic": "stress_factor",
+   "item_key": "beta",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "condition": "Beta",
+    "factor_range": "2",
+    "factor_low": 2,
+    "factor_high": 2,
+    "note": "made-up"
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 11
+  },
+  {
+   "topic": "adjustment",
+   "item_key": "body_temperature",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "percent_per_degree_c": 10,
+    "reference_c": 36,
+    "note": "made-up"
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 12
+  },
+  {
+   "topic": "adjustment",
+   "item_key": "gamma",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "factor": 0.5
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 13
+  },
+  {
+   "topic": "adjustment",
+   "item_key": "instruction",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "text": "Made-up instruction."
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 14
+  },
+  {
+   "topic": "fever",
+   "item_key": "per_degree_c",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "percent": 11,
+    "reference": 36.5,
+    "unit": "C"
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 15
+  },
+  {
+   "topic": "fever",
+   "item_key": "per_degree_f",
+   "band_min": null,
+   "band_max": null,
+   "min_inclusive": true,
+   "max_inclusive": false,
+   "value": {
+    "percent": 6,
+    "reference": 98,
+    "unit": "F"
+   },
+   "unit": null,
+   "source": "Made-up source",
+   "notes": null,
+   "sort_order": 16
+  }
+ ],
+ "cases": [
+  {
+   "name": "harris-benedict",
+   "body": {
+    "sex": "male",
+    "weight_kg": 60,
+    "height_cm": 170,
+    "age_years": 30
+   },
+   "expected": {
+    "status": 200,
+    "data": {
+     "sex": "male",
+     "weight_kg": 60,
+     "height_cm": 170,
+     "age_years": 30,
+     "bee_kcal_per_day": 1230,
+     "formula": "made-up male",
+     "adjustments_applied": "none",
+     "adjusted_kcal_per_day": 1230,
+     "note": "If a clinical condition applies, look up its factor with GET /stress-factors/conditions and pass it as stress_factor; for 24h adjustments (ventilation, sedation, activity level) use GET /stress-factors/adjustments. Made-up usage rule.",
+     "disclaimer": "Made-up disclaimer",
+     "citation": "Made-up citation harris_benedict"
+    }
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": {
+    "sex": "FEMALE",
+    "weight_kg": 60,
+    "height_cm": 170,
+    "age_years": 30
+   },
+   "expected": {
+    "status": 200,
+    "data": {
+     "sex": "female",
+     "weight_kg": 60,
+     "height_cm": 170,
+     "age_years": 30,
+     "bee_kcal_per_day": 1230,
+     "formula": "made-up female",
+     "adjustments_applied": "none",
+     "adjusted_kcal_per_day": 1230,
+     "note": "If a clinical condition applies, look up its factor with GET /stress-factors/conditions and pass it as stress_factor; for 24h adjustments (ventilation, sedation, activity level) use GET /stress-factors/adjustments. Made-up usage rule.",
+     "disclaimer": "Made-up disclaimer",
+     "citation": "Made-up citation harris_benedict"
+    }
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": {
+    "sex": "male",
+    "weight_kg": 60,
+    "height_cm": 170,
+    "age_years": 30,
+    "stress_factor": 1.3,
+    "adjustment_factor": 0.95
+   },
+   "expected": {
+    "status": 200,
+    "data": {
+     "sex": "male",
+     "weight_kg": 60,
+     "height_cm": 170,
+     "age_years": 30,
+     "bee_kcal_per_day": 1230,
+     "formula": "made-up male",
+     "adjustments_applied": [
+      "x 1.3 (stress factor)",
+      "x 0.95 (24h adjustment factor)"
+     ],
+     "adjusted_kcal_per_day": 1519,
+     "note": "If a clinical condition applies, look up its factor with GET /stress-factors/conditions and pass it as stress_factor; for 24h adjustments (ventilation, sedation, activity level) use GET /stress-factors/adjustments. Made-up usage rule.",
+     "disclaimer": "Made-up disclaimer",
+     "citation": "Made-up citation harris_benedict"
+    }
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": {
+    "sex": "male",
+    "weight_kg": 60,
+    "height_cm": 170,
+    "age_years": 30,
+    "body_temp_c": 38.7
+   },
+   "expected": {
+    "status": 200,
+    "data": {
+     "sex": "male",
+     "weight_kg": 60,
+     "height_cm": 170,
+     "age_years": 30,
+     "bee_kcal_per_day": 1230,
+     "formula": "made-up male",
+     "adjustments_applied": [
+      "+27% (body temp 38.7°C vs 36°C, 10%/°C)"
+     ],
+     "adjusted_kcal_per_day": 1562,
+     "note": "If a clinical condition applies, look up its factor with GET /stress-factors/conditions and pass it as stress_factor; for 24h adjustments (ventilation, sedation, activity level) use GET /stress-factors/adjustments. Made-up usage rule.",
+     "disclaimer": "Made-up disclaimer",
+     "citation": "Made-up citation harris_benedict"
+    }
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": {
+    "sex": "male",
+    "weight_kg": 60,
+    "height_cm": 170,
+    "age_years": 30,
+    "body_temp_c": 34.2
+   },
+   "expected": {
+    "status": 200,
+    "data": {
+     "sex": "male",
+     "weight_kg": 60,
+     "height_cm": 170,
+     "age_years": 30,
+     "bee_kcal_per_day": 1230,
+     "formula": "made-up male",
+     "adjustments_applied": [
+      "-18% (body temp 34.2°C vs 36°C, 10%/°C)"
+     ],
+     "adjusted_kcal_per_day": 1009,
+     "note": "If a clinical condition applies, look up its factor with GET /stress-factors/conditions and pass it as stress_factor; for 24h adjustments (ventilation, sedation, activity level) use GET /stress-factors/adjustments. Made-up usage rule.",
+     "disclaimer": "Made-up disclaimer",
+     "citation": "Made-up citation harris_benedict"
+    }
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": {
+    "sex": "male",
+    "weight_kg": 60,
+    "height_cm": 170,
+    "age_years": 30,
+    "body_temp_c": 36
+   },
+   "expected": {
+    "status": 200,
+    "data": {
+     "sex": "male",
+     "weight_kg": 60,
+     "height_cm": 170,
+     "age_years": 30,
+     "bee_kcal_per_day": 1230,
+     "formula": "made-up male",
+     "adjustments_applied": [
+      "+0% (body temp 36°C vs 36°C, 10%/°C)"
+     ],
+     "adjusted_kcal_per_day": 1230,
+     "note": "If a clinical condition applies, look up its factor with GET /stress-factors/conditions and pass it as stress_factor; for 24h adjustments (ventilation, sedation, activity level) use GET /stress-factors/adjustments. Made-up usage rule.",
+     "disclaimer": "Made-up disclaimer",
+     "citation": "Made-up citation harris_benedict"
+    }
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": {
+    "sex": "male",
+    "weight_kg": "60.5",
+    "height_cm": 170,
+    "age_years": 30,
+    "stress_factor": "2"
+   },
+   "expected": {
+    "status": 200,
+    "data": {
+     "sex": "male",
+     "weight_kg": 60.5,
+     "height_cm": 170,
+     "age_years": 30,
+     "bee_kcal_per_day": 1235,
+     "formula": "made-up male",
+     "adjustments_applied": [
+      "x 2 (stress factor)"
+     ],
+     "adjusted_kcal_per_day": 2470,
+     "note": "If a clinical condition applies, look up its factor with GET /stress-factors/conditions and pass it as stress_factor; for 24h adjustments (ventilation, sedation, activity level) use GET /stress-factors/adjustments. Made-up usage rule.",
+     "disclaimer": "Made-up disclaimer",
+     "citation": "Made-up citation harris_benedict"
+    }
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": {
+    "sex": "male",
+    "weight_kg": 60,
+    "height_cm": 170,
+    "age_years": 30,
+    "stress_factor": ""
+   },
+   "expected": {
+    "status": 200,
+    "data": {
+     "sex": "male",
+     "weight_kg": 60,
+     "height_cm": 170,
+     "age_years": 30,
+     "bee_kcal_per_day": 1230,
+     "formula": "made-up male",
+     "adjustments_applied": "none",
+     "adjusted_kcal_per_day": 1230,
+     "note": "If a clinical condition applies, look up its factor with GET /stress-factors/conditions and pass it as stress_factor; for 24h adjustments (ventilation, sedation, activity level) use GET /stress-factors/adjustments. Made-up usage rule.",
+     "disclaimer": "Made-up disclaimer",
+     "citation": "Made-up citation harris_benedict"
+    }
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": {
+    "sex": "male",
+    "weight_kg": 60,
+    "height_cm": 170,
+    "age_years": 30,
+    "stress_factor": 0
+   },
+   "expected": {
+    "status": 400,
+    "message": "'stress_factor' must be greater than 0"
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": {
+    "sex": "male",
+    "weight_kg": 60,
+    "height_cm": 170,
+    "age_years": 30,
+    "adjustment_factor": -1
+   },
+   "expected": {
+    "status": 400,
+    "message": "'adjustment_factor' must be greater than 0"
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": {
+    "sex": "male",
+    "weight_kg": 60,
+    "height_cm": 170,
+    "age_years": 30,
+    "body_temp_c": "hot"
+   },
+   "expected": {
+    "status": 400,
+    "message": "'body_temp_c' must be a number"
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": {
+    "sex": "x",
+    "weight_kg": 60,
+    "height_cm": 170,
+    "age_years": 30
+   },
+   "expected": {
+    "status": 400,
+    "message": "'sex' must be one of: male, female"
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": {
+    "weight_kg": 60,
+    "height_cm": 170,
+    "age_years": 30
+   },
+   "expected": {
+    "status": 400,
+    "message": "'sex' must be one of: male, female"
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": {
+    "sex": "male",
+    "height_cm": 170,
+    "age_years": 30
+   },
+   "expected": {
+    "status": 400,
+    "message": "'weight_kg' is required"
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": {
+    "sex": "male",
+    "weight_kg": 60,
+    "height_cm": 170,
+    "age_years": 500
+   },
+   "expected": {
+    "status": 400,
+    "message": "Computed BEE is non-positive. Check the input values (weight, height, age)."
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": [],
+   "expected": {
+    "status": 400,
+    "message": "Send a JSON object"
+   }
+  },
+  {
+   "name": "harris-benedict",
+   "body": "text",
+   "expected": {
+    "status": 400,
+    "message": "Send a JSON object"
+   }
+  },
+  {
+   "name": "fever",
+   "body": {
+    "ree_kcal_per_day": 1500,
+    "body_temp_c": 38.75
+   },
+   "expected": {
+    "status": 200,
+    "data": {
+     "ree_kcal_per_day": 1500,
+     "percent_increase": 24.8,
+     "basis": "2.3°C above 36.5°C x 11%/°C",
+     "adjusted_ree_kcal_per_day": 1871,
+     "disclaimer": "Made-up disclaimer_fever",
+     "citation": "Made-up citation fever"
+    }
+   }
+  },
+  {
+   "name": "fever",
+   "body": {
+    "ree_kcal_per_day": 1500,
+    "body_temp_f": 101.25
+   },
+   "expected": {
+    "status": 200,
+    "data": {
+     "ree_kcal_per_day": 1500,
+     "percent_increase": 19.5,
+     "basis": "3.3°F above 98°F x 6%/°F",
+     "adjusted_ree_kcal_per_day": 1793,
+     "disclaimer": "Made-up disclaimer_fever",
+     "citation": "Made-up citation fever"
+    }
+   }
+  },
+  {
+   "name": "fever",
+   "body": {
+    "ree_kcal_per_day": 1500,
+    "body_temp_c": 35
+   },
+   "expected": {
+    "status": 200,
+    "data": {
+     "ree_kcal_per_day": 1500,
+     "percent_increase": 0,
+     "basis": "0.0°C above 36.5°C x 11%/°C",
+     "adjusted_ree_kcal_per_day": 1500,
+     "disclaimer": "Made-up disclaimer_fever",
+     "citation": "Made-up citation fever"
+    }
+   }
+  },
+  {
+   "name": "fever",
+   "body": {
+    "ree_kcal_per_day": "1500",
+    "body_temp_f": 100,
+    "body_temp_c": 40
+   },
+   "expected": {
+    "status": 200,
+    "data": {
+     "ree_kcal_per_day": 1500,
+     "percent_increase": 12,
+     "basis": "2.0°F above 98°F x 6%/°F",
+     "adjusted_ree_kcal_per_day": 1680,
+     "disclaimer": "Made-up disclaimer_fever",
+     "citation": "Made-up citation fever"
+    }
+   }
+  },
+  {
+   "name": "fever",
+   "body": {
+    "ree_kcal_per_day": 1500
+   },
+   "expected": {
+    "status": 400,
+    "message": "Provide body_temp_f or body_temp_c."
+   }
+  },
+  {
+   "name": "fever",
+   "body": {
+    "body_temp_c": 38
+   },
+   "expected": {
+    "status": 400,
+    "message": "'ree_kcal_per_day' is required"
+   }
+  },
+  {
+   "name": "fever",
+   "body": {
+    "ree_kcal_per_day": 0,
+    "body_temp_c": 38
+   },
+   "expected": {
+    "status": 400,
+    "message": "'ree_kcal_per_day' must be greater than 0"
+   }
+  },
+  {
+   "name": "fever",
+   "body": [],
+   "expected": {
+    "status": 400,
+    "message": "Send a JSON object"
+   }
+  }
+ ],
+ "lookups": [
+  {
+   "name": "conditions",
+   "query": {},
+   "expected": {
+    "status": 200,
+    "data": {
+     "conditions": [
+      {
+       "key": "alpha",
+       "condition": "Alpha",
+       "factor_range": "1.1 - 1.2",
+       "factor_low": 1.1,
+       "factor_high": 1.2
+      },
+      {
+       "key": "beta",
+       "condition": "Beta",
+       "factor_range": "2",
+       "factor_low": 2,
+       "factor_high": 2,
+       "note": "made-up"
+      }
+     ],
+     "usage_note": "Made-up usage rule.",
+     "disclaimer": "Made-up disclaimer",
+     "citation": "Made-up citation barak"
+    }
+   }
+  },
+  {
+   "name": "conditions",
+   "query": {
+    "condition_key": "beta"
+   },
+   "expected": {
+    "status": 200,
+    "data": {
+     "key": "beta",
+     "condition": "Beta",
+     "factor_range": "2",
+     "factor_low": 2,
+     "factor_high": 2,
+     "note": "made-up",
+     "usage_note": "Made-up usage rule.",
+     "disclaimer": "Made-up disclaimer",
+     "citation": "Made-up citation barak"
+    }
+   }
+  },
+  {
+   "name": "conditions",
+   "query": {
+    "condition_key": "nope"
+   },
+   "expected": {
+    "status": 400,
+    "message": "Unknown condition_key 'nope'. Omit condition_key to see the full table of valid keys."
+   }
+  },
+  {
+   "name": "adjustments",
+   "query": {},
+   "expected": {
+    "status": 200,
+    "data": {
+     "body_temperature": {
+      "percent_per_degree_c": 10,
+      "reference_c": 36,
+      "note": "made-up"
+     },
+     "gamma": {
+      "factor": 0.5
+     },
+     "instruction": "Made-up instruction.",
+     "disclaimer": "Made-up disclaimer",
+     "citation": "Made-up citation adjustments"
+    }
+   }
+  },
+  {
+   "name": "reference",
+   "query": {},
+   "expected": {
+    "status": 200,
+    "data": {
+     "condition": "stress_factors",
+     "sections": [
+      "adjustment",
+      "citation",
+      "fever",
+      "harris_benedict",
+      "meta",
+      "rules",
+      "stress_factor"
+     ],
+     "note": "GET /stress-factors/reference?section=<name> returns the rows of one section. Rows live in clinical_reference_values and can be edited in Supabase.",
+     "counts": {
+      "adjustment": 3,
+      "citation": 4,
+      "fever": 2,
+      "harris_benedict": 2,
+      "meta": 2,
+      "rules": 1,
+      "stress_factor": 2
+     }
+    }
+   }
+  },
+  {
+   "name": "reference",
+   "query": {
+    "section": "fever"
+   },
+   "expected": {
+    "status": 200,
+    "data": {
+     "section": "fever",
+     "rows": [
+      {
+       "item_key": "per_degree_c",
+       "band_min": null,
+       "band_max": null,
+       "min_inclusive": true,
+       "max_inclusive": false,
+       "value": {
+        "percent": 11,
+        "reference": 36.5,
+        "unit": "C"
+       },
+       "unit": null,
+       "source": "Made-up source",
+       "notes": null
+      },
+      {
+       "item_key": "per_degree_f",
+       "band_min": null,
+       "band_max": null,
+       "min_inclusive": true,
+       "max_inclusive": false,
+       "value": {
+        "percent": 6,
+        "reference": 98,
+        "unit": "F"
+       },
+       "unit": null,
+       "source": "Made-up source",
+       "notes": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reference",
+   "query": {
+    "section": "nope"
+   },
+   "expected": {
+    "status": 400,
+    "message": "Unknown section 'nope'. Sections: adjustment, citation, fever, harris_benedict, meta, rules, stress_factor"
+   }
+  }
+ ]
+}

@@ -45,7 +45,8 @@ in the same commit that ports them.
 - [x] Critical care
 - [x] Burns. All its rows come from `clinical_reference_values` (condition `burns`, seed kept
       out of this repo)
-- [ ] Stress factors
+- [x] Stress factors. All its rows come from `clinical_reference_values` (condition
+      `stress_factors`, seed kept out of this repo)
 - [ ] Micronutrients
 - [ ] DRI
 - [ ] Fenton preterm

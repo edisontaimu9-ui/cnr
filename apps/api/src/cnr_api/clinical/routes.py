@@ -30,6 +30,7 @@ from cnr_api.clinical import (
     renal,
     renal_food_link,
     resolve,
+    stress_factors,
 )
 from cnr_api.core.config import settings
 from cnr_api.foods import store
@@ -570,6 +571,49 @@ async def burns_calculator(name: str, request: Request):
         return failure("Invalid JSON body")
     return await run_in_threadpool(burn_answer, f"Burn nutrition: {name}",
                                    lambda ref: burns.CALCULATORS[name](body, ref))
+
+
+def stress_answer(message, build):
+    try:
+        try:
+            with database() as conn:
+                rows = reference.stress_factor_rows(conn)
+        except psycopg.Error as error:
+            log.warning("could not read the stress factor reference rows", exc_info=True)
+            raise stress_factors.RefError("Could not read clinical_reference_values.") from error
+        data = build(stress_factors.Reference(rows))
+    except stress_factors.RefError as error:
+        return failure(str(error), 503)
+    except muac.InputError as error:
+        return failure(str(error))
+    return success(message, data)
+
+
+@router.get("/stress-factors/{name}")
+def stress_factors_lookup(name: str, request: Request):
+    query = first_values(request)
+    if name == "reference":
+        return stress_answer(
+            "Stress factor reference values (stored in clinical_reference_values)",
+            lambda ref: stress_factors.reference_catalog(ref, query.get("section")))
+    if name not in stress_factors.LOOKUPS:
+        return failure("Not found", 404)
+    return stress_answer(f"Stress factors: {name}",
+                         lambda ref: stress_factors.LOOKUPS[name](query, ref))
+
+
+@router.post("/stress-factors/{name}")
+async def stress_factors_calculator(name: str, request: Request):
+    if name not in stress_factors.CALCULATORS:
+        return failure("Not found", 404)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    return await run_in_threadpool(stress_answer, f"Stress factors: {name}",
+                                   lambda ref: stress_factors.CALCULATORS[name](body, ref))
 
 
 @router.get("/care-plan/reference")
