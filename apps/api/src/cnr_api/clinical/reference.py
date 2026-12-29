@@ -88,6 +88,14 @@ def enteral_formula(conn, formula_id):
     return found[0] if found else None
 
 
+def burn_rows(conn):
+    query = (
+        "select to_jsonb(t) from public.clinical_reference_values as t "
+        "where t.condition = 'burns' and t.active order by t.topic, t.sort_order limit 1000"
+    )
+    return [row[0] for row in conn.execute(query)]
+
+
 def carb_counting_rows(conn):
     query = (
         "select to_jsonb(t) from public.clinical_reference_values as t "

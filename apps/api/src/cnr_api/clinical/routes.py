@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 
 from cnr_api.clinical import (
     biochemistry,
+    burns,
     carb_counting,
     critical_care,
     diabetes,
@@ -528,6 +529,47 @@ async def critical_care_calculator(name: str, request: Request):
     except muac.InputError as error:
         return failure(str(error))
     return success(f"Critical care nutrition: {name}", data)
+
+
+def burn_reference_rows():
+    try:
+        with database() as conn:
+            rows = reference.burn_rows(conn)
+    except psycopg.Error as error:
+        log.warning("could not read the burn reference rows", exc_info=True)
+        raise burns.RefError("Could not read clinical_reference_values.") from error
+    return burns.Reference(rows)
+
+
+def burn_answer(message, build):
+    try:
+        data = build(burn_reference_rows())
+    except burns.RefError as error:
+        return failure(str(error), 503)
+    except muac.InputError as error:
+        return failure(str(error))
+    return success(message, data)
+
+
+@router.get("/burns/reference")
+def burns_reference(request: Request):
+    section = first_values(request).get("section")
+    return burn_answer("Burn nutrition reference values (stored in clinical_reference_values)",
+                       lambda ref: burns.reference_catalog(ref, section))
+
+
+@router.post("/burns/{name}")
+async def burns_calculator(name: str, request: Request):
+    if name not in burns.CALCULATORS:
+        return failure("Not found", 404)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    return await run_in_threadpool(burn_answer, f"Burn nutrition: {name}",
+                                   lambda ref: burns.CALCULATORS[name](body, ref))
 
 
 @router.get("/care-plan/reference")

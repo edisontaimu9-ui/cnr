@@ -43,7 +43,8 @@ in the same commit that ports them.
       `carb_counting`, seed kept out of this repo)
 - [x] Enteral nutrition. calculate reads `enteral_formulas` only when a formula is named
 - [x] Critical care
-- [ ] Burns
+- [x] Burns. All its rows come from `clinical_reference_values` (condition `burns`, seed kept
+      out of this repo)
 - [ ] Stress factors
 - [ ] Micronutrients
 - [ ] DRI
