@@ -14,3 +14,5 @@
 
 Rules: no clinical module goes live unverified; old services stay up until
 replacements are proven; secrets never enter Git.
+
+Route-by-route status is in [porting-queue.md](porting-queue.md).

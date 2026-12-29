@@ -1,0 +1,69 @@
+# Porting queue
+
+What is still to move from `chakudya-api` into `cnr`. Audit of 29 December 2026, comparing
+routes only (not the output of routes already ported). Work from the top, and tick items off
+in the same commit that ports them.
+
+## Already ported
+- FHIR POST operations, `GET /fhir/Questionnaire`, `GET /fhir/ConceptMap/{name}`
+- `/care-plan/adime`, which runs biochemistry, NFPE, dietary assessment and meal plan
+- Foods: search, autocomplete, categories, local-categories
+- Paediatric: energy, protein, fluid. Refeeding calculators. Growth and MUAC assessment
+
+## 1. Access control (next)
+- [ ] API keys
+- [ ] Rate limits
+
+## 2. Gaps in partly ported groups
+- [ ] Foods: lookup, by-category, baby-foods, substitutes, compare, convert, label, bulk
+- [ ] Paediatric: preterm, growth-velocity, catch-up, enteral-feeds, plan, reference
+- [ ] FHIR reads: metadata, AuditEvent, CodeSystem, OperationDefinition, StructureDefinition
+- [ ] Reference routes: care plan, dietary assessment, NFPE, biochemistry, refeeding
+- [ ] Energy: factors, food-energy
+
+## 3. Clinical calculators
+- [ ] Renal nutrition
+- [ ] Diabetes
+- [ ] Carb counting
+- [ ] Enteral nutrition
+- [ ] Critical care
+- [ ] Burns
+- [ ] Stress factors
+- [ ] Micronutrients
+- [ ] DRI
+- [ ] Fenton preterm
+- [ ] Pregnancy
+- [ ] Weight management
+- [ ] Sports
+- [ ] Activity energy
+
+## 4. Food tools and growth tables
+- [ ] Recipes, meals, ingredients
+- [ ] Measures, glycaemic index, exchange lists
+- [ ] Formulas, drug interactions, packaged foods
+- [ ] Per-indicator growth routes (weight-for-age and the like)
+
+## 5. Research
+- [ ] Research, malnutrition, data quality
+- [ ] Epidemiology, longitudinal, export
+
+## 6. AI
+- [ ] RAG
+- [ ] Memory
+- [ ] ML
+
+## 7. Platform, integrations and scheduled jobs
+- [ ] Admin, developer, batch, favorites, history, log, webhooks
+- [ ] OpenMRS, DHIS2, surveillance
+- [ ] Health checks, summary emails, session consolidation
+
+## How we work
+- The assistant clones or pulls, ports, runs `make test` and gives a ZIP. It never pushes.
+- ZIP paths are relative to the repo root; the ZIP is named after the change.
+- Give each command in its own block: unzip, cd, git add, commit, push, `gh run watch`.
+- Unzip with `unzip -o /storage/emulated/0/Download/<zip> -d ~/cnr/`.
+- Be concise, no em dashes, no pop-up questions.
+- Test ports against the JavaScript's own answers as fixtures (made-up terms and rows).
+- Before porting a route, find the handler that is live in `src/index.js`.
+- `chakudya-api` is private: ask for a repo ZIP or a short-lived read-only token.
+- This repo is public: no copyrighted reference seeds and no secrets.
