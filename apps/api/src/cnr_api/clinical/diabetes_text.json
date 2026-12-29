@@ -1,0 +1,131 @@
+{
+ "sections": {
+  "diagnosis": {
+   "title": "Diagnosis and prediabetes (KR Table 30.1)",
+   "criteria": {
+    "diabetes": [
+     "A1C >=6.5% (48 mmol/mol)",
+     "FPG >=126 mg/dL (7.0 mmol/L), fasting at least 8 h",
+     "2-h plasma glucose >=200 mg/dL (11.1 mmol/L) in a 75 g OGTT",
+     "Random plasma glucose >=200 mg/dL (11.1 mmol/L) with classic symptoms"
+    ],
+    "prediabetes": [
+     "A1C 5.7-6.4% (39-47 mmol/mol)",
+     "FPG 100-125 mg/dL (5.6-6.9 mmol/L)",
+     "2-h OGTT 140-199 mg/dL (7.8-11.0 mmol/L)"
+    ]
+   },
+   "notes": [
+    "Confirm with repeat testing without unequivocal hyperglycaemia.",
+    "Use glucose criteria only with hemolysis, blood loss, pregnancy or iron deficiency (A1C unreliable)."
+   ]
+  },
+  "a1c_eag": {
+   "title": "A1C and estimated average glucose (KR Table 30.2)"
+  },
+  "glycemic_targets": {
+   "title": "Glucose targets, nonpregnant adults (ADA 2026)"
+  },
+  "pregnancy_targets": {
+   "title": "Glucose targets in pregnancy (KR Table 30.7; ADA 2026 Rec 15.9)",
+   "gdm_screening": "Screen at 24-28 weeks with a one-step 75 g OGTT, or a two-step 50 g non-fasting screen then 100 g OGTT. Test earlier for overt diabetes if risk factors exist (KR p.629). Postpartum screening 4-12 weeks, then every 1-3 years (KR p.631)."
+  },
+  "hypoglycemia": {
+   "title": "Hypoglycaemia levels and treatment (ADA 2026 Table 6.4, Rec 6.15-6.16; KR Box 30.5-30.6)",
+   "levels": {
+    "1": "<70 and >=54 mg/dL",
+    "2": "<54 mg/dL",
+    "3": "severe event needing assistance"
+   },
+   "treatment": [
+    "15-20 g glucose (4 glucose tablets, gel, or 4-6 oz juice or regular soft drink)",
+    "Recheck at 15 min, repeat if still <70 mg/dL",
+    "If the next meal is over 1 h away, test again after 60 min",
+    "Glucagon for severe events; turn the person on their side"
+   ]
+  },
+  "insulin_rules": {
+   "title": "Insulin rules of thumb (KR p.637, 644-645)",
+   "rules": {
+    "insulin_to_carbohydrate_ratio": "500 / total daily dose = grams of carbohydrate covered by 1 unit of rapid-acting insulin (example: TDD 50 gives 1 unit per 10 g)",
+    "correction_factor": "1700 / total daily dose = mg/dL lowered by 1 unit of rapid-acting insulin over 2-4 h (example: TDD 50 gives 35 mg/dL, about 2 mmol/L)",
+    "total_daily_dose": "T1DM non-obese 0.5-1 unit/kg/day, about 50% basal; T2DM 0.5-1.2 units/kg/day, sometimes more than 1.5",
+    "typical_carb_ratio": "about 1-1.5 units per 10-15 g carbohydrate"
+   },
+   "note": "Starting points only. Doses are the prescriber's."
+  },
+  "insulin_action_times": {
+   "title": "Action times of insulin preparations (KR Table 30.6, ADA 2018 data)"
+  },
+  "exercise": {
+   "title": "Exercise and diabetes (KR p.639-640; ADA 2026)",
+   "rules": [
+    "150 min/week of moderate aerobic activity over at least 3 days, no more than 2 days in a row without; resistance training twice a week in T2DM; children 60 min/day",
+    "On insulin or secretagogues: 15 g carbohydrate per 30-60 min of activity beyond usual meals (8-13 g/h glucose uptake)",
+    "Under 30 min of moderate activity usually needs nothing extra",
+    "Rapid-acting insulin: about 1-2 units less for 45-60+ min of moderate to strenuous activity",
+    "No vigorous activity with ketones present; high glucose alone is not a reason to postpone if ketones are negative"
+   ]
+  },
+  "sick_day": {
+   "title": "Sick-day guidelines (KR Box 30.7)"
+  },
+  "nutrition_recommendations": {
+   "title": "Nutrition recommendations summary (KR p.633-638; ADA 2026)",
+   "items": [
+    "No ideal macronutrient split. Individualise (KR p.636).",
+    "Total carbohydrate eaten is the main driver of the glucose response; counting or estimating is a key strategy (KR p.636).",
+    "Sucrose can replace other carbohydrate isocalorically, but sugar-sweetened beverages should be avoided (KR p.637).",
+    "Fibre 25 g (women) and 38 g (men) per day; at least half of grains whole (KR p.637).",
+    "Sodium under 2300 mg/day (KR p.635).",
+    "Replace saturated and trans fat with unsaturated fat; fish twice a week; omega-3 supplements are not recommended (KR p.638).",
+    "Alcohol: up to 1 drink (women) or 2 (men) a day with food; none in pregnancy, history of dependence, pancreatitis or severe hypertriglyceridaemia (KR p.638).",
+    "No routine vitamin or mineral supplements without a deficiency. Metformin lowers vitamin B12, so check it periodically (KR p.638-639).",
+    "MNT lowers A1C by 1.0-1.9% in T1DM and 0.3-2% in T2DM (KR p.635)."
+   ]
+  },
+  "food_list_values": {
+   "title": "Energy and macronutrients per exchange"
+  },
+  "medication_nutrition": {
+   "title": "Glucose-lowering drugs with nutrition relevance (KR Table 30.5, p.640-643)"
+  },
+  "known_issues": {
+   "title": "Differences between sources and gaps",
+   "items": [
+    {
+     "topic": "Random glucose criterion",
+     "detail": "Krause p.632 item 4 prints 'random plasma glucose <200 mg/dL'. It is a typo for >=200 mg/dL (Table 30.1 on p.631 is correct). The API uses >=200."
+    },
+    {
+     "topic": "Blood pressure goal",
+     "detail": "Krause p.634 and Table 30.9 give a goal around 140/90 mmHg (ADA 2018-2021). ADA 2026 recommends <130/80 mmHg when it can be safely reached, so this API does not use the Krause figure."
+    },
+    {
+     "topic": "Hypoglycaemia recheck time",
+     "detail": "Krause Box 30.6: retest in 10-15 min. ADA 2026 Rec 6.15: 15 min after treatment. The API says 15 min and names Krause's 10-15."
+    },
+    {
+     "topic": "Pre-exercise glucose threshold",
+     "detail": "Krause p.640 (ADA 2021): supplementary carbohydrate if glucose <100 mg/dL. ADA 2026: <90 mg/dL when insulin cannot be lowered. Both are shown."
+    },
+    {
+     "topic": "Glycaemic targets in Krause",
+     "detail": "Krause Table 30.4 reproduces ADA 2018. ADA 2026 adds the CGM metrics (time in range) and updated hypoglycaemia levels; /glucose-targets uses ADA 2026."
+    },
+    {
+     "topic": "Exchange list is South African",
+     "detail": "exchange_lists holds the UCT 2014 list (South African foods and brands). Malawian staples such as nsima appear only as maize meal portions. A Malawi-specific list and Malawi diabetes guidelines are not loaded yet."
+    },
+    {
+     "topic": "Glycaemic index coverage",
+     "detail": "glycaemic_index_data holds a small number of Malawian GI studies on specific recipes. Most foods have no GI on file."
+    },
+    {
+     "topic": "Not in either source",
+     "detail": "eAG and mmol/mol conversion formulas, mg/dL to mmol/L conversion (18.016), the even split of carbohydrate across meals, the 12 g carb-choice cut-off and the 15 g per 30-60 min exercise range arithmetic are the API's, and are labelled where used."
+    }
+   ]
+  }
+ }
+}

@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 
 from cnr_api.clinical import (
     biochemistry,
+    diabetes,
     dietary,
     energy,
     food_energy,
@@ -318,6 +319,92 @@ async def renal_calculator(name: str, request: Request):
     else:
         message, build = f"Renal nutrition: {name}", RENAL[name]
     return await run_in_threadpool(renal_answer, message, lambda: build(body))
+
+
+def diabetes_tables():
+    """The private book tables. Empty when they cannot be read."""
+    try:
+        with database() as conn:
+            return diabetes.handbook_tables(reference.diabetes_rows(conn))
+    except psycopg.Error:
+        log.warning("could not read the diabetes reference rows", exc_info=True)
+        return {}
+
+
+def diabetes_answer(message, build):
+    try:
+        data = build()
+    except muac.InputError as error:
+        return failure(str(error))
+    except diabetes.TablesMissing as error:
+        return failure(str(error), 503)
+    return success(message, data)
+
+
+@router.get("/diabetes/reference")
+def diabetes_reference(request: Request):
+    section = first_values(request).get("section")
+    return diabetes_answer("Diabetes nutrition reference tables",
+                           lambda: diabetes.reference_catalog(section, diabetes_tables()))
+
+
+def diabetes_exchange_plan(body):
+    try:
+        with database() as conn:
+            rows = reference.exchange_rows(conn)
+    except psycopg.Error:
+        log.warning("could not read exchange_lists", exc_info=True)
+        return failure("exchange_lists could not be read", 502)
+    return diabetes_answer("Diabetes nutrition: exchange-plan",
+                           lambda: diabetes.exchange_plan(body, rows))
+
+
+def diabetes_glycemic_load(body):
+    unread = False
+    try:
+        with database() as conn:
+            rows = reference.glycaemic_rows(conn)
+    except psycopg.Error:
+        log.warning("could not read glycaemic_index_data", exc_info=True)
+        rows, unread = [], True
+
+    def build():
+        data = diabetes.glycemic_load(body, rows)
+        if unread:
+            data["warnings"].append("glycaemic_index_data could not be read, so only gi values "
+                                    "you sent were used.")
+        return data
+
+    return diabetes_answer("Diabetes nutrition: glycemic-load", build)
+
+
+DIABETES = {
+    "status": diabetes.status,
+    "glucose-targets": diabetes.glucose_targets,
+    "carb-plan": diabetes.carb_plan,
+    "carb-count": diabetes.carb_count,
+    "insulin": diabetes.insulin,
+    "hypoglycemia": lambda body: diabetes.hypoglycemia(body, diabetes_tables()),
+    "exercise": diabetes.exercise,
+    "plan": diabetes.plan,
+}
+DIABETES_READS = {"exchange-plan": diabetes_exchange_plan, "glycemic-load": diabetes_glycemic_load}
+
+
+@router.post("/diabetes/{name}")
+async def diabetes_calculator(name: str, request: Request):
+    if name not in DIABETES and name not in DIABETES_READS:
+        return failure("Not found", 404)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    if name in DIABETES_READS:
+        return await run_in_threadpool(DIABETES_READS[name], body)
+    return await run_in_threadpool(diabetes_answer, f"Diabetes nutrition: {name}",
+                                   lambda: DIABETES[name](body))
 
 
 @router.get("/care-plan/reference")

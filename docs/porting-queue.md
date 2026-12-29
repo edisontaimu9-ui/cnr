@@ -36,7 +36,9 @@ in the same commit that ports them.
 - [x] Renal nutrition. Load its book tables into `clinical_reference_values` (condition
       `renal_nutrition`, seed kept out of this repo). food-plan reads `exchange_lists` and
       `renal_foods`
-- [ ] Diabetes
+- [x] Diabetes. Load its book tables into `clinical_reference_values` (condition
+      `diabetes_nutrition`, seed kept out of this repo). Reads `exchange_lists` and
+      `glycaemic_index_data`
 - [ ] Carb counting
 - [ ] Enteral nutrition
 - [ ] Critical care
@@ -75,8 +77,8 @@ in the same commit that ports them.
 ## How we work
 - The assistant clones or pulls, ports, runs `make test` and gives a ZIP. It never pushes.
 - ZIP paths are relative to the repo root; the ZIP is named after the change.
-- Give each command in its own block: unzip, cd, git add, commit, push, `gh run watch`.
-- Unzip with `unzip -o /storage/emulated/0/Download/<zip> -d ~/cnr/`.
+- Give all Termux commands in one code block, joined with `&&`.
+- No co-author or session trailers in commit messages.
 - Be concise, no em dashes, no pop-up questions.
 - Test ports against the JavaScript's own answers as fixtures (made-up terms and rows).
 - Before porting a route, find the handler that is live in `src/index.js`.

@@ -77,6 +77,20 @@ def exchange_rows(conn):
     return [row[0] for row in conn.execute(query)]
 
 
+def diabetes_rows(conn):
+    query = (
+        "select to_jsonb(t) from public.clinical_reference_values as t "
+        "where t.condition = 'diabetes_nutrition' and t.active "
+        "order by t.topic, t.sort_order limit 1000"
+    )
+    return [row[0] for row in conn.execute(query)]
+
+
+def glycaemic_rows(conn):
+    query = "select to_jsonb(t) from public.glycaemic_index_data as t limit 200"
+    return [row[0] for row in conn.execute(query)]
+
+
 def renal_food_rows(conn):
     query = "select to_jsonb(t) from public.renal_foods as t limit 500"
     return [row[0] for row in conn.execute(query)]
