@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 from cnr_api.clinical import (
     biochemistry,
     carb_counting,
+    critical_care,
     diabetes,
     dietary,
     energy,
@@ -497,6 +498,36 @@ async def calculate_enteral(request: Request):
     if body is None:
         return failure("Invalid JSON body")
     return await run_in_threadpool(enteral_answer, body)
+
+
+@router.get("/critical-care/{name}")
+def critical_care_lookup(name: str, request: Request):
+    if name == "reference":
+        try:
+            data = critical_care.reference_catalog(first_values(request).get("section"))
+        except muac.InputError as error:
+            return failure(str(error))
+        return success("Critical care nutrition reference tables", data)
+    if name not in critical_care.LOOKUPS:
+        return failure("Not found", 404)
+    return success(f"Critical care nutrition: {name}", critical_care.LOOKUPS[name]())
+
+
+@router.post("/critical-care/{name}")
+async def critical_care_calculator(name: str, request: Request):
+    if name not in critical_care.CALCULATORS:
+        return failure("Not found", 404)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    try:
+        data = critical_care.CALCULATORS[name](body)
+    except muac.InputError as error:
+        return failure(str(error))
+    return success(f"Critical care nutrition: {name}", data)
 
 
 @router.get("/care-plan/reference")
