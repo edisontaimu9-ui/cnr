@@ -48,7 +48,7 @@ in the same commit that ports them.
 - [x] Stress factors. All its rows come from `clinical_reference_values` (condition
       `stress_factors`, seed kept out of this repo)
 - [x] Micronutrients
-- [ ] DRI
+- [x] DRI
 - [ ] Fenton preterm
 - [ ] Pregnancy
 - [ ] Weight management

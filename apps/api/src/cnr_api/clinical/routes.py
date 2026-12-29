@@ -17,6 +17,7 @@ from cnr_api.clinical import (
     critical_care,
     diabetes,
     dietary,
+    dri,
     energy,
     enteral,
     food_energy,
@@ -644,6 +645,33 @@ async def micronutrients_assess(request: Request):
     except muac.InputError as error:
         return failure(str(error))
     return success("Micronutrient assessment", data)
+
+
+def dri_answer(build):
+    try:
+        data = build()
+    except muac.InputError as error:
+        return failure(str(error))
+    return {"status": "success", "data": data}
+
+
+@router.get("/dri")
+def dri_lookup(request: Request):
+    return dri_answer(lambda: dri.lookup(first_values(request)))
+
+
+@router.get("/dri/life-stages")
+def dri_life_stages():
+    return dri_answer(dri.life_stages)
+
+
+@router.post("/dri/compare")
+async def dri_compare(request: Request):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    return dri_answer(lambda: dri.compare(body))
 
 
 @router.get("/care-plan/reference")
