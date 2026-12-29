@@ -3,6 +3,7 @@
 Unlike the old API, 'role' must be named: it used to default to "admin".
 """
 
+import datetime
 import logging
 
 import psycopg
@@ -11,7 +12,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 
-from cnr_api.auth import keys
+from cnr_api.auth import keys, limits
 from cnr_api.core.config import settings
 
 log = logging.getLogger(__name__)
@@ -38,6 +39,40 @@ async def query(function, *args):
     except psycopg.Error:
         log.exception("api_keys query failed")
         return None, failure("Query failed", 502)
+
+
+def key_overview(rows, days, daily_usage):
+    """Key counts and usage for the root key: totals, per day, and the 20 busiest keys."""
+    active = [row for row in rows if not row["revoked_at"]]
+    counts = daily_usage([row["id"] for row in active[:100]], days)
+    by_role = {}
+    for row in active:
+        role = row["role"] or "admin"
+        by_role[role] = by_role.get(role, 0) + 1
+    used = [{"id": row["id"], "label": row["label"], "role": row["role"] or "admin",
+             "owner_email": row["owner_email"] or None, "key_prefix": row["key_prefix"] or None,
+             "last_used_at": row["last_used_at"] or None, "today": counts[row["id"]][-1],
+             "last_7_days": sum(counts[row["id"]]), "daily": counts[row["id"]]}
+            for row in active[:100]]
+    return {
+        "total": len(rows), "active": len(active), "by_role": by_role,
+        "usage_today": sum(k["today"] for k in used),
+        "usage_last_7_days": sum(k["last_7_days"] for k in used),
+        "usage_daily": [{"day": day, "count": sum(k["daily"][i] for k in used)}
+                        for i, day in enumerate(days)],
+        "top": sorted(used, key=lambda k: -k["last_7_days"])[:20],
+    }
+
+
+@router.get("/overview")
+async def overview():
+    """Only the API key part of the old overview so far."""
+    rows, error = await query(keys.listing)
+    if error:
+        return error
+    figures = await run_in_threadpool(key_overview, rows, limits.usage_days(), limits.daily_usage)
+    now = datetime.datetime.now(datetime.UTC).isoformat(timespec="milliseconds")
+    return reply({"generated_at": now.replace("+00:00", "Z"), "api_keys": figures})
 
 
 @router.get("/keys")

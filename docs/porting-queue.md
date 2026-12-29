@@ -18,7 +18,7 @@ in the same commit that ports them.
 - [ ] Docs site: account and admin pages use `/auth` instead of Supabase (when cnr is live)
 - [x] FHIR audit log (AuditEvent), with `GET /fhir/AuditEvent`
 - [x] CORS headers
-- [ ] Security alerts and key usage figures
+- [x] Security alerts (Telegram) and key usage figures (`GET /admin/overview`, API keys part only)
 
 ## 2. Gaps in partly ported groups
 - [x] Foods: list, read and change (`/foods`, `/foods/{id}`), by-category, baby-foods, label, bulk

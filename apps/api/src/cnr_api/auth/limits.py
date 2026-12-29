@@ -55,6 +55,24 @@ def usage(key_id):
     return {"today": counts[0], "last_7_days": sum(counts)}
 
 
+def usage_days(n=7, now=None):
+    """The last n Malawi days, oldest first."""
+    today = (now or datetime.datetime.now(MALAWI)).astimezone(MALAWI).date()
+    return [(today - datetime.timedelta(days=back)).isoformat() for back in range(n - 1, -1, -1)]
+
+
+def daily_usage(key_ids, days):
+    """{key id: [requests per day]} in one read. Zeros if Valkey cannot be read."""
+    names = [f"usage:{key_id}:{day}" for key_id in key_ids for day in days]
+    try:
+        counts = [int(v or 0) for v in client().mget(names)] if names else []
+    except redis.RedisError:
+        log.warning("usage could not be read")
+        counts = [0] * len(names)
+    width = len(days)
+    return {key_id: counts[i * width:(i + 1) * width] for i, key_id in enumerate(key_ids)}
+
+
 def count_use(key_id):
     key = f"usage:{key_id}:{datetime.datetime.now(MALAWI).date().isoformat()}"
     try:

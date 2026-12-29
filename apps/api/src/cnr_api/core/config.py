@@ -30,5 +30,14 @@ class Settings(BaseSettings):
     facebook_client_id: str = ""
     facebook_client_secret: str = ""
 
+    # Security alerts by Telegram: a bot token and chat id, or a sendMessage URL. Off if empty.
+    telegram_bot_token: str = ""
+    telegram_chat_id: str = ""
+    alert_webhook_url: str = ""
+    telegram_max_per_hour: int = 30
+    security_auth_fail_threshold: int = 10
+    security_rate_limit_threshold: int = 20
+    security_window_min: int = 10
+
 
 settings = Settings()

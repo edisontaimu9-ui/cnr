@@ -5,7 +5,7 @@ import logging
 import psycopg
 from fastapi.responses import JSONResponse
 
-from cnr_api.auth import keys, limits, policy
+from cnr_api.auth import alerts, keys, limits, policy
 from cnr_api.core.config import settings
 
 log = logging.getLogger(__name__)
@@ -52,6 +52,12 @@ def key_required():
         extra={"code": "api_key_required"})
 
 
+def tell(request, alert, *args):
+    """Leaves a security alert for the middleware to send after the response."""
+    route = f"{request.method} {alerts.route_pattern(request.url.path)}"
+    request.state.alert = (alert, (client_ip(request), route, *args))
+
+
 def check(request):
     """Raises Refusal. Returns the Caller, or None for an open route called without a key."""
     method = request.method
@@ -74,16 +80,21 @@ def check(request):
 
     if rule.auth == "admin":
         if not caller:
+            tell(request, alerts.auth_failure)
             raise Refusal(401, "Valid API key required for this action")
         if resource == "admin" and param in policy.ADMIN_AREAS and not caller.is_root:
+            tell(request, alerts.admin_denied, caller.role, "root", caller.label)
             raise Refusal(401, "Only the root admin key can manage API keys")
         rank = keys.ROOT_ROLE_RANK.get(caller.role, 0)
         if not caller.is_root and rank < keys.ROOT_ROLE_RANK[rule.role]:
+            tell(request, alerts.admin_denied, caller.role, rule.role, caller.label)
             raise Refusal(401, f"This action requires the '{rule.role}' role (this key has "
                                f"'{caller.role}')")
         return caller
 
     # "login" and "secret" routes check their own credential.
+    if rule.auth == "key" and token and not caller:
+        tell(request, alerts.auth_failure)
     if rule.auth == "key" and not opened and not caller:
         raise key_required()
 
@@ -93,6 +104,7 @@ def check(request):
     limit = rule.limit * limits.CONSUMER_MULTIPLIER if consumer else rule.limit
     wait = limits.retry_after(bucket, limit)
     if wait is not None:
+        tell(request, alerts.rate_limited, caller.key_id if consumer else None)
         raise Refusal(429, "Rate limit exceeded. Try again shortly.",
                       headers={"Retry-After": str(wait)})
     if consumer:

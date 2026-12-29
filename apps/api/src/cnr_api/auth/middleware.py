@@ -6,7 +6,7 @@ import uuid
 
 from fastapi import Request
 from fastapi.concurrency import run_in_threadpool
-from starlette.background import BackgroundTask
+from starlette.background import BackgroundTask, BackgroundTasks
 
 from cnr_api.auth import gate, policy
 from cnr_api.core.config import settings
@@ -57,7 +57,13 @@ async def access_control(request: Request, call_next):
                                     elapsed())
         raise
     response.headers["X-Request-Id"] = request_id
+    tasks = []
     if audited(request.method, request.url.path, response.status_code):
         event = _event(request, request_id, response.status_code, subject)
-        response.background = BackgroundTask(audit.record, event, elapsed())
+        tasks.append(BackgroundTask(audit.record, event, elapsed()))
+    alert = getattr(request.state, "alert", None)
+    if alert:
+        tasks.append(BackgroundTask(alert[0], *alert[1]))
+    if tasks:
+        response.background = BackgroundTasks(tasks)
     return response
