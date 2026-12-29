@@ -1,0 +1,54 @@
+"""Fixed-window rate limits and daily usage counts in Valkey.
+
+If Valkey is down, requests are let through (as the old API did without its store) and the
+failure is logged.
+"""
+
+import datetime
+import logging
+import math
+import time
+
+import redis
+
+from cnr_api.core.config import settings
+
+log = logging.getLogger(__name__)
+WINDOW = 60
+CONSUMER_MULTIPLIER = 3
+MALAWI = datetime.timezone(datetime.timedelta(hours=2))
+_client = None
+
+
+def client():
+    global _client
+    if _client is None:
+        _client = redis.from_url(settings.valkey_url, socket_connect_timeout=1, socket_timeout=1)
+    return _client
+
+
+def retry_after(bucket, limit, now=None):
+    """Count one request. None if allowed, else seconds until the window ends."""
+    now = time.time() if now is None else now
+    window = int(now // WINDOW)
+    key = f"rl:{bucket}:{window}"
+    try:
+        pipe = client().pipeline()
+        pipe.incr(key)
+        pipe.expire(key, WINDOW + 5)
+        count = pipe.execute()[0]
+    except redis.RedisError:
+        log.exception("rate limit check failed, request allowed")
+        return None
+    return math.ceil((window + 1) * WINDOW - now) if count > limit else None
+
+
+def count_use(key_id):
+    key = f"usage:{key_id}:{datetime.datetime.now(MALAWI).date().isoformat()}"
+    try:
+        pipe = client().pipeline()
+        pipe.incr(key)
+        pipe.expire(key, 8 * 86400)
+        pipe.execute()
+    except redis.RedisError:
+        log.warning("usage count failed for key %s", key_id)

@@ -10,9 +10,12 @@ in the same commit that ports them.
 - Foods: search, autocomplete, categories, local-categories
 - Paediatric: energy, protein, fluid. Refeeding calculators. Growth and MUAC assessment
 
-## 1. Access control (next)
-- [ ] API keys
-- [ ] Rate limits
+## 1. Access control
+- [x] API keys, admin key management, rate limits, FHIR scopes
+- [ ] Developer portal keys (`/developer/keys`): needs a login service to replace Supabase Auth
+- [ ] FHIR audit log (AuditEvent), before live FHIR traffic
+- [ ] CORS headers, before any browser app calls this API
+- [ ] Security alerts and key usage figures
 
 ## 2. Gaps in partly ported groups
 - [ ] Foods: lookup, by-category, baby-foods, substitutes, compare, convert, label, bulk

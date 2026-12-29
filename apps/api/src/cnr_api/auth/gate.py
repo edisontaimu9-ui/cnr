@@ -1,0 +1,108 @@
+"""The check every request passes before its route runs (authAndRateGate in the old API)."""
+
+import logging
+
+import psycopg
+from fastapi.responses import JSONResponse
+
+from cnr_api.auth import keys, limits, policy
+from cnr_api.core.config import settings
+
+log = logging.getLogger(__name__)
+ISSUE_CODES = {401: "login", 403: "forbidden", 429: "throttled", 503: "exception"}
+
+
+class Refusal(Exception):
+    def __init__(self, status, message, code=None, headers=None, extra=None):
+        self.status, self.message, self.code = status, message, code
+        self.headers, self.extra = headers or {}, extra or {}
+
+
+def bearer(request):
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    return token.strip() if scheme.lower() == "bearer" else ""
+
+
+def client_ip(request):
+    """Caddy sets X-Forwarded-For itself, and the API is only reachable through it."""
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
+    return forwarded or (request.client.host if request.client else "unknown")
+
+
+def resolve(token):
+    """The Caller for a token, or None. Without a root key every token is refused."""
+    if not token or not settings.admin_api_key:
+        return None
+    if keys.is_root(token, settings.admin_api_key):
+        return keys.Caller("root", "admin", is_root=True)
+    try:
+        with psycopg.connect(settings.database_url, connect_timeout=5, autocommit=True) as conn:
+            return keys.find(conn, token)
+    except psycopg.Error as error:
+        log.exception("API key lookup failed")
+        raise Refusal(503, "API keys could not be checked. Try again shortly.") from error
+
+
+def key_required():
+    return Refusal(
+        401,
+        f"An API key is required. Create a free key at {settings.docs_url}/#/account and send "
+        "it as 'Authorization: Bearer YOUR_API_KEY'.",
+        headers={"WWW-Authenticate": 'Bearer realm="chakudya"'},
+        extra={"code": "api_key_required"})
+
+
+def check(request):
+    """Raises Refusal. Returns the Caller, or None for an open route called without a key."""
+    method = request.method
+    segments = [s for s in request.url.path.split("/") if s]
+    resource, param, action = (segments + ["", "", ""])[:3]
+    rule = policy.route_policy(resource, method, param, action)
+    token = bearer(request)
+    opened = policy.is_open(resource, method, param)
+    caller = resolve(token) if token or not opened else None
+
+    if resource == "fhir":
+        refused = policy.fhir_refusal(method, param, action, caller)
+        if refused:
+            status, code, message = refused
+            challenge = {"WWW-Authenticate": 'Bearer realm="chakudya-fhir"'}
+            raise Refusal(status, message, code, challenge if status == 401 else None)
+
+    if rule.auth == "admin":
+        if not caller:
+            raise Refusal(401, "Valid API key required for this action")
+        if resource == "admin" and param in policy.ADMIN_AREAS and not caller.is_root:
+            raise Refusal(401, "Only the root admin key can manage API keys")
+        rank = keys.ROOT_ROLE_RANK.get(caller.role, 0)
+        if not caller.is_root and rank < keys.ROOT_ROLE_RANK[rule.role]:
+            raise Refusal(401, f"This action requires the '{rule.role}' role (this key has "
+                               f"'{caller.role}')")
+        return caller
+
+    # "login" and "secret" routes check their own credential; none are ported yet.
+    if rule.auth == "key" and not opened and not caller:
+        raise key_required()
+
+    consumer = bool(caller and caller.role == "consumer" and caller.key_id is not None)
+    name = resource or "root"
+    bucket = f"key:{caller.key_id}:{name}" if consumer else f"ip:{client_ip(request)}:{name}"
+    limit = rule.limit * limits.CONSUMER_MULTIPLIER if consumer else rule.limit
+    wait = limits.retry_after(bucket, limit)
+    if wait is not None:
+        raise Refusal(429, "Rate limit exceeded. Try again shortly.",
+                      headers={"Retry-After": str(wait)})
+    if consumer:
+        limits.count_use(caller.key_id)
+    return caller
+
+
+def refusal_response(request, refusal):
+    if request.url.path.startswith("/fhir/"):
+        code = refusal.code or ISSUE_CODES.get(refusal.status, "invalid")
+        body = {"resourceType": "OperationOutcome", "issue": [
+            {"severity": "error", "code": code, "diagnostics": refusal.message}]}
+        return JSONResponse(body, refusal.status, refusal.headers,
+                            media_type="application/fhir+json; charset=utf-8")
+    body = {"status": "error", **refusal.extra, "message": refusal.message}
+    return JSONResponse(body, refusal.status, refusal.headers)
