@@ -22,6 +22,7 @@ from cnr_api.clinical import (
     food_energy,
     growth,
     mealplan,
+    micronutrients,
     muac,
     nfpe,
     paediatric,
@@ -614,6 +615,35 @@ async def stress_factors_calculator(name: str, request: Request):
         return failure("Invalid JSON body")
     return await run_in_threadpool(stress_answer, f"Stress factors: {name}",
                                    lambda ref: stress_factors.CALCULATORS[name](body, ref))
+
+
+@router.get("/micronutrients/reference")
+def micronutrients_reference():
+    return success("Micronutrient assessment reference", micronutrients.reference_catalog())
+
+
+@router.get("/micronutrients/requirements")
+def micronutrients_requirements(request: Request):
+    try:
+        data = micronutrients.requirements(first_values(request))
+    except muac.InputError as error:
+        return failure(str(error))
+    return success("Micronutrient requirements", data)
+
+
+@router.post("/micronutrients/assess")
+async def micronutrients_assess(request: Request):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    try:
+        data = micronutrients.assess(body)
+    except muac.InputError as error:
+        return failure(str(error))
+    return success("Micronutrient assessment", data)
 
 
 @router.get("/care-plan/reference")
