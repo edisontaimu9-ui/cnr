@@ -61,11 +61,13 @@ def check(request):
     token = bearer(request)
     opened = policy.is_open(resource, method, param)
     caller = resolve(token) if token or not opened else None
+    request.state.caller = caller
 
     if resource == "fhir":
         refused = policy.fhir_refusal(method, param, action, caller)
         if refused:
             status, code, message = refused
+            request.state.denied = message
             challenge = {"WWW-Authenticate": 'Bearer realm="chakudya-fhir"'}
             raise Refusal(status, message, code, challenge if status == 401 else None)
 

@@ -25,6 +25,7 @@ services:
       DATABASE_URL: postgresql://cnr:${POSTGRES_PASSWORD}@db:5432/cnr
       VALKEY_URL: redis://valkey:6379/0
       ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      FHIR_AUDIT_INCLUDE_PATIENT: ${FHIR_AUDIT_INCLUDE_PATIENT:-false}
     depends_on:
       db: {condition: service_healthy}
       valkey: {condition: service_started}

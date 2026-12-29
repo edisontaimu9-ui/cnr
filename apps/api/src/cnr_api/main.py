@@ -1,29 +1,30 @@
-from fastapi import FastAPI, Request, Response
-from fastapi.concurrency import run_in_threadpool
+import logging
 
-from cnr_api.auth import gate
+from fastapi import FastAPI, Response
+
+from cnr_api.auth.middleware import access_control
 from cnr_api.auth.routes import router as admin_router
 from cnr_api.careplan.routes import router as care_plan_router
 from cnr_api.clinical.routes import router as clinical_router
 from cnr_api.core import checks
+from cnr_api.fhir.audit import router as audit_router
 from cnr_api.fhir.routes import router as fhir_router
 from cnr_api.foods.routes import router as foods_router
+
+audit_log = logging.getLogger("cnr_api.fhir.audit")
+audit_log.addHandler(logging.StreamHandler())
+audit_log.setLevel(logging.INFO)
 
 app = FastAPI(title="Chakudya Nutrition Registry", version="0.1.0")
 app.include_router(foods_router)
 app.include_router(clinical_router)
 app.include_router(care_plan_router)
+app.include_router(audit_router)
 app.include_router(fhir_router)
 app.include_router(admin_router)
 
 
-@app.middleware("http")
-async def access_control(request: Request, call_next):
-    try:
-        await run_in_threadpool(gate.check, request)
-    except gate.Refusal as refusal:
-        return gate.refusal_response(request, refusal)
-    return await call_next(request)
+app.middleware("http")(access_control)
 
 
 @app.get("/health")

@@ -13,7 +13,7 @@ in the same commit that ports them.
 ## 1. Access control
 - [x] API keys, admin key management, rate limits, FHIR scopes
 - [ ] Developer portal keys (`/developer/keys`): needs a login service to replace Supabase Auth
-- [ ] FHIR audit log (AuditEvent), before live FHIR traffic
+- [x] FHIR audit log (AuditEvent), with `GET /fhir/AuditEvent`
 - [ ] CORS headers, before any browser app calls this API
 - [ ] Security alerts and key usage figures
 

@@ -1,4 +1,4 @@
-"""FHIR endpoints. Not authenticated yet, so not for live traffic."""
+"""FHIR endpoints. Keys and audit are applied by auth/middleware.py."""
 
 import datetime
 import json

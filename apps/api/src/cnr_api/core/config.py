@@ -11,5 +11,9 @@ class Settings(BaseSettings):
     admin_api_key: str = ""
     docs_url: str = "https://edisontaimu9-ui.github.io/Chakudya-docs"
 
+    # AuditEvents are always logged. Storing them needs infra/sql/fhir_audit_events.sql.
+    fhir_audit_store: bool = True
+    fhir_audit_include_patient: bool = False
+
 
 settings = Settings()
