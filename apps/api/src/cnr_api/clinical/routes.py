@@ -96,14 +96,28 @@ PAEDIATRIC = {
     "preterm": paediatric.preterm,
     "catch-up": paediatric.catch_up,
     "plan": paediatric.plan,
+    "growth-velocity": paediatric.growth_velocity,
+    "enteral-feeds": paediatric.enteral_feeds,
 }
+USES_TABLES = {"catch-up", "plan", "growth-velocity", "enteral-feeds"}
+
+
+def paediatric_tables():
+    """The private handbook tables. Empty when they cannot be read."""
+    try:
+        with database() as conn:
+            return paediatric.handbook_tables(reference.paediatric_rows(conn))
+    except psycopg.Error:
+        log.warning("could not read the paediatric reference rows", exc_info=True)
+        return {}
 
 
 @router.get("/paediatric/reference")
 @router.get("/pediatric/reference")
 def paediatric_reference(request: Request):
     try:
-        data = paediatric.reference_catalog(first_values(request).get("section"))
+        data = paediatric.reference_catalog(
+            first_values(request).get("section"), paediatric_tables())
     except paediatric.InputError as error:
         return failure(str(error))
     return {"status": "success", "message": "Paediatric nutrition reference tables", "data": data}
@@ -158,10 +172,15 @@ async def paediatric_calculator(name: str, request: Request):
             body = {**body, "ideal_weight_kg": found[0]}
         else:
             extra = (found,)
+    keywords = {}
+    if name in USES_TABLES:
+        keywords["tables"] = await run_in_threadpool(paediatric_tables)
     try:
-        data = PAEDIATRIC[name](body, *extra)
+        data = PAEDIATRIC[name](body, *extra, **keywords)
     except paediatric.InputError as error:
         return failure(str(error))
+    except paediatric.TablesMissing as error:
+        return failure(f"Not available: {error}", 503)
     return {"status": "success", "message": f"Paediatric nutrition: {name}", "data": data}
 
 

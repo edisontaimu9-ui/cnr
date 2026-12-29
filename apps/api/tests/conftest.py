@@ -1,6 +1,7 @@
 import pytest
 
 from cnr_api.auth import gate
+from cnr_api.clinical import routes
 from cnr_api.core.config import settings
 
 REAL_CHECK = gate.check
@@ -11,3 +12,9 @@ def open_gate(monkeypatch):
     """Route tests are about the routes. test_auth.py puts the real check back."""
     monkeypatch.setattr(gate, "check", lambda request: None)
     monkeypatch.setattr(settings, "fhir_audit_store", False)
+
+
+@pytest.fixture(autouse=True)
+def no_handbook_tables(monkeypatch):
+    """Tests run as if the private paediatric tables are not loaded, unless they load made-up ones."""
+    monkeypatch.setattr(routes, "paediatric_tables", dict)

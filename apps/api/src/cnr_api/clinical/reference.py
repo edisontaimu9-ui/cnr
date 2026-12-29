@@ -55,6 +55,14 @@ def refeeding_rows(conn):
     return [row[0] for row in conn.execute(query)]
 
 
+def paediatric_rows(conn):
+    query = (
+        "select to_jsonb(t) from public.clinical_reference_values as t "
+        "where t.condition = 'paediatric' and t.active order by t.topic, t.sort_order limit 1000"
+    )
+    return [row[0] for row in conn.execute(query)]
+
+
 def biochemistry_rows(conn):
     query = (
         "select to_jsonb(t) from public.clinical_reference_values as t "

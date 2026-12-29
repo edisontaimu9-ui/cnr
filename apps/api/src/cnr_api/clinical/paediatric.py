@@ -56,7 +56,7 @@ def check_object(body):
         raise InputError("Body must be a JSON object")
 
 
-def parse_child(body):
+def parse_child(body, weight_required=True):
     """Returns (sex, age_months, weight_kg, height_cm or None)."""
     check_object(body)
     sex = SEXES.get(str(body.get("sex") or "").strip().lower())
@@ -77,9 +77,11 @@ def parse_child(body):
         weight = num(body["weight_kg"])
     elif given(body, "weight_g"):
         weight = num(body["weight_g"]) / 1000
-    else:
+    elif weight_required:
         raise InputError("'weight_kg' (or 'weight_g') is required")
-    if not 0.3 <= weight <= 150:
+    else:
+        weight = None
+    if weight is not None and not 0.3 <= weight <= 150:
         raise InputError("weight must be 0.3-150 kg. Check you did not pass grams as weight_kg")
     height = None
     if given(body, "height_cm"):
@@ -517,10 +519,11 @@ def ideal_weight_lookup(body):
             "measured": measured if measured in ("lying", "standing") else None}
 
 
-def catch_up(body, found=None):
+def catch_up(body, found=None, tables=None):
     """Energy and protein for a child below the ideal weight for length/height.
 
-    found is (ideal weight in kg, source) from the route's WHO lookup.
+    found is (ideal weight in kg, source) from the route's WHO lookup. tables is from
+    handbook_tables().
     """
     sex, age, weight, height = parse_child(body)
     if given(body, "ideal_weight_kg"):
@@ -616,8 +619,7 @@ def catch_up(body, found=None):
             "kcal_per_kg_day": {"low": rnd(bmr * low / weight, 0),
                                 "high": rnd(bmr * high / weight, 0)},
         },
-        # The velocity table is from a handbook; it waits for the private data load.
-        "reference_normal_velocity": None,
+        "reference_normal_velocity": velocity_range(sex, age, tables),
         "goal": "Catch-up growth means gaining faster than the reference velocity until the "
                 "weight reaches the ideal weight for length/height. Re-weigh at least weekly and "
                 "adjust.",
@@ -632,7 +634,7 @@ def catch_up(body, found=None):
 # ── plan ─────────────────────────────────────────────────────────────────────
 
 
-def plan(body):
+def plan(body, tables=None):
     """Energy, protein and fluid in one call, plus catch-up when an ideal weight is sent."""
     estimate = energy(body)
     recommended = estimate["recommended"]
@@ -661,7 +663,14 @@ def plan(body):
             data["catch_up"] = {k: found[k] for k in (
                 "ideal_weight_kg", "percent_of_ideal_weight", "energy", "protein", "warnings")}
     if given(body, "feeding_route"):
-        data["notes"].append("Enteral feeds not calculated: the feeding table is not loaded yet.")
+        try:
+            feeds = enteral_feeds(
+                {**body, "route": body["feeding_route"],
+                 "energy_target_kcal": recommended["kcal"] if recommended else None}, tables)
+        except (InputError, TablesMissing) as error:
+            data["notes"].append(f"Enteral feeds not calculated: {error}")
+        else:
+            data["enteral_feeds"] = {k: feeds[k] for k in ("age_group", "feeds")}
     data["disclaimer"] = ("Planning estimates for a dietitian or doctor to review. A sick "
                           "child's targets change with the clinical course.")
     return data
@@ -675,8 +684,8 @@ def ranges(table):
             for key, (label, low, high) in table.items()}
 
 
-def reference_sections():
-    """The tables these calculators use. The handbook velocity and feeding tables are left out."""
+def reference_sections(tables=None):
+    """The tables these calculators use. Handbook tables appear only when they are loaded."""
     def equations(bands, names):
         return [{"years": f"{start}-{min(end, 18):g}",
                  **{sex: dict(zip(names, found[sex], strict=True)) for sex in ("male", "female")}}
@@ -744,14 +753,254 @@ def reference_sections():
             "note": "Weight-band boundaries: an exact boundary belongs to the lower band, except "
                     "1000 g, which belongs to 1000-1500 g.",
         },
+        **handbook_sections(tables or {}),
         "sources": SOURCES,
     }
 
 
-def reference_catalog(section=None):
-    sections = reference_sections()
+def reference_catalog(section=None, tables=None):
+    sections = reference_sections(tables)
     if not section:
         return {"sections": list(sections), **sections}
     if section not in sections:
         raise InputError(f"Unknown section '{section}'. Valid: {', '.join(sections)}")
     return {"section": section, section: sections[section]}
+
+
+# ── handbook tables ──────────────────────────────────────────────────────────
+# Growth velocity and enteral feed tables are not in this public repo. They are
+# rows of clinical_reference_values with condition 'paediatric'.
+
+
+class TablesMissing(Exception):
+    """The private reference rows have not been loaded."""
+
+
+def age_of(value):
+    number = float(value)
+    return int(number) if number.is_integer() else number
+
+
+def handbook_tables(rows):
+    """The velocity and feeding tables found in the rows. A missing table has no key."""
+    tables = {}
+    for row in sorted(rows, key=lambda r: r.get("sort_order") or 0):
+        topic, value = row["topic"], row["value"]
+        if topic == "enteral":
+            tables.setdefault(topic, {})[row["item_key"]] = value
+        elif topic in ("velocity_infant", "velocity_child"):
+            span = {"from": age_of(row["band_min"]), "to": age_of(row["band_max"])}
+            tables.setdefault(topic, []).append(span | value)
+    return tables
+
+
+def velocity_range(sex, age_months, tables):
+    """The reference velocity at this age, or None when there is none to compare with."""
+    tables = tables or {}
+    infant = age_months < 24
+    rows = tables.get("velocity_infant" if infant else "velocity_child", [])
+    age = age_months if infant else age_months / 12
+    row = next((r for r in rows if r["from"] <= age < r["to"]), None)
+    if not row:
+        return None
+    if infant:
+        found = row["girls" if sex == "female" else "boys"]
+        band, weight, length = f"{row['from']}-{row['to']} months", found["w"], found["l"]
+    else:
+        band, weight, length = f"{row['from']}-<{row['to']} years", row["w"], row["h"]
+    return {"band": band, "weight_g_per_day": weight, "length_mm_per_day": length}
+
+
+def judge(value, limits):
+    if limits is None:
+        return "no_reference"
+    if value < limits[0]:
+        return "below_reference"
+    return "above_reference" if value > limits[1] else "within_reference"
+
+
+def growth_velocity(body, tables=None):
+    sex, age, _, _ = parse_child(body, weight_required=False)
+    tables = tables or {}
+    if not tables.get("velocity_infant") or not tables.get("velocity_child"):
+        raise TablesMissing("the growth velocity table is not loaded yet.")
+    ref = velocity_range(sex, age, tables)
+    if not ref:
+        raise InputError("The reference velocity table covers birth to under 11 years. Use "
+                         "/weight-velocity/classify or /length-velocity/classify (WHO increments) "
+                         "for other ages")
+    days = num(body.get("days"))
+
+    def rate(start, end, scale=1):
+        if not (math.isfinite(start) and math.isfinite(end)):
+            return None
+        if not (math.isfinite(days) and days > 0):
+            raise InputError("'days' (length of the interval, over 0) is required with start and "
+                             "end values")
+        return (end - start) * scale / days
+
+    def grams(point):
+        kg = body.get(f"weight_kg_{point}")
+        return num(kg) * 1000 if kg is not None else num(body.get(f"weight_g_{point}"))
+
+    def centimetres(point):
+        height = body.get(f"height_cm_{point}")
+        return num(height if height is not None else body.get(f"length_cm_{point}"))
+
+    if given(body, "weight_gain_g_per_day"):
+        weight = num(body["weight_gain_g_per_day"])
+    else:
+        weight = rate(grams("start"), grams("end"))
+    if given(body, "length_mm_per_day"):
+        length = num(body["length_mm_per_day"])
+    else:
+        length = rate(centimetres("start"), centimetres("end"), 10)
+    if weight is None and length is None:
+        raise InputError("Send weight and/or length/height at the start and end with 'days', or "
+                         "weight_gain_g_per_day / length_mm_per_day")
+    if any(v is not None and not math.isfinite(v) for v in (weight, length)):
+        raise InputError("Velocity values must be numbers")
+
+    notes = [(f"Compared with the reference for the age at the start of the interval "
+             f"({ref['band']}).")]
+    if math.isfinite(days) and days < 14:
+        notes.append("An interval under 2 weeks is too short for length or height velocity. "
+                     "Weight velocity over a short interval is also noisy.")
+    if ref["weight_g_per_day"] is None:
+        notes.append("No usable reference weight range for girls aged 3-6 months in the data held "
+                     "(the printed range is not valid), so weight velocity is not judged. Use "
+                     "/weight-velocity/classify (WHO).")
+    out = {
+        "inputs_used": {"sex": sex, "age_months_at_start": rnd(age, 1),
+                        "days": days if math.isfinite(days) else None},
+        "reference_band": ref["band"],
+        "weight": None if weight is None else {
+            "g_per_day": rnd(weight, 2), "reference_g_per_day": ref["weight_g_per_day"],
+            "status": judge(weight, ref["weight_g_per_day"])},
+        "length_height": None if length is None else {
+            "mm_per_day": rnd(length, 3), "reference_mm_per_day": ref["length_mm_per_day"],
+            "status": judge(length, ref["length_mm_per_day"])},
+        "notes": notes,
+        "sources": [SOURCES["aspen_handbook"]],
+        "disclaimer": "Screening against reference velocity. Interpret with the growth chart "
+                      "(z-scores), the child's history and the clinical picture. For WHO z-scores "
+                      "use POST /growth/assess.",
+    }
+    flags = [out[k]["status"] for k in ("weight", "length_height") if out[k]]
+    if "below_reference" in flags:
+        out["summary"] = ("Growth velocity is below the reference range. Look for inadequate "
+                          "intake, illness or other causes.")
+    elif "above_reference" in flags:
+        out["summary"] = ("Growth velocity is above the reference range. This can be expected "
+                          "during catch-up growth or fluid shifts.")
+    elif all(f == "within_reference" for f in flags):
+        out["summary"] = "Growth velocity is within the reference range."
+    else:
+        out["summary"] = "Not enough reference data to judge all measures."
+    return out
+
+
+def enteral_feeds(body, tables=None):
+    """Starting rate, advancement and goal for the child's age and weight."""
+    check_object(body)
+    body = {"sex": "male", **body}
+    _, age, weight, _ = parse_child(body)
+    stage_id = "infant" if age < 12 else "child_1_6" if age < 84 else "child_7_plus"
+    stage = (tables or {}).get("enteral", {}).get(stage_id)
+    if not stage:
+        raise TablesMissing("the enteral feeding table is not loaded yet.")
+    routes = [body["route"]] if given(body, "route") else ["continuous", "bolus"]
+    if any(r not in ("continuous", "bolus") for r in routes):
+        raise InputError("'route' must be continuous or bolus")
+    density = num(body.get("formula_kcal_per_ml"))
+    if given(body, "formula_kcal_per_ml") and not 0.3 <= density <= 2.5:
+        raise InputError("'formula_kcal_per_ml' must be 0.3-2.5")
+    target = num(body.get("energy_target_kcal"))
+
+    feeds = {}
+    for route in routes:
+        source = stage[route]
+        unit = "mL/hr" if route == "continuous" else "mL per feed"
+
+        def scaled(part, source=source):
+            factor = weight if "/kg" in source[part]["unit"] else 1
+            return {k: rnd(source[part][k] * factor, 0) for k in ("min", "max")}
+
+        def block_for(part, values, source=source, unit=unit):
+            every = source[part].get("every_hours")
+            return {**values, "unit": unit, **({"every_hours": every} if every else {})}
+
+        start, step, goal = scaled("initiation"), scaled("advancement"), scaled("goal")
+        fast = max(0, math.ceil((goal["min"] - start["max"]) / (step["max"] or 1)))
+        slow = max(0, math.ceil((goal["max"] - start["min"]) / (step["min"] or 1)))
+        every = source["advancement"].get("every_hours")
+        block = {
+            "initiation": block_for("initiation", start),
+            "advancement": block_for("advancement", step),
+            "goal": block_for("goal", goal) | (
+                {"up_to": True} if source["goal"].get("up_to") else {}),
+            "steps_to_goal": {"min": fast, "max": slow},
+        }
+        if every:
+            block["hours_to_goal"] = {"min": fast * every["min"], "max": slow * every["max"]}
+        if route == "continuous":
+            daily = {k: whole(goal[k] * 24) for k in ("min", "max")}
+        else:
+            apart = source["goal"]["every_hours"]
+            daily = {"min": whole(goal["min"] * (24 / apart["max"])),
+                     "max": whole(goal["max"] * (24 / apart["min"]))}
+        block["goal_volume_ml_per_day"] = daily
+        block["goal_volume_ml_per_kg_day"] = {k: rnd(v / weight, 0) for k, v in daily.items()}
+        if math.isfinite(density):
+            block["goal_energy"] = {
+                "kcal_per_day": {k: whole(v * density) for k, v in daily.items()},
+                "kcal_per_kg_day": {
+                    k: rnd(v * density / weight, 0) for k, v in daily.items()},
+            }
+            if math.isfinite(target) and target > 0:
+                block["goal_energy"]["percent_of_energy_target"] = {
+                    k: rnd(v * density / target * 100, 0) for k, v in daily.items()}
+        feeds[route] = block
+
+    low, high, _, _ = maintenance_fluid(weight)
+    notes = [
+        ("Advancement for continuous feeds is read as an increase in the hourly rate (per kg where "
+        "the unit is per kg) every 2-8 hours, as tolerated."),
+        ("Range ends are shown as printed: the low end of the daily volume uses the longest "
+        "interval and smallest goal, the high end the shortest interval and largest goal."),
+        ("Advance only if the child tolerates the feeds (no vomiting, distension or rising gastric "
+        "residuals). Count feed volume toward the daily fluid."),
+    ]
+    if 72 <= age < 84:
+        notes.append("Age 6 to under 7 years falls between the printed 1-6 year and over-7 year "
+                     "groups, so the 1-6 year group is used until 7 years.")
+    return {
+        "inputs_used": {"age_months": rnd(age, 1), "weight_kg": weight},
+        "age_group": stage["label"],
+        "feeds": feeds,
+        "maintenance_fluid_ml_per_day": {"min": whole(low), "max": whole(high)},
+        "notes": notes,
+        "sources": [SOURCES["aspen_handbook"]],
+    }
+
+
+def handbook_sections(tables):
+    sections = {}
+    infants, children = tables.get("velocity_infant"), tables.get("velocity_child")
+    if infants and children:
+        sections["growth_velocity"] = {
+            "source": SOURCES["aspen_handbook"],
+            "infants_0_24_months": [
+                {"months": f"{r['from']}-{r['to']}", "girls": r["girls"], "boys": r["boys"]}
+                for r in infants],
+            "children_2_to_under_11_years": [
+                {"years": f"{r['from']}-<{r['to']}", "weight_g_per_day": r["w"],
+                 "height_mm_per_day": r["h"]} for r in children],
+            "units": "weight g/day, length or height mm/day",
+            "known_issue": "Girls 3-6 months weight is printed as '21-21' in the data supplied, "
+                           "which is not a usable range, so no reference is held for it.",
+        }
+    if tables.get("enteral"):
+        sections["enteral_feeds"] = {"source": SOURCES["aspen_handbook"],
+                                     "groups": tables["enteral"]}
+    return sections
