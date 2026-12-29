@@ -766,6 +766,123 @@ def _public_row(row):
                    "notes": row["notes"]})
 
 
+def lookup(ref, query):
+    """The range or ranges that apply to one patient. Returns ok/data/error."""
+    patient, problem = _parse_patient(query)
+    if problem:
+        return _fail(problem)
+    analyte, problem = _find_analyte(query.get("analyte"))
+    if problem:
+        return _fail(problem)
+    selectors, problem = _read_selectors(query)
+    if problem:
+        return _fail(problem)
+    found = _resolve_rows(ref, analyte, patient, _selector_values(patient, selectors))
+    named = {"analyte": analyte["id"], "label": analyte["label"]}
+    described = {"age": patient["age_label"], "sex": patient["sex"]}
+    if "none" in found:
+        return _plain({"ok": True, "data": {
+            **named, "patient": {**described, "reference_set": patient["set"]},
+            "status": "no_reference", "message": found["none"], "source": SOURCE,
+        }})
+
+    unit = canon_unit(query.get("unit"))
+    ranges = []
+    for row in found["rows"]:
+        shown = _describe(analyte, row)
+        if analyte["kind"] == "category":
+            label = row["value"].get("text")
+            label = row["value"].get("analyte") if label is None else label
+            if label is not None:
+                shown["category_label"] = label
+        if unit:
+            row_unit = _row_unit(analyte, row)
+
+            def convert(x, row_unit=row_unit):
+                if x is None or row_unit in UNITLESS:
+                    return x
+                return convert_unit(analyte.get("u"), x, row_unit, unit)
+
+            low, high = convert(row["min"]), convert(row["max"])
+            if (row["min"] is not None and low is None) or (
+                    row["max"] is not None and high is None):
+                other = {"error": "cannot convert to that unit"}
+            else:
+                other = {"min": None if low is None else _sig(low),
+                         "max": None if high is None else _sig(high)}
+            shown["range_in_requested_unit"] = {"unit": query["unit"], **other}
+        ranges.append(shown)
+
+    notes = []
+    if found["fallback"]:
+        notes.append("No adult row is stored for this analyte; paediatric-table rows labelled "
+                     "for adults or all ages are shown.")
+    if found["gap"]:
+        notes.append("The age falls between two stored age bands; the nearest band is shown.")
+    if any(r.get("age_window_basis") == "label_assumed" for r in ranges):
+        notes.append("The age window for some rows comes from their label (assumed: child = 1 "
+                     "to <12 years, adolescent = 12 to <18 years).")
+    for note_set, key, _when in analyte.get("notes", ()):
+        row = _note_row(ref, note_set, key)
+        if row and row["value"].get("text"):
+            notes.append(row["value"]["text"])
+
+    data = {**named, "patient": {**described, "reference_set": found["set"]},
+            "kind": analyte["kind"], "count": len(ranges), "ranges": ranges}
+    if found["needs"]:
+        data["needs"] = found["needs"]
+        data["message"] = (f"Several ranges apply; send {' and '.join(found['needs'])} "
+                           "to narrow it.")
+    if notes:
+        data["notes"] = notes
+    data |= {"disclaimer": ref["meta"].get(found["set"]), "source": SOURCE}
+    return _plain({"ok": True, "data": data})
+
+
+def analyte_list(ref, query):
+    """The analytes that have stored rows. Returns ok/data/error."""
+    wanted = str(query["set"]).lower() if _present(query.get("set")) else None
+    if wanted and wanted not in (ADULT, PAED, "pediatric"):
+        return _fail("'set' must be adult or paediatric")
+    wanted = PAED if wanted == "pediatric" else wanted
+    text = _norm(query["q"]) if _present(query.get("q")) else None
+    found = []
+    for analyte in ANALYTES:
+        adult, paed = _rows_for(ref, analyte, ADULT), _rows_for(ref, analyte, PAED)
+        every = adult + paed
+        usable = [r for r in paed if not r["cord"]]
+        count = len(adult) + len(usable)
+        available = [name for name, rows in ((ADULT, adult), (PAED, usable)) if rows]
+        words = f"{analyte['id']} {analyte['label']} {' '.join(analyte['aliases'])}"
+        if not count or (wanted and wanted not in available) or (
+                text and text not in _norm(words)):
+            continue
+        found.append({
+            "id": analyte["id"], "label": analyte["label"], "aliases": list(analyte["aliases"]),
+            "kind": analyte["kind"], "available_in": available,
+            "accepted_units": _accepted_units(analyte, [r for r in every if not r["cord"]]),
+            "selectors": [param for dim, param in DIM_PARAM.items() if _distinct(every, dim)],
+            "rows": count,
+        })
+    return {"ok": True, "data": {
+        "count": len(found), "analytes": found,
+        "selectors": {
+            "sex": "male | female",
+            "method": "beckman | roche | biorad | abbott (assay platform)",
+            "altitude": "inland | sea_level (adult haemoglobin, haematocrit, red cell count)",
+            "sample": "arterial | capillary | venous (blood gases)",
+            "cvd_risk": "low | moderate | high (cholesterol goals)",
+            "diabetes_target": "general | strict | relaxed | gdm (HbA1c target)",
+            "elderly": "true | false (homocysteine)",
+            "premature": "true | false (newborn ranges)",
+        },
+        "note": "POST /biochemistry/interpret takes age_years | age_months | age_days, sex, and "
+                "results [{analyte, value, unit}]. Ranges are chosen by age (18 or more = adult "
+                "set). The unit is required.",
+        "source": SOURCE,
+    }}
+
+
 def reference_catalog(ref, query):
     """The sets and their sections, or one section's rows. Returns ok/data/error."""
     wanted = None

@@ -28,7 +28,7 @@ in the same commit that ports them.
       `clinical_reference_values` (seed kept out of this repo)
 - [x] FHIR reads: metadata, AuditEvent, CodeSystem, OperationDefinition, StructureDefinition
 - [x] Reference routes: care plan, dietary assessment, NFPE, biochemistry, refeeding
-- [ ] Lists: `/nfpe/{sites,findings,systems,aspen}`, `/biochemistry/{lookup,analytes}`
+- [x] Lists: `/nfpe/{sites,findings,systems,aspen}`, `/biochemistry/{lookup,analytes}`
 - [ ] Energy: factors, food-energy
 
 ## 3. Clinical calculators

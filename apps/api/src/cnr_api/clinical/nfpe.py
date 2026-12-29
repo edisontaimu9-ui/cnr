@@ -1,6 +1,6 @@
 """Nutrition-focused physical examination, ported from chakudya-api.
 
-nfpeInterpret (src/nfpe.js). Pure: no I/O. The caller passes the clinical_reference_values
+nfpeInterpret and the list handlers (src/nfpe.js). Pure: no I/O. The caller passes the clinical_reference_values
 rows to index_rows. tests/fixtures/nfpe.json holds the JavaScript's answers for made-up rows.
 """
 
@@ -79,7 +79,8 @@ def index_rows(rows):
         if raw.get("condition") != CONDITION or raw.get("active") is False:
             continue
         row = {"key": raw["item_key"], "topic": raw.get("topic"), "value": raw.get("value") or {},
-               "source": raw.get("source"), "order": raw.get("sort_order") or 0}
+               "source": raw.get("source"), "notes": raw.get("notes"),
+               "order": raw.get("sort_order") or 0}
         topic = row["topic"]
         if topic == "meta" and row["key"] == "disclaimer":
             ref["meta"] = row["value"].get("text")
@@ -417,3 +418,83 @@ def reference_catalog(ref):
             "note": "GET /nfpe/sites, /nfpe/findings, /nfpe/systems and /nfpe/aspen return the "
                     "rows. Rows live in clinical_reference_values and can be edited in Supabase.",
             "source": SOURCE}
+
+
+def _pick(source, *keys):
+    return {key: source[key] for key in keys if key in source}
+
+
+def sites(ref, query):
+    domain = str(query["domain"]).lower() if _present(query.get("domain")) else None
+    if domain and domain not in ("fat", "muscle", "fluid"):
+        return {"ok": False, "error": "'domain' must be fat, muscle or fluid"}
+    found = [{"key": s["key"], **s["value"], "source": s["source"]}
+             for s in ref["sites"] if not domain or s["value"].get("domain") == domain]
+    return {"ok": True, "data": _plain({
+        "count": len(found), "sites": found, "procedure": ref["procedure"],
+        "grades": "well_nourished | mild_moderate | severe (normal, mild and moderate are "
+                  "accepted as aliases)",
+        "source": SOURCE,
+    })}
+
+
+def systems(ref, query):
+    found = [{"system": s["key"], **_pick(s["value"], "label", "normal_findings")}
+             for s in ref["systems"]]
+    return {"ok": True, "data": _plain({
+        "count": len(found), "systems": found, "source": SOURCE,
+    })}
+
+
+def findings(ref, query):
+    system = str(query["system"]).lower() if _present(query.get("system")) else None
+    if system and not any(s["key"] == system for s in ref["systems"]):
+        known = ", ".join(s["key"] for s in ref["systems"])
+        return {"ok": False, "error": f"Unknown system '{system[:40]}'. Systems: {known}"}
+    words = _tokens(query["q"]) if _present(query.get("q")) else []
+    cause = _norm(query["etiology"]) if _present(query.get("etiology")) else None
+
+    def wanted(finding):
+        value = finding["value"]
+        if system and value.get("system") != system:
+            return False
+        text = _norm(f"{value.get('abnormal_finding')} {value.get('system_label')}")
+        if not all(word in text for word in words):
+            return False
+        return not cause or any(cause in _norm(e) for e in value.get("nutrition_etiologies", []))
+
+    found = [_public_finding(f) for f in ref["findings"] if wanted(f)]
+    return {"ok": True, "data": _plain({
+        "count": len(found), "findings": found,
+        "filters": {"system": system, "q": query.get("q"), "etiology": query.get("etiology")},
+        "caution": ref["meta"], "source": SOURCE,
+    })}
+
+
+def aspen(ref, query):
+    context = None
+    if _present(query.get("context")):
+        context = CONTEXT_ALIAS.get(str(query["context"]).lower().strip())
+        if not context:
+            return {"ok": False, "error": "'context' must be acute, chronic or social "
+                                          f"(got '{str(query['context'])[:40]}')"}
+    out = {}
+    for key, row in ref["aspen"].items():
+        if key == "rule":
+            continue
+        value = row["value"]
+        if context:
+            contexts = value.get("contexts") or {}
+            shown = {"contexts": _pick(contexts, context)}
+        else:
+            shown = _pick(value, "contexts")
+        out[key] = {**_pick(value, "characteristic", "note"), **shown,
+                    "source_note": row["notes"]}
+    rule = ref["aspen"].get("rule")
+    return {"ok": True, "data": _plain({
+        "context": CONTEXTS[context] if context else "all", "characteristics": out,
+        "rule": rule["value"] if rule else None, "source": SOURCE,
+    })}
+
+
+LISTS = {"sites": sites, "systems": systems, "findings": findings, "aspen": aspen}

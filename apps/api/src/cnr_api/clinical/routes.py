@@ -298,6 +298,23 @@ def biochemistry_reference(request: Request):
                    result["data"])
 
 
+BIOCHEMISTRY_LISTS = {"lookup": biochemistry.lookup, "analytes": biochemistry.analyte_list}
+
+
+@router.get("/biochemistry/{name}")
+def biochemistry_list(name: str, request: Request):
+    if name not in BIOCHEMISTRY_LISTS:
+        return failure("Not found", 404)
+    try:
+        loaded = load_biochemistry()
+    except refeeding.ReferenceError_ as error:
+        return failure(str(error), 503)
+    result = BIOCHEMISTRY_LISTS[name](loaded, dict(request.query_params))
+    if not result["ok"]:
+        return failure(result["error"])
+    return success(f"Biochemistry: {name}", result["data"])
+
+
 @router.post("/biochemistry/interpret")
 async def interpret_biochemistry(request: Request):
     try:
@@ -339,6 +356,20 @@ def nfpe_reference():
         return failure(str(error), 503)
     return success("NFPE reference values (stored in clinical_reference_values)",
                    nfpe.reference_catalog(loaded))
+
+
+@router.get("/nfpe/{name}")
+def nfpe_list(name: str, request: Request):
+    if name not in nfpe.LISTS:
+        return failure("Not found", 404)
+    try:
+        loaded = load_nfpe()
+    except refeeding.ReferenceError_ as error:
+        return failure(str(error), 503)
+    result = nfpe.LISTS[name](loaded, dict(request.query_params))
+    if not result["ok"]:
+        return failure(result["error"])
+    return success(f"NFPE: {name}", result["data"])
 
 
 @router.post("/nfpe/interpret")
