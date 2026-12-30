@@ -54,14 +54,6 @@ def test_book_tables_missing(monkeypatch):
     assert teen.json()["data"]["doses_given"] is False
 
 
-@pytest.mark.parametrize("name", ["energy", "plan"])
-def test_activity_log_is_not_ported(monkeypatch, name):
-    stub(monkeypatch, [])
-    response = client.post(f"/sports/{name}", json={"activity_log": [{}]})
-    assert response.status_code == 400
-    assert "not ported yet" in response.json()["message"]
-
-
 def test_bad_json_and_unknown_name():
     bad = client.post("/sports/macros", content=b"{")
     assert bad.json()["message"] == "Invalid JSON body"

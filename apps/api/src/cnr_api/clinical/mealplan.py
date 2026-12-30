@@ -319,7 +319,8 @@ def _energy_target(body, warnings):
                       "pal_category so the energy target can be calculated")
     try:
         if energy_engine.present(body.get("activity_log")):
-            raise muac.InputError("'activity_log' is not ported yet; send 'activities' instead")
+            raise muac.InputError("meal plans do not read 'activity_log'; send 'activities' "
+                                  "instead")
         data = energy_engine.requirements(body)
     except muac.InputError as error:
         raise Refused(f"Could not work out an energy target ({error}). Send energy_kcal, or sex, "

@@ -11,6 +11,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 
 from cnr_api.clinical import (
+    activity,
     biochemistry,
     burns,
     carb_counting,
@@ -201,13 +202,55 @@ async def paediatric_calculator(name: str, request: Request):
     return {"status": "success", "message": f"Paediatric nutrition: {name}", "data": data}
 
 
+ACTIVITY_MISSING = "Load the private activity seed into activity_energy_expenditure."
+
+
+def activity_table():
+    try:
+        with database() as conn:
+            return reference.activity_rows(conn)
+    except psycopg.Error:
+        log.warning("could not read the activity table", exc_info=True)
+        raise activity.Unavailable("Activity table could not be read", 502) from None
+
+
+def filled_activity_table():
+    rows = activity_table()
+    if not rows:
+        raise activity.Unavailable(f"Activity table is empty. {ACTIVITY_MISSING}", 503)
+    return rows
+
+
+def add_activity_log(body):
+    """activity_log added to the request's activities as PAL entries, and the report of it."""
+    if not isinstance(body, dict) or not energy.present(body.get("activity_log")):
+        return body, None
+    activity.check_log(body)
+    existing = body.get("activities")
+    if energy.present(existing) and not isinstance(existing, list):
+        raise muac.InputError("activities must be an array")
+    entries, report = activity.pal_entries(body, filled_activity_table())
+    return body | {"activities": [*(existing or []), *entries]}, report
+
+
+def activity_log_energy(body):
+    """The kcal of a request's activity_log, for the sports calculators."""
+    if not isinstance(body, dict) or not energy.present(body.get("activity_log")):
+        return None
+    activity.check_log(body)
+    return activity.energy_of_log(body, filled_activity_table())
+
+
 def estimate_energy(body):
-    if isinstance(body, dict) and energy.present(body.get("activity_log")):
-        raise muac.InputError("'activity_log' is not ported yet; send 'activities' instead")
+    body, report = add_activity_log(body)
     if energy.needs_percentile(body):
         with database() as conn:
             body = energy.enrich_percentile(body, reference.fetcher(conn))
-    return energy.requirements(body)
+    data = energy.requirements(body)
+    if report:
+        data["activity_log"] = report
+        data["warnings"] += [w for w in report["warnings"] if w not in data["warnings"]]
+    return data
 
 
 @router.post("/energy/requirements")
@@ -222,7 +265,38 @@ async def energy_requirements(request: Request):
         data = await run_in_threadpool(estimate_energy, body)
     except muac.InputError as error:
         return failure(str(error))
+    except activity.Unavailable as error:
+        return failure(str(error), error.status)
     return {"status": "success", "message": "Energy requirement estimate", "data": data}
+
+
+@router.get("/activity-energy")
+def activity_list(request: Request):
+    query = first_values(request)
+    try:
+        pounds = None
+        if query.get("weight_kg") or query.get("weight_lb"):
+            pounds = activity.parse_weight(query)[1]
+        rows = activity.list_activities(activity_table(), query.get("q"), query.get("activity"),
+                                        pounds)
+    except muac.InputError as error:
+        return failure(str(error))
+    except activity.Unavailable as error:
+        return failure(str(error), error.status)
+    return success(f"{len(rows)} activities", rows) | {"count": len(rows)}
+
+
+@router.post("/activity-energy/calculate")
+async def activity_calculate(request: Request):
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    return await run_in_threadpool(
+        answer, "Activity energy estimate",
+        lambda: activity.compute(body, filled_activity_table()))
 
 
 REFERENCE_TEXT = json.loads(Path(__file__).with_name("reference_text.json").read_text("utf-8"))
@@ -1077,6 +1151,8 @@ def answer(message, build):
         return failure(str(error))
     except pregnancy.TablesMissing as error:
         return failure(str(error), 503)
+    except activity.Unavailable as error:
+        return failure(str(error), error.status)
     return success(message, data)
 
 
@@ -1093,16 +1169,18 @@ def weight_assess(body):
         raise
 
 
-def without_activity_log(body):
-    if isinstance(body, dict) and energy.present(body.get("activity_log")):
-        raise muac.InputError("'activity_log' is not ported yet; send 'activities' instead")
-    return body
+def weight_plan(calculate, body, *extra):
+    body, report = add_activity_log(body)
+    data = calculate(body, *extra)
+    if report:
+        data["activity_log"] = report
+    return data
 
 
 WEIGHT = {
     "assess": weight_assess,
-    "loss-plan": lambda body: weight.loss_plan(without_activity_log(body)),
-    "gain-plan": lambda body: weight.gain_plan(without_activity_log(body), weight_tables()),
+    "loss-plan": lambda body: weight_plan(weight.loss_plan, body),
+    "gain-plan": lambda body: weight_plan(weight.gain_plan, body, weight_tables()),
     "progress": weight.progress,
     "diet-pattern": lambda body: weight.diet_pattern(body, weight_tables()),
 }
@@ -1137,13 +1215,14 @@ async def weight_calculator(name: str, request: Request):
 
 
 SPORTS = {
-    "energy": lambda body: sports.energy_requirement(without_activity_log(body), sports_tables()),
+    "energy": lambda body: sports.energy_requirement(body, sports_tables(),
+                                                    activity_log_energy(body)),
     "macros": sports.macronutrients,
     "fuel-timing": lambda body: sports.fuel_timing(body, sports_tables()),
     "hydration": lambda body: sports.hydration(body, sports_tables()),
     "body-composition": lambda body: sports.body_composition(body, sports_tables()),
     "supplement-dose": lambda body: sports.supplement_doses(body, sports_tables()),
-    "plan": lambda body: sports.plan(without_activity_log(body), sports_tables()),
+    "plan": lambda body: sports.plan(body, sports_tables(), activity_log_energy(body)),
 }
 
 

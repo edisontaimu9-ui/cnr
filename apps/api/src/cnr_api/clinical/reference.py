@@ -98,6 +98,14 @@ def condition_rows(conn, condition):
     return [row[0] for row in conn.execute(query, (condition,))]
 
 
+def activity_rows(conn):
+    query = (
+        "select to_jsonb(t) from public.activity_energy_expenditure as t "
+        "order by t.activity, t.type limit 500"
+    )
+    return [row[0] for row in conn.execute(query)]
+
+
 def exchange_rows(conn):
     query = "select to_jsonb(t) from public.exchange_lists as t limit 500"
     return [row[0] for row in conn.execute(query)]

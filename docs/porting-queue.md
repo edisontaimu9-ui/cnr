@@ -57,7 +57,8 @@ in the same commit that ports them.
       `weight_management`, seed kept out of this repo)
 - [x] Sports. Its book tables and boxes come from `clinical_reference_values` (condition
       `sports_nutrition`, seed kept out of this repo)
-- [ ] Activity energy
+- [x] Activity energy. The kcal per hour rows live in `activity_energy_expenditure` (schema in
+      `infra/sql`, copyrighted table, seed kept out of this repo)
 
 ## 4. Food tools and growth tables
 - [ ] Recipes, meals, ingredients
