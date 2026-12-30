@@ -1,12 +1,13 @@
 """Foods by name to scaled nutrients, as the old API's dietary assessment did it.
 
-Looks only in the foods table: an exact id, then names containing the words, then the fuzzy
-search. The old API's external lookups (USDA, FatSecret) and AI form hint are not ported.
+Also used by recipes and meals. Looks only in the foods table: an exact id, then names
+containing the words, then the fuzzy search. The old API's external lookups (USDA, FatSecret) and AI form hint are not ported.
 """
 
 import math
 
 from cnr_api.clinical import measures, muac
+from cnr_api.clinical.biochemistry import _plain
 from cnr_api.clinical.dietary import _round
 from cnr_api.foods import matching
 
@@ -31,52 +32,66 @@ def _quantity(value):
 
 
 def _find(store, item):
-    """(food row or None, what was wrong with the request or None)."""
+    """(food row or None, how it matched, what was wrong with the request or None)."""
     if item.get("food_id") is not None:
-        return store.by_id(item["food_id"]), None
+        return store.by_id(item["food_id"]), "food_id", None
     name = item.get("food_name")
     if not name:
-        return None, "provide either 'food_id' or 'food_name'"
+        return None, None, "provide either 'food_id' or 'food_name'"
     name = str(name)
     rows = store.named_like(name, MATCH_WIDTH)
     if rows:
         query = name.strip().lower()
         exact = next(
             (r for r in rows if (r.get("food_name") or "").strip().lower() == query), None)
-        return exact or matching.score_candidates(rows, name)[0][2], None
+        return exact or matching.score_candidates(rows, name)[0][2], "local", None
 
     def fetch(term, width):
         return store.fuzzy(term, width, MIN_SIMILARITY, "")
 
     ranked = matching.search_ranked(fetch, name, FUZZY_RESULTS)
-    return (ranked[0] if ranked else None), None
+    if not ranked:
+        return None, None, None
+    food = ranked[0]
+    energy_kcal = food.get("energy_kcal")
+    return ({**food, "energy_kcal": food.get("kcal") if energy_kcal is None else energy_kcal},
+            "local_fuzzy", None)
 
 
-def ingredients(items, store):
-    """(resolved, unresolved) for one day's ingredient list."""
+def ingredients(items, store, fields=NUTRIENT_FIELDS, detail=False):
+    """(resolved, unresolved) for an ingredient list.
+
+    `detail` adds how each food matched and the quantity asked for, as recipes and meals show.
+    """
     resolved, unresolved = [], []
     for item in items:
-        fields = item if isinstance(item, dict) else {}
-        quantity = _quantity(fields.get("quantity"))
+        asked = item if isinstance(item, dict) else {}
+        quantity = _quantity(asked.get("quantity"))
         if not (math.isfinite(quantity) and quantity > 0):
             unresolved.append({"input": item, "reason": "missing or invalid 'quantity'"})
             continue
-        food, problem = _find(store, fields)
+        food, matched, problem = _find(store, asked)
         if not food:
             unresolved.append(
                 {"input": item, "reason": problem or "food not found (checked local data)"})
             continue
-        grams, how = measures.to_grams(food, quantity, fields.get("unit"))
+        grams, how = measures.to_grams(food, quantity, asked.get("unit"))
         if grams is None:
             unresolved.append({"input": item, "reason": how})
             continue
         nutrients = {}
-        for field in NUTRIENT_FIELDS:
+        for field in fields:
             if food.get(field) not in (None, ""):
                 value = muac._number(str(food[field])) * (grams / 100)
                 nutrients[field] = _round(value, 2) if math.isfinite(value) else None
+        extra = {} if not detail else {
+            "matched_source": matched,
+            "quantity": _plain(quantity),
+            "unit": asked.get("unit") or "g",
+        }
         resolved.append({
-            "food_name": food.get("food_name"),
+            "food_name": food.get("food_name") or asked.get("food_name"),
+            **extra,
             "category": measures.category_of(food.get("food_name") or ""),
             "grams": _round(grams, 2),
             "grams_basis": how,

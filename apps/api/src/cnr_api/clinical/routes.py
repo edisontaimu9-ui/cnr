@@ -25,6 +25,7 @@ from cnr_api.clinical import (
     food_energy,
     growth,
     mealplan,
+    meals,
     micronutrients,
     muac,
     nfpe,
@@ -1248,3 +1249,47 @@ async def sports_calculator(name: str, request: Request):
         return failure("Invalid JSON body")
     message = "Sports nutrition plan" if name == "plan" else f"Sports nutrition: {name}"
     return await run_in_threadpool(answer, message, lambda: SPORTS[name](body))
+
+
+def meal_resolve(items):
+    with database() as conn:
+        return resolve.ingredients(items, store.Store(conn), fields=meals.FIELDS, detail=True)
+
+
+async def meal_body(request):
+    try:
+        return await request.json()
+    except ValueError:
+        return None
+
+
+async def meal_answer(request, calculate):
+    body = await meal_body(request)
+    try:
+        data = await run_in_threadpool(calculate, body, meal_resolve)
+    except muac.InputError as error:
+        return failure(str(error))
+    except psycopg.Error:
+        log.exception("could not look up foods by name")
+        return failure("The foods table could not be read", 502)
+    return {"status": "success", "data": data}
+
+
+@router.post("/recipes/calculate")
+async def recipes_calculate(request: Request):
+    return await meal_answer(request, meals.recipe)
+
+
+@router.post("/meals/analyze")
+async def meals_analyze(request: Request):
+    return await meal_answer(request, meals.analyze)
+
+
+@router.post("/ingredients/parse")
+async def ingredients_parse(request: Request):
+    body = await meal_body(request)
+    try:
+        message, data = meals.parse(body)
+    except muac.InputError as error:
+        return failure(str(error))
+    return {"status": "success", **({"message": message} if message else {}), "data": data}

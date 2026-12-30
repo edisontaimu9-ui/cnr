@@ -113,7 +113,7 @@ def build(serving, reference, flags):
         "calculation": {
             "serving_weight_grams": grams,
             "serving_weight_source": "measured" if source in ("fct", "reference")
-            else "estimated",
+            else "estimated" if source else None,
             "serving_weight_basis": source,
             "value_basis": "direct_from_database" if grams == 100
             else "calculated_from_per_100g_reference",

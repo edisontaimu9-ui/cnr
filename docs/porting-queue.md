@@ -61,7 +61,8 @@ in the same commit that ports them.
       `infra/sql`, copyrighted table, seed kept out of this repo)
 
 ## 4. Food tools and growth tables
-- [ ] Recipes, meals, ingredients
+- [x] Recipes, meals, ingredients. Ingredient parsing is rule-based only; the AI parser waits
+      for section 6
 - [x] Measures: units, scoop sizes, unit conversion (printed reference tables left out:
       copied from books, to be loaded from private data)
 - [ ] Glycaemic index, exchange lists
