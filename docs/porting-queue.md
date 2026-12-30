@@ -55,7 +55,8 @@ in the same commit that ports them.
       `pregnancy`, seed kept out of this repo)
 - [x] Weight management. Its book tables come from `clinical_reference_values` (condition
       `weight_management`, seed kept out of this repo)
-- [ ] Sports
+- [x] Sports. Its book tables and boxes come from `clinical_reference_values` (condition
+      `sports_nutrition`, seed kept out of this repo)
 - [ ] Activity energy
 
 ## 4. Food tools and growth tables

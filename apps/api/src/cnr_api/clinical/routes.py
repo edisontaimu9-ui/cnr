@@ -34,6 +34,7 @@ from cnr_api.clinical import (
     renal,
     renal_food_link,
     resolve,
+    sports,
     stress_factors,
     weight,
 )
@@ -1046,10 +1047,10 @@ async def pregnancy_calculator(name: str, request: Request):
                                    lambda: PREGNANCY[name](body, today))
 
 
-def weight_tables():
-    """The private book tables, read only if a calculator asks."""
+def lazy_tables(kind):
+    """Private book rows of one condition, read only if a calculator asks."""
 
-    class Lazy(weight.Reference):
+    class Lazy(kind):
         loaded = False
 
         def table(self, topic):
@@ -1057,15 +1058,19 @@ def weight_tables():
                 self.loaded = True
                 try:
                     with database() as conn:
-                        super().__init__(reference.condition_rows(conn, "weight_management"))
+                        super().__init__(reference.condition_rows(conn, kind.condition))
                 except psycopg.Error:
-                    log.warning("could not read the weight management rows", exc_info=True)
+                    log.warning("could not read the %s rows", kind.condition, exc_info=True)
             return super().table(topic)
 
     return Lazy([])
 
 
-def weight_answer(message, build):
+def weight_tables():
+    return lazy_tables(weight.Reference)
+
+
+def answer(message, build):
     try:
         data = build()
     except muac.InputError as error:
@@ -1106,14 +1111,14 @@ WEIGHT = {
 @router.get("/weight-management/reference")
 def weight_reference(request: Request):
     section = first_values(request).get("section")
-    return weight_answer("Weight management reference tables",
+    return answer("Weight management reference tables",
                          lambda: weight.reference_catalog(section, weight_tables()))
 
 
 @router.get("/weight-management/bariatric")
 def weight_bariatric(request: Request):
     query = first_values(request)
-    return weight_answer("Bariatric surgery diet stages and supplementation",
+    return answer("Bariatric surgery diet stages and supplementation",
                          lambda: weight.bariatric(query, weight_tables()))
 
 
@@ -1127,5 +1132,40 @@ async def weight_calculator(name: str, request: Request):
         body = None
     if body is None:
         return failure("Invalid JSON body")
-    return await run_in_threadpool(weight_answer, f"Weight management: {name}",
+    return await run_in_threadpool(answer, f"Weight management: {name}",
                                    lambda: WEIGHT[name](body))
+
+
+SPORTS = {
+    "energy": lambda body: sports.energy_requirement(without_activity_log(body), sports_tables()),
+    "macros": sports.macronutrients,
+    "fuel-timing": lambda body: sports.fuel_timing(body, sports_tables()),
+    "hydration": lambda body: sports.hydration(body, sports_tables()),
+    "body-composition": lambda body: sports.body_composition(body, sports_tables()),
+    "supplement-dose": lambda body: sports.supplement_doses(body, sports_tables()),
+    "plan": lambda body: sports.plan(without_activity_log(body), sports_tables()),
+}
+
+
+def sports_tables():
+    return lazy_tables(sports.Reference)
+
+
+@router.get("/sports/reference")
+def sports_reference():
+    return answer("Sports nutrition reference tables, factors and known chapter issues",
+                         lambda: sports.reference_catalog(sports_tables()))
+
+
+@router.post("/sports/{name}")
+async def sports_calculator(name: str, request: Request):
+    if name not in SPORTS:
+        return failure("Not found", 404)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    message = "Sports nutrition plan" if name == "plan" else f"Sports nutrition: {name}"
+    return await run_in_threadpool(answer, message, lambda: SPORTS[name](body))
