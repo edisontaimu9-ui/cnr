@@ -67,7 +67,10 @@ in the same commit that ports them.
       copied from books, to be loaded from private data)
 - [x] Glycaemic index, exchange lists (with the renal list). `/glycaemic-index` has its schema in
       `infra/sql`; `exchange_lists` and `renal_foods` come across with the database move
-- [ ] Formulas, drug interactions, packaged foods
+- [x] Formulas, drug interactions, packaged foods (submit and review). `enteral_formulas` and
+      `packaged_foods` come across with the database move
+- [ ] `/packaged/scan` (photo of a label): needs the AI section
+- [ ] Telegram notices for packaged submit, approve and reject
 - [ ] Per-indicator growth routes (weight-for-age and the like)
 
 ## 5. Research

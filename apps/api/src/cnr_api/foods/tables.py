@@ -1,12 +1,15 @@
-"""/glycaemic-index, /exchange and /renal, ported from handleGlycaemicIndex, handleExchange,
-handleRenal and handleBulkInsert.
+"""/glycaemic-index, /exchange, /renal, /formulas and /drug-interactions, ported from
+handleGlycaemicIndex, handleExchange, handleRenal, handleFormulas, handleDrugInteractions,
+handleDrugInteractionsSearch and handleBulkInsert.
 
 The gate lets anyone with a key read, and only admins write. Unlike the old API: unknown
-columns are refused by name; GET /exchange/{id} and /renal/{id} give that row (the old API
-ignored the id and listed everything); changing or deleting a row that is not there is a 404;
+columns are refused by name; GET /exchange/{id}, /renal/{id} and /formulas/{id} give that row
+(the old API ignored the id and listed everything); changing or deleting a row that is not there is a 404;
 and a glycaemic entry cannot lose its name, keywords or source through bulk, PUT or PATCH.
 """
 
+import json
+import re
 from dataclasses import dataclass
 
 from fastapi import APIRouter, Request
@@ -14,7 +17,7 @@ from fastapi.concurrency import run_in_threadpool
 from psycopg import sql
 
 from cnr_api.foods import library
-from cnr_api.foods.manage import body_of, error, food_id, listing, with_database
+from cnr_api.foods.manage import body_of, error, food_id, listing, whole, with_database
 from cnr_api.foods.store import like_literal
 
 
@@ -31,10 +34,17 @@ class Table:
     order: str = "id"
     check: object = None  # (row, partial) -> message or None
     required: str = ""  # a column every bulk item must have
+    equals: tuple = ()  # (query parameter, column) exact-match filters
 
 
 def text(value):
     return isinstance(value, str) and value.strip()
+
+
+def check_drug(row, partial=False):
+    if (not partial or "drug" in row) and not text(row.get("drug")):
+        return "'drug' is required"
+    return None
 
 
 def check_glycaemic(row, partial=False):
@@ -59,18 +69,68 @@ TABLES = (
           required="food_name"),
     Table("/exchange", "exchange_lists", "exchange entries", "Exchange entry",
           "Exchange list entry created", "Exchange entry replaced", "Exchange entry updated",
-          "Exchange entry {} deleted"),
+          "Exchange entry {} deleted", equals=(("type", "exchange_type"),)),
     Table("/renal", "renal_foods", "renal entries", "Renal entry", "Renal food entry created",
           "Renal entry replaced", "Renal entry updated", "Renal entry {} deleted"),
+    Table("/formulas", "enteral_formulas", "formulas", "Formula", "Formula created",
+          "Formula replaced", "Formula updated", "Formula {} deleted",
+          equals=(("route", "route"),)),
+    Table("/drug-interactions", "drug_nutrient_interactions", "drug-nutrient interaction entries",
+          "Drug-nutrient interaction entry", "Drug-nutrient interaction entry created",
+          "Drug-nutrient interaction entry replaced", "Drug-nutrient interaction entry updated",
+          "Drug-nutrient interaction entry {} deleted", check=check_drug, required="drug",
+          equals=(("category", "category"), ("severity", "severity"))),
 )
 
 
 def filters(table, params):
+    found = [(f"{column} = %s", params[name]) for name, column in table.equals if params.get(name)]
     if table.path == "/glycaemic-index" and params.get("search"):
-        return [("food_name ilike %s", f"%{like_literal(params['search'])}%")]
-    if table.path == "/exchange" and params.get("type"):
-        return [("exchange_type = %s", params["type"])]
-    return []
+        found.append(("food_name ilike %s", f"%{like_literal(params['search'])}%"))
+    return found
+
+
+STOPWORDS = frozenset(["the", "and", "for", "with", "what", "is", "are", "how", "much", "many", "does", "that", "this", "can", "should", "have", "has", "from", "about", "into", "per", "food", "foods", "you", "your", "tell", "me", "please", "need", "want", "would", "could", "give", "list", "any"])
+
+
+def keywords(query):
+    words = re.sub(r"[^a-z0-9\s]", " ", query.lower()).split()
+    return [w for w in words if len(w) >= 3 and w not in STOPWORDS]
+
+
+def best_matches(rows, words):
+    """Up to eight rows containing the most of the words anywhere in them."""
+    scored = []
+    for row in rows:
+        everything = json.dumps(row, ensure_ascii=False, separators=(",", ":")).lower()
+        score = sum(word in everything for word in words)
+        if score:
+            scored.append({**row, "match_score": score})
+    return sorted(scored, key=lambda r: -r["match_score"])[:8]
+
+
+search_router = APIRouter(tags=["foods"])
+
+
+@search_router.get("/drug-interactions/search")
+def search_interactions(request: Request):
+    params = request.query_params
+    query = params.get("q") or params.get("drug") or ""
+    if not query.strip():
+        return error("'q' (or 'drug') query param is required")
+    words = keywords(query)
+    if not words:
+        return {"status": "success", "message": "Query too short/generic to search on",
+                "query": query, "data": []}
+    scan = min(max(whole(params, "scan_limit", 300), 1), 1000)
+
+    def run(conn):
+        rows = conn.execute("select to_jsonb(t) from public.drug_nutrient_interactions as t "
+                            "order by id limit %s", (scan,))
+        found = best_matches([r[0] for r in rows], words)
+        return {"status": "success", "query": query, "count": len(found), "data": found}
+
+    return with_database(run)
 
 
 def page(conn, table, where, limit, offset, cursor):

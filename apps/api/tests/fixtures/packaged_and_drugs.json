@@ -1,0 +1,669 @@
+{
+ "drugs": [
+  {
+   "id": 1,
+   "external_id": "x1",
+   "drug": "Madeupin",
+   "category": "Heart",
+   "severity": "major",
+   "tags": [
+    "leafy"
+   ],
+   "effects": [
+    "made effect 1"
+   ]
+  },
+  {
+   "id": 2,
+   "external_id": "x2",
+   "drug": "Inventol",
+   "category": "Heart",
+   "severity": "info",
+   "tags": [
+    "milk"
+   ],
+   "effects": [
+    "made effect 2"
+   ]
+  },
+  {
+   "id": 3,
+   "external_id": "x3",
+   "drug": "Fictazole",
+   "category": "Gut",
+   "severity": "major",
+   "tags": [
+    "milk",
+    "leafy"
+   ],
+   "effects": [
+    "made effect 3"
+   ]
+  }
+ ],
+ "search": [
+  {
+   "q": "",
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'q' (or 'drug') query param is required"
+   }
+  },
+  {
+   "q": "  ",
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'q' (or 'drug') query param is required"
+   }
+  },
+  {
+   "q": "to",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "message": "Query too short/generic to search on",
+    "query": "to",
+    "data": []
+   }
+  },
+  {
+   "q": "what is the food",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "message": "Query too short/generic to search on",
+    "query": "what is the food",
+    "data": []
+   }
+  },
+  {
+   "q": "milk",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "query": "milk",
+    "count": 2,
+    "data": [
+     {
+      "id": 2,
+      "external_id": "x2",
+      "drug": "Inventol",
+      "category": "Heart",
+      "severity": "info",
+      "tags": [
+       "milk"
+      ],
+      "effects": [
+       "made effect 2"
+      ],
+      "match_score": 1
+     },
+     {
+      "id": 3,
+      "external_id": "x3",
+      "drug": "Fictazole",
+      "category": "Gut",
+      "severity": "major",
+      "tags": [
+       "milk",
+       "leafy"
+      ],
+      "effects": [
+       "made effect 3"
+      ],
+      "match_score": 1
+     }
+    ]
+   }
+  },
+  {
+   "q": "leafy milk",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "query": "leafy milk",
+    "count": 3,
+    "data": [
+     {
+      "id": 3,
+      "external_id": "x3",
+      "drug": "Fictazole",
+      "category": "Gut",
+      "severity": "major",
+      "tags": [
+       "milk",
+       "leafy"
+      ],
+      "effects": [
+       "made effect 3"
+      ],
+      "match_score": 2
+     },
+     {
+      "id": 1,
+      "external_id": "x1",
+      "drug": "Madeupin",
+      "category": "Heart",
+      "severity": "major",
+      "tags": [
+       "leafy"
+      ],
+      "effects": [
+       "made effect 1"
+      ],
+      "match_score": 1
+     },
+     {
+      "id": 2,
+      "external_id": "x2",
+      "drug": "Inventol",
+      "category": "Heart",
+      "severity": "info",
+      "tags": [
+       "milk"
+      ],
+      "effects": [
+       "made effect 2"
+      ],
+      "match_score": 1
+     }
+    ]
+   }
+  },
+  {
+   "q": "Madeupin!",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "query": "Madeupin!",
+    "count": 1,
+    "data": [
+     {
+      "id": 1,
+      "external_id": "x1",
+      "drug": "Madeupin",
+      "category": "Heart",
+      "severity": "major",
+      "tags": [
+       "leafy"
+      ],
+      "effects": [
+       "made effect 1"
+      ],
+      "match_score": 1
+     }
+    ]
+   }
+  },
+  {
+   "q": "heart",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "query": "heart",
+    "count": 2,
+    "data": [
+     {
+      "id": 1,
+      "external_id": "x1",
+      "drug": "Madeupin",
+      "category": "Heart",
+      "severity": "major",
+      "tags": [
+       "leafy"
+      ],
+      "effects": [
+       "made effect 1"
+      ],
+      "match_score": 1
+     },
+     {
+      "id": 2,
+      "external_id": "x2",
+      "drug": "Inventol",
+      "category": "Heart",
+      "severity": "info",
+      "tags": [
+       "milk"
+      ],
+      "effects": [
+       "made effect 2"
+      ],
+      "match_score": 1
+     }
+    ]
+   }
+  },
+  {
+   "q": "nothing",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "query": "nothing",
+    "count": 0,
+    "data": []
+   }
+  }
+ ],
+ "refused": [
+  {
+   "path": "/drug-interactions",
+   "sent": {},
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'drug' is required"
+   }
+  },
+  {
+   "path": "/drug-interactions/bulk",
+   "sent": {
+    "items": [
+     {}
+    ]
+   },
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "Item at index 0 is missing required field 'drug'"
+   }
+  },
+  {
+   "path": "/formulas/bulk",
+   "sent": {
+    "items": []
+   },
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'items' must be a non-empty array"
+   }
+  },
+  {
+   "path": "/packaged/submit",
+   "sent": {
+    "product_name": "a"
+   },
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'barcode' is required"
+   }
+  },
+  {
+   "path": "/packaged/submit",
+   "sent": {
+    "barcode": "1"
+   },
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'product_name' is required"
+   }
+  },
+  {
+   "path": "/packaged/1/reject",
+   "sent": {},
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'reason' is required to reject a submission"
+   }
+  },
+  {
+   "path": "/packaged/1/reject",
+   "sent": {
+    "reason": "  "
+   },
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'reason' is required to reject a submission"
+   }
+  }
+ ],
+ "submit": [
+  {
+   "sent": {
+    "barcode": "000",
+    "product_name": "Made-up drink"
+   },
+   "existing": [],
+   "status": 200,
+   "body": {
+    "status": "success",
+    "message": "Packaged food submitted for review",
+    "needs_review": false,
+    "data": {
+     "serving_size": null,
+     "barcode": "000",
+     "product_name": "Made-up drink",
+     "status": "pending",
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "rejection_reason": null
+    }
+   }
+  },
+  {
+   "sent": {
+    "barcode": "000",
+    "product_name": "Made-up drink",
+    "energy_kcal": 100,
+    "protein_g": 5,
+    "fat_g": 2,
+    "carbs_g": 15
+   },
+   "existing": [],
+   "status": 200,
+   "body": {
+    "status": "success",
+    "message": "Packaged food submitted for review",
+    "needs_review": false,
+    "macro_check": {
+     "checked": true,
+     "calculated_kcal": 98,
+     "declared_kcal": 100,
+     "difference": 2,
+     "tolerance": 20,
+     "matches": true
+    },
+    "data": {
+     "serving_size": null,
+     "barcode": "000",
+     "product_name": "Made-up drink",
+     "energy_kcal": 100,
+     "protein_g": 5,
+     "fat_g": 2,
+     "carbs_g": 15,
+     "status": "pending",
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "rejection_reason": null
+    }
+   }
+  },
+  {
+   "sent": {
+    "barcode": "000",
+    "product_name": "Made-up drink",
+    "energy_kcal": 400,
+    "protein_g": 5,
+    "fat_g": 2,
+    "carbs_g": 15
+   },
+   "existing": [],
+   "status": 200,
+   "body": {
+    "status": "success",
+    "message": "Packaged food submitted for review — declared calories (400 kcal) don't closely match protein/carbs/fat (~98 kcal calculated). Please double-check the label.",
+    "needs_review": true,
+    "macro_check": {
+     "checked": true,
+     "calculated_kcal": 98,
+     "declared_kcal": 400,
+     "difference": 302,
+     "tolerance": 60,
+     "matches": false
+    },
+    "data": {
+     "serving_size": null,
+     "barcode": "000",
+     "product_name": "Made-up drink",
+     "energy_kcal": 400,
+     "protein_g": 5,
+     "fat_g": 2,
+     "carbs_g": 15,
+     "status": "pending",
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "rejection_reason": null
+    }
+   }
+  },
+  {
+   "sent": {
+    "barcode": "000",
+    "product_name": "Made-up drink",
+    "energy_kcal": "90.5",
+    "protein_g": "1",
+    "fat_g": "0",
+    "carbs_g": "2"
+   },
+   "existing": [],
+   "status": 200,
+   "body": {
+    "status": "success",
+    "message": "Packaged food submitted for review — declared calories (90.5 kcal) don't closely match protein/carbs/fat (~12 kcal calculated). Please double-check the label.",
+    "needs_review": true,
+    "macro_check": {
+     "checked": true,
+     "calculated_kcal": 12,
+     "declared_kcal": 90.5,
+     "difference": 78.5,
+     "tolerance": 20,
+     "matches": false
+    },
+    "data": {
+     "serving_size": null,
+     "barcode": "000",
+     "product_name": "Made-up drink",
+     "energy_kcal": "90.5",
+     "protein_g": "1",
+     "fat_g": "0",
+     "carbs_g": "2",
+     "status": "pending",
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "rejection_reason": null
+    }
+   }
+  },
+  {
+   "sent": {
+    "barcode": "000",
+    "product_name": "Made-up drink",
+    "per": "serving",
+    "serving_size": "30 g",
+    "energy_kcal": 33,
+    "protein_g": 1.1,
+    "fat_g": 0.7,
+    "carbs_g": 6,
+    "sugar_g": 2.25
+   },
+   "existing": [],
+   "status": 200,
+   "body": {
+    "status": "success",
+    "message": "Packaged food submitted for review",
+    "needs_review": false,
+    "macro_check": {
+     "checked": true,
+     "calculated_kcal": 115.65,
+     "declared_kcal": 110,
+     "difference": 5.65,
+     "tolerance": 20,
+     "matches": true
+    },
+    "data": {
+     "serving_size": "30 g",
+     "barcode": "000",
+     "product_name": "Made-up drink",
+     "energy_kcal": 110,
+     "protein_g": 3.67,
+     "fat_g": 2.33,
+     "carbs_g": 20,
+     "sugar_g": 7.5,
+     "status": "pending",
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "rejection_reason": null
+    }
+   }
+  },
+  {
+   "sent": {
+    "barcode": "000",
+    "product_name": "Made-up drink",
+    "per": "serving",
+    "serving_size": "1 cup (250ml)",
+    "energy_kcal": 101,
+    "sodium_mg": 33
+   },
+   "existing": [],
+   "status": 200,
+   "body": {
+    "status": "success",
+    "message": "Packaged food submitted for review",
+    "needs_review": false,
+    "data": {
+     "serving_size": "1 cup (250ml)",
+     "barcode": "000",
+     "product_name": "Made-up drink",
+     "energy_kcal": 40.4,
+     "sodium_mg": 13.2,
+     "status": "pending",
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "rejection_reason": null
+    }
+   }
+  },
+  {
+   "sent": {
+    "barcode": "000",
+    "product_name": "Made-up drink",
+    "per": "serving",
+    "serving_size": "1 cup",
+    "energy_kcal": 101
+   },
+   "existing": [],
+   "status": 200,
+   "body": {
+    "status": "success",
+    "message": "Packaged food submitted for review",
+    "needs_review": false,
+    "data": {
+     "serving_size": "1 cup",
+     "barcode": "000",
+     "product_name": "Made-up drink",
+     "energy_kcal": 101,
+     "status": "pending",
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "rejection_reason": null
+    }
+   }
+  },
+  {
+   "sent": {
+    "barcode": "000",
+    "product_name": "Made-up drink",
+    "per": "100g",
+    "serving_size": "30 g",
+    "energy_kcal": 101
+   },
+   "existing": [],
+   "status": 200,
+   "body": {
+    "status": "success",
+    "message": "Packaged food submitted for review",
+    "needs_review": false,
+    "data": {
+     "serving_size": "30 g",
+     "barcode": "000",
+     "product_name": "Made-up drink",
+     "energy_kcal": 101,
+     "status": "pending",
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "rejection_reason": null
+    }
+   }
+  },
+  {
+   "sent": {
+    "barcode": "000",
+    "product_name": "Made-up drink"
+   },
+   "existing": [
+    {
+     "id": 7,
+     "status": "pending",
+     "product_name": "Old"
+    }
+   ],
+   "status": 409,
+   "body": {
+    "status": "success",
+    "message": "This barcode already has a pending entry (\"Old\", id 7) — not submitting a duplicate.",
+    "already_exists": true,
+    "data": {
+     "id": 7,
+     "status": "pending",
+     "product_name": "Old"
+    }
+   }
+  },
+  {
+   "sent": {
+    "barcode": "000",
+    "product_name": "Made-up drink"
+   },
+   "existing": [
+    {
+     "id": 8,
+     "status": "rejected",
+     "product_name": "Old"
+    },
+    {
+     "id": 9,
+     "status": "approved",
+     "product_name": "Good"
+    }
+   ],
+   "status": 409,
+   "body": {
+    "status": "success",
+    "message": "This barcode already has a approved entry (\"Good\", id 9) — not submitting a duplicate.",
+    "already_exists": true,
+    "data": {
+     "id": 9,
+     "status": "approved",
+     "product_name": "Good"
+    }
+   }
+  },
+  {
+   "sent": {
+    "barcode": "000",
+    "product_name": "Made-up drink"
+   },
+   "existing": [
+    {
+     "id": 8,
+     "status": "rejected",
+     "product_name": "Old"
+    }
+   ],
+   "status": 200,
+   "body": {
+    "status": "success",
+    "message": "Packaged food resubmitted for review (a previous submission with this barcode was rejected).",
+    "needs_review": false,
+    "resubmission_of_rejected": 8,
+    "data": {
+     "serving_size": null,
+     "barcode": "000",
+     "product_name": "Made-up drink",
+     "status": "pending",
+     "reviewed_at": null,
+     "reviewed_by": null,
+     "rejection_reason": null
+    }
+   }
+  }
+ ]
+}
