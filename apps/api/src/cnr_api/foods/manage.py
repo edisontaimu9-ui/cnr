@@ -50,11 +50,11 @@ def food_id(text):
     return int(text) if text.isascii() and text.isdigit() and len(text) < 19 else None
 
 
-def listing(request, fetch):
+def listing(request, fetch, with_servings=True):
     """Offset paging, or cursor paging when 'cursor' is sent (empty to start)."""
     params = request.query_params
     limit = min(max(whole(params, "limit", 50), 1), 100)
-    servings = params.get("with_servings") in TRUE
+    servings = with_servings and params.get("with_servings") in TRUE
     cursor = params.get("cursor")
     if cursor is not None:
         if cursor and food_id(cursor) is None:

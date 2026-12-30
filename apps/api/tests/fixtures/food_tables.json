@@ -1,0 +1,498 @@
+{
+ "seed": {
+  "glycaemic_index_data": [
+   {
+    "id": 1,
+    "food_name": "Made-up porridge",
+    "match_keywords": [
+     "made"
+    ],
+    "source": "made-up source",
+    "gi_value": 10
+   },
+   {
+    "id": 2,
+    "food_name": "Made-up bread",
+    "match_keywords": [
+     "made"
+    ],
+    "source": "made-up source",
+    "gi_value": 20
+   },
+   {
+    "id": 3,
+    "food_name": "Another porridge",
+    "match_keywords": [
+     "made"
+    ],
+    "source": "made-up source",
+    "gi_value": 30
+   },
+   {
+    "id": 4,
+    "food_name": "Made_up 100% thing",
+    "match_keywords": [
+     "made"
+    ],
+    "source": "made-up source",
+    "gi_value": 40
+   }
+  ],
+  "exchange_lists": [
+   {
+    "id": 1,
+    "food_name": "made a",
+    "exchange_type": "Starch"
+   },
+   {
+    "id": 2,
+    "food_name": "made b",
+    "exchange_type": "Fruit"
+   },
+   {
+    "id": 3,
+    "food_name": "made c",
+    "exchange_type": "Starch"
+   }
+  ],
+  "renal_foods": [
+   {
+    "id": 1,
+    "name": "made x"
+   },
+   {
+    "id": 2,
+    "name": "made y"
+   }
+  ]
+ },
+ "lists": [
+  {
+   "path": "/glycaemic-index",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "count": 4,
+    "limit": 50,
+    "offset": 0,
+    "data": [
+     {
+      "id": 3,
+      "food_name": "Another porridge",
+      "match_keywords": [
+       "made"
+      ],
+      "source": "made-up source",
+      "gi_value": 30
+     },
+     {
+      "id": 2,
+      "food_name": "Made-up bread",
+      "match_keywords": [
+       "made"
+      ],
+      "source": "made-up source",
+      "gi_value": 20
+     },
+     {
+      "id": 1,
+      "food_name": "Made-up porridge",
+      "match_keywords": [
+       "made"
+      ],
+      "source": "made-up source",
+      "gi_value": 10
+     },
+     {
+      "id": 4,
+      "food_name": "Made_up 100% thing",
+      "match_keywords": [
+       "made"
+      ],
+      "source": "made-up source",
+      "gi_value": 40
+     }
+    ]
+   }
+  },
+  {
+   "path": "/glycaemic-index?search=porridge",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "count": 2,
+    "limit": 50,
+    "offset": 0,
+    "data": [
+     {
+      "id": 3,
+      "food_name": "Another porridge",
+      "match_keywords": [
+       "made"
+      ],
+      "source": "made-up source",
+      "gi_value": 30
+     },
+     {
+      "id": 1,
+      "food_name": "Made-up porridge",
+      "match_keywords": [
+       "made"
+      ],
+      "source": "made-up source",
+      "gi_value": 10
+     }
+    ]
+   }
+  },
+  {
+   "path": "/glycaemic-index?search=100%25",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "count": 1,
+    "limit": 50,
+    "offset": 0,
+    "data": [
+     {
+      "id": 4,
+      "food_name": "Made_up 100% thing",
+      "match_keywords": [
+       "made"
+      ],
+      "source": "made-up source",
+      "gi_value": 40
+     }
+    ]
+   }
+  },
+  {
+   "path": "/glycaemic-index?limit=2&offset=1",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "count": 4,
+    "limit": 2,
+    "offset": 1,
+    "data": [
+     {
+      "id": 2,
+      "food_name": "Made-up bread",
+      "match_keywords": [
+       "made"
+      ],
+      "source": "made-up source",
+      "gi_value": 20
+     },
+     {
+      "id": 1,
+      "food_name": "Made-up porridge",
+      "match_keywords": [
+       "made"
+      ],
+      "source": "made-up source",
+      "gi_value": 10
+     }
+    ]
+   }
+  },
+  {
+   "path": "/glycaemic-index?cursor=&limit=2",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "limit": 2,
+    "has_more": true,
+    "next_cursor": 2,
+    "data": [
+     {
+      "id": 1,
+      "food_name": "Made-up porridge",
+      "match_keywords": [
+       "made"
+      ],
+      "source": "made-up source",
+      "gi_value": 10
+     },
+     {
+      "id": 2,
+      "food_name": "Made-up bread",
+      "match_keywords": [
+       "made"
+      ],
+      "source": "made-up source",
+      "gi_value": 20
+     }
+    ]
+   }
+  },
+  {
+   "path": "/glycaemic-index?cursor=2&limit=2",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "limit": 2,
+    "has_more": false,
+    "next_cursor": null,
+    "data": [
+     {
+      "id": 3,
+      "food_name": "Another porridge",
+      "match_keywords": [
+       "made"
+      ],
+      "source": "made-up source",
+      "gi_value": 30
+     },
+     {
+      "id": 4,
+      "food_name": "Made_up 100% thing",
+      "match_keywords": [
+       "made"
+      ],
+      "source": "made-up source",
+      "gi_value": 40
+     }
+    ]
+   }
+  },
+  {
+   "path": "/glycaemic-index?cursor=abc",
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "Invalid 'cursor' — must be a numeric id, taken from a previous response's next_cursor"
+   }
+  },
+  {
+   "path": "/exchange",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "count": 3,
+    "limit": 50,
+    "offset": 0,
+    "data": [
+     {
+      "id": 1,
+      "food_name": "made a",
+      "exchange_type": "Starch"
+     },
+     {
+      "id": 2,
+      "food_name": "made b",
+      "exchange_type": "Fruit"
+     },
+     {
+      "id": 3,
+      "food_name": "made c",
+      "exchange_type": "Starch"
+     }
+    ]
+   }
+  },
+  {
+   "path": "/exchange?type=Starch",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "count": 2,
+    "limit": 50,
+    "offset": 0,
+    "data": [
+     {
+      "id": 1,
+      "food_name": "made a",
+      "exchange_type": "Starch"
+     },
+     {
+      "id": 3,
+      "food_name": "made c",
+      "exchange_type": "Starch"
+     }
+    ]
+   }
+  },
+  {
+   "path": "/exchange?type=Starch&cursor=1&limit=1",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "limit": 1,
+    "has_more": false,
+    "next_cursor": null,
+    "data": [
+     {
+      "id": 3,
+      "food_name": "made c",
+      "exchange_type": "Starch"
+     }
+    ]
+   }
+  },
+  {
+   "path": "/exchange?limit=500",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "count": 3,
+    "limit": 100,
+    "offset": 0,
+    "data": [
+     {
+      "id": 1,
+      "food_name": "made a",
+      "exchange_type": "Starch"
+     },
+     {
+      "id": 2,
+      "food_name": "made b",
+      "exchange_type": "Fruit"
+     },
+     {
+      "id": 3,
+      "food_name": "made c",
+      "exchange_type": "Starch"
+     }
+    ]
+   }
+  },
+  {
+   "path": "/renal",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "count": 2,
+    "limit": 50,
+    "offset": 0,
+    "data": [
+     {
+      "id": 1,
+      "name": "made x"
+     },
+     {
+      "id": 2,
+      "name": "made y"
+     }
+    ]
+   }
+  },
+  {
+   "path": "/renal?cursor=&limit=1",
+   "status": 200,
+   "body": {
+    "status": "success",
+    "limit": 1,
+    "has_more": true,
+    "next_cursor": 1,
+    "data": [
+     {
+      "id": 1,
+      "name": "made x"
+     }
+    ]
+   }
+  }
+ ],
+ "refused": [
+  {
+   "path": "/glycaemic-index",
+   "sent": {},
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'food_name' is required"
+   }
+  },
+  {
+   "path": "/glycaemic-index",
+   "sent": {
+    "food_name": "a"
+   },
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'match_keywords' is required — a non-empty array of lowercase keywords to match this entry against food names"
+   }
+  },
+  {
+   "path": "/glycaemic-index",
+   "sent": {
+    "food_name": "a",
+    "match_keywords": []
+   },
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'match_keywords' is required — a non-empty array of lowercase keywords to match this entry against food names"
+   }
+  },
+  {
+   "path": "/glycaemic-index",
+   "sent": {
+    "food_name": "a",
+    "match_keywords": [
+     "a"
+    ]
+   },
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'source' (citation) is required — GI/GL values are never accepted without a traceable source"
+   }
+  },
+  {
+   "path": "/glycaemic-index/bulk",
+   "sent": {},
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'items' must be a non-empty array"
+   }
+  },
+  {
+   "path": "/glycaemic-index/bulk",
+   "sent": {
+    "items": []
+   },
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'items' must be a non-empty array"
+   }
+  },
+  {
+   "path": "/glycaemic-index/bulk",
+   "sent": {
+    "items": [
+     {}
+    ]
+   },
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "Item at index 0 is missing required field 'food_name'"
+   }
+  },
+  {
+   "path": "/exchange/bulk",
+   "sent": {
+    "items": []
+   },
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'items' must be a non-empty array"
+   }
+  },
+  {
+   "path": "/renal/bulk",
+   "sent": {},
+   "status": 400,
+   "body": {
+    "status": "error",
+    "message": "'items' must be a non-empty array"
+   }
+  }
+ ]
+}

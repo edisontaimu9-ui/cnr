@@ -75,10 +75,13 @@ def _page(conn, where, values, limit, offset, cursor):
     return [r[0] for r in conn.execute(query, [*values, limit, offset])], total
 
 
-def columns(conn):
+def columns(conn, table="foods", writing=False):
+    """The table's column names. With writing, leave out those Postgres always fills itself."""
+    extra = " and identity_generation is distinct from 'ALWAYS'" if writing else ""
     rows = conn.execute(
         "select column_name from information_schema.columns "
-        "where table_schema = 'public' and table_name = 'foods' and is_generated = 'NEVER'")
+        f"where table_schema = 'public' and table_name = %s and is_generated = 'NEVER'{extra}",
+        (table,))
     return {r[0] for r in rows}
 
 
@@ -97,44 +100,49 @@ def _names(names):
     return sql.SQL(", ").join(map(sql.Identifier, names))
 
 
-def insert(conn, rows):
+def insert(conn, rows, table="foods"):
     """Add rows, all or none. Values are converted to the column types by Postgres."""
-    allowed, made = columns(conn), []
+    allowed, made = columns(conn, table, writing=True), []
     with conn.transaction():
         for row in rows:
             names = _checked(conn, row, allowed)
             query = sql.SQL(
-                "insert into public.foods ({names}) select {names} from "
-                "jsonb_populate_record(null::public.foods, %s) "
-                "returning to_jsonb(foods.*)").format(names=_names(names))
+                "insert into {table} ({names}) select {names} from "
+                "jsonb_populate_record(null::{table}, %s) "
+                "returning to_jsonb({short}.*)").format(
+                    table=sql.Identifier("public", table), short=sql.Identifier(table),
+                    names=_names(names))
             made.append(conn.execute(query, (Jsonb(row),)).fetchone()[0])
     return made
 
 
-def update(conn, food_id, row, replace=False):
-    """The changed row, or None if there is no such food."""
-    allowed = columns(conn)
-    names = [n for n in _checked(conn, row, allowed) if n != "id"]
+def update(conn, row_id, row, replace=False, table="foods"):
+    """The changed row, or None if there is no such row."""
+    allowed = columns(conn, table, writing=True)
+    if isinstance(row, dict) and str(row.get("id")) == str(row_id):
+        row = {name: value for name, value in row.items() if name != "id"}
+    names = _checked(conn, row, allowed)
     if replace:
         missing = sorted(allowed - set(row) - {"id", "created_at", "updated_at"})
         if missing:
             raise Invalid("PUT replaces the whole row. Use PATCH, or also send: "
                           f"{', '.join(missing[:10])}")
+    names = [n for n in names if n != "id"]
     if not names:
         raise Invalid("Nothing to change")
-    query = sql.SQL(
-        "update public.foods f set ({names}) = (select {names} from "
-        "jsonb_populate_record(null::public.foods, %s)) where f.id = %s "
-        "returning to_jsonb(f.*)").format(names=sql.SQL(", ").join(map(sql.Identifier, names)))
+    target = sql.SQL("({})").format(_names(names))
     if len(names) == 1:
-        query = sql.SQL(
-            "update public.foods f set {name} = (select {name} from "
-            "jsonb_populate_record(null::public.foods, %s)) where f.id = %s "
-            "returning to_jsonb(f.*)").format(name=sql.Identifier(names[0]))
-    done = conn.execute(query, (Jsonb(row), food_id)).fetchone()
+        target = sql.Identifier(names[0])
+    query = sql.SQL(
+        "update {table} f set {target} = (select {names} from "
+        "jsonb_populate_record(null::{table}, %s)) where f.id = %s "
+        "returning to_jsonb(f.*)").format(
+            table=sql.Identifier("public", table), target=target, names=_names(names))
+    done = conn.execute(query, (Jsonb(row), row_id)).fetchone()
     return done[0] if done else None
 
 
-def delete(conn, food_id):
-    done = conn.execute("delete from public.foods where id = %s returning id", (food_id,))
-    return done.fetchone() is not None
+def delete(conn, row_id, table="foods"):
+    query = sql.SQL("delete from {} where id = %s returning id").format(
+        sql.Identifier("public", table))
+    return conn.execute(query, (row_id,)).fetchone() is not None

@@ -16,6 +16,7 @@ from cnr_api.fhir.routes import router as fhir_router
 from cnr_api.foods.manage import router as foods_manage_router
 from cnr_api.foods.measures_routes import router as measures_router
 from cnr_api.foods.routes import router as foods_router
+from cnr_api.foods.tables import routers as food_table_routers
 
 audit_log = logging.getLogger("cnr_api.fhir.audit")
 audit_log.addHandler(logging.StreamHandler())
@@ -25,6 +26,8 @@ app = FastAPI(title="Chakudya Nutrition Registry", version="0.1.0")
 app.include_router(foods_router)
 app.include_router(foods_manage_router)  # after it: /foods/{id} catches the rest
 app.include_router(measures_router)
+for table_router in food_table_routers:
+    app.include_router(table_router)
 app.include_router(clinical_router)
 app.include_router(care_plan_router)
 app.include_router(audit_router)

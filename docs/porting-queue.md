@@ -65,7 +65,8 @@ in the same commit that ports them.
       for section 6
 - [x] Measures: units, scoop sizes, unit conversion (printed reference tables left out:
       copied from books, to be loaded from private data)
-- [ ] Glycaemic index, exchange lists
+- [x] Glycaemic index, exchange lists (with the renal list). `/glycaemic-index` has its schema in
+      `infra/sql`; `exchange_lists` and `renal_foods` come across with the database move
 - [ ] Formulas, drug interactions, packaged foods
 - [ ] Per-indicator growth routes (weight-for-age and the like)
 
