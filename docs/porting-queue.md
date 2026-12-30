@@ -51,8 +51,10 @@ in the same commit that ports them.
 - [x] DRI
 - [x] Fenton preterm. LMS rows live in `fenton_preterm_lms` (schema in `infra/sql`, licensed
       seed kept out of this repo)
-- [ ] Pregnancy
-- [ ] Weight management
+- [x] Pregnancy. Its book tables and boxes come from `clinical_reference_values` (condition
+      `pregnancy`, seed kept out of this repo)
+- [x] Weight management. Its book tables come from `clinical_reference_values` (condition
+      `weight_management`, seed kept out of this repo)
 - [ ] Sports
 - [ ] Activity energy
 

@@ -82,6 +82,22 @@ def renal_rows(conn):
     return [row[0] for row in conn.execute(query)]
 
 
+def pregnancy_rows(conn):
+    query = (
+        "select to_jsonb(t) from public.clinical_reference_values as t "
+        "where t.condition = 'pregnancy' and t.active order by t.topic, t.sort_order limit 1000"
+    )
+    return [row[0] for row in conn.execute(query)]
+
+
+def condition_rows(conn, condition):
+    query = (
+        "select to_jsonb(t) from public.clinical_reference_values as t "
+        "where t.condition = %s and t.active order by t.topic, t.sort_order limit 1000"
+    )
+    return [row[0] for row in conn.execute(query, (condition,))]
+
+
 def exchange_rows(conn):
     query = "select to_jsonb(t) from public.exchange_lists as t limit 500"
     return [row[0] for row in conn.execute(query)]

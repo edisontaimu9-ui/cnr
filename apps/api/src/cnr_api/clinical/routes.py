@@ -28,12 +28,14 @@ from cnr_api.clinical import (
     muac,
     nfpe,
     paediatric,
+    pregnancy,
     refeeding,
     reference,
     renal,
     renal_food_link,
     resolve,
     stress_factors,
+    weight,
 )
 from cnr_api.core.config import settings
 from cnr_api.foods import store
@@ -991,3 +993,139 @@ async def fenton_calculator(name: str, request: Request):
     message, calculate = FENTON_POSTS[name]
     return await run_in_threadpool(fenton_answer, lambda conn: success(
         message, calculate(body, reference.fenton_row(conn))))
+
+
+def pregnancy_tables():
+    """The private book tables, read only if a calculator asks."""
+    try:
+        with database() as conn:
+            return pregnancy.Reference(reference.pregnancy_rows(conn))
+    except psycopg.Error:
+        log.warning("could not read the pregnancy reference rows", exc_info=True)
+        return pregnancy.Reference([])
+
+
+def pregnancy_answer(message, build):
+    try:
+        data = build()
+    except muac.InputError as error:
+        return failure(str(error))
+    except pregnancy.TablesMissing as error:
+        return failure(str(error), 503)
+    return success(message, data)
+
+
+PREGNANCY = {
+    "gestational-age": lambda body, today: pregnancy.gestational_age(body, today),
+    "weight-gain": lambda body, today: pregnancy.weight_gain(body, pregnancy_tables(), today),
+    "plan": lambda body, today: pregnancy.plan(body, pregnancy_tables(), today),
+    "assess": lambda body, today: pregnancy.assess(body, pregnancy_tables(), today),
+}
+
+
+@router.get("/pregnancy/reference")
+def pregnancy_reference(request: Request):
+    section = first_values(request).get("section")
+    return pregnancy_answer("Pregnancy and lactation reference tables",
+                            lambda: pregnancy.reference_catalog(section, pregnancy_tables()))
+
+
+@router.post("/pregnancy/{name}")
+async def pregnancy_calculator(name: str, request: Request):
+    if name not in PREGNANCY:
+        return failure("Not found", 404)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    # Gestational age is counted to reference_date, by default today's date (UTC).
+    today = datetime.datetime.now(datetime.UTC).date().isoformat()
+    return await run_in_threadpool(pregnancy_answer, f"Pregnancy: {name}",
+                                   lambda: PREGNANCY[name](body, today))
+
+
+def weight_tables():
+    """The private book tables, read only if a calculator asks."""
+
+    class Lazy(weight.Reference):
+        loaded = False
+
+        def table(self, topic):
+            if not self.loaded:
+                self.loaded = True
+                try:
+                    with database() as conn:
+                        super().__init__(reference.condition_rows(conn, "weight_management"))
+                except psycopg.Error:
+                    log.warning("could not read the weight management rows", exc_info=True)
+            return super().table(topic)
+
+    return Lazy([])
+
+
+def weight_answer(message, build):
+    try:
+        data = build()
+    except muac.InputError as error:
+        return failure(str(error))
+    except pregnancy.TablesMissing as error:
+        return failure(str(error), 503)
+    return success(message, data)
+
+
+def weight_assess(body):
+    if energy.needs_percentile(body):
+        with database() as conn:
+            body = energy.enrich_percentile(body, reference.fetcher(conn))
+    try:
+        return weight.assess(body, weight_tables())
+    except muac.InputError as error:
+        lookup = body.get("bmi_percentile_lookup_error") if isinstance(body, dict) else None
+        if lookup and not body.get("bmi_for_age_percentile"):
+            raise muac.InputError(f"{error} (lookup: {lookup})") from None
+        raise
+
+
+def without_activity_log(body):
+    if isinstance(body, dict) and energy.present(body.get("activity_log")):
+        raise muac.InputError("'activity_log' is not ported yet; send 'activities' instead")
+    return body
+
+
+WEIGHT = {
+    "assess": weight_assess,
+    "loss-plan": lambda body: weight.loss_plan(without_activity_log(body)),
+    "gain-plan": lambda body: weight.gain_plan(without_activity_log(body), weight_tables()),
+    "progress": weight.progress,
+    "diet-pattern": lambda body: weight.diet_pattern(body, weight_tables()),
+}
+
+
+@router.get("/weight-management/reference")
+def weight_reference(request: Request):
+    section = first_values(request).get("section")
+    return weight_answer("Weight management reference tables",
+                         lambda: weight.reference_catalog(section, weight_tables()))
+
+
+@router.get("/weight-management/bariatric")
+def weight_bariatric(request: Request):
+    query = first_values(request)
+    return weight_answer("Bariatric surgery diet stages and supplementation",
+                         lambda: weight.bariatric(query, weight_tables()))
+
+
+@router.post("/weight-management/{name}")
+async def weight_calculator(name: str, request: Request):
+    if name not in WEIGHT:
+        return failure("Not found", 404)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if body is None:
+        return failure("Invalid JSON body")
+    return await run_in_threadpool(weight_answer, f"Weight management: {name}",
+                                   lambda: WEIGHT[name](body))
