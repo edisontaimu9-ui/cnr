@@ -98,7 +98,7 @@ def lookup(query):
     age = stage["age_min"]
     return _plain({
         **head, "nutrient_count": len(nutrients), "nutrients": nutrients,
-        "amdr": dietary.AMDR[dietary._amdr_bucket(age)],
+        "amdr": dietary.AMDR.get(dietary._amdr_bucket(age)),
         "sodium_chronic_disease_risk_reduction_mg": dietary._sodium_cdrr(age),
         "additional_macronutrient_recommendations": ADDITIONAL_MACRO_RECOMMENDATIONS,
     })

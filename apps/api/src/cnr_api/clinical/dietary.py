@@ -148,6 +148,8 @@ def life_stage(age, sex, kind):
 
 def _amdr_bucket(age):
     age = _completed(age)
+    if age < 1:
+        return None  # no AMDR is set for infants
     if 1 <= age <= 3:
         return "children_1_3"
     return "children_4_18" if 4 <= age <= 18 else "adults"
@@ -497,7 +499,8 @@ def assess(stage, age, sex, weight, days, target, coverage=None, pal=None, pal_c
     total = protein * 4 + carbs * 4 + fat * 9
     macros = None
     if total > 0 and all(present(k) for k in ("protein_g", "carbs_g", "fat_g")):
-        ranges = AMDR.get(_amdr_bucket(age)) or AMDR["adults"]
+        bucket = _amdr_bucket(age)
+        ranges = None if bucket is None else AMDR.get(bucket) or AMDR["adults"]
         share = {"protein": _round(protein * 4 / total * 100, 1),
                  "carbs": _round(carbs * 4 / total * 100, 1),
                  "fat": _round(fat * 9 / total * 100, 1)}
@@ -515,8 +518,9 @@ def assess(stage, age, sex, weight, days, target, coverage=None, pal=None, pal_c
             "average_grams": {"protein": _round(protein, 1), "carbs": _round(carbs, 1),
                               "fat": _round(fat, 1)},
             "percent_of_energy": share,
-            "amdr": {"protein": judged("protein", "protein"),
-                     "carbs": judged("carbs", "carbohydrate"), "fat": judged("fat", "fat")},
+            "amdr": None if ranges is None else {
+                "protein": judged("protein", "protein"),
+                "carbs": judged("carbs", "carbohydrate"), "fat": judged("fat", "fat")},
         }
         if weight:
             macros["protein_g_per_kg"] = _round(protein / weight, 2)

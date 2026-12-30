@@ -5,6 +5,8 @@ tests/fixtures/meals.json holds the JavaScript's answers.
 
 The text parser is the old API's rule-based one. Its optional AI parser is not ported.
 
+A partial carbohydrate, sodium or potassium total never reads as "appropriate".
+
 Deliberate differences:
 - Allergens are searched for in the name the caller typed as well as the matched food's name,
   so a looser food match cannot hide one.
@@ -117,16 +119,31 @@ def _level(value, caution, avoid):
     return "avoid" if value >= avoid else "caution" if value >= caution else "appropriate"
 
 
+def _partial(meal, field):
+    """True when an ingredient did not resolve or has no value for the field."""
+    return bool(meal["unresolved"]) or any(
+        i["nutrients"].get(field) is None for i in meal["resolved"])
+
+
+def _screen(level, partial):
+    """A partial total can show a meal is too high, never that it is fine."""
+    return None if partial and level == "appropriate" else level
+
+
 def _diabetes(meal):
     carbs, fiber = meal["totals"].get("carbs_g"), meal["totals"].get("fiber_g")
-    level, reasons = _level(carbs, 60, 75), []
+    partial = _partial(meal, "carbs_g")
+    level, reasons = _screen(_level(carbs, 60, 75), partial), []
     if level is None:
         reasons.append("Carbohydrate content unknown for one or more ingredients — flag is "
                        "incomplete.")
     else:
         reasons.append(f"Meal carries {carbs}g carbohydrate (a common per-meal starting target is "
                        "~45-60g — adjust to the individual's own carb-counting plan).")
-        if fiber is not None and carbs > 0:
+        if partial:
+            reasons.append("Some ingredients have no carbohydrate value, so the true total is "
+                           "higher.")
+        elif fiber is not None and carbs > 0:
             reasons.append(
                 f"Low fiber relative to carbs ({fiber}g) — refined-carb meals raise blood glucose "
                 "faster; pairing with more fiber or protein slows the rise."
@@ -140,10 +157,13 @@ def _diabetes(meal):
 
 def _hypertension(meal):
     sodium, potassium = meal["totals"].get("sodium_mg"), meal["totals"].get("potassium_mg")
-    level, reasons = _level(sodium, 400, 700), []
+    partial = _partial(meal, "sodium_mg")
+    level, reasons = _screen(_level(sodium, 400, 700), partial), []
     reasons.append(
         "Sodium content unknown for one or more ingredients — flag is incomplete." if level is None
         else f"Meal carries {sodium}mg sodium (DASH guidance targets 1500-2300mg/day total).")
+    if level is not None and partial:
+        reasons.append("Some ingredients have no sodium value, so the true total is higher.")
     if potassium is not None:
         reasons.append(f"{potassium}mg potassium — DASH favors potassium-rich meals (fruit, "
                        "vegetables, legumes) alongside the sodium limit.")
@@ -159,12 +179,17 @@ def _kidney(meal):
     protein = totals.get("protein_g")
     levels = [_level(potassium, 700, 1000), _level(sodium, 400, 700)]
     worst = next((w for w in ("avoid", "caution", "appropriate") if w in levels), None)
+    partial = _partial(meal, "potassium_mg") or _partial(meal, "sodium_mg")
+    worst = _screen(worst, partial)
     reasons = [
         f"{potassium}mg potassium (conservative CKD limits often run 2000-3000mg/day total, "
         "stage-dependent)." if potassium is not None
         else "Potassium content unknown for one or more ingredients — flag is incomplete."]
     if sodium is not None:
         reasons.append(f"{sodium}mg sodium.")
+    if partial:
+        reasons.append("Some ingredients have no potassium or sodium value, so the true totals "
+                       "are higher and the flag may be incomplete.")
     if protein is not None and protein > 30:
         reasons.append(f"{protein}g protein is high for a single meal on a protein-restricted CKD "
                        "diet (typical restriction: 0.6-0.8g/kg/day) — check against the "
@@ -398,7 +423,7 @@ def analyze(payload, resolve):
     if conditions:
         meal = {
             "totals": totals,
-            "resolved": [{"food_name": i["food_name"], "typed": t}
+            "resolved": [{"food_name": i["food_name"], "typed": t, "nutrients": i["nutrients"]}
                          for i, t in zip(resolved, typed, strict=True)],
             "unresolved": unresolved,
             "age": _age(payload.get("age")),
