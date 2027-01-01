@@ -12,7 +12,7 @@ from fastapi import APIRouter, BackgroundTasks, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
-from cnr_api.accounts import mail, store
+from cnr_api.accounts import letters, mail, store
 from cnr_api.auth import gate, key_notices, limits
 from cnr_api.core.config import settings
 
@@ -115,6 +115,7 @@ async def set_password(request: Request, tasks: BackgroundTasks):
                              (user_id,)).fetchone()[0]
         if store.just_joined(conn, user_id):
             tasks.add_task(key_notices.joined, user_id, "email")
+            tasks.add_task(letters.send, "welcome", user_id, email)
         return signed_in(conn, user_id, email)
 
     return await run_in_threadpool(with_database, use)

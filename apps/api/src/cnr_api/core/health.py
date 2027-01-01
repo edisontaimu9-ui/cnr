@@ -172,16 +172,6 @@ def probe():
     return row
 
 
-def watch():
-    """Runs for as long as the worker does, in its own thread, so a long job cannot delay it."""
-    while True:
-        try:
-            probe()
-        except Exception:
-            log.exception("health check failed")
-        time.sleep(EVERY * 60 - time.time() % (EVERY * 60))
-
-
 # ── alerts ──────────────────────────────────────────────────────────────────
 
 def failing(row):

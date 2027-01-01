@@ -8,7 +8,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.encoders import jsonable_encoder
 from psycopg.rows import dict_row
 
-from cnr_api.accounts import mail, store
+from cnr_api.accounts import letters, store
 from cnr_api.accounts.routes import error, fields, reply, with_database
 from cnr_api.auth import gate, key_notices, keys, limits
 
@@ -74,12 +74,10 @@ def _create(conn, request, label):
         first = conn.execute("select count(*) = 1 from public.api_keys where owner_user_id = %s",
                              (user["id"],)).fetchone()[0]
     made = {name: row[name] for name in SHOWN.split(", ")}
-    note = (user["email"], "A new Chakudya API key was created",
-            (f"A key named \"{label}\" (starting {row['key_prefix']}) was created on your "
-            "account.\n\nIf this was not you, reset your password and revoke the key."))
-    told = {"key_id": row["id"], "label": label, "user_id": user["id"] if first else None}
+    told = {"key_id": row["id"], "label": label, "user_id": user["id"] if first else None,
+            "email": user["email"], "prefix": row["key_prefix"]}
     return reply(data=view(made), key=raw,
-                 message="API key created. Copy it now, it will not be shown again"), (note, told)
+                 message="API key created. Copy it now, it will not be shown again"), told
 
 
 def _revoke(conn, request, key_id):
@@ -104,14 +102,13 @@ async def list_keys(request: Request):
 @router.post("")
 async def create_key(request: Request, tasks: BackgroundTasks):
     label = (await fields(request)).get("label")
-    response, news = await run_in_threadpool(with_database, _create, request, label)
-    if news:
-        note, told = news
+    response, told = await run_in_threadpool(with_database, _create, request, label)
+    if told:
         tasks.add_task(key_notices.key_made, told["key_id"], told["label"], ROLE, OWNER)
         if told["user_id"]:
             tasks.add_task(key_notices.first_key, told["user_id"], told["label"])
-        if mail.configured():
-            tasks.add_task(mail.send, *note)
+        tasks.add_task(letters.send, "key_created", told["key_id"], told["email"], told["label"],
+                       told["prefix"])
     return response
 
 

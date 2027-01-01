@@ -26,6 +26,7 @@ EVENTS = {
     "food.submitted": ("\U0001f195", "Food submitted for review", False),
     "food.approved": ("\u2705", "Food approved", False),
     "food.rejected": ("\u274c", "Food rejected", False),
+    "email.failed": ("\U0001f4e7", "Email not sent", False),
     "api.error": ("\U0001f6a8", "API error (5xx)", False),
     "upstream.failure": ("\u26a0\ufe0f", "Upstream service failing", False),
     "system.down": ("\U0001f534", "System degraded", True),

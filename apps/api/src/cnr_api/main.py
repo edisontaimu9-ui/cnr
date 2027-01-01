@@ -17,6 +17,7 @@ from cnr_api.clinical.routes import router as clinical_router
 from cnr_api.core import checks, health
 from cnr_api.core.batch import router as batch_router
 from cnr_api.core.cors import cors
+from cnr_api.core.summary import router as summary_router
 from cnr_api.fhir.audit import router as audit_router
 from cnr_api.fhir.routes import router as fhir_router
 from cnr_api.foods.manage import router as foods_manage_router
@@ -66,6 +67,7 @@ app.include_router(audit_router)
 app.include_router(fhir_router)
 app.include_router(admin_router)
 app.include_router(admin_views_router)
+app.include_router(summary_router)
 app.include_router(batch_router)
 app.include_router(accounts_router)
 app.include_router(oauth_router)

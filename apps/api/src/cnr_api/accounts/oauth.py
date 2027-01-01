@@ -19,7 +19,7 @@ from fastapi import APIRouter, BackgroundTasks, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import RedirectResponse
 
-from cnr_api.accounts import store
+from cnr_api.accounts import letters, store
 from cnr_api.accounts.routes import account_url, address, error, fields, signed_in, with_database
 from cnr_api.auth import key_notices
 from cnr_api.core.config import settings
@@ -148,6 +148,7 @@ async def callback(name: str, request: Request, tasks: BackgroundTasks):
         return back(error="Sign-in failed. Please try again.")
     if new:
         tasks.add_task(key_notices.joined, user_id, name)
+        tasks.add_task(letters.send, "welcome", user_id, email)
     return back(code=login_code)
 
 

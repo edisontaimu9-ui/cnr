@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     gmail_client_secret: str = ""
     gmail_refresh_token: str = ""
     gmail_sender: str = ""
+    email_max_per_day: int = 100  # welcome and new-key emails
+    # The daily and weekly summary. Nothing is sent while the address is empty.
+    summary_email_to: str = ""
+    summary_hour: int = 6  # Malawi time
     # Where emailed links point. Empty means the docs site's account page.
     account_url: str = ""
     # Where this API is reached, if not fhir_base_url. Used for sign-in redirects.

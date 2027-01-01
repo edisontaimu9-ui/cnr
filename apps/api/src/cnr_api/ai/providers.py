@@ -83,6 +83,12 @@ def json_in(reply):
     return found if isinstance(found, dict) else None
 
 
+def light_thinking():
+    """Less reasoning, for models that would spend the whole reply on it."""
+    model = settings.groq_text_model or "openai/gpt-oss-120b"
+    return {"reasoning_effort": "low"} if "gpt-oss" in model.lower() else {}
+
+
 def complete(prompt):
     return chat([{"role": "user", "content": prompt}])[0].strip()
 
