@@ -1,19 +1,20 @@
 """The background worker: python -m cnr_api.worker
 
 Turns uploaded documents into chunks as they arrive, and once an hour condenses each session's
-memory and removes old request counts.
+memory and removes old counts. Every five minutes it checks that everything is working.
 """
 
 import datetime
 import logging
 import signal
 import sys
+import threading
 import time
 
 import psycopg
 
 from cnr_api.ai import jobs, routes, store
-from cnr_api.core import monitoring
+from cnr_api.core import health, monitoring
 from cnr_api.core.config import settings
 
 log = logging.getLogger("cnr_api.worker")
@@ -57,6 +58,7 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     log.info("worker started")
+    threading.Thread(target=health.watch, daemon=True).start()
     last_hour, trouble = hour(), None
     while True:
         wait = IDLE

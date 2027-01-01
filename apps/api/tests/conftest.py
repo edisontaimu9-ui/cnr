@@ -2,9 +2,11 @@ import pytest
 
 from cnr_api.auth import gate
 from cnr_api.clinical import routes
+from cnr_api.core import health
 from cnr_api.core.config import settings
 
 REAL_CHECK = gate.check
+REAL_HEALTH = health.current
 
 
 @pytest.fixture(autouse=True)
@@ -13,6 +15,7 @@ def open_gate(monkeypatch):
     monkeypatch.setattr(gate, "check", lambda request: None)
     monkeypatch.setattr(settings, "fhir_audit_store", False)
     monkeypatch.setattr(settings, "request_log_store", False)
+    monkeypatch.setattr(health, "current", lambda: {"status": "healthy"})  # see test_health.py
 
 
 @pytest.fixture(autouse=True)

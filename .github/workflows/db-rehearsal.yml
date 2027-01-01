@@ -36,7 +36,8 @@ jobs:
           pipx install uv
           uv sync --frozen --all-packages
           DATABASE_URL="$COPY_URL" uv run uvicorn cnr_api.main:app --port 8000 > api.log 2>&1 &
-          curl --fail --silent --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/health
+          # Any answer will do: there is no Valkey here, so /health itself says degraded
+          timeout 60 sh -c 'until curl --silent --output /dev/null http://127.0.0.1:8000/health; do sleep 1; done'
           echo
           failed=0
           for only in foods-search foods-autocomplete foods-local-categories growth bmiage refeeding careplan error-careplan; do

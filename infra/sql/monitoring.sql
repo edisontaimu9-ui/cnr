@@ -62,3 +62,21 @@ as $$
         ms_le_5000 = route_usage.ms_le_5000 + excluded.ms_le_5000,
         ms_gt_5000 = route_usage.ms_gt_5000 + excluded.ms_gt_5000;
 $$;
+
+-- One row every five minutes from the worker, for GET /admin/health-history. Kept for 30 days.
+create table if not exists public.health_checks (
+  id          bigint generated always as identity primary key,
+  at          timestamptz not null default now(),
+  status      text not null check (status in ('healthy', 'degraded')),
+  duration_ms integer not null default 0,
+  services    jsonb not null default '{}'::jsonb
+);
+create index if not exists health_checks_at_idx on public.health_checks (at desc);
+
+-- Failed calls to outside services (Cohere, Groq) per Malawi day.
+create table if not exists public.upstream_failures (
+  day      date not null,
+  service  text not null,
+  failures bigint not null default 0,
+  primary key (day, service)
+);

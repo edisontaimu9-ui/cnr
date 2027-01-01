@@ -109,13 +109,16 @@ in the same commit that ports them.
       Malawi days; the old API used UTC, so its entries logged just after midnight sit a day early
 - [x] `/batch`. Each request in it passes the gate and the limits by itself
 - [x] Admin pages: `/admin/overview`, `/activity`, `/monitoring` and `/usage`. Schema in
-      `infra/sql/monitoring.sql`. `/admin/health-history` and `/admin/summary` come with the health
-      checks and summary emails
+      `infra/sql/monitoring.sql`. `/admin/summary` comes with the summary emails
 - [x] Telegram notices for API keys and sign-ups. `/hooks/signup` is not needed: accounts live here now
-- [ ] Welcome email, upstream failure counts and 5xx alerts
+- [x] Telegram alerts for 5xx answers and failed Cohere or Groq calls, with daily counts of the latter
+- [ ] Welcome email
 - [ ] OpenMRS, DHIS2, surveillance
 - [x] Hourly session consolidation, in the `worker` container
-- [ ] Health checks, summary emails
+- [x] Health checks: `GET /health`, a check every five minutes in the `worker`, `/admin/health-history` and
+      Telegram or webhook alerts. If the whole server is down nothing here can say so: point an outside
+      uptime monitor at `/health`
+- [ ] Summary emails and `/admin/summary`
 
 ## How we work
 - The assistant clones or pulls, ports, runs `make test` and gives a ZIP. It never pushes.

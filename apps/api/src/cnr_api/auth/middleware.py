@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from starlette.background import BackgroundTask, BackgroundTasks
 
 from cnr_api.auth import gate, policy
-from cnr_api.core import monitoring
+from cnr_api.core import monitoring, trouble
 from cnr_api.core.config import settings
 from cnr_api.fhir import audit
 
@@ -68,6 +68,9 @@ async def access_control(request: Request, call_next):
             await run_in_threadpool(monitoring.record, request_id, request.method,
                                     request.url.path, 500, elapsed(),
                                     known_resources(request.app))
+        if trouble.worth_telling(request.method, request.url.path, 500):
+            await run_in_threadpool(trouble.api_error, request.method, request.url.path, 500,
+                                    request_id)
         if audited(request.method, request.url.path, 500):
             await run_in_threadpool(audit.record, _event(request, request_id, 500, subject),
                                     elapsed())
@@ -84,6 +87,9 @@ async def access_control(request: Request, call_next):
         tasks.append(BackgroundTask(monitoring.record, request_id, request.method,
                                     request.url.path, response.status_code, elapsed(),
                                     known_resources(request.app)))
+    if trouble.worth_telling(request.method, request.url.path, response.status_code):
+        tasks.append(BackgroundTask(trouble.api_error, request.method, request.url.path,
+                                    response.status_code, request_id))
     alert = getattr(request.state, "alert", None)
     if alert:
         tasks.append(BackgroundTask(alert[0], *alert[1]))

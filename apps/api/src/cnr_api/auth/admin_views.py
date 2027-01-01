@@ -15,7 +15,7 @@ from psycopg import sql
 
 from cnr_api.auth import keys, limits
 from cnr_api.auth.routes import failure, key_overview, reply, with_database
-from cnr_api.core import monitoring
+from cnr_api.core import health, monitoring
 from cnr_api.core.config import settings
 
 log = logging.getLogger(__name__)
@@ -190,3 +190,23 @@ def usage_data(conn, count):
 @router.get("/usage")
 def usage_page(request: Request):
     return page(usage_data, at_most(request.query_params, "days", 7, 30))
+
+
+# ── health history ──────────────────────────────────────────────────────────
+
+def health_data(conn, hours):
+    found = tried(rows, conn, (
+        "select to_jsonb(t) from (select at, status, services from public.health_checks "
+        "where at >= %s order by at) t"), (monitoring.since(hours),))
+    moment = now()
+    shared = {"generated_at": moment, "window_hours": hours, "storage_enabled": True,
+              "probe_every_minutes": health.EVERY, "available": found is not None}
+    if found is None:
+        return {**shared, "note": NOT_MADE.format("health_checks"),
+                **health.summary([], hours, moment)}
+    return {**shared, "truncated": False, **health.summary(found, hours, moment)}
+
+
+@router.get("/health-history")
+def health_history(request: Request):
+    return page(health_data, at_most(request.query_params, "hours", 24, 720))

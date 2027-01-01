@@ -14,7 +14,7 @@ from cnr_api.auth.routes import router as admin_router
 from cnr_api.careplan.routes import router as care_plan_router
 from cnr_api.clinical.indicator_routes import router as indicator_router
 from cnr_api.clinical.routes import router as clinical_router
-from cnr_api.core import checks
+from cnr_api.core import checks, health
 from cnr_api.core.batch import router as batch_router
 from cnr_api.core.cors import cors
 from cnr_api.fhir.audit import router as audit_router
@@ -77,9 +77,12 @@ app.middleware("http")(cors)  # added last, so it runs first
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    """The process is running."""
-    return {"status": "ok"}
+def health_report(response: Response):
+    """Whether everything the API needs is working, for people and uptime monitors."""
+    report = health.current()
+    if report["status"] != "healthy":
+        response.status_code = 503
+    return report
 
 
 @app.get("/ready")

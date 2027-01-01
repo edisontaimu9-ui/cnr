@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     # infra/sql/monitoring.sql.
     request_log_store: bool = True
     request_log_slow_ms: int = 1500
+    # Where the worker finds the API, and how many bad checks in a row make an alert.
+    api_url: str = "http://api:8000"
+    alert_confirm_checks: int = 2
 
     # Security alerts by Telegram: a bot token and chat id, or a sendMessage URL. Off if empty.
     telegram_bot_token: str = ""

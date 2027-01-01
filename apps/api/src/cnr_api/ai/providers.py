@@ -6,6 +6,7 @@ import re
 import urllib.error
 import urllib.request
 
+from cnr_api.core import trouble
 from cnr_api.core.config import settings
 
 EMBED_MODEL = "embed-multilingual-v3.0"
@@ -31,8 +32,10 @@ def post(url, key, body, timeout=30):
             message = detail.get("message") or detail["error"]["message"]
         except (ValueError, KeyError, TypeError, AttributeError, OSError):
             message = error.code
+        trouble.upstream_failed(url, f"HTTP {error.code}")
         raise Failed(str(message), error.code == 429 or error.code >= 500) from None
     except (OSError, ValueError, http.client.HTTPException):
+        trouble.upstream_failed(url, "network error or timeout")
         raise Failed("the service could not be reached", True) from None
 
 

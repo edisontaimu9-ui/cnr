@@ -89,6 +89,8 @@ def record(request_id, method, path, status, ms, known):
 def clean_up(conn):
     conn.execute("delete from public.request_log where at < now() - interval '30 days'")
     conn.execute("delete from public.route_usage where day < current_date - 400")
+    conn.execute("delete from public.upstream_failures where day < current_date - 400")
+    conn.execute("delete from public.health_checks where at < now() - interval '30 days'")
 
 
 # ── the figures ─────────────────────────────────────────────────────────────
