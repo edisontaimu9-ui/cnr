@@ -19,6 +19,9 @@ SERVICE_LABEL = "chakudya-api"
 # type: (emoji, title, skips the hourly cap)
 EVENTS = {
     "ml.model": ("\U0001f9e0", "ML laboratory: model status changed", False),
+    "food.submitted": ("\U0001f195", "Food submitted for review", False),
+    "food.approved": ("\u2705", "Food approved", False),
+    "food.rejected": ("\u274c", "Food rejected", False),
     "security.auth_failures": ("\U0001f6e1\ufe0f", "Repeated failed authentication", True),
     "security.rate_limit": ("\U0001f6e1\ufe0f", "Rate-limit abuse", False),
     "security.admin_denied": ("\U0001f6e1\ufe0f", "Admin route denied", True),

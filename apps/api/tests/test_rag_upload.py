@@ -102,7 +102,7 @@ def test_a_large_file_is_refused(monkeypatch):
     whole = head + b"".join(pieces()) + b"\r\n--b--\r\n"
     for content in (whole, (part for part in (head, *pieces(), b"\r\n--b--\r\n"))):
         response = client.post("/rag/upload", content=content, headers=kind)  # also unannounced
-        assert response.status_code == 413
+        assert response.status_code == 413 and "too large" in response.json()["message"]
     just_over = io.BytesIO(b"x" * (25 * 1024 * 1024 + 1))
     response = client.post("/rag/upload", files={"file": ("a.txt", just_over)})
     assert (response.status_code, response.json()["message"]) == (

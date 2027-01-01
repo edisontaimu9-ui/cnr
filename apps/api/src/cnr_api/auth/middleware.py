@@ -6,6 +6,7 @@ import uuid
 
 from fastapi import Request
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
 from starlette.background import BackgroundTask, BackgroundTasks
 
 from cnr_api.auth import gate, policy
@@ -56,6 +57,9 @@ async def access_control(request: Request, call_next):
             await run_in_threadpool(audit.record, _event(request, request_id, 500, subject),
                                     elapsed())
         raise
+    if response.status_code == 413 and "json" not in response.headers.get("content-type", ""):
+        # The server refuses an oversized body in plain text, before the route sees it
+        response = JSONResponse({"status": "error", "message": "The request is too large"}, 413)
     response.headers["X-Request-Id"] = request_id
     tasks = []
     if audited(request.method, request.url.path, response.status_code):

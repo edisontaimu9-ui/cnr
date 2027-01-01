@@ -2,6 +2,7 @@
 
 import http.client
 import json
+import re
 import urllib.error
 import urllib.request
 
@@ -17,12 +18,12 @@ class Failed(RuntimeError):
         self.passing = passing  # worth trying again shortly
 
 
-def post(url, key, body):
+def post(url, key, body, timeout=30):
     request = urllib.request.Request(url, json.dumps(body).encode(), {
         "Authorization": f"Bearer {key}", "Content-Type": "application/json",
         "User-Agent": "chakudya-api"})
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.loads(response.read())
     except urllib.error.HTTPError as error:
         try:
@@ -53,16 +54,30 @@ def embed(text, input_type="search_query"):
     return embed_many([text], input_type)[0]
 
 
-def chat(messages, model=None, temperature=0.2, max_tokens=300):
+def chat(messages, model=None, temperature=0.2, max_tokens=300, timeout=30, **options):
     """(text, why the model stopped)."""
     data = post("https://api.groq.com/openai/v1/chat/completions", settings.groq_api_key, {
         "model": model or settings.groq_text_model or "openai/gpt-oss-120b",
-        "temperature": temperature, "max_completion_tokens": max_tokens, "messages": messages})
+        "temperature": temperature, "max_completion_tokens": max_tokens, "messages": messages,
+        **options}, timeout)
     try:
         choice = data["choices"][0]
         return choice["message"]["content"] or "", choice.get("finish_reason")
     except (KeyError, IndexError, TypeError, AttributeError):
         return "", None
+
+
+def json_in(reply):
+    """The JSON object in a reply, whatever the model wrapped around it, or None."""
+    reply = re.sub(r"<think>[\s\S]*?</think>", "", reply, flags=re.IGNORECASE)
+    fenced = re.search(r"```(?:json)?\s*([\s\S]*?)```", reply, re.IGNORECASE)
+    text = fenced[1] if fenced else reply
+    try:
+        found = json.loads(text[text.index("{"):text.rindex("}") + 1],
+                           parse_constant=lambda name: None)
+    except (ValueError, RecursionError):
+        return None
+    return found if isinstance(found, dict) else None
 
 
 def complete(prompt):

@@ -3,7 +3,7 @@
 handleRecipesCalculate, handleMealsAnalyze and handleIngredientsParse in src/index.js.
 tests/fixtures/meals.json holds the JavaScript's answers.
 
-The text parser is the old API's rule-based one. Its optional AI parser is not ported.
+The text parser here is the old API's rule-based one. ai/ingredients.py asks the model first.
 
 A partial carbohydrate, sodium or potassium total never reads as "appropriate".
 
@@ -491,14 +491,16 @@ def _phrase(phrase):
     return {"food_name": rest, "quantity": _plain(quantity), "unit": unit or "serving"}
 
 
-def parse(payload):
-    """(message or None, data). Phrases with no leading quantity are dropped."""
+def parse(payload, read=None):
+    """(message or None, data). `read(text)` may give a better list; if it gives nothing, the
+    rules are used, which drop phrases with no leading quantity."""
     text = payload.get("text") if isinstance(payload, dict) else None
     text = text.strip() if isinstance(text, str) else ""
     if not text:
         raise muac.InputError("'text' is required, e.g. \"2 eggs, 1 cup rice, 100g chicken and "
                               "½ avocado\"")
-    found = [p for p in (_phrase(s) for s in SPLIT.split(text)) if p]
+    found = (read(text) if read else None) or [
+        p for p in (_phrase(s) for s in SPLIT.split(text)) if p]
     if not found:
         return ("No ingredients could be identified in that text — try a simpler format like "
                 "'2 eggs, 1 cup rice'"), {"text": text, "ingredients": []}

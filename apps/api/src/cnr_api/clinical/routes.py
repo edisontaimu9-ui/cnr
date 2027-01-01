@@ -10,6 +10,7 @@ from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 
+from cnr_api.ai import ingredients
 from cnr_api.clinical import (
     activity,
     biochemistry,
@@ -1289,7 +1290,7 @@ async def meals_analyze(request: Request):
 async def ingredients_parse(request: Request):
     body = await meal_body(request)
     try:
-        message, data = meals.parse(body)
+        message, data = await run_in_threadpool(meals.parse, body, ingredients.read)
     except muac.InputError as error:
         return failure(str(error))
     return {"status": "success", **({"message": message} if message else {}), "data": data}

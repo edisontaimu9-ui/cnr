@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from cnr_api.core.config import settings
-from cnr_api.foods import packaged, tables
+from cnr_api.foods import packaged, scan, tables
 from cnr_api.main import app
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "packaged_and_drugs.json").read_text())
@@ -92,6 +92,22 @@ def test_submitting_and_reviewing(database):
     assert client.post("/packaged/2/approve", json={}).status_code == 404
     assert client.delete("/packaged/1").status_code == 200
     assert client.get("/packaged/1").status_code == 404
+
+
+@pytest.mark.skipif(not DATABASE, reason="TEST_DATABASE_URL is not set")
+def test_scanning_into_the_review_queue(database, monkeypatch):
+    label = {"label_detected": True, "product_name": "Made-up oats", "barcode": "4006381333931",
+             "per": "serving", "serving_size": "50 g", "protein_g": 5, "carbs_g": 30, "fat_g": 3,
+             "allergens": ["oats", "milk"]}
+    monkeypatch.setattr(scan, "read_label", lambda photos: label)
+    row = client.post("/packaged/scan", json={"image": "aGk="}).json()["data"]
+    assert (row["status"], row["energy_kcal"], row["allergens"]) == ("pending", 334, "oats,milk")
+    assert row["ocr_raw"] == {**label, "energy_estimated": True}
+    assert client.post("/packaged/scan", json={"image": "aGk="}).status_code == 409
+    client.post(f"/packaged/{row['id']}/reject", json={"reason": "blurred"})
+    again = client.post("/packaged/scan", json={"image": "aGk="}).json()
+    assert again["resubmission_of_rejected"] == row["id"]
+    assert (again["data"]["status"], again["data"]["rejection_reason"]) == ("pending", None)
 
 
 @pytest.mark.skipif(not DATABASE, reason="TEST_DATABASE_URL is not set")

@@ -58,7 +58,7 @@ def replay(monkeypatch, case):
     """Answer each call to Groq or Cohere as recorded, if it asks what the old API asked."""
     calls = list(case["calls"])
 
-    def post(url, key, body):
+    def post(url, key, body, timeout=30):
         if not key:
             raise providers.Failed("no key")
         call = calls.pop(0)

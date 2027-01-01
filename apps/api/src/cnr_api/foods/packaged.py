@@ -1,6 +1,6 @@
 """/packaged: community packaged foods and their review queue, ported from handlePackaged,
-handlePackagedPending, handlePackagedApprove and handlePackagedReject. The photo scan
-(/packaged/scan) waits for the AI section.
+handlePackagedPending, handlePackagedApprove and handlePackagedReject. The photo scan is in
+scan.py.
 
 Unlike the old API: a submitter cannot set the columns the server owns; per-serving numbers
 sent as text are scaled like the rest; resubmitting a rejected barcode clears the rejected
@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse
 
 from cnr_api.foods import library
 from cnr_api.foods.manage import body_of, error, food_id, listing, whole, with_database
+from cnr_api.foods.notices import told
 from cnr_api.foods.store import like_literal
 from cnr_api.foods.tables import Table, page
 
@@ -52,12 +53,20 @@ def round2(value):
     return plain(math.floor(value * 100 + 0.5) / 100)
 
 
+def round0(value):
+    return math.floor(value + 0.5)
+
+
+def serving_amount(serving_size):
+    """The grams or millilitres in "30 g" or "1 cup (250ml)", or 0."""
+    size = re.search(r"(\d+(?:\.\d*)?|\.\d+)\s*(?:g|ml)\b", str(serving_size or ""),
+                     re.IGNORECASE | re.ASCII)
+    return float(size[1]) if size else 0
+
+
 def per_100(row, per, serving_size):
     """The nutrients per 100 g or ml, when they were entered per serving."""
-    if per != "serving" or not serving_size:
-        return row
-    size = re.search(r"(\d+(?:\.\d*)?|\.\d+)\s*(?:g|ml)\b", str(serving_size), re.IGNORECASE | re.ASCII)
-    amount = float(size[1]) if size else 0
+    amount = serving_amount(serving_size) if per == "serving" else 0
     if not amount:
         return row
     scaled = {name: round2(number(row[name]) * (100 / amount))
@@ -94,6 +103,25 @@ def duplicate_of(conn, barcode):
         "select to_jsonb(t) from public.packaged_foods as t where barcode = %s "
         "order by submitted_at desc limit 10", (str(barcode),))]
     return next((r for r in rows if r.get("status") == "approved"), rows[0] if rows else None)
+
+
+def already_there(row):
+    return JSONResponse({
+        "status": "success",
+        "message": f"This barcode already has a {row['status']} entry "
+                   f"(\"{row.get('product_name')}\", id {row['id']}) — not submitting a "
+                   "duplicate.",
+        "already_exists": True, "data": row}, 409)
+
+
+def store_pending(conn, row, rejected=None):
+    """Add the row to the review queue, over the rejected one that holds its barcode if any."""
+    row = {**row, "reviewed_at": None, "reviewed_by": None, "rejection_reason": None}
+    if not rejected:
+        return library.insert(conn, [row], NAME)[0]
+    columns = library.columns(conn, NAME, writing=True)
+    cleared = {name: None for name in CLEARED if name in columns}
+    return library.update(conn, rejected["id"], {**cleared, **row}, table=NAME)
 
 
 def not_found():
@@ -158,23 +186,12 @@ async def submit(request: Request):
     def run(conn):
         duplicate = duplicate_of(conn, payload["barcode"])
         if duplicate and duplicate.get("status") != "rejected":
-            return JSONResponse({
-                "status": "success",
-                "message": f"This barcode already has a {duplicate['status']} entry "
-                           f"(\"{duplicate.get('product_name')}\", id {duplicate['id']}) — "
-                           "not submitting a duplicate.",
-                "already_exists": True, "data": duplicate}, 409)
+            return already_there(duplicate)
         sent = {k: v for k, v in payload.items() if k not in (*SERVER_OWNED, "per")}
         row = per_100(sent, payload.get("per"), payload.get("serving_size"))
-        row = {"serving_size": None, **row, "submitted_at": now(), "status": "pending",
-               "reviewed_at": None, "reviewed_by": None, "rejection_reason": None}
+        row = {"serving_size": None, **row, "submitted_at": now(), "status": "pending"}
         check = macro_check(row)
-        if duplicate:
-            columns = library.columns(conn, NAME, writing=True)
-            cleared = {name: None for name in CLEARED if name in columns}
-            saved = library.update(conn, duplicate["id"], {**cleared, **row}, table=NAME)
-        else:
-            saved = library.insert(conn, [row], NAME)[0]
+        saved = store_pending(conn, row, duplicate)
         mismatch = bool(check and not check["matches"])
         if duplicate:
             message = ("Packaged food resubmitted for review (a previous submission with this "
@@ -193,7 +210,7 @@ async def submit(request: Request):
             answer["resubmission_of_rejected"] = duplicate["id"]
         return {**answer, "data": saved}
 
-    return await run_in_threadpool(with_database, run)
+    return told(await run_in_threadpool(with_database, run), "submitted", "submit")
 
 
 def reviewer(request, payload):
@@ -224,7 +241,7 @@ async def approve(key: str, request: Request):
     ignored = ("id", "status", "reviewed_at", "reviewed_by")
     row = {**{k: v for k, v in payload.items() if k not in ignored},
            "status": "approved", "reviewed_at": now(), "reviewed_by": reviewer(request, payload)}
-    return await save(row_id, row, f"Packaged food {row_id} approved")
+    return told(await save(row_id, row, f"Packaged food {row_id} approved"), "approved")
 
 
 @router.post("/{key}/reject")
@@ -238,7 +255,7 @@ async def reject(key: str, request: Request):
         return error("'reason' is required to reject a submission")
     row = {"status": "rejected", "reviewed_at": now(), "reviewed_by": reviewer(request, payload),
            "rejection_reason": reason.strip()}
-    return await save(row_id, row, f"Packaged food {row_id} rejected")
+    return told(await save(row_id, row, f"Packaged food {row_id} rejected"), "rejected")
 
 
 async def change(key, request, replace):

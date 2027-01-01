@@ -61,16 +61,17 @@ in the same commit that ports them.
       `infra/sql`, copyrighted table, seed kept out of this repo)
 
 ## 4. Food tools and growth tables
-- [x] Recipes, meals, ingredients. Ingredient parsing is rule-based only; the AI parser waits
-      for section 6
+- [x] Recipes, meals, ingredients. Ingredient parsing asks Groq first and falls
+      back to the rules
 - [x] Measures: units, scoop sizes, unit conversion (printed reference tables left out:
       copied from books, to be loaded from private data)
 - [x] Glycaemic index, exchange lists (with the renal list). `/glycaemic-index` has its schema in
       `infra/sql`; `exchange_lists` and `renal_foods` come across with the database move
 - [x] Formulas, drug interactions, packaged foods (submit and review). `enteral_formulas` and
       `packaged_foods` come across with the database move
-- [ ] `/packaged/scan` (photo of a label): needs the AI section
-- [ ] Telegram notices for packaged submit, approve and reject
+- [x] `/packaged/scan` (photo of a label). Groq retires vision models often; `GROQ_VISION_MODEL`
+      overrides the default
+- [x] Telegram notices for packaged submit, approve and reject
 - [x] Per-indicator growth routes (weight-for-age and the like): lists, classify and bulk load.
       Schema in `infra/sql/who_growth.sql`; the WHO rows come across with the database move
 

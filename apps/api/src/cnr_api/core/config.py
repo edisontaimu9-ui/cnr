@@ -30,10 +30,11 @@ class Settings(BaseSettings):
     facebook_client_id: str = ""
     facebook_client_secret: str = ""
 
-    # RAG and memory: Cohere embeds, Groq summarises.
+    # AI: Cohere embeds and reranks, Groq writes, parses and reads photos.
     cohere_api_key: str = ""
     groq_api_key: str = ""
     groq_text_model: str = ""
+    groq_vision_model: str = ""  # reads label photos; empty uses the one in foods/scan.py
     # Uploaded documents. The API and the worker share this folder.
     rag_files_dir: str = "/data/rag"
     # For /rag/webhook, which is off while this is empty.

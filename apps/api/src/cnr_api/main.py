@@ -21,6 +21,7 @@ from cnr_api.foods.manage import router as foods_manage_router
 from cnr_api.foods.measures_routes import router as measures_router
 from cnr_api.foods.packaged import router as packaged_router
 from cnr_api.foods.routes import router as foods_router
+from cnr_api.foods.scan import router as scan_router
 from cnr_api.foods.tables import routers as food_table_routers
 from cnr_api.foods.tables import search_router as interaction_search_router
 from cnr_api.ml.routes import router as ml_router
@@ -43,6 +44,7 @@ app.include_router(interaction_search_router)  # before /drug-interactions/{id}
 for table_router in food_table_routers:
     app.include_router(table_router)
 app.include_router(packaged_router)
+app.include_router(scan_router)
 app.include_router(clinical_router)
 app.include_router(indicator_router)
 app.include_router(quality_router)
