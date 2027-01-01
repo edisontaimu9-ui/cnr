@@ -35,10 +35,30 @@ export async function call<T>(method: string, path: string, options: { body?: un
     throw new ApiError("Couldn't reach Chakudya. Check your connection and try again.");
   }
   const body = await reply.json().catch(() => null);
+  const says = body?.message ?? body?.issue?.[0]?.diagnostics; // /fhir answers in its own shape
   if (!reply.ok && !(body && reply.status === options.accept)) {
-    throw new ApiError(typeof body?.message === "string" ? body.message : `Something went wrong (${reply.status}). Try again.`, reply.status);
+    throw new ApiError(typeof says === "string" ? says : `Something went wrong (${reply.status}). Try again.`, reply.status);
   }
   return body as T;
+}
+
+/** Sends a form with a file. Unlike call(), it can say how much has gone, 0 to 1, and may take long. */
+export async function upload<T>(path: string, form: FormData, token: string, onSent: (share: number) => void): Promise<T> {
+  const address = await apiBase();
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("POST", address + path);
+    request.setRequestHeader("Authorization", `Bearer ${token}`);
+    request.upload.onprogress = (e) => { if (e.lengthComputable) onSent(e.loaded / e.total); };
+    request.onerror = () => reject(new ApiError("The upload stopped. Check your connection and try again."));
+    request.onload = () => {
+      let body: { message?: string } | null = null;
+      try { body = JSON.parse(request.responseText); } catch { /* not JSON */ }
+      if (request.status < 300 && body) resolve(body as T);
+      else reject(new ApiError(body?.message ?? `Something went wrong (${request.status}). Try again.`, request.status));
+    };
+    request.send(form);
+  });
 }
 
 // ── who is signed in ────────────────────────────────────────

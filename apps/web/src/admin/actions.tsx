@@ -25,7 +25,7 @@ export function ActionsPage({ ask }: { ask: Ask }) {
               </Entry>
             )}
           </Long>
-          <p class="quiet">The latest 100. Keys that developers make for themselves are not listed.</p>
+          <p class="quiet">The latest 100. Keys that developers make for themselves are not listed, and older keys do not say who made them.</p>
         </>
       )}
     </Page>

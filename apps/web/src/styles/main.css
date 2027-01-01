@@ -189,3 +189,14 @@ tfoot { font-weight: 600; }
 .pill--bad { color: var(--red); border-color: var(--red); }
 .bar--good span { background: var(--green); }
 .bar--bad span { background: var(--red); }
+.months { overflow-x: auto; }
+.months .trend { min-width: max-content; grid-auto-columns: minmax(44px, 1fr); }
+details summary { padding: 8px 0; font-size: 14px; font-weight: 600; color: var(--accent-strong); cursor: pointer; }
+details ul { margin: 0 0 10px; padding-left: 20px; font-size: 14px; color: var(--text-2); }
+details pre { max-height: 320px; overflow: auto; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.field input[type="file"] { height: auto; padding: 9px 12px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.entry .entry { padding: 0; background: none; border: 0; }
+progress { height: 8px; accent-color: var(--accent); }

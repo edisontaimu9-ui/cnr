@@ -34,8 +34,8 @@ export function OverviewPage({ ask }: { ask: Ask }) {
           <h2>Needs attention</h2>
           <div class="tiles">
             <Tile label="Foods to review" value={o.packaged_review.pending} href="#review" act />
-            <Tile label="Failed uploads" value={o.rag_ingest_jobs.failed} act />
-            <Tile label="Uploads waiting" value={o.rag_ingest_jobs.queued} />
+            <Tile label="Failed uploads" value={o.rag_ingest_jobs.failed} href="#uploads" act />
+            <Tile label="Uploads waiting" value={o.rag_ingest_jobs.queued} href="#uploads" />
             <Tile label="Active API keys" value={o.api_keys.active} href="#keys" />
             <Tile label="Key requests today" value={o.api_keys.usage_today} href="#keys" />
           </div>

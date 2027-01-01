@@ -88,3 +88,25 @@ export function Storage({ of }: { of: { available: boolean; storage_enabled: boo
     : of.truncated ? "It has been very busy, so only the newest records are counted." : "";
   return says ? <p class="warn">{says}</p> : null;
 }
+
+/** A part of a page with its own loading and its own trouble. */
+export function Part<T>({ from, children }: { from: Loaded<T>; children: (data: T) => ComponentChildren }) {
+  return (
+    <>
+      <Message note={from.problem ? { kind: "err", text: from.problem } : null} />
+      {from.data ? children(from.data) : from.busy && <p class="quiet">Loading…</p>}
+    </>
+  );
+}
+
+export function Select<T extends string>({ label, options, value, onPick }: { label: string; options: [T, string][]; value: T; onPick: (v: T) => void }) {
+  const id = `pick-${label.toLowerCase().replace(/\W+/g, "-")}`;
+  return (
+    <div class="field">
+      <label for={id}>{label}</label>
+      <select id={id} value={value} onChange={(e) => onPick(e.currentTarget.value as T)}>
+        {options.map(([v, name]) => <option key={v} value={v}>{name}</option>)}
+      </select>
+    </div>
+  );
+}

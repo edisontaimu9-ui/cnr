@@ -202,10 +202,80 @@ test("admin actions can be narrowed to one kind", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Made-up crackers" })).toHaveCount(0);
 });
 
-for (const name of ["overview", "keys", "review", "usage", "errors", "uptime", "actions"]) {
+const ABOUT = { population_groups: { under5: { label: "Children under 5" }, adult: { label: "Adults" } }, indicators: {
+  stunting: { label: "Stunting (short for age)", population_groups: ["under5"] }, wasting: { label: "Wasting (thin)", population_groups: ["under5"] }, adult_overweight: { label: "Overweight or obesity (BMI)", population_groups: ["adult"] } } };
+const INSIGHTS = { available: true, summary: { critical: 1, high: 0, medium: 0, info: 0, insights: 1, shown: 1 }, insights: [{ id: "h", type: "hotspot", priority: "critical", title: "Zomba: higher stunting among children under 5", detail: "66 of 120 screened (55%)", district: "Zomba", region: "Southern", confidence: "moderate", suggested_actions: ["Screen nearby areas"], research_questions: ["Did the sites change?"] }] };
+const SUMMARY = { available: true, window: { from: "2026-02", to: "2027-01" }, data_caveat: "Programme data, not a survey.", national: [{ population_group: "under5", indicator: "stunting", label: "Stunting (short for age)", n: 900, prevalence_pct: 30.1, ci95_pct: [27, 33], who_band: "very high" }],
+  data_quality: { records: 950, by_setting: { facility: 900, community: "<10" }, districts_reporting: 5, districts_total: 28, districts_without_enough_data: ["Likoma"], districts_reporting_in_under_half_of_months: [], months_in_window: 12, notes: [] } };
+const HOT = { available: true, results: [{ label: "Stunting (short for age)", national: { n: 900, prevalence_pct: 30.1, ci95_pct: [27, 33], who_band: "very high" }, districts_compared: 5, hotspots: [{}], districts: [
+  { district: "Zomba", region: "Southern", classification: "hotspot", n: 120, prevalence_pct: 55, ratio_to_national: 1.83 }, { district: "Chitipa", region: "Northern", classification: "suppressed" }] }] };
+const TRENDS = { available: true, results: [{ series: Array.from({ length: 12 }, (_, i) => ({ month: `2026-${String(i + 1).padStart(2, "0")}`, ...(i === 3 ? { suppressed: true } : i === 4 ? { n: 0 } : { n: 50, prevalence_pct: 20 + i }) })), trend: { direction: "increasing", slope_pp_per_month: 1.2 } }] };
+const JOB = { id: "11111111-2222-3333-4444-555555555555", file_name: "guide.pdf", source: "Made-up guide", context: "clinical", replace: false, status: "failed", chunk_count: null, attempts: 3, error: "No text found", created_at: at, updated_at: at };
+const AUDIT = { resourceType: "Bundle", total: 1, entry: [{ resource: { id: "a", recorded: at, outcome: "4", outcomeDesc: "No scope", agent: [{ name: "Clinic app", network: { address: "192.0.2.1" } }], entity: [{ name: "POST /fhir/Condition/$diagnose" }] } }] };
+Object.assign(MORE, { "GET /surveillance/reference": { body: { data: ABOUT } }, "GET /surveillance/insights": { body: { data: INSIGHTS } }, "GET /surveillance/summary": { body: { data: SUMMARY } }, "GET /surveillance/hotspots": { body: { data: HOT } }, "GET /surveillance/trends": { body: { data: TRENDS } },
+  "GET /rag/jobs": { body: { data: [JOB], total: 1 } }, "GET /fhir/AuditEvent": { body: AUDIT } });
+
+test("surveillance: what stands out, hidden counts, and another group", async ({ page }) => {
+  await open(page, "#surveillance", MORE);
+  await expect(page.getByText("Zomba: higher stunting among children under 5")).toBeVisible();
+  await expect(page.getByText("Programme data, not a survey.")).toBeVisible();
+  await expect(page.getByText("community <10")).toBeVisible(); // never the number itself
+  await expect(page.getByRole("row", { name: /Chitipa hidden too few/ })).toBeVisible();
+  await expect(page.getByText("Trend: increasing (+1.2 points a month).")).toBeVisible();
+  await page.getByText("What to do and what to check").click();
+  await expect(page.getByText("Screen nearby areas")).toBeVisible();
+  const asked = page.waitForRequest((r) => r.url().includes("/hotspots?indicator=adult_overweight&population_group=adult"));
+  await page.getByLabel("Group").selectOption("adult"); // stunting does not apply to adults
+  await asked;
+});
+
+test("documents: a file is uploaded with its name and use", async ({ page }) => {
+  const asked = await open(page, "#uploads", { ...MORE, "POST /rag/upload": { body: { data: {} } } });
+  await page.getByLabel("Document", { exact: true }).setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("made-up notes") });
+  await page.getByLabel("Name to cite it by").fill("Made-up notes 2027");
+  await page.getByRole("button", { name: "Upload" }).click();
+  await expect(page.getByText('"notes.txt" is in the queue.')).toBeVisible();
+  const sent = asked.find((a) => a.path === "/rag/upload");
+  expect(sent?.login).toBe("Bearer made-up-session");
+  for (const part of ["Made-up notes 2027", "clinical", "made-up notes"]) expect(String(sent?.body)).toContain(part);
+});
+
+test("documents: a file that cannot be read is not sent", async ({ page }) => {
+  const asked = await open(page, "#uploads", MORE);
+  await page.getByLabel("Document", { exact: true }).setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: Buffer.from("x") });
+  await page.getByRole("button", { name: "Upload" }).click();
+  await expect(page.getByText("That kind of file can't be read.")).toBeVisible();
+  expect(asked.some((a) => a.method === "POST")).toBe(false);
+});
+
+test("documents: a failed one can be tried again or removed", async ({ page }) => {
+  const asked = await open(page, "#uploads", { ...MORE, "POST /rag/enqueue": { body: {} }, [`DELETE /rag/jobs/${JOB.id}`]: { body: {} } });
+  await expect(page.getByText("No text found")).toBeVisible();
+  await page.getByRole("button", { name: "Try guide.pdf again" }).click();
+  await expect(page.getByText('"guide.pdf" is in the queue again.')).toBeVisible();
+  expect(asked.find((a) => a.path === "/rag/enqueue")?.body).toEqual({ job_id: JOB.id });
+  await page.getByRole("button", { name: "Remove guide.pdf from the list" }).click();
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(page.getByText("Removed from the list.")).toBeVisible();
+});
+
+test("audit: search, and the reason when it is switched off", async ({ page }) => {
+  await open(page, "#audit", MORE);
+  await expect(page.getByText("Clinic app · 192.0.2.1")).toBeVisible();
+  const asked = page.waitForRequest((r) => new URL(r.url()).searchParams.get("operation") === "$diagnose");
+  await page.getByLabel("Route contains").fill("$diagnose");
+  await page.getByRole("button", { name: "Search" }).click();
+  await asked;
+  await page.route("**/fhir/AuditEvent*", (r) => (r.request().method() === "OPTIONS" ? r.fallback() : r.fulfill({ status: 501, headers: { "Access-Control-Allow-Origin": "*" }, json: { issue: [{ diagnostics: "AuditEvent storage is not enabled on this deployment." }] } })));
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(page.getByText("AuditEvent storage is not enabled")).toBeVisible();
+});
+
+for (const name of ["overview", "keys", "review", "usage", "errors", "uptime", "actions", "surveillance", "uploads", "audit"]) {
   test(`${name} fits the screen`, async ({ page }) => {
     await open(page, `#${name}`, { ...MORE, "GET /admin/usage": { body: { data: USAGE(30) } }, "GET /packaged/pending": { body: { data: [{ ...FOOD, product_name: "x".repeat(80) }] } } });
     await expect(page.getByRole("button", { name: "Refresh" })).toBeEnabled();
+    await expect(page.getByText("Loading")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }

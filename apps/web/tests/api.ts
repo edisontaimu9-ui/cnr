@@ -1,4 +1,9 @@
-import type { Page } from "@playwright/test";
+import type { Page, Request } from "@playwright/test";
+
+/** The JSON sent, or the text of a form. */
+function bodyOf(request: Request): unknown {
+  try { return request.postDataJSON(); } catch { return request.postData(); }
+}
 
 export interface Asked { method: string; path: string; body: unknown; login: string | undefined }
 export type Answer = { status?: number; body: unknown };
@@ -12,7 +17,7 @@ export async function api(page: Page, answers: Record<string, Answer | (() => An
     const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*" };
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
     const path = new URL(request.url()).pathname;
-    asked.push({ method: request.method(), path, body: request.postDataJSON(), login: request.headers().authorization });
+    asked.push({ method: request.method(), path, body: bodyOf(request), login: request.headers().authorization });
     const found = answers[`${request.method()} ${path}`] ?? { status: 404, body: { message: "Not in this test" } };
     const answer = typeof found === "function" ? found() : found;
     return route.fulfill({ status: answer.status ?? 200, headers, json: answer.body });

@@ -1,15 +1,18 @@
 import { render, type FunctionComponent } from "preact";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { SignIn } from "../account/sign-in";
-import { ApiError, call, forget, session, type Session } from "../lib/api";
+import { ApiError, call, forget, session, upload, type Session } from "../lib/api";
 import { Layout, type Note } from "../ui/layout";
 import "../styles/main.css";
 import type { Ask } from "./data";
 import { ActionsPage } from "./actions";
+import { AuditPage } from "./audit";
 import { ErrorsPage } from "./errors";
 import { KeysPage } from "./keys";
 import { OverviewPage } from "./overview";
 import { ReviewPage } from "./review";
+import { SurveillancePage } from "./surveillance";
+import { UploadsPage } from "./uploads";
 import { UptimePage } from "./uptime";
 import { UsagePage } from "./usage";
 
@@ -17,10 +20,13 @@ const PAGES: Record<string, { title: string; Page: FunctionComponent<{ ask: Ask 
   overview: { title: "Overview", Page: OverviewPage },
   keys: { title: "API keys", Page: KeysPage },
   review: { title: "Food review", Page: ReviewPage },
+  surveillance: { title: "Surveillance", Page: SurveillancePage },
+  uploads: { title: "Documents", Page: UploadsPage },
   usage: { title: "Usage", Page: UsagePage },
   errors: { title: "Errors and speed", Page: ErrorsPage },
   uptime: { title: "Uptime", Page: UptimePage },
   actions: { title: "Admin actions", Page: ActionsPage },
+  audit: { title: "FHIR audit", Page: AuditPage },
 };
 const chosen = () => { const name = location.hash.slice(1); return name in PAGES ? name : "overview"; };
 
@@ -33,6 +39,7 @@ function Panel({ who, onLeave }: { who: Session; onLeave: (note: Note | null) =>
   }, []);
   const ask: Ask = useCallback(async (method, path, options) => {
     try {
+      if (options?.body instanceof FormData) return await upload(path, options.body, who.token, options.onSent ?? (() => undefined));
       return await call(method, path, { ...options, token: who.token });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) onLeave({ kind: "err", text: "Admin sign-in lasts 12 hours. Please sign in again." });

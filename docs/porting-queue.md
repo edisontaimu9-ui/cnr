@@ -17,8 +17,7 @@ in the same commit that ports them.
 - [x] Google and Facebook sign-in
 - [x] Account pages, in `apps/web` (`/account/`), with `/auth` instead of Supabase
 - [x] Admin sign-in by email (`ADMIN_EMAILS`), which the gateway did
-- [ ] Admin pages (`/admin/`): done are overview, API keys, food review, usage, errors and
-      speed, uptime and admin actions. Still to move: surveillance, RAG ingest and FHIR audit
+- [x] Admin pages (`/admin/`). Keys now record which admin made or revoked them
 - [ ] The rest of the docs site, into `apps/web`
 - [x] FHIR audit log (AuditEvent), with `GET /fhir/AuditEvent`
 - [x] CORS headers

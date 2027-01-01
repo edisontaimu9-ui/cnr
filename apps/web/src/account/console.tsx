@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
-import { ApiError, call, type Session } from "../lib/api";
+import { ApiError, call, forget, type Session } from "../lib/api";
 import { count, day } from "../lib/show";
 import { Dialog } from "../ui/dialog";
 import { CopyButton, DOCS, Message, type Note } from "../ui/layout";
@@ -98,6 +98,7 @@ export function Console({ session, onSignOut }: { session: Session; onSignOut: (
   }
 
   async function signOut() {
+    forget(); // first, so leaving the page at once still signs out here
     await call("POST", "/auth/logout", { token: session.token }).catch(() => undefined);
     onSignOut({ kind: "ok", text: "Signed out." });
   }

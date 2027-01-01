@@ -64,6 +64,12 @@ def key_overview(rows, days, daily_usage):
     }
 
 
+def actor(request):
+    """Who is asking: an admin's email, or "root" for the root key."""
+    caller = getattr(request.state, "caller", None)
+    return caller.label if caller else None
+
+
 @router.get("/keys")
 async def list_keys():
     rows, error = await query(keys.listing)
@@ -92,7 +98,7 @@ async def create_key(request: Request, tasks: BackgroundTasks):
                            "\"system/Bundle.write system/*.read\" "
                            "(system/<ResourceType|*>.<read|write|*>)")
         scopes = " ".join(f"system/{kind}.{level}" for kind, level in keys.parse_scopes(sent))
-    made, error = await query(keys.create, label, role, scopes)
+    made, error = await query(keys.create, label, role, scopes, actor(request))
     if error:
         return error
     raw, row = made
@@ -102,10 +108,10 @@ async def create_key(request: Request, tasks: BackgroundTasks):
 
 
 @router.delete("/keys/{key_id}")
-async def revoke_key(key_id: str, tasks: BackgroundTasks):
+async def revoke_key(key_id: str, request: Request, tasks: BackgroundTasks):
     if not (key_id.isascii() and key_id.isdigit() and len(key_id) < 19):
         return failure("API key not found", 404)
-    row, error = await query(keys.revoke, int(key_id))
+    row, error = await query(keys.revoke, int(key_id), actor(request))
     if error:
         return error
     if not row:

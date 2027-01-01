@@ -71,17 +71,19 @@ def listing(conn):
         f"select {COLUMNS} from public.api_keys order by created_at desc limit 200").fetchall()
 
 
-def create(conn, label, role, scopes):
+def create(conn, label, role, scopes, by=None):
     """(raw key, stored row). The raw key is never stored."""
     raw = f"cnr_{secrets.token_hex(32)}"
     row = conn.cursor(row_factory=dict_row).execute(
-        "insert into public.api_keys (key_hash, label, role, fhir_scopes, key_prefix) "
-        f"values (%s, %s, %s, %s, %s) returning {COLUMNS}",
-        (hashed(raw), label, role, scopes, raw[:12])).fetchone()
+        "insert into public.api_keys (key_hash, label, role, fhir_scopes, key_prefix, created_by) "
+        f"values (%s, %s, %s, %s, %s, %s) returning {COLUMNS}",
+        (hashed(raw), label, role, scopes, raw[:12], by)).fetchone()
     return raw, row
 
 
-def revoke(conn, key_id):
+def revoke(conn, key_id, by=None):
+    """Revoking twice keeps who did it first, and when."""
     return conn.cursor(row_factory=dict_row).execute(
-        "update public.api_keys set revoked_at = now() where id = %s "
-        f"returning {COLUMNS}", (key_id,)).fetchone()
+        "update public.api_keys set revoked_at = coalesce(revoked_at, now()), "
+        "revoked_by = case when revoked_at is null then %s else revoked_by end where id = %s "
+        f"returning {COLUMNS}", (by, key_id)).fetchone()

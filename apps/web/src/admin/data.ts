@@ -4,7 +4,7 @@ import { ApiError } from "../lib/api";
 const EVERY = 60_000;
 
 /** Calls the API as the admin. A 401 sends the person back to sign in. */
-export type Ask = <T>(method: string, path: string, options?: { body?: unknown; accept?: number }) => Promise<T>;
+export type Ask = <T>(method: string, path: string, options?: { body?: unknown; accept?: number; onSent?: (share: number) => void }) => Promise<T>;
 
 export interface Loaded<T> { data: T | null; problem: string; at: Date | null; busy: boolean; reload: () => Promise<void> }
 
@@ -12,7 +12,7 @@ export const problemOf = (error: unknown) => (error instanceof ApiError ? error.
 
 /** Loads now and every minute while the page is being looked at. Old figures stay if one load fails.
  * When `of` changes, such as the number of days, it starts again. */
-export function useLoaded<T>(load: () => Promise<T>, of: unknown = null): Loaded<T> {
+export function useLoaded<T>(load: () => Promise<T>, of: unknown = null, every = EVERY): Loaded<T> {
   const [data, setData] = useState<T | null>(null);
   const [problem, setProblem] = useState("");
   const [at, setAt] = useState<Date | null>(null);
@@ -40,9 +40,9 @@ export function useLoaded<T>(load: () => Promise<T>, of: unknown = null): Loaded
     setAt(null);
     setProblem("");
     void reload();
-    const timer = setInterval(() => { if (!document.hidden) void reload(); }, EVERY);
+    const timer = setInterval(() => { if (!document.hidden) void reload(); }, every);
     return () => clearInterval(timer);
-  }, [reload, of]);
+  }, [reload, of, every]);
   return { data, problem, at, busy, reload };
 }
 

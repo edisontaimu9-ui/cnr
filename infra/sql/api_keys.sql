@@ -13,4 +13,7 @@ alter table public.api_keys add column if not exists fhir_scopes text;
 alter table public.api_keys add column if not exists owner_user_id uuid;
 alter table public.api_keys add column if not exists owner_email text;
 alter table public.api_keys add column if not exists key_prefix text;
+-- Which admin made or revoked it: an email, a key's label, or "root". Empty for older keys.
+alter table public.api_keys add column if not exists created_by text;
+alter table public.api_keys add column if not exists revoked_by text;
 alter table public.api_keys drop constraint if exists api_keys_role_check;

@@ -80,6 +80,13 @@ def test_an_account_from_sign_up_to_revoking_a_key(monkeypatch):
     monkeypatch.setattr(settings, "admin_emails", "other@example.test, ED@example.test")
     assert client.get("/admin/keys", headers=session).status_code == 200
     assert client.get("/auth/user", headers=session).json()["user"]["admin"] is True
+    made = client.post("/admin/keys", json={"label": "x", "role": "admin"}, headers=session)
+    path = f"/admin/keys/{made.json()['data']['id']}"
+    root = {"Authorization": "Bearer root-secret"}
+    assert [client.delete(path, headers=h).status_code for h in (root, session)] == [200, 200]
+    events = client.get("/admin/activity", headers=session).json()["data"]["events"]
+    assert [(e["type"], e["actor"]) for e in events[:2]] == [
+        ("key_revoked", "root"), ("key_created", "ed@example.test")]  # the first to revoke it
     with psycopg.connect(DATABASE, autocommit=True) as conn:
         conn.execute("update public.cnr_sessions set expires_at = expires_at - interval '13 hours'")
     assert client.get("/admin/keys", headers=session).status_code == 401

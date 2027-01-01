@@ -102,11 +102,12 @@ def overview():
 
 def key_events(found):
     """Keys made and revoked. A developer's own keys are not admin actions."""
-    return [{"type": kind, "at": key[when], "actor": None,
+    return [{"type": kind, "at": key[when], "actor": key.get(who),
              "subject": key["label"] or f"key #{key['id']}",
              "detail": f"role {key['role'] or 'admin'}", "ref": str(key["id"])}
             for key in found if not key["owner_user_id"]
-            for kind, when in (("key_created", "created_at"), ("key_revoked", "revoked_at"))
+            for kind, when, who in (("key_created", "created_at", "created_by"),
+                                    ("key_revoked", "revoked_at", "revoked_by"))
             if key[when]]
 
 
@@ -133,8 +134,8 @@ def latest(held, reviews, limit):
 
 def activity_data(conn, limit):
     held = tried(rows, conn, (
-        "select to_jsonb(t) from (select id, label, role, created_at, revoked_at, owner_user_id "
-        "from public.api_keys where owner_user_id is null "
+        "select to_jsonb(t) from (select id, label, role, created_at, revoked_at, owner_user_id, "
+        "created_by, revoked_by from public.api_keys where owner_user_id is null "
         "order by greatest(created_at, revoked_at) desc limit 200) t"))
     reviews = tried(rows, conn, (
         "select to_jsonb(t) from (select id, product_name, brand, barcode, status, reviewed_at, "
