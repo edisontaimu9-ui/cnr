@@ -93,7 +93,9 @@ in the same commit that ports them.
 
 ## 6. AI
 - [x] RAG: `/rag/ingest`, `/rag/retrieve` and `DELETE /rag/source`. Schema in `infra/sql/rag_memory.sql`
-- [ ] RAG: `/rag/ask`
+- [x] RAG: `/rag/ask`. Searches the knowledge base, foods, packaged foods, exchange, renal, formula and
+      interaction tables, then `external_foods_cache`. A food in none of them is not looked up live
+      (USDA, Open Food Facts, FatSecret) until the external food sources are ported
 - [ ] RAG: `/rag/upload`, `/enqueue`, `/jobs` and `/webhook` (needs a file store and a job worker)
 - [x] Memory: `/memory/write`, `/recall` and `/consolidate`. The hourly consolidation is in section 7
 - [x] ML: `/ml/status`, `/ml/models`, `/ml/assess/{slug}` and `POST /hooks/ml-lab`. Set `ML_LAB_*` in
