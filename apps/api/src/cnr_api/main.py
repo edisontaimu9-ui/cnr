@@ -31,6 +31,7 @@ from cnr_api.research.longitudinal_routes import router as longitudinal_router
 from cnr_api.research.malnutrition_routes import router as malnutrition_router
 from cnr_api.research.quality_routes import router as quality_router
 from cnr_api.research.routes import router as research_router
+from cnr_api.userdata import router as userdata_router
 
 audit_log = logging.getLogger("cnr_api.fhir.audit")
 audit_log.addHandler(logging.StreamHandler())
@@ -57,6 +58,7 @@ app.include_router(ml_router)
 app.include_router(ai_router)
 app.include_router(ask_router)
 app.include_router(upload_router)
+app.include_router(userdata_router)
 app.include_router(care_plan_router)
 app.include_router(audit_router)
 app.include_router(fhir_router)

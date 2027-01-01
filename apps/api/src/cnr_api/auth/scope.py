@@ -29,7 +29,7 @@ def scoped_id(caller, given, field="user_id"):
     tag = owner(caller)
     if not tag:
         raise Refused("A valid API key is required for user data", 401)
-    client_id = "" if given is None else js.trim(js.string(given))
+    client_id = "" if given is None else js.trim(js.well_formed(js.string(given)))
     if not client_id:
         raise Refused(f"'{field}' is required", 400)
     if len(client_id) > MAX_CLIENT_ID:

@@ -105,7 +105,9 @@ in the same commit that ports them.
       `.env`
 
 ## 7. Platform, integrations and scheduled jobs
-- [ ] Admin, developer, batch, favorites, history, log, webhooks
+- [x] `/favorites`, `/history`, `/log` and `/log/summary`. Schema in `infra/sql/user_data.sql`. Days are
+      Malawi days; the old API used UTC, so its entries logged just after midnight sit a day early
+- [ ] Admin, developer, batch, webhooks
 - [ ] OpenMRS, DHIS2, surveillance
 - [x] Hourly session consolidation, in the `worker` container
 - [ ] Health checks, summary emails
