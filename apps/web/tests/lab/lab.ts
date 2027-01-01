@@ -4,7 +4,7 @@ export type Answer = { status?: number; body?: unknown };
 export interface Asked { method: string; path: string; query: URLSearchParams; body: string | null; login: string | undefined }
 
 const at = "2027-01-01T08:00:00Z";
-export const ALL = ["read:catalog", "read:models", "read:datasets", "read:dataset_rows", "write:datasets", "read:notes", "write:notes", "read:audit", "manage:keys", "read:experiments", "write:experiments", "write:models", "predict:models", "read:explorations", "write:explorations", "read:hotspots", "write:hotspots", "deploy:models", "read:nlp", "run:nlp", "approve:models", "approve:corpora"];
+export const ALL = ["read:catalog", "read:models", "read:datasets", "read:dataset_rows", "write:datasets", "read:notes", "write:notes", "read:audit", "manage:keys", "read:experiments", "write:experiments", "write:models", "predict:models", "read:explorations", "write:explorations", "read:hotspots", "write:hotspots", "deploy:models", "read:nlp", "run:nlp", "approve:models", "approve:corpora", "use:llm", "read:llm", "summarise:llm", "review:llm", "write:llm_gold", "rate:llm", "export:llm_train", "read:integration", "manage:sync"];
 const SET = { id: 3, name: "Clinic <b>visits</b>", description: "", sensitivity: "restricted", created_by: "Grace", created_at: at, version_count: 1 };
 const VERSION = { id: 9, version: 1, row_count: 40, column_count: 2, sha256: "abcdef0123456789", file_format: "csv", deidentified: true, approval_ref: "Made up", created_by: "Grace", created_at: at,
   schema_info: { columns: [{ name: "age", kind: "numeric", missing_pct: 0, unique: 40, min: 20, max: 59, mean: 39.5 }] }, report_json: { dropped: [{ column: "phone" }], warnings: ["Small groups"], k_anonymity: { k_min: null } } };

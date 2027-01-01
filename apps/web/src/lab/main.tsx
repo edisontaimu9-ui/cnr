@@ -6,13 +6,16 @@ import { thisTab } from "../lib/store";
 import { Layout, Message, type Note } from "../ui/layout";
 import "../styles/main.css";
 import { AccessPage } from "./access";
+import { AskPage } from "./ask";
 import { AuditPage } from "./audit";
 import { BuilderPage } from "./builder";
 import { CorporaPage } from "./corpora";
 import { DatasetsPage } from "./datasets";
+import { ExamplesPage } from "./examples";
 import { ExperimentsPage } from "./experiments";
 import { ExplorationsPage } from "./explorations";
 import { HotspotsPage } from "./hotspots";
+import { LinkPage } from "./link";
 import { AT, words, type Me, type View } from "./lab";
 import { MatchingPage } from "./matching";
 import { ModelsPage } from "./models";
@@ -21,6 +24,8 @@ import { NotesPage } from "./notes";
 import { OverviewPage } from "./overview";
 import { PredictPage } from "./predict";
 import { RegistryPage } from "./registry";
+import { SummarisePage } from "./summarise";
+import { TrialsPage } from "./trials";
 
 const PAGES: Record<string, { title: string; needs?: string; Page: FunctionComponent<View> }> = {
   overview: { title: "Overview", Page: OverviewPage },
@@ -35,7 +40,12 @@ const PAGES: Record<string, { title: string; needs?: string; Page: FunctionCompo
   nlp: { title: "Text", needs: "read:nlp", Page: NlpPage },
   corpora: { title: "Text training", needs: "read:datasets", Page: CorporaPage },
   builder: { title: "Corpus builder", needs: "read:datasets", Page: BuilderPage },
+  ask: { title: "Ask", needs: "use:llm", Page: AskPage },
+  summarise: { title: "Summarise a note", needs: "summarise:llm", Page: SummarisePage },
+  trials: { title: "Answer tests", needs: "read:llm", Page: TrialsPage },
+  examples: { title: "Examples", needs: "read:llm", Page: ExamplesPage },
   notes: { title: "Notes", needs: "read:notes", Page: NotesPage },
+  link: { title: "Registry link", needs: "read:integration", Page: LinkPage },
   audit: { title: "Audit log", needs: "read:audit", Page: AuditPage },
   access: { title: "Access", needs: "manage:keys", Page: AccessPage },
 };

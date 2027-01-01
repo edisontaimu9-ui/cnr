@@ -20,9 +20,7 @@ in the same commit that ports them.
 - [x] Admin pages (`/admin/`). Keys now record which admin made or revoked them
 - [ ] The rest of the docs site, into `apps/web`
 - [x] ML laboratory into `apps/ml-lab` with its history: Python API and worker, own database, backup
-- [ ] Its dashboard, in TypeScript (`apps/web/src/lab`, at `/lab/`). Still to move: Ask CNR, RAG
-      evaluation, summarise, training data and CNR integration (the old JavaScript is in the history of
-      `apps/ml-lab/dashboard`). Everything else is done
+- [x] Its dashboard, all 20 pages, in TypeScript (`apps/web/src/lab`, at `/lab/`)
 - [ ] Copy the laboratory's database and files from Render
 - [x] FHIR audit log (AuditEvent), with `GET /fhir/AuditEvent`
 - [x] CORS headers

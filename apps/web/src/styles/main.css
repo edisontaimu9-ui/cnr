@@ -261,3 +261,9 @@ details.card { display: block; }
 details.card > * + * { margin-top: 12px; }
 .table--words th:first-child { min-width: 112px; }
 .whole { flex: none; }
+.talk { display: flex; flex-direction: column; gap: 12px; }
+.said { align-self: flex-end; max-width: 85%; padding: 10px 14px; background: var(--accent-bg); border-radius: var(--round-lg); overflow-wrap: anywhere; }
+.cite { min-width: 28px; min-height: 28px; margin: 0 2px; padding: 0 6px; font: 600 12px var(--body); color: var(--accent-strong); background: none; border: 1px solid var(--border-strong); border-radius: 8px; cursor: pointer; }
+.sources { margin: 0; padding-left: 22px; }
+.sources li { padding: 3px 0; font-size: 14px; overflow-wrap: anywhere; }
+.warn-line { display: block; font-size: 13px; color: var(--accent-strong); }

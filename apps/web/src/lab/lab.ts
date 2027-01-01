@@ -11,7 +11,9 @@ export interface Me { name: string; role: string; permissions: string[] }
 export interface View { ask: Ask; me: Me; can: (permission: string) => boolean; id: string; file: (method: string, path: string, body?: FormData) => Promise<Blob> }
 
 export const words = (code: string) => code.replaceAll("_", " ");
-export const at = (time: string | null | undefined) => (time ? `${day(time)}, ${clock(new Date(time))}` : "never");
+/** The laboratory keeps UTC, and a few of its answers leave the Z off. */
+const utc = (time: string) => (/(Z|[+-]\d\d:\d\d)$/.test(time) ? time : `${time}Z`);
+export const at = (time: string | null | undefined) => (time ? `${day(utc(time))}, ${clock(new Date(utc(time)))}` : "never");
 export const go = (to: string) => { location.hash = to; };
 export type Cell = ComponentChildren;
 
