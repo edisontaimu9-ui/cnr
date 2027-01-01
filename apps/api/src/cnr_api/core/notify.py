@@ -18,6 +18,7 @@ log = logging.getLogger(__name__)
 SERVICE_LABEL = "chakudya-api"
 # type: (emoji, title, skips the hourly cap)
 EVENTS = {
+    "ml.model": ("\U0001f9e0", "ML laboratory: model status changed", False),
     "security.auth_failures": ("\U0001f6e1\ufe0f", "Repeated failed authentication", True),
     "security.rate_limit": ("\U0001f6e1\ufe0f", "Rate-limit abuse", False),
     "security.admin_denied": ("\U0001f6e1\ufe0f", "Admin route denied", True),

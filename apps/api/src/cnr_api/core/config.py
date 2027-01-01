@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     facebook_client_id: str = ""
     facebook_client_secret: str = ""
 
+    # The ML laboratory. Off until the address and key are set; the webhook needs 32+ characters.
+    ml_lab_url: str = ""
+    ml_lab_key: str = ""
+    ml_lab_webhook_secret: str = ""
+
     # Security alerts by Telegram: a bot token and chat id, or a sendMessage URL. Off if empty.
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""

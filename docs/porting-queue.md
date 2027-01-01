@@ -92,9 +92,10 @@ in the same commit that ports them.
       API on made-up records. Reuses harmonise
 
 ## 6. AI
-- [ ] RAG
-- [ ] Memory
-- [ ] ML
+- [ ] RAG (needs the live definitions of `rag_knowledge_base` and `match_documents`)
+- [ ] Memory (needs `assistant_memory`, `match_memory`, `sessions_needing_consolidation`)
+- [x] ML: `/ml/status`, `/ml/models`, `/ml/assess/{slug}` and `POST /hooks/ml-lab`. Set `ML_LAB_*` in
+      `.env`
 
 ## 7. Platform, integrations and scheduled jobs
 - [ ] Admin, developer, batch, favorites, history, log, webhooks

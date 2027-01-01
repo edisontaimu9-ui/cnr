@@ -20,6 +20,7 @@ from cnr_api.foods.packaged import router as packaged_router
 from cnr_api.foods.routes import router as foods_router
 from cnr_api.foods.tables import routers as food_table_routers
 from cnr_api.foods.tables import search_router as interaction_search_router
+from cnr_api.ml.routes import router as ml_router
 from cnr_api.research.epidemiology_routes import router as epidemiology_router
 from cnr_api.research.export_routes import router as export_router
 from cnr_api.research.longitudinal_routes import router as longitudinal_router
@@ -47,6 +48,7 @@ app.include_router(epidemiology_router)
 app.include_router(longitudinal_router)
 app.include_router(research_router)
 app.include_router(export_router)
+app.include_router(ml_router)
 app.include_router(care_plan_router)
 app.include_router(audit_router)
 app.include_router(fhir_router)
