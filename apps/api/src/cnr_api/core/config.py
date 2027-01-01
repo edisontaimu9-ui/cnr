@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     cohere_api_key: str = ""
     groq_api_key: str = ""
     groq_text_model: str = ""
+    # Uploaded documents. The API and the worker share this folder.
+    rag_files_dir: str = "/data/rag"
+    # For /rag/webhook, which is off while this is empty.
+    ingest_webhook_secret: str = ""
 
     # The ML laboratory. Off until the address and key are set; the webhook needs 32+ characters.
     ml_lab_url: str = ""

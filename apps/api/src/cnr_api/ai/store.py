@@ -58,3 +58,7 @@ def open_facts(session_id):
 def mark_consolidated(ids):
     with database() as conn:
         conn.execute("update assistant_memory set consolidated = true where id = any(%s)", (ids,))
+
+
+def sessions_to_consolidate(least):
+    return rows("select session_id from sessions_needing_consolidation(%s)", (least,))

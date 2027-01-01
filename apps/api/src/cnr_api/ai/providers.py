@@ -12,7 +12,9 @@ RERANK_MODEL = "rerank-multilingual-v3.0"
 
 
 class Failed(RuntimeError):
-    pass
+    def __init__(self, message, passing=False):
+        super().__init__(message)
+        self.passing = passing  # worth trying again shortly
 
 
 def post(url, key, body):
@@ -28,18 +30,27 @@ def post(url, key, body):
             message = detail.get("message") or detail["error"]["message"]
         except (ValueError, KeyError, TypeError, AttributeError, OSError):
             message = error.code
-        raise Failed(str(message)) from None
+        raise Failed(str(message), error.code == 429 or error.code >= 500) from None
     except (OSError, ValueError, http.client.HTTPException):
-        raise Failed("the service could not be reached") from None
+        raise Failed("the service could not be reached", True) from None
+
+
+def embed_many(texts, input_type="search_document"):
+    try:
+        found = post("https://api.cohere.com/v1/embed", settings.cohere_api_key,
+                     {"texts": texts, "model": EMBED_MODEL, "input_type": input_type})[
+                         "embeddings"]
+        if len(found) != len(texts):
+            raise ValueError("an embedding is missing")
+        return found
+    except Failed as failure:
+        raise Failed(f"Cohere embed failed: {failure}", failure.passing) from None
+    except (KeyError, TypeError, ValueError) as error:
+        raise Failed(f"Cohere embed failed: {error}") from None
 
 
 def embed(text, input_type="search_query"):
-    try:
-        data = post("https://api.cohere.com/v1/embed", settings.cohere_api_key,
-                    {"texts": [text], "model": EMBED_MODEL, "input_type": input_type})
-        return data["embeddings"][0]
-    except (Failed, KeyError, IndexError, TypeError) as error:
-        raise Failed(f"Cohere embed failed: {error}") from None
+    return embed_many([text], input_type)[0]
 
 
 def chat(messages, model=None, temperature=0.2, max_tokens=300):

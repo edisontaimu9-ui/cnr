@@ -9,6 +9,9 @@ dependencies = [
     "psycopg[binary]",
     "redis",
     "bcrypt>=5.1.0",
+    "python-multipart>=0.0.37",
+    "pypdfium2>=5.16.1",
+    "mammoth>=1.13.1",
 ]
 
 [build-system]

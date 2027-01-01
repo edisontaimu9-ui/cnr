@@ -7,6 +7,7 @@ from cnr_api.accounts.oauth import router as oauth_router
 from cnr_api.accounts.routes import router as accounts_router
 from cnr_api.ai.ask import router as ask_router
 from cnr_api.ai.routes import router as ai_router
+from cnr_api.ai.upload_routes import router as upload_router
 from cnr_api.auth.middleware import access_control
 from cnr_api.auth.routes import router as admin_router
 from cnr_api.careplan.routes import router as care_plan_router
@@ -53,6 +54,7 @@ app.include_router(export_router)
 app.include_router(ml_router)
 app.include_router(ai_router)
 app.include_router(ask_router)
+app.include_router(upload_router)
 app.include_router(care_plan_router)
 app.include_router(audit_router)
 app.include_router(fhir_router)

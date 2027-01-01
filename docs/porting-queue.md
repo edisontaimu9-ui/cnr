@@ -96,15 +96,18 @@ in the same commit that ports them.
 - [x] RAG: `/rag/ask`. Searches the knowledge base, foods, packaged foods, exchange, renal, formula and
       interaction tables, then `external_foods_cache`. A food in none of them is not looked up live
       (USDA, Open Food Facts, FatSecret) until the external food sources are ported
-- [ ] RAG: `/rag/upload`, `/enqueue`, `/jobs` and `/webhook` (needs a file store and a job worker)
-- [x] Memory: `/memory/write`, `/recall` and `/consolidate`. The hourly consolidation is in section 7
+- [x] RAG: `/rag/upload`, `/enqueue`, `/jobs` and `/webhook`. Files are in the `ragfiles` volume, jobs in
+      `rag_ingest_jobs` (`infra/sql/rag_jobs.sql`), and the `worker` container does the work. DOCX and
+      HTML are converted locally instead of by Workers AI
+- [x] Memory: `/memory/write`, `/recall` and `/consolidate`
 - [x] ML: `/ml/status`, `/ml/models`, `/ml/assess/{slug}` and `POST /hooks/ml-lab`. Set `ML_LAB_*` in
       `.env`
 
 ## 7. Platform, integrations and scheduled jobs
 - [ ] Admin, developer, batch, favorites, history, log, webhooks
 - [ ] OpenMRS, DHIS2, surveillance
-- [ ] Health checks, summary emails, session consolidation
+- [x] Hourly session consolidation, in the `worker` container
+- [ ] Health checks, summary emails
 
 ## How we work
 - The assistant clones or pulls, ports, runs `make test` and gives a ZIP. It never pushes.

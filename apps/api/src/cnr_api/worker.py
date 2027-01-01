@@ -1,0 +1,65 @@
+"""The background worker: python -m cnr_api.worker
+
+Turns uploaded documents into chunks as they arrive, and once an hour condenses each session's
+memory, as the old API's queue and hourly cron did.
+"""
+
+import datetime
+import logging
+import signal
+import sys
+import time
+
+import psycopg
+
+from cnr_api.ai import jobs, routes, store
+
+log = logging.getLogger("cnr_api.worker")
+IDLE, TROUBLE = 5, 30
+
+
+def consolidate_sessions():
+    for session_id in store.sessions_to_consolidate(routes.MIN_FACTS):
+        try:
+            summary, reason = routes.consolidate_session(session_id)
+            log.info("memory: %s", "one session condensed" if summary else reason)
+        except Exception:
+            log.exception("memory: a session could not be condensed")
+
+
+def hour():
+    return datetime.datetime.now(datetime.UTC).replace(minute=0, second=0, microsecond=0)
+
+
+def step(last_hour):
+    """Do what is due. Returns (the hour memory was last handled, whether there was a job)."""
+    now = hour()
+    if now != last_hour:
+        consolidate_sessions()
+    job = jobs.take()
+    if job:
+        jobs.run(job)
+    return now, bool(job)
+
+
+def main():
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    log.info("worker started")
+    last_hour, trouble = hour(), None
+    while True:
+        wait = IDLE
+        try:
+            last_hour, busy = step(last_hour)
+            wait, trouble = 0 if busy else IDLE, None
+        except psycopg.Error as error:
+            # Said once, not every 30 seconds: no database yet, or the tables are not made
+            if str(error) != trouble:
+                trouble = str(error)
+                log.warning("waiting for the database: %s", trouble)
+            wait = TROUBLE
+        time.sleep(wait)
+
+
+if __name__ == "__main__":
+    main()
