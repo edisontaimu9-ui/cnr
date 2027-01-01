@@ -1,0 +1,230 @@
+{
+ "sections": [
+  "input",
+  "variables",
+  "conditions",
+  "patterns",
+  "thresholds",
+  "limits"
+ ],
+ "input": {
+  "analyse": "POST /longitudinal/analyse: { id?, sex?, birth_date?, baseline_age_months?, measured?, visits: [...], options? }",
+  "cohort": "POST /longitudinal/cohort: { participants: [ { id, group?, sex?, birth_date?, ... , visits } ], options? }",
+  "visit": {
+   "date": "YYYY-MM-DD (required, one visit per date)",
+   "age_months": "whole completed months; used when there is no birth_date",
+   "measurements": "weight_kg or weight_g; length_cm, height_cm (or _mm); muac_cm or muac_mm; hc_cm or hc_mm. Send only one spelling of each",
+   "measured": "lying or standing (default: lying under 24 months, standing from 24); also settable per participant",
+   "oedema": "true or false: bilateral pitting oedema",
+   "pregnant": "true: adult BMI classes are not given",
+   "intake": "{ energy_kcal: 1450, protein_g: 38 }: daily intake totals, any names (lower-case letters, digits, underscores)",
+   "measures": "{ hemoglobin_g_dl: 9.8, dds: 5 }: any other numeric outcome"
+  },
+  "age": "Age comes from birth_date, else the visit's age_months, else baseline_age_months moved forward by the elapsed time (flagged as estimated). Without any age, WHO z-scores and classes are not computed; changes and trends still are.",
+  "options": {
+   "implausible": "exclude (default) leaves WHO-implausible z-scores out of trends and conditions; keep includes them. Flagged either way",
+   "muac_scheme": "impow (default: Malawi IMPOW 2025 to under 15 years, adult cut-offs after), cmam (115/125 mm, 6-59 months) or who_hiv_2008",
+   "z_change_threshold": "a z-score trend is rising or falling when the change from first to last exceeds this (default 0.5; 0.1 to 3)",
+   "recovery_consecutive_visits": "visits in a row without the condition that count as sustained recovery (default 2; 1 to 10)",
+   "population": "child or adult: only needed when no age is given",
+   "schedule_days": "cohort: scheduled visit days since each participant's first visit, e.g. [0, 90, 180, 365], for retention",
+   "schedule_tolerance_days": "cohort: days either side of a scheduled day that count as seen (default 14)",
+   "include_visits": "cohort: return every participant's full visit-by-visit detail (default: a one-line summary each)",
+   "include_table": "cohort: also return a flat participant-visit table"
+  }
+ },
+ "variables": {
+  "measurements": {
+   "weight_kg": "kg",
+   "height_cm": "cm",
+   "bmi": "kg/m2",
+   "muac_cm": "cm",
+   "hc_cm": "cm"
+  },
+  "z_scores": {
+   "waz": "weight-for-age",
+   "haz": "length/height-for-age",
+   "whz": "weight-for-length/height",
+   "baz": "BMI-for-age",
+   "hcz": "head circumference-for-age",
+   "muacz": "MUAC-for-age"
+  },
+  "ranges": {
+   "plausible_input": {
+    "weight_kg": [
+     0.3,
+     400
+    ],
+    "height_cm": [
+     20,
+     260
+    ],
+    "muac_cm": [
+     5,
+     60
+    ],
+    "hc_cm": [
+     20,
+     70
+    ]
+   },
+   "biologically_implausible_z": {
+    "waz": [
+     -6,
+     5
+    ],
+    "haz": [
+     -6,
+     6
+    ],
+    "whz": [
+     -5,
+     5
+    ],
+    "baz": [
+     -5,
+     5
+    ],
+    "hcz": [
+     -5,
+     5
+    ],
+    "muacz": [
+     -5,
+     5
+    ]
+   },
+   "bmi": [
+    8,
+    100
+   ]
+  },
+  "custom": "intake.<name> and measures.<name> are tracked like any other series: first, last, change, percent change, slope and interval"
+ },
+ "conditions": {
+  "states": "0 none, 1 present, 2 severe (obesity for overweight_obesity)",
+  "conditions": {
+   "stunting": {
+    "labels": [
+     "none",
+     "moderate",
+     "severe"
+    ],
+    "definition": "length/height-for-age z < -2 (moderate), < -3 (severe)",
+    "applies_to": "child"
+   },
+   "underweight": {
+    "labels": [
+     "none",
+     "moderate",
+     "severe"
+    ],
+    "definition": "weight-for-age z < -2 (moderate), < -3 (severe); WHO publishes it to 10 years",
+    "applies_to": "child"
+   },
+   "wasting": {
+    "labels": [
+     "none",
+     "moderate",
+     "severe"
+    ],
+    "definition": "weight-for-length/height z < -2 (moderate), < -3 (severe); birth to 5 years",
+    "applies_to": "child"
+   },
+   "thinness": {
+    "labels": [
+     "none",
+     "moderate",
+     "severe"
+    ],
+    "definition": "BMI-for-age z < -2 (moderate), < -3 (severe); birth to 19 years",
+    "applies_to": "child"
+   },
+   "overweight_obesity": {
+    "labels": [
+     "none",
+     "overweight",
+     "obesity"
+    ],
+    "definition": "BMI-for-age status 'overweight' or 'obesity' (under 5: above +2 and +3 SD; 5 to 19: above +1 and +2 SD)",
+    "applies_to": "child"
+   },
+   "low_muac_for_age": {
+    "labels": [
+     "none",
+     "moderate",
+     "severe"
+    ],
+    "definition": "MUAC-for-age z < -2 (moderate), < -3 (severe); 3 to 60 months",
+    "applies_to": "child"
+   },
+   "low_muac": {
+    "labels": [
+     "none",
+     "moderate",
+     "severe"
+    ],
+    "definition": "fixed MUAC cut-offs: IMPOW 115/125 mm for 6-59 months (default), otherwise the WHO/FANTA age-group cut-offs",
+    "applies_to": "any"
+   },
+   "nutritional_oedema": {
+    "labels": [
+     "none",
+     "present"
+    ],
+    "definition": "bilateral pitting oedema recorded on the visit (oedema: true or false)",
+    "applies_to": "any"
+   },
+   "adult_undernutrition": {
+    "labels": [
+     "none",
+     "thinness",
+     "severe thinness"
+    ],
+    "definition": "adult BMI < 18.5 (thinness), < 16 (severe thinness); not assessed in pregnancy",
+    "applies_to": "adult"
+   },
+   "adult_overweight_obesity": {
+    "labels": [
+     "none",
+     "overweight",
+     "obesity"
+    ],
+    "definition": "adult BMI 25 to < 30 (overweight), 30 or more (obesity); not assessed in pregnancy",
+    "applies_to": "adult"
+   }
+  }
+ },
+ "patterns": {
+  "patterns": {
+   "never": "Not present at any assessed visit.",
+   "incident": "Absent at the first assessed visit, present at a later visit (new onset). resolved tells whether it was absent again at the last visit.",
+   "recovered": "Present at the first assessed visit, absent at the last. sustained_recovery is true when the last N assessed visits are all absent (N = recovery_consecutive_visits, default 2).",
+   "relapsed": "Present at the first assessed visit, absent at some later visit, present again at the last.",
+   "persistent": "Present at the first and every later assessed visit.",
+   "single_assessment": "Assessed at one visit only, so change cannot be read."
+  },
+  "cohort": "Incidence = new cases / participants without the condition at their first assessed visit. Recovery = recovered / participants with it at their first assessed visit. Both need 2 or more assessed visits and only see what happened at visit dates, so the true onset and recovery times lie between visits. days_to_onset and days_to_first_recovery are the days from the first assessed visit to the first visit showing the change."
+ },
+ "thresholds": {
+  "z_change_threshold": "0.5 z from first to last value (adjustable). An engine default for describing direction, not a WHO cut-off",
+  "stunting_wasting_underweight": "z < -2 moderate, z < -3 severe (WHO)",
+  "height_decrease_flag": "more than 1 cm fall between visits in anyone under 19 years, more than 2 cm in adults",
+  "large_z_change_flag": "a z-score change of 3 or more between consecutive visits",
+  "weight_change_flag": "adults only: a weight change of more than 20% within 30 days",
+  "weight_loss_significance": "adults: % loss against the standard intervals (1 week, 1 month, 3, 6 months), only when the gap between visits matches one of them",
+  "flags_are_not_corrections": "Flags ask for a second look. A flagged value is never changed; WHO-implausible z-scores are left out of trends by default (options.implausible)."
+ },
+ "limits": {
+  "max_participants": 300,
+  "max_visits_per_participant": 60,
+  "max_total_visits": 3000,
+  "max_custom_variables": 30,
+  "max_follow_up_years": 40,
+  "max_schedule_points": 20,
+  "max_groups": 10,
+  "max_table_rows": 3000
+ },
+ "source": "WHO Child Growth Standards (0-5 years) and WHO 2007 growth reference (5-19 years) through the reference tables behind /growth/assess; WHO adult BMI classes and standard weight-loss intervals (src/fhirNcp.js); fixed MUAC cut-offs (src/muacFixed.js). Trend, change and status-transition rules are this engine's own descriptive definitions, listed in GET /longitudinal/reference",
+ "disclaimer": "Screening and research aid, not a diagnosis. Trends, statuses and flags describe the numbers sent; they do not replace clinical assessment, and values are never corrected."
+}

@@ -66,7 +66,7 @@ def key_of(kind, sex, value, table):
     return (kind, sex, table if kind in ("wflh", "bmi5") else None, value)
 
 
-def load(plans, fetch_many):
+def load(plans, fetch_many, failed=None):
     needs = {}
     for wanted in plans:
         for kind, sex, value, table, _ in wanted.values():
@@ -82,6 +82,9 @@ def load(plans, fetch_many):
             except Exception:
                 log.warning("WHO reference lookup failed: %s", name, exc_info=True)
                 errors += 1
+                if failed is not None:
+                    failed.update(key_of(kind, sex, value, table)
+                                  for value in values[start:start + CHUNK])
                 continue
             for row in rows:
                 value = (f"{float(row[column]):.1f}" if kind == "wflh" else int(row[column]))
@@ -93,8 +96,8 @@ def load(plans, fetch_many):
     return store, errors
 
 
-def interpolated(row, bmi):
-    """5 to 19 years: z between the printed SD cut-offs (bmiPercentile.js)."""
+def between_cutoffs(row, bmi):
+    """5 to 19 years: unrounded z between the printed SD cut-offs (bmiPercentile.js)."""
     cuts = list(growth.cutoffs_of(row).values())
     if not all(math.isfinite(c) for c in cuts) or not (math.isfinite(bmi) and bmi > 0):
         return None
@@ -109,7 +112,12 @@ def interpolated(row, bmi):
         while bmi > cuts[i]:
             i += 1
         z = i - 4 + (bmi - cuts[i - 1]) / (cuts[i] - cuts[i - 1])
-    return growth.rnd(z, 2) + 0
+    return z
+
+
+def interpolated(row, bmi):
+    z = between_cutoffs(row, bmi)
+    return None if z is None else growth.rnd(z, 2) + 0
 
 
 def lms(row, x, restrict):

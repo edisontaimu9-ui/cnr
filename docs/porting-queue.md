@@ -85,7 +85,10 @@ in the same commit that ports them.
       Tested on made-up WHO rows; check with real rows after the database move
 - [x] Epidemiology: `/epidemiology/analyse`, `/counts` and `/reference`. One change: Fisher's
       test is omitted for very large tables from `/counts`, which would tie up a worker
-- [ ] Longitudinal, export
+- [x] Longitudinal: `/longitudinal/analyse`, `/cohort` and `/reference`. Reads the WHO tables only. Numbers
+      above 1e15 are refused (the old API answered with nulls). Tested on made-up rows; check with
+      real WHO rows after the database move
+- [ ] Export (needs harmonise only)
 
 ## 6. AI
 - [ ] RAG
