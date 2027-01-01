@@ -152,6 +152,30 @@ def page(conn, table, where, limit, offset, cursor):
     return [r[0] for r in conn.execute(query, [*values, limit, offset])], total
 
 
+async def create_many(table, request):
+    body = await body_of(request)
+    items = body.get("items") if isinstance(body, dict) else None
+    if not isinstance(items, list) or not items:
+        return error("'items' must be a non-empty array")
+    if len(items) > library.BULK_MAX:
+        return error(f"Too many items — max {library.BULK_MAX} per request, got {len(items)}")
+    for i, item in enumerate(items):
+        if not isinstance(item, dict) or (table.required and not item.get(table.required)):
+            wanted = table.required
+            return error(f"Item at index {i} is missing required field '{wanted}'" if wanted
+                         else f"Item at index {i} must be an object")
+        problem = table.check(item) if table.check else None
+        if problem:
+            return error(f"Item at index {i}: {problem}")
+
+    def run(conn):
+        made = library.insert(conn, items, table.name)
+        return {"status": "success", "message": f"{len(made)} {table.label} created",
+                "count": len(made), "data": made}
+
+    return await run_in_threadpool(with_database, run)
+
+
 def router_for(table):
     router = APIRouter(prefix=table.path, tags=["foods"])
 
@@ -197,28 +221,8 @@ def router_for(table):
         return await run_in_threadpool(with_database, run)
 
     @router.post("/bulk")
-    async def create_many(request: Request):
-        body = await body_of(request)
-        items = body.get("items") if isinstance(body, dict) else None
-        if not isinstance(items, list) or not items:
-            return error("'items' must be a non-empty array")
-        if len(items) > library.BULK_MAX:
-            return error(f"Too many items — max {library.BULK_MAX} per request, got {len(items)}")
-        for i, item in enumerate(items):
-            if not isinstance(item, dict) or (table.required and not item.get(table.required)):
-                wanted = table.required
-                return error(f"Item at index {i} is missing required field '{wanted}'" if wanted
-                             else f"Item at index {i} must be an object")
-            problem = table.check(item) if table.check else None
-            if problem:
-                return error(f"Item at index {i}: {problem}")
-
-        def run(conn):
-            made = library.insert(conn, items, table.name)
-            return {"status": "success", "message": f"{len(made)} {table.label} created",
-                    "count": len(made), "data": made}
-
-        return await run_in_threadpool(with_database, run)
+    async def bulk(request: Request):
+        return await create_many(table, request)
 
     async def change(key, request, replace):
         number = food_id(key)

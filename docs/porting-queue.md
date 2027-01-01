@@ -71,7 +71,8 @@ in the same commit that ports them.
       `packaged_foods` come across with the database move
 - [ ] `/packaged/scan` (photo of a label): needs the AI section
 - [ ] Telegram notices for packaged submit, approve and reject
-- [ ] Per-indicator growth routes (weight-for-age and the like)
+- [x] Per-indicator growth routes (weight-for-age and the like): lists, classify and bulk load.
+      Schema in `infra/sql/who_growth.sql`; the WHO rows come across with the database move
 
 ## 5. Research
 - [ ] Research, malnutrition, data quality

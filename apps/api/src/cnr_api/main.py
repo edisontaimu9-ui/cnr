@@ -8,6 +8,7 @@ from cnr_api.accounts.routes import router as accounts_router
 from cnr_api.auth.middleware import access_control
 from cnr_api.auth.routes import router as admin_router
 from cnr_api.careplan.routes import router as care_plan_router
+from cnr_api.clinical.indicator_routes import router as indicator_router
 from cnr_api.clinical.routes import router as clinical_router
 from cnr_api.core import checks
 from cnr_api.core.cors import cors
@@ -33,6 +34,7 @@ for table_router in food_table_routers:
     app.include_router(table_router)
 app.include_router(packaged_router)
 app.include_router(clinical_router)
+app.include_router(indicator_router)
 app.include_router(care_plan_router)
 app.include_router(audit_router)
 app.include_router(fhir_router)

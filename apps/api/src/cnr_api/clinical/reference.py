@@ -8,6 +8,9 @@ TABLES = {
     "bmi_for_age",
     "who_bmi_for_age_under_5",
     "who_hc_for_age",
+    "who_hc_velocity",
+    "who_length_velocity",
+    "who_weight_velocity",
     "who_length_height_for_age",
     "who_muac_for_age",
     "who_weight_for_age",
@@ -17,6 +20,7 @@ FILTERS = {
     "sex": "t.sex::text = %s",
     "measured": "t.measured::text = %s",
     "age_months": "t.age_months = %s",
+    "interval_start_months": "t.interval_start_months = %s",
     "length_height_cm": "t.length_height_cm = %s::numeric",
 }
 
