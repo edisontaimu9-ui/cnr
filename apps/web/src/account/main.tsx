@@ -12,11 +12,12 @@ import { ChoosePassword, SignIn, SOCIAL } from "./sign-in";
 function arrival() {
   const given = new URLSearchParams(location.search);
   if (given.size) history.replaceState(null, "", location.pathname);
-  const began = thisTab.get(SOCIAL) !== null;
+  const began = thisTab.get(SOCIAL);
   thisTab.set(SOCIAL, null);
   return { link: given.get("token"), code: given.get("code"), problem: given.get("error"), began };
 }
 
+const ADMIN = "/admin/"; // the other page that offers Google and Facebook
 const arrived = arrival();
 
 /** Without the check, a link could sign a visitor in to somebody else's account. */
@@ -34,7 +35,7 @@ function Account() {
   useEffect(() => {
     if (!arrived.code) return;
     finish(arrived.code)
-      .then(setWho, (e: unknown) => setNote({ kind: "err", text: e instanceof ApiError ? e.message : "Sign-in failed. Please try again." }))
+      .then((made) => { if (arrived.began === ADMIN) location.replace(ADMIN); else setWho(made); }, (e: unknown) => setNote({ kind: "err", text: e instanceof ApiError ? e.message : "Sign-in failed. Please try again." }))
       .finally(() => setWaiting(false));
   }, []);
 

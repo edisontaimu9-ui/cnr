@@ -20,7 +20,7 @@ export function apiBase(): Promise<string> {
   return base;
 }
 
-export async function call<T>(method: string, path: string, options: { body?: unknown; token?: string } = {}): Promise<T> {
+export async function call<T>(method: string, path: string, options: { body?: unknown; token?: string; accept?: number } = {}): Promise<T> {
   const address = await apiBase();
   const headers: Record<string, string> = {};
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
@@ -35,7 +35,7 @@ export async function call<T>(method: string, path: string, options: { body?: un
     throw new ApiError("Couldn't reach Chakudya. Check your connection and try again.");
   }
   const body = await reply.json().catch(() => null);
-  if (!reply.ok) {
+  if (!reply.ok && !(body && reply.status === options.accept)) {
     throw new ApiError(typeof body?.message === "string" ? body.message : `Something went wrong (${reply.status}). Try again.`, reply.status);
   }
   return body as T;

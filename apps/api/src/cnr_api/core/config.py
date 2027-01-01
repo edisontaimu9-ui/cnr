@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     summary_email_to: str = ""
     summary_hour: int = 6  # Malawi time
     # Where emailed links point. Empty means the docs site's account page.
+    admin_emails: str = ""  # who may use the admin pages, separated by commas
     account_url: str = ""
     # Where this API is reached, if not fhir_base_url. Used for sign-in redirects.
     public_url: str = ""

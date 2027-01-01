@@ -1,33 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { api, signedIn, type Answer } from "./api";
 
 const SESSION = { token: "made-up-session", expires_in: 3600, user: { email: "me@example.org" } };
 const KEY = { id: 1, label: "Clinic <b>app</b>", key_prefix: "cnr_ab12", created_at: "2026-12-31T23:30:00Z", last_used_at: null, usage: { today: 1, last_7_days: 1200 } };
 
-interface Asked { method: string; path: string; body: unknown; login: string | undefined }
-type Answer = { status?: number; body: unknown };
-
-/** A made-up API. Answers by "METHOD /path", and keeps what was asked. */
-async function api(page: Page, answers: Record<string, Answer | (() => Answer)>): Promise<Asked[]> {
-  const asked: Asked[] = [];
-  await page.route("**/config.json", (r) => r.fulfill({ json: { api: "http://api.test" } }));
-  await page.route("http://api.test/**", async (route) => {
-    const request = route.request();
-    const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*" };
-    if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
-    const path = new URL(request.url()).pathname;
-    asked.push({ method: request.method(), path, body: request.postDataJSON(), login: request.headers().authorization });
-    const found = answers[`${request.method()} ${path}`] ?? { status: 404, body: { message: "Not in this test" } };
-    const answer = typeof found === "function" ? found() : found;
-    return route.fulfill({ status: answer.status ?? 200, headers, json: answer.body });
-  });
-  return asked;
-}
-
 const keys = (...data: unknown[]): Answer => ({ body: { email: "me@example.org", max_keys: 3, data } });
-
-async function signedIn(page: Page) {
-  await page.addInitScript(() => localStorage.setItem("chakudya:session", JSON.stringify({ token: "made-up-session", email: "me@example.org", expiresAt: Date.now() + 1e6 })));
-}
 
 test("sign in, see the keys, sign out", async ({ page }) => {
   const asked = await api(page, { "POST /auth/login": { body: SESSION }, "GET /developer/keys": keys(KEY), "POST /auth/logout": { body: {} } });
@@ -107,6 +84,11 @@ test("Google sign-in finishes only in the tab that began it", async ({ page }) =
   await page.getByRole("button", { name: "Continue with Google" }).click();
   await expect(page.getByText("Signed in as")).toBeVisible();
   expect(asked.find((a) => a.path === "/auth/exchange")?.body).toEqual({ code: "mine" });
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.goto("/admin/"); // and it goes back to the page that asked
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page).toHaveURL(/\/admin\/$/);
 });
 
 test("a new key is shown once, with a working example", async ({ page }) => {

@@ -73,6 +73,19 @@ def test_an_account_from_sign_up_to_revoking_a_key(monkeypatch):
     assert client.get("/auth/user", headers=session).json()["user"]["email"] == nobody["email"]
     assert client.get("/meal-plan/reference", headers=session).status_code == 401  # not a key
 
+    # An admin is somebody in ADMIN_EMAILS who signed in lately
+    monkeypatch.setattr(settings, "admin_emails", "other@example.test")
+    assert client.get("/admin/keys", headers=session).status_code == 401
+    assert client.get("/auth/user", headers=session).json()["user"]["admin"] is None
+    monkeypatch.setattr(settings, "admin_emails", "other@example.test, ED@example.test")
+    assert client.get("/admin/keys", headers=session).status_code == 200
+    assert client.get("/auth/user", headers=session).json()["user"]["admin"] is True
+    with psycopg.connect(DATABASE, autocommit=True) as conn:
+        conn.execute("update public.cnr_sessions set expires_at = expires_at - interval '13 hours'")
+    assert client.get("/admin/keys", headers=session).status_code == 401
+    assert client.get("/auth/user", headers=session).json()["user"]["admin"] is False
+    monkeypatch.setattr(settings, "admin_emails", "")
+
     created = [client.post("/developer/keys", json={"label": f"app {n}"}, headers=session)
                for n in range(4)]
     assert [r.status_code for r in created] == [200, 200, 200, 409]

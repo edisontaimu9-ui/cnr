@@ -6,8 +6,10 @@ import bcrypt
 from psycopg.rows import dict_row
 
 from cnr_api.auth.keys import hashed
+from cnr_api.core.config import settings
 
 SESSION_DAYS = 30
+ADMIN_HOURS = 12  # the admin pages ask for a new sign-in after this
 LINK_MINUTES = 60
 # Compared against when there is no such account, so both answers take as long.
 _NOBODY = bcrypt.hashpw(b"nobody", bcrypt.gensalt())
@@ -90,6 +92,19 @@ def session_user(conn, token):
         "select u.id, u.email, u.confirmed_at from public.cnr_sessions s "
         "join public.cnr_users u on u.id = s.user_id "
         "where s.token_hash = %s and s.expires_at > now()", (hashed(token),)).fetchone()
+
+
+def admin_of(conn, token):
+    """(email, whether the sign-in is recent enough) for an address in ADMIN_EMAILS, or None."""
+    listed = {e.strip().lower() for e in settings.admin_emails.split(",") if e.strip()}
+    if not listed:
+        return None
+    row = conn.execute(
+        "select u.email, s.expires_at > now() + make_interval(days => %s, hours => %s) "
+        "from public.cnr_sessions s join public.cnr_users u on u.id = s.user_id "
+        "where s.token_hash = %s and s.expires_at > now() and u.confirmed_at is not null",
+        (SESSION_DAYS, -ADMIN_HOURS, hashed(token))).fetchone()
+    return row if row and row[0] in listed else None
 
 
 def end_session(conn, token):

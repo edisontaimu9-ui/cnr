@@ -21,12 +21,12 @@ function ThemeButton() {
   );
 }
 
-export function Layout({ children }: { children: ComponentChildren }) {
+export function Layout({ children, wide = false }: { children: ComponentChildren; wide?: boolean }) {
   return (
     <>
       <a class="skip-link" href="#main">Skip to content</a>
       <header class="header">
-        <div class="header__row">
+        <div class={`header__row ${wide ? "main--wide" : ""}`}>
           <a class="brand" href={DOCS} aria-label="Chakudya Nutrition Registry home">
             <span class="brand__mark"><Leaf /></span>
             <span>
@@ -40,7 +40,7 @@ export function Layout({ children }: { children: ComponentChildren }) {
           </nav>
         </div>
       </header>
-      <main id="main" class="main">{children}</main>
+      <main id="main" class={`main ${wide ? "main--wide" : ""}`}>{children}</main>
     </>
   );
 }

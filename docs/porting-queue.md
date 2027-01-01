@@ -16,7 +16,10 @@ in the same commit that ports them.
 - [x] Email and password accounts (`/auth`), developer keys (`/developer/keys`), user import
 - [x] Google and Facebook sign-in
 - [x] Account pages, in `apps/web` (`/account/`), with `/auth` instead of Supabase
-- [ ] Admin pages, then the rest of the docs site, into `apps/web`
+- [x] Admin sign-in by email (`ADMIN_EMAILS`), which the gateway did
+- [ ] Admin pages (`/admin/`): done are overview, API keys and food review. Still to move: usage,
+      monitoring, health history, surveillance, activity, RAG ingest and FHIR audit
+- [ ] The rest of the docs site, into `apps/web`
 - [x] FHIR audit log (AuditEvent), with `GET /fhir/AuditEvent`
 - [x] CORS headers
 - [x] Security alerts (Telegram) and key usage figures (`GET /admin/overview`)

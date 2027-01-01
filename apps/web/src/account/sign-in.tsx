@@ -35,8 +35,8 @@ function SocialButtons() {
   useEffect(() => { call<Providers>("GET", "/auth/providers").then(setProviders, () => undefined); }, []);
   if (!providers?.google && !providers?.facebook) return null;
   async function go(name: "google" | "facebook") {
-    // Only a sign-in that began in this tab may finish here: see finish() in main.tsx
-    thisTab.set(SOCIAL, "1");
+    // Only a sign-in that began in this tab may finish, and it returns to this page: see main.tsx
+    thisTab.set(SOCIAL, location.pathname);
     location.assign(`${await apiBase()}/auth/${name}/start`);
   }
   return (
@@ -56,7 +56,7 @@ const WORDS: Record<Mode, { title: string; button: string; hint?: string }> = {
   reset: { title: "Reset your password", button: "Send reset link", hint: "The link works once, for one hour." },
 };
 
-export function SignIn({ start, onDone }: { start: Note | null; onDone: (s: Session) => void }) {
+export function SignIn({ start, onDone, admin = false }: { start: Note | null; onDone: (s: Session) => void; admin?: boolean }) {
   const [mode, setMode] = useState<Mode>("signin");
   const [note, setNote] = useState(start);
   const [email, setEmail] = useState("");
@@ -87,14 +87,16 @@ export function SignIn({ start, onDone }: { start: Note | null; onDone: (s: Sess
 
   return (
     <section class="narrow">
-      <p class="eyebrow">Developer account</p>
-      <h1>Get an API key</h1>
-      <p class="lead">Create a free account to make your own API keys. A key opens the full Chakudya API, from food data to clinical calculators, and shows how much you use it.</p>
+      <p class="eyebrow">{admin ? "Admin" : "Developer account"}</p>
+      <h1>{admin ? "Registry admin" : "Get an API key"}</h1>
+      <p class="lead">{admin ? "For the people who run the registry. Use the account whose email was approved." : "Create a free account to make your own API keys. A key opens the full Chakudya API, from food data to clinical calculators, and shows how much you use it."}</p>
       <div class="card">
-        <div class="tabs">
-          <button type="button" aria-pressed={mode !== "signup"} onClick={() => change("signin")}>Sign in</button>
-          <button type="button" aria-pressed={mode === "signup"} onClick={() => change("signup")}>Create account</button>
-        </div>
+        {!admin && (
+          <div class="tabs">
+            <button type="button" aria-pressed={mode !== "signup"} onClick={() => change("signin")}>Sign in</button>
+            <button type="button" aria-pressed={mode === "signup"} onClick={() => change("signup")}>Create account</button>
+          </div>
+        )}
         <h2>{words.title}</h2>
         <Message note={note} />
         <form class="form" onSubmit={submit}>

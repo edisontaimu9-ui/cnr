@@ -147,10 +147,14 @@ async def login(request: Request):
 
 @router.get("/user")
 def current_user(request: Request):
-    user = with_database(store.session_user, gate.bearer(request))
+    """`admin` is null, or for an admin whether this sign-in still opens the admin pages."""
+    token = gate.bearer(request)
+    user = with_database(store.session_user, token)
     if not user:
         return error("Your session is invalid or has expired. Sign in again.", 401)
-    return reply(user={"id": str(user["id"]), "email": user["email"]})
+    admin = with_database(store.admin_of, token)
+    return reply(user={"id": str(user["id"]), "email": user["email"],
+                       "admin": admin[1] if admin else None})
 
 
 @router.post("/logout")

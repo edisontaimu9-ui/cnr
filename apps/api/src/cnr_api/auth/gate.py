@@ -5,6 +5,7 @@ import logging
 import psycopg
 from fastapi.responses import JSONResponse
 
+from cnr_api.accounts import store
 from cnr_api.auth import alerts, keys, limits, policy
 from cnr_api.core.config import settings
 
@@ -30,13 +31,20 @@ def client_ip(request):
 
 
 def resolve(token):
-    """The Caller for a token, or None. Without a root key every token is refused."""
+    """The Caller for a token, or None. Without a root key every token is refused.
+
+    Somebody in ADMIN_EMAILS who signed in within the last hours can do what the root key can.
+    """
     if not token or not settings.admin_api_key:
         return None
     if keys.is_root(token, settings.admin_api_key):
         return keys.Caller("root", "admin", is_root=True)
     try:
         with psycopg.connect(settings.database_url, connect_timeout=5, autocommit=True) as conn:
+            if token.startswith("cnrs_"):  # a signed-in person, not a key
+                admin = store.admin_of(conn, token)
+                return keys.Caller(admin[0], "admin", is_root=True) \
+                    if admin and admin[1] else None
             return keys.find(conn, token)
     except psycopg.Error as error:
         log.exception("API key lookup failed")

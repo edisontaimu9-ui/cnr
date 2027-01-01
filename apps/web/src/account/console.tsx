@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
-import { apiBase, ApiError, call, type Session } from "../lib/api";
+import { useCallback, useEffect, useState } from "preact/hooks";
+import { ApiError, call, type Session } from "../lib/api";
+import { count, day } from "../lib/show";
+import { Dialog } from "../ui/dialog";
 import { CopyButton, DOCS, Message, type Note } from "../ui/layout";
+import { NewKey } from "../ui/new-key";
 
 interface Key {
   id: number; label: string; key_prefix: string | null; created_at: string; last_used_at: string | null;
@@ -9,8 +12,6 @@ interface Key {
 interface KeyList { email: string; max_keys: number; data: Key[] }
 
 const HEADER = "Authorization: Bearer YOUR_API_KEY";
-const day = (at: string) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Blantyre" });
-const count = (n: number, word: string) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
 const total = (keys: Key[], of: keyof Key["usage"]) => keys.reduce((sum, k) => sum + k.usage[of], 0);
 
 function KeyCard({ item, busiest, onRevoke }: { item: Key; busiest: number; onRevoke: () => void }) {
@@ -31,38 +32,6 @@ function KeyCard({ item, busiest, onRevoke }: { item: Key; busiest: number; onRe
       </dl>
       {busiest > 0 && <div class="bar" aria-hidden="true"><span style={{ width: `${week ? Math.max(4, Math.round((week / busiest) * 100)) : 0}%` }} /></div>}
     </article>
-  );
-}
-
-function NewKey({ value, onSaved }: { value: string; onSaved: () => void }) {
-  const [base, setBase] = useState("");
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => { apiBase().then(setBase, () => undefined); box.current?.focus(); }, []);
-  return (
-    <div class="reveal" ref={box} tabIndex={-1} role="group" aria-label="Your new key">
-      <strong>Copy your new key now. It won't be shown again.</strong>
-      <code class="reveal__key">{value}</code>
-      <div class="actions">
-        <CopyButton text={value} label="Copy key" primary />
-        <button type="button" class="btn btn--sm" onClick={onSaved}>I've saved it</button>
-      </div>
-      {base && <pre class="code">{`curl -H "Authorization: Bearer ${value}" \\\n  ${base}/foods/categories`}</pre>}
-    </div>
-  );
-}
-
-function RevokeDialog({ item, onClose, onConfirm }: { item: Key; onClose: () => void; onConfirm: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => { dialog.current?.showModal(); }, []);
-  return (
-    <dialog ref={dialog} class="dialog" aria-labelledby="revoke-title" onClose={onClose}>
-      <h2 id="revoke-title">Revoke "{item.label}"?</h2>
-      <p class="quiet">Apps using this key stop working at once. This can't be undone.</p>
-      <div class="actions">
-        <button type="button" class="btn" onClick={() => dialog.current?.close()}>Keep it</button>
-        <button type="button" class="btn btn--danger" onClick={onConfirm}>Revoke key</button>
-      </div>
-    </dialog>
   );
 }
 
@@ -143,7 +112,7 @@ export function Console({ session, onSignOut }: { session: Session; onSignOut: (
         <button type="button" class="btn btn--sm" onClick={signOut}>Sign out</button>
       </div>
       <Message note={note} />
-      {made && <NewKey value={made} onSaved={() => setMade(null)} />}
+      {made && <NewKey value={made} example="/foods/categories" onSaved={() => setMade(null)} />}
       {!list ? (
         busy ? <p class="quiet" role="status">Loading your keys…</p> : <button type="button" class="btn" onClick={load}>Try again</button>
       ) : (
@@ -171,7 +140,11 @@ export function Console({ session, onSignOut }: { session: Session; onSignOut: (
           </div>
         </>
       )}
-      {revoking && <RevokeDialog item={revoking} onClose={() => setRevoking(null)} onConfirm={() => revoke(revoking)} />}
+      {revoking && (
+        <Dialog title={`Revoke "${revoking.label}"?`} confirm="Revoke key" cancel="Keep it" danger onClose={() => setRevoking(null)} onConfirm={() => revoke(revoking)}>
+          Apps using this key stop working at once. This can't be undone.
+        </Dialog>
+      )}
     </section>
   );
 }
