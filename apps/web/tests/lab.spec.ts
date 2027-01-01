@@ -25,7 +25,7 @@ test("a wrong key is refused and not kept", async ({ page }) => {
 test("a viewer sees only what the role allows", async ({ page }) => {
   await open(page, "#access", { "GET /v1/me": { body: { name: "V", role: "viewer", permissions: ["read:catalog", "read:datasets"] } } });
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Laboratory pages" }).getByRole("link")).toHaveText(["Overview", "Models", "Datasets"]);
+  await expect(page.getByRole("navigation", { name: "Laboratory pages" }).getByRole("link")).toHaveText(["Overview", "Models", "Datasets", "Text training", "Corpus builder"]);
   await page.getByRole("link", { name: "Datasets", exact: true }).click();
   await expect(page.getByRole("link", { name: "Clinic <b>visits</b>" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Create dataset" })).toHaveCount(0);

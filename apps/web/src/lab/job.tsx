@@ -14,7 +14,7 @@ const ONCE = 86_400_000;
 
 /** One run that the worker does: its page waits for it, then shows `children`. */
 export function JobPage<T extends Job>({ view, path, all, allTitle, title, notes, wrong, about, children }: {
-  view: View; path: string; all: string; allTitle: string; title: string; notes: string; wrong: (job: T) => string | undefined; about: (job: T) => ComponentChildren; children: (job: T) => ComponentChildren;
+  view: View; path: string; all: string; allTitle: string; title: string; notes?: string; wrong: (job: T) => string | undefined; about: (job: T) => ComponentChildren; children: (job: T) => ComponentChildren;
 }) {
   const from = useLoaded(() => view.ask<T>("GET", `${path}/${view.id}`), view.id, ONCE);
   const { data, at: loaded, reload } = from;
@@ -32,7 +32,7 @@ export function JobPage<T extends Job>({ view, path, all, allTitle, title, notes
             <p class="quiet"><span class={`pill ${MOOD[job.status] ? `pill--${MOOD[job.status]}` : ""}`}>{job.status}</span> {about(job)} · {job.created_by ?? "unknown"}, {at(job.created_at)}</p>
             {working(job) ? <p class="warn" role="status">{job.status === "queued" ? "Waiting for its turn." : "Working on it."} This page shows the result by itself.</p>
               : job.status === "failed" ? <p class="note note--err">{wrong(job) ?? "It failed."}</p> : children(job)}
-            {view.can("read:notes") && <Notes view={view} type={notes} id={view.id} />}
+            {notes && view.can("read:notes") && <Notes view={view} type={notes} id={view.id} />}
           </>
         )}
       </Page>
@@ -41,8 +41,8 @@ export function JobPage<T extends Job>({ view, path, all, allTitle, title, notes
 }
 
 /** All runs of one kind, newest first. */
-export function JobList<T extends Job>({ view: { ask, can }, path, page, title, lead, warn, write, start, none, name, says }: {
-  view: View; path: string; page: string; title: string; lead: string; warn?: string; write: string; start: string; none: string; name: (job: T) => string; says: (job: T) => string;
+export function JobList<T extends Job>({ view: { ask, can }, path, page, title, lead, warn, write, start, none, name, says, link = (job) => `${page}/${job.id}` }: {
+  view: View; path: string; page: string; title: string; lead: string; warn?: string; write?: string; start?: string; none: string; name: (job: T) => string; says: (job: T) => string; link?: (job: T) => string;
 }) {
   const from = useLoaded(() => ask<T[]>("GET", path), path, 15_000);
   return (
@@ -51,12 +51,12 @@ export function JobList<T extends Job>({ view: { ask, can }, path, page, title, 
         <>
           <p class="lead">{lead}</p>
           {warn && <p class="warn">{warn}</p>}
-          {can(write) && <div class="actions"><a class="btn btn--primary" href={`#${page}/new`}>{start}</a></div>}
+          {write && can(write) && <div class="actions"><a class="btn btn--primary" href={`#${page}/new`}>{start}</a></div>}
           {jobs.length ? (
             <div class="list">
-              {jobs.map((j) => <Entry key={j.id} title={<a href={`#${page}/${j.id}`}>{name(j)}</a>} mark={j.status} mood={MOOD[j.status]}>{says(j)}<br />{j.created_by ?? "unknown"}, {at(j.created_at)}</Entry>)}
+              {jobs.map((j) => <Entry key={j.id} title={<a href={`#${link(j)}`}>{name(j)}</a>} mark={j.status} mood={MOOD[j.status]}>{says(j)}<br />{j.created_by ?? "unknown"}, {at(j.created_at)}</Entry>)}
             </div>
-          ) : <Empty title={none}>{can(write) ? "It starts with a dataset." : "A data scientist or an admin can start the first one."}</Empty>}
+          ) : <Empty title={none}>{!write ? "" : can(write) ? "It starts with a dataset." : "A data scientist or an admin can start the first one."}</Empty>}
         </>
       )}
     </Page>

@@ -1,12 +1,14 @@
 import { render, type FunctionComponent } from "preact";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { problemOf, type Ask } from "../admin/data";
-import { ApiError, call, upload } from "../lib/api";
+import { ApiError, call, file as fetchFile, upload } from "../lib/api";
 import { thisTab } from "../lib/store";
 import { Layout, Message, type Note } from "../ui/layout";
 import "../styles/main.css";
 import { AccessPage } from "./access";
 import { AuditPage } from "./audit";
+import { BuilderPage } from "./builder";
+import { CorporaPage } from "./corpora";
 import { DatasetsPage } from "./datasets";
 import { ExperimentsPage } from "./experiments";
 import { ExplorationsPage } from "./explorations";
@@ -14,6 +16,7 @@ import { HotspotsPage } from "./hotspots";
 import { AT, words, type Me, type View } from "./lab";
 import { MatchingPage } from "./matching";
 import { ModelsPage } from "./models";
+import { NlpPage } from "./nlp";
 import { NotesPage } from "./notes";
 import { OverviewPage } from "./overview";
 import { PredictPage } from "./predict";
@@ -29,6 +32,9 @@ const PAGES: Record<string, { title: string; needs?: string; Page: FunctionCompo
   explorations: { title: "Exploration", needs: "read:explorations", Page: ExplorationsPage },
   hotspots: { title: "Hotspots", needs: "read:hotspots", Page: HotspotsPage },
   matching: { title: "Food names", needs: "write:experiments", Page: MatchingPage },
+  nlp: { title: "Text", needs: "read:nlp", Page: NlpPage },
+  corpora: { title: "Text training", needs: "read:datasets", Page: CorporaPage },
+  builder: { title: "Corpus builder", needs: "read:datasets", Page: BuilderPage },
   notes: { title: "Notes", needs: "read:notes", Page: NotesPage },
   audit: { title: "Audit log", needs: "read:audit", Page: AuditPage },
   access: { title: "Access", needs: "manage:keys", Page: AccessPage },
@@ -52,6 +58,7 @@ function Panel({ secret, me, onLeave }: { secret: string; me: Me; onLeave: (note
       throw error;
     }
   }, [secret, onLeave]);
+  const file = useCallback((method: string, path: string, body?: FormData) => fetchFile(method, path, { body, token: secret, at: AT }), [secret]);
   const can = useCallback((permission: string) => me.permissions.includes(permission), [me]);
   const pages = Object.entries(PAGES).filter(([, p]) => !p.needs || can(p.needs));
   const [name, { Page }] = pages.find(([id]) => id === where.name) ?? pages[0]!;
@@ -67,7 +74,7 @@ function Panel({ secret, me, onLeave }: { secret: string; me: Me; onLeave: (note
         {pages.map(([id, p]) => <a key={id} href={`#${id}`} aria-current={id === name ? "page" : undefined}>{p.title}</a>)}
       </nav>
       <div style={{ height: "24px" }} />
-      <Page key={name} ask={ask} me={me} can={can} id={where.id} />
+      <Page key={name} ask={ask} me={me} can={can} id={where.id} file={file} />
     </>
   );
 }

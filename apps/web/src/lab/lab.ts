@@ -8,7 +8,7 @@ export const AT = "/lab/api";
 export interface Me { name: string; role: string; permissions: string[] }
 
 /** What every page of the laboratory gets. `id` is the part after the slash in #datasets/12. */
-export interface View { ask: Ask; me: Me; can: (permission: string) => boolean; id: string }
+export interface View { ask: Ask; me: Me; can: (permission: string) => boolean; id: string; file: (method: string, path: string, body?: FormData) => Promise<Blob> }
 
 export const words = (code: string) => code.replaceAll("_", " ");
 export const at = (time: string | null | undefined) => (time ? `${day(time)}, ${clock(new Date(time))}` : "never");

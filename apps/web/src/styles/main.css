@@ -195,7 +195,7 @@ details summary { padding: 8px 0; font-size: 14px; font-weight: 600; color: var(
 details ul { margin: 0 0 10px; padding-left: 20px; font-size: 14px; color: var(--text-2); }
 details pre { max-height: 320px; overflow: auto; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; }
-.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.check input { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }
 .field input[type="file"] { height: auto; padding: 9px 12px; }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .entry .entry { padding: 0; background: none; border: 0; }
@@ -245,3 +245,19 @@ progress { height: 8px; accent-color: var(--accent); }
 .drawing__row { fill: var(--border-strong); fill-opacity: .55; }
 .drawing__hot { fill: var(--red); }
 .drawing circle.drawing__odd { stroke: var(--text); stroke-width: 1.5; }
+.chips a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; font-size: 13px; font-weight: 600; color: var(--text-2); border: 1px solid var(--border-strong); border-radius: 99px; text-decoration: none; }
+.chips a[aria-current] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.marked { line-height: 2.1; white-space: pre-wrap; overflow-wrap: anywhere; }
+mark { padding: 2px 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; color: var(--text); background: var(--accent-bg); border-radius: 6px; }
+mark small { font-size: 11px; color: var(--text-2); }
+.mark--not { background: none; border: 1px solid var(--border-strong); }
+.mark--not span { text-decoration: line-through; }
+.mark--hide { background: var(--red-bg); }
+.marks { padding: 0; list-style: none; }
+.marks li { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); }
+.marks li:first-child { border: 0; }
+.card .tiles { grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); }
+details.card { display: block; }
+details.card > * + * { margin-top: 12px; }
+.table--words th:first-child { min-width: 112px; }
+.whole { flex: none; }

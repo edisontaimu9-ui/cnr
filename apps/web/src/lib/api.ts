@@ -6,7 +6,8 @@ const TIMEOUT = 20_000;
 export interface Session { token: string; email: string; expiresAt: number }
 
 export class ApiError extends Error {
-  constructor(message: string, readonly status = 0) { super(message); }
+  /** `detail` is what else the API said, such as a list of what is wrong in a file. */
+  constructor(message: string, readonly status = 0, readonly detail: unknown = null) { super(message); }
 }
 
 let base: Promise<string> | null = null;
@@ -25,26 +26,40 @@ interface Said { message?: unknown; issue?: { diagnostics?: unknown }[]; detail?
 /** Why the API refused, in its words. /fhir and the ML laboratory each answer in their own shape. */
 function reason(body: Said | null, status: number): ApiError {
   let says = body?.message ?? body?.issue?.[0]?.diagnostics ?? body?.detail;
+  let detail: unknown = null;
   if (Array.isArray(says)) says = says.map((e: { loc?: unknown[]; msg?: string }) => `${(e.loc ?? []).slice(1).join(" ") || "input"}: ${e.msg ?? "invalid"}`).join("; ");
-  else if (says && typeof says === "object") says = (says as Said).message;
-  return new ApiError(typeof says === "string" ? says : `Something went wrong (${status}). Try again.`, status);
+  else if (says && typeof says === "object") { detail = says; says = (says as Said).message; }
+  return new ApiError(typeof says === "string" ? says : `Something went wrong (${status}). Try again.`, status, detail);
 }
 
-/** `at` is the address of another API, such as the ML laboratory's. `wait` is for answers that take long. */
-export async function call<T>(method: string, path: string, options: { body?: unknown; token?: string; accept?: number; at?: string; wait?: number } = {}): Promise<T> {
+interface Options { body?: unknown; token?: string; accept?: number; at?: string; wait?: number }
+
+async function send(method: string, path: string, options: Options): Promise<Response> {
   const address = options.at ?? await apiBase();
   const headers: Record<string, string> = {};
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
-  if (options.body !== undefined) headers["Content-Type"] = "application/json";
-  let reply: Response;
+  const form = options.body instanceof FormData;
+  if (options.body !== undefined && !form) headers["Content-Type"] = "application/json"; // the browser names a form's own type
   try {
-    reply = await fetch(address + path, {
+    return await fetch(address + path, {
       method, headers, signal: AbortSignal.timeout(options.wait ?? TIMEOUT),
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.body === undefined ? undefined : form ? (options.body as FormData) : JSON.stringify(options.body),
     });
   } catch {
     throw new ApiError("Couldn't reach Chakudya. Check your connection and try again.");
   }
+}
+
+/** For answers that are a file to keep. */
+export async function file(method: string, path: string, options: Options = {}): Promise<Blob> {
+  const reply = await send(method, path, { wait: 120_000, ...options });
+  if (!reply.ok) throw reason(await reply.json().catch(() => null), reply.status);
+  return reply.blob();
+}
+
+/** `at` is the address of another API, such as the ML laboratory's. `wait` is for answers that take long. */
+export async function call<T>(method: string, path: string, options: Options = {}): Promise<T> {
+  const reply = await send(method, path, options);
   const body = await reply.json().catch(() => null);
   if (!reply.ok && !(body && reply.status === options.accept)) throw reason(body, reply.status);
   return body as T;

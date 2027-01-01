@@ -16,13 +16,13 @@ interface Version extends Row {
 }
 type Act = (path: string, body?: object) => Promise<void>;
 
-const MOOD: Record<string, Mood | undefined> = { deployed: "good", approved: "good", in_review: "fair", rejected: "bad" };
+export const MOOD: Record<string, Mood | undefined> = { deployed: "good", approved: "good", in_review: "fair", rejected: "bad" };
 const title = (v: Row) => `${v.model_name ?? v.model_slug}, version ${v.version}`;
 
 // ── what may be done with a version ─────────────────────────
 
 /** A button that asks first. With `reason`, the person must say why. */
-function Step({ label, ask: question, danger = false, reason, run }: { label: string; ask: string; danger?: boolean; reason?: string; run: (why: string) => void }) {
+export function Step({ label, ask: question, danger = false, reason, run }: { label: string; ask: string; danger?: boolean; reason?: string; run: (why: string) => void }) {
   const [asking, setAsking] = useState(false);
   const [why, setWhy] = useState("");
   return (

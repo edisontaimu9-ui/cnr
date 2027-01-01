@@ -117,7 +117,7 @@ test("a new hotspot analysis guesses the columns", async ({ page }) => {
 });
 
 test("the registry: a data scientist submits, and can't review or deploy", async ({ page }) => {
-  const may = ALL.filter((p) => p !== "deploy:models");
+  const may = ALL.filter((p) => p !== "deploy:models" && !p.startsWith("approve:"));
   const asked = await open(page, "#registry/2", { ...MORE, "GET /v1/me": { body: { name: "D", role: "data_scientist", permissions: may } }, "POST /v1/models/versions/2/submit": { body: {} } });
   await page.getByRole("button", { name: "Submit for review" }).click();
   await page.route("**/lab/api/v1/models/versions/2", (r) => r.fulfill({ json: { ...SAID.version, status: "in_review" } }));
