@@ -116,7 +116,9 @@ in the same commit that ports them.
 - [x] `/surveillance` records, analyses and exports, and the Monday report. Schema in
       `infra/sql/surveillance.sql`; existing records must be copied. Training rows come sorted by what they
       hold, and a negative age is refused
-- [ ] OpenMRS and DHIS2 push
+- [x] DHIS2 push (`/surveillance/dhis2` and monthly in the `worker`, off unless `DHIS2_PUSH=true`) and
+      OpenMRS push (`/openmrs/push`, `/openmrs/status`). Both need https. `DHIS2_STRATEGY` is gone:
+      its DELETE would have removed values, so a push always creates or updates
 - [x] Hourly session consolidation, in the `worker` container
 - [x] Health checks: `GET /health`, a check every five minutes in the `worker`, `/admin/health-history` and
       Telegram or webhook alerts. If the whole server is down nothing here can say so: point an outside

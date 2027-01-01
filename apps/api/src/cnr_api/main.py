@@ -19,6 +19,7 @@ from cnr_api.core.batch import router as batch_router
 from cnr_api.core.cors import cors
 from cnr_api.core.summary import router as summary_router
 from cnr_api.fhir.audit import router as audit_router
+from cnr_api.fhir.openmrs import router as openmrs_router
 from cnr_api.fhir.routes import router as fhir_router
 from cnr_api.foods.manage import router as foods_manage_router
 from cnr_api.foods.measures_routes import router as measures_router
@@ -34,6 +35,7 @@ from cnr_api.research.longitudinal_routes import router as longitudinal_router
 from cnr_api.research.malnutrition_routes import router as malnutrition_router
 from cnr_api.research.quality_routes import router as quality_router
 from cnr_api.research.routes import router as research_router
+from cnr_api.surveillance.dhis2 import router as dhis2_router
 from cnr_api.surveillance.report import router as surveillance_report_router
 from cnr_api.surveillance.routes import router as surveillance_router
 from cnr_api.userdata import router as userdata_router
@@ -64,6 +66,8 @@ app.include_router(ai_router)
 app.include_router(ask_router)
 app.include_router(upload_router)
 app.include_router(userdata_router)
+app.include_router(openmrs_router)
+app.include_router(dhis2_router)
 app.include_router(surveillance_report_router)  # before /surveillance/{name}
 app.include_router(surveillance_router)
 app.include_router(care_plan_router)

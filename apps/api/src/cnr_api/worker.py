@@ -2,7 +2,7 @@
 
 Turns uploaded documents into chunks as they arrive, and once an hour condenses each session's
 memory and removes old counts. Every five minutes it checks that everything is working, and sends the
-summary emails and the surveillance report when they are due.
+summary emails, the surveillance report and the DHIS2 totals when they are due.
 """
 
 import datetime
@@ -17,7 +17,7 @@ import psycopg
 from cnr_api.ai import jobs, routes, store
 from cnr_api.core import health, monitoring, summary
 from cnr_api.core.config import settings
-from cnr_api.surveillance import report
+from cnr_api.surveillance import dhis2, report
 
 log = logging.getLogger("cnr_api.worker")
 IDLE, TROUBLE = 5, 30
@@ -59,7 +59,7 @@ def step(last_hour):
 def watch():
     """Runs for as long as the worker does, in its own thread, so a long job cannot delay it."""
     while True:
-        for work in (health.probe, summary.send_due, report.send_due):
+        for work in (health.probe, summary.send_due, report.send_due, dhis2.push_due):
             try:
                 work()
             except Exception:

@@ -43,6 +43,23 @@ class Settings(BaseSettings):
     surveillance_store: bool = True
     surveillance_min_cell: int = 10
     surveillance_report_to: str = ""  # empty uses summary_email_to
+    # Monthly totals to DHIS2, straight or through OpenHIM. Off: this sends data out.
+    dhis2_push: bool = False
+    dhis2_mapping: str = ""
+    dhis2_push_day: int = 2
+    dhis2_push_hour: int = 8
+    dhis2_url: str = ""
+    dhis2_token: str = ""
+    dhis2_username: str = ""
+    dhis2_password: str = ""
+    openhim_url: str = ""
+    openhim_username: str = ""
+    openhim_password: str = ""
+    # Growth measurements into OpenMRS, for a user there with few rights.
+    openmrs_url: str = ""
+    openmrs_username: str = ""
+    openmrs_password: str = ""
+    openmrs_concept_map: str = ""
     # Uploaded documents. The API and the worker share this folder.
     rag_files_dir: str = "/data/rag"
     # For /rag/webhook, which is off while this is empty.
