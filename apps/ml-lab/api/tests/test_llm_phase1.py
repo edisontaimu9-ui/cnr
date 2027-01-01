@@ -350,21 +350,13 @@ def test_key_is_never_visible_in_settings_status_or_responses(client, monkeypatc
     assert FAKE_KEY not in json.dumps(audit_rows())
 
 
-def test_only_the_gateway_reads_the_consumer_key_and_the_dashboard_never_sees_it():
+def test_only_the_gateway_reads_the_consumer_key():
     readers = [p.name for p in APP_DIR.rglob("*.py") if "chakudya_consumer_key" in p.read_text() and p.name not in ("config.py", "llm_gateway.py")]
     assert readers == []
     # each secret has exactly one reader: the Chakudya key in llm_gateway.py, the Groq key (phase 4) in llm_groq.py, the open-weight server key in llm_openweight.py
     assert "get_secret_value" not in "".join(p.read_text() for p in APP_DIR.rglob("*.py") if p.name not in ("llm_gateway.py", "llm_groq.py", "llm_openweight.py"))
     assert [p.name for p in APP_DIR.rglob("*.py") if "groq_api_key" in p.read_text() and p.name not in ("config.py", "llm_groq.py")] == []
     assert "chakudya_consumer_key" not in (APP_DIR / "llm_groq.py").read_text() and "groq_api_key" not in (APP_DIR / "llm_gateway.py").read_text()
-    for f in (ROOT / "dashboard").glob("*"):
-        if f.suffix in (".js", ".html", ".webmanifest", ".css"):
-            low = f.read_text().lower()
-            assert "consumer_key" not in low and "chakudya_api_url" not in low, f.name
-    env_example = (ROOT / ".env.example").read_text()
-    assert re.search(r"^CHAKUDYA_CONSUMER_KEY=\s*$", env_example, re.M) and "LLM_ENABLED=false" in env_example
-    render = (ROOT / "render.yaml").read_text()
-    assert re.search(r"- key: CHAKUDYA_CONSUMER_KEY\n\s+sync: false", render)
 
 
 @pytest.mark.parametrize("kw, fragment", [
@@ -530,8 +522,3 @@ def test_admin_key_never_appears_in_responses_or_audit(client, monkeypatch):
 def test_only_the_sync_modules_and_the_gateway_read_the_admin_key():
     readers = {p.name for p in APP_DIR.rglob("*.py") if "surveillance_api_key" in p.read_text()}
     assert readers <= {"config.py", "llm_gateway.py", "surveillance_sync.py", "training_sync.py"}
-    # The dashboard's sync help text already names the variable; it must hold no key value and no LLM key setting.
-    for f in (ROOT / "dashboard").glob("*"):
-        if f.suffix in (".js", ".html"):
-            low = f.read_text().lower()
-            assert "llm_use_surveillance_key" not in low and "cnr_admin_" not in low and "bearer " + ADMIN_CNR_KEY.lower() not in low, f.name

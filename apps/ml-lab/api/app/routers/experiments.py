@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from .. import audit, storage, training
 from ..catalog import (LEAKAGE_EXEMPT, LEAKAGE_SUBSTRINGS, LEAKAGE_TOKENS, LEAKAGE_WARN_NOTES, LEAKAGE_WARN_SUBSTRINGS,
                        TIMING_MARKERS, TIMING_NOTES, TIMING_REQUIRED)
-from ..jobs import STALE_MINUTES, another_job_running
+from ..jobs import STALE_MINUTES, another_job_running, start_job
 from ..db import SessionLocal, get_db
 from ..models import DatasetVersion, Experiment, ModelDefinition, utcnow
 from ..schemas import ExperimentCreate, ExperimentDetail, ExperimentOut
@@ -107,7 +107,7 @@ def create_experiment(body: ExperimentCreate, request: Request, background: Back
     audit.record(db, "experiment.created", principal=p, request=request, resource_type="experiment", resource_id=e.id,
                  detail={"model": d.slug, "dataset": v.dataset_id, "version": v.version, "target": body.target,
                              "algorithm": body.algorithm})
-    background.add_task(run_experiment, e.id)
+    start_job(background, run_experiment, e.id)
     return _out(db, e, detail=True)
 
 

@@ -1,8 +1,7 @@
 """LLM intelligence, phase 2: Ask CNR (RAG and natural-language interaction).
 
 Covers: response shaping (citations, intent, answer screen), /v1/llm/ask and /v1/llm/retrieve against a local fake Chakudya server
-(no real network), the phase 1 gate in front of both, failure handling, roles, per-key limits, counts-only audit, key secrecy and the
-dashboard chat page."""
+(no real network), the phase 1 gate in front of both, failure handling, roles, per-key limits, counts-only audit and key secrecy."""
 import json
 import os
 import tempfile
@@ -326,21 +325,6 @@ def test_nothing_in_the_laboratory_stores_questions_or_answers():
     src = "\n".join(p.read_text() for p in (ROOT / "api" / "app").glob("llm_*.py")) + (ROOT / "api" / "app" / "routers" / "llm.py").read_text()
     assert "db.add(" not in src and "session_id" not in src      # no rows are written and no session is forwarded
     assert "from . import models" not in src
-
-
-# ================================================================= 7. dashboard
-def test_dashboard_has_the_ask_page_without_browser_storage_of_chats():
-    js = (ROOT / "dashboard" / "app.js").read_text()
-    assert '"/v1/llm/ask"' in js and '"/v1/llm/retrieve"' in js and 'id: "ask"' in js and '"use:llm"' in js
-    assert "localStorage" not in js and "indexedDB" not in js.lower()
-    for needle in ("Clinical", "General", "Both"):
-        assert needle in js
-    for f in (ROOT / "dashboard").glob("*"):
-        if f.suffix in (".js", ".html"):
-            low = f.read_text().lower()
-            assert "chakudya_consumer_key" not in low and "ck_live_" not in low, f.name
-    sw = (ROOT / "dashboard" / "sw.js").read_text()
-    assert "shell-v" in sw
 
 
 def test_documentation_describes_phase_2():

@@ -18,6 +18,10 @@
 		header Cache-Control no-cache
 		respond `{"api": "{$API_URL}"}`
 	}
+	# The ML laboratory's API, at the same address as its pages
+	handle_path /lab/api/* {
+		reverse_proxy lab:8000
+	}
 	handle {
 		redir / /account/ 302
 		file_server

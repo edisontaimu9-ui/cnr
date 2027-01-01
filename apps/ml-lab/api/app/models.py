@@ -320,6 +320,17 @@ class LlmEvalRun(Base):
     cancel_requested: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
+class SyncState(Base):
+    """What the API and the worker tell each other about a sync ("surveillance" or "training")."""
+    __tablename__ = "mlab_sync_state"
+    name: Mapped[str] = mapped_column(String(32), primary_key=True)
+    requested_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)   # "Sync now" was pressed
+    requested_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)     # of the last run
+    running: Mapped[bool] = mapped_column(Boolean, default=False)
+    last_run_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+
+
 class LlmEvalResult(Base):
     __tablename__ = "mlab_llm_eval_results"
     __table_args__ = (UniqueConstraint("run_id", "question_id"),)

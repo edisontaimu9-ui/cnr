@@ -200,3 +200,12 @@ details pre { max-height: 320px; overflow: auto; }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .entry .entry { padding: 0; background: none; border: 0; }
 progress { height: 8px; accent-color: var(--accent); }
+
+/* ── ML laboratory ─────────────────────────────────────── */
+.table--words th, .table--words td { text-align: left; white-space: normal; vertical-align: top; min-width: 90px; max-width: 320px; overflow-wrap: anywhere; }
+.does { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px 24px; }
+.does dt { font-weight: 600; }
+.does dd { font-size: 14px; color: var(--text-2); }
+.plain { padding-left: 20px; font-size: 14px; color: var(--text-2); }
+.pre { white-space: pre-wrap; }
+.table--words code { white-space: nowrap; }

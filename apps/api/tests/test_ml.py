@@ -54,6 +54,7 @@ def test_off_until_configured(monkeypatch):
 def test_only_https_unless_local(monkeypatch):
     for url, origin in (("https://lab.example/x", "https://lab.example"),
                         ("http://localhost:9000", "http://localhost:9000"),
+                        ("http://lab:8000", "http://lab:8000"),  # the container in compose.yaml
                         ("http://lab.example", None), ("https://u:p@lab.example", None)):
         monkeypatch.setattr(settings, "ml_lab_url", url)
         assert lab.base() == origin, url

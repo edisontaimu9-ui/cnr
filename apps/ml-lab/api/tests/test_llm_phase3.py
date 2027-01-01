@@ -2,7 +2,7 @@
 
 Covers: gold-question validation (identifier gate, expected sources or facts), roles, immutability, runs against a local fake Chakudya
 server (no real network) with every metric, refusals in both directions, per-key rate limiting of every upstream call, error handling,
-reviewer ratings, the readiness statement, the counts-only audit log, key secrecy and the dashboard page."""
+reviewer ratings, the readiness statement, the counts-only audit log, and key secrecy."""
 import json
 import os
 import tempfile
@@ -436,10 +436,3 @@ def test_the_method_and_responses_never_expose_the_key_or_a_path(client, chakudy
     blob = json.dumps(get_run(client, rid))
     assert FAKE_KEY not in blob and "/rag/" not in blob and "127.0.0.1:" not in blob.replace(get_run(client, rid)["config"]["chakudya_host"] or "", "")
 
-
-# ================================================================= 7. dashboard
-def test_dashboard_has_the_evaluation_page_and_keeps_text_out_of_browser_storage():
-    js = (ROOT / "dashboard" / "app.js").read_text()
-    for marker in ('id: "eval"', "/v1/llm/eval/sets", "/v1/llm/eval/runs", "/rating", "readiness", "evalPage"):
-        assert marker in js, marker
-    assert "localStorage" not in js[js.index("function evalPage"):js.index("function evalPage") + 20000]

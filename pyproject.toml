@@ -7,6 +7,7 @@ dev = ["pytest", "httpx", "ruff"]
 [tool.ruff]
 line-length = 100
 src = ["apps/api/src"]
+extend-exclude = ["apps/ml-lab"] # its own code style and its own tests
 
 [tool.pytest.ini_options]
 testpaths = ["apps/api/tests"]

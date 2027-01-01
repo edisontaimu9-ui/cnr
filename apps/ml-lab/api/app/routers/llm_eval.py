@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from .. import llm_audit, llm_eval, llm_gateway, llm_openweight, llm_policy, nlp_lab
 from ..config import get_settings
 from ..db import SessionLocal, get_db
+from ..jobs import start_job
 from ..models import LlmEvalQuestion, LlmEvalRating, LlmEvalResult, LlmEvalRun, LlmEvalSet, utcnow
 from ..security import Principal, require
 
@@ -250,7 +251,7 @@ def start_run(set_id: int, body: RunCreate, request: Request, background: Backgr
     db.commit()
     llm_audit.record(db, "llm.eval.run_started", principal=p, request=request, resource_id=run.id, questions=len(dicts), split=body.split, top_k=body.top_k,
                      **({"model": body.model, "provider": "openweight"} if body.model else {}))
-    background.add_task(run_eval, run.id)
+    start_job(background, run_eval, run.id)
     return _run_out(db, run)
 
 

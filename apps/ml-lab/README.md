@@ -25,8 +25,9 @@ It exists to turn nutrition data into usable intelligence for Malawi: research, 
 
 ## Platform
 - **ML API** (`api/`, FastAPI): API-key authentication, five roles (plus a machine key), audit log, full metadata schema (datasets, versions, experiments, model versions), a catalogue of the nineteen planned model targets, `/health`.
-- **Dashboard** (`dashboard/`, static HTML/JS, no build step): installable as an app (PWA), with overview, models, experiments, exploration, hotspots, NLP, NLP corpora and training, datasets, registry, prediction, CNR integration, audit log and key management. Pages show honest empty states until there is data.
-- **Deployment**: Dockerfiles, `docker-compose.yml`, `render.yaml`, CI, Supabase RLS script.
+- **Worker** (`api/app/worker.py`, Python): trains, analyses, evaluates and syncs, apart from the API. The API only queues.
+- **Dashboard** (`apps/web/src/lab`, TypeScript, tests in `apps/web/tests/lab.spec.ts`): served by Caddy at `/lab/`, with the API at `/lab/api`. Moved so far: overview, models, datasets, notes, audit log and access. Still to move, page by page: see `docs/porting-queue.md`. The old one is in this folder's Git history.
+- **Deployment**: part of cnr's `compose.yaml` (services `lab` and `lab-worker`), with its own database and files, both in the encrypted backup.
 - It does not touch CNR's production API. The two will talk only through authenticated endpoints (see CNR integration below).
 
 ## Datasets
@@ -276,15 +277,11 @@ A modular workflow from separate nutrition corpora to one versioned master datas
 | service | read catalogue, call predictions and CNR assessments only (machine key for CNR) |
 | admin | everything, including keys, deploy, roll back, withdraw and the CNR integration status (still cannot review their own registrations) |
 
-## Run locally
-```bash
-cp .env.example .env           # set BOOTSTRAP_ADMIN_KEY (>= 32 chars)
-docker compose up --build      # API :8000, dashboard :8080
-# or without Docker:
-cd api && pip install -r requirements-dev.txt && pytest -q
-BOOTSTRAP_ADMIN_KEY=<key> uvicorn app.main:app --reload
-```
-Open the dashboard and sign in with the bootstrap key, then create per-person keys under **Access**.
+## Run and test
+It starts with the rest of cnr (`make up`, from the top folder). Set `LAB_DB_PASSWORD`, `LAB_ADMIN_KEY` and `LAB_PSEUDONYM_KEY` in `.env`, and optional features in `lab.env` (see `lab.env.example`). Open `/lab/` on the web address, sign in with `LAB_ADMIN_KEY`, and make a key for each person under **Access**.
 
-## Deploy
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Design and governance: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+```bash
+cd apps/ml-lab/api && pip install -r requirements-dev.txt && pytest -q
+LAB_ADMIN_KEY=<key> python3 tools/lab_smoke.py http://localhost:8081/lab/api   # from the top folder, on a test server
+```
+Server notes: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Design and governance: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

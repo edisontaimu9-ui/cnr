@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from .. import audit, hotspot, storage
 from ..db import SessionLocal, get_db
-from ..jobs import another_job_running
+from ..jobs import another_job_running, start_job
 from ..models import DatasetVersion, HotspotAnalysis, utcnow
 from ..schemas import HotspotCreate, HotspotDetail, HotspotOut
 from ..security import Principal, require
@@ -88,7 +88,7 @@ def create_hotspot(body: HotspotCreate, request: Request, background: Background
     audit.record(db, "hotspot.created", principal=p, request=request, resource_type="hotspot_analysis", resource_id=x.id,
                  detail={"dataset": v.dataset_id, "version": v.version, "smoothing": body.smoothing,
                          "trend": bool(body.period_column), "spatial": bool(body.latitude_column)})
-    background.add_task(run_hotspot, x.id)
+    start_job(background, run_hotspot, x.id)
     return _out(x, detail=True)
 
 

@@ -2,7 +2,7 @@
 
 Covers: fact extraction (rule engine), what the model is shown (facts only, never the note), validation of every sentence (numbers, measurements,
 entities, negation, boundary, identifiers), the endpoint against a local fake Groq server (no real network), failure handling without leaks,
-roles, per-key limits, the clinician review step, nothing stored, counts-only audit, key secrecy, the Groq transport and the dashboard page."""
+roles, per-key limits, the clinician review step, nothing stored, counts-only audit, key secrecy and the Groq transport."""
 import json
 import os
 import tempfile
@@ -425,23 +425,9 @@ def test_the_groq_key_never_appears_anywhere(client, groq):
               client.get("/v1/llm/contract", headers=ADMIN).text]
     assert all(GROQ_KEY not in b and "gsk_" not in b for b in bodies)
     assert not any(GROQ_KEY in json.dumps(r) for r in audit_rows())
-    files = [p for p in (ROOT / "dashboard").glob("*.js")] + [ROOT / "render.yaml", ROOT / ".env.example"]
-    for f in files:
-        assert "gsk_" not in f.read_text(), f
-    assert "GROQ_API_KEY" in (ROOT / ".env.example").read_text() and "sync: false" in (ROOT / "render.yaml").read_text()
 
 
 def test_status_shows_the_host_and_models_not_the_key(client, groq):
     st = client.get("/v1/llm/summarise/status", headers=ADMIN).json()
     assert st["summarisation"]["ready"] is True and st["summarisation"]["host"] == "127.0.0.1" and st["summarisation"]["key_configured"] is True
     assert st["stored"] is False and len(st["review_checklist"]) == 3 and "path" not in json.dumps(st["summarisation"])
-
-
-# ================================================================= 7. dashboard
-def test_dashboard_page_is_wired_and_does_not_keep_the_note():
-    js = (ROOT / "dashboard" / "app.js").read_text()
-    assert 'id: "summarise"' in js and 'perm: "summarise:llm"' in js and "/v1/llm/summarise" in js and "/v1/llm/summarise/review" in js
-    start = js.index("Summarise note (LLM phase 4)")
-    block = js[start:start + 14000]
-    assert "localStorage" not in block and "sessionStorage" not in block and "innerHTML" not in block
-    assert "pending_clinician_review" in block or "Clinician review" in block

@@ -18,7 +18,7 @@ import urllib.request
 import uuid
 
 from .config import Settings, get_settings
-from .integration import CONTRACT, _NoRedirect
+from .integration import CONTRACT, _NoRedirect, is_container
 from .models import utcnow
 
 log = logging.getLogger("cnr-ml")
@@ -37,7 +37,7 @@ def config_problem(s: Settings) -> str | None:
         return "CNR_WEBHOOK_URL must be an http(s) address."
     if u.username or u.password:
         return "CNR_WEBHOOK_URL must not contain credentials."
-    if s.is_production and u.scheme != "https":
+    if s.is_production and u.scheme != "https" and not is_container(u.hostname):
         return "CNR_WEBHOOK_URL must use https in production."
     if len(s.cnr_webhook_secret or "") < 32:
         return "CNR_WEBHOOK_SECRET must be at least 32 characters."

@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from .. import audit, exploration, storage
 from ..db import SessionLocal, get_db
-from ..jobs import another_job_running
+from ..jobs import another_job_running, start_job
 from ..models import DatasetVersion, Exploration, utcnow
 from ..schemas import ExplorationCreate, ExplorationDetail, ExplorationOut
 from ..security import Principal, require
@@ -82,7 +82,7 @@ def create_exploration(body: ExplorationCreate, request: Request, background: Ba
     db.commit()
     audit.record(db, "exploration.created", principal=p, request=request, resource_type="exploration", resource_id=x.id,
                  detail={"dataset": v.dataset_id, "version": v.version, "methods": body.methods, "preset": body.preset})
-    background.add_task(run_exploration, x.id)
+    start_job(background, run_exploration, x.id)
     return _out(x, detail=True)
 
 

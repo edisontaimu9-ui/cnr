@@ -11,7 +11,8 @@ from . import surveillance_sync, training_sync
 from .catalog import CATALOG, LABEL_NOTE, LABEL_NOTES
 from .config import get_settings
 from .db import Base, SessionLocal, add_missing_columns, engine
-from .models import ApiKey, Exploration, Experiment, HotspotAnalysis, LlmEvalRun, ModelDefinition, NlpTrainingRun, utcnow
+from .jobs import fail_interrupted
+from .models import ApiKey, ModelDefinition
 from .routers import admin, core, corpus_manager, datasets, experiments, explorations, hotspots, integration, llm, llm_eval, llm_summary, llm_train, matcher, matching, nlp, nlp_corpora, nlp_models, nlp_serving, nlp_training, notes, predict, registry, sync
 from .security import hash_key
 
@@ -39,32 +40,16 @@ def _seed() -> None:
         db.commit()
 
 
-def _fail_interrupted() -> None:
-    """Training runs in-process; a restart kills them. Mark them failed instead of leaving them 'running'."""
-    with SessionLocal() as db:
-        for e in db.scalars(select(Experiment).where(Experiment.status.in_(["queued", "running"]))):
-            e.status, e.finished_at = "failed", utcnow()
-            e.metrics_json = {"error": "Interrupted by a service restart. Start it again."}
-        for x in db.scalars(select(Exploration).where(Exploration.status.in_(["queued", "running"]))):
-            x.status, x.finished_at = "failed", utcnow()
-            x.results_json = {"error": "Interrupted by a service restart. Start it again."}
-        for h in db.scalars(select(HotspotAnalysis).where(HotspotAnalysis.status.in_(["queued", "running"]))):
-            h.status, h.finished_at = "failed", utcnow()
-            h.results_json = {"error": "Interrupted by a service restart. Start it again."}
-        for n in db.scalars(select(NlpTrainingRun).where(NlpTrainingRun.status.in_(["queued", "running"]))):
-            n.status, n.finished_at = "failed", utcnow()
-            n.results_json = {"error": "Interrupted by a service restart. Start it again."}
-        for e in db.scalars(select(LlmEvalRun).where(LlmEvalRun.status.in_(["queued", "running"]))):
-            e.status, e.stop_reason, e.finished_at = "stopped", "restart", utcnow()    # results already saved are kept
-        db.commit()
-
-
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(engine)
     add_missing_columns()
     _seed()
-    _fail_interrupted()
+    if settings.jobs_in_worker:   # app/worker.py does the jobs and the syncs
+        yield
+        return
+    with SessionLocal() as db:
+        fail_interrupted(db, ["queued", "running"])
     tasks = []
     if surveillance_sync.config_problem(settings) is None:
         tasks.append(asyncio.create_task(surveillance_sync.scheduler(settings)))

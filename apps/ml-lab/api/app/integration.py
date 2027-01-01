@@ -17,6 +17,11 @@ CASE_REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$")
 CORRELATION = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
 
 
+def is_container(host: str) -> bool:
+    """A name without a dot, such as "api", exists only inside the server's own Docker network, so http is private there."""
+    return "." not in host and ":" not in host
+
+
 def case_ref_problem(ref: str) -> str | None:
     """case_ref must be an opaque reference CNR can map back itself, never something identifying."""
     if not isinstance(ref, str) or not CASE_REF.match(ref):
@@ -36,7 +41,7 @@ def config_problem(s: Settings) -> str | None:
         return "CNR_API_BASE_URL must be an http(s) address."
     if u.username or u.password:
         return "CNR_API_BASE_URL must not contain credentials."
-    if s.is_production and u.scheme != "https":
+    if s.is_production and u.scheme != "https" and not is_container(u.hostname):
         return "CNR_API_BASE_URL must use https in production."
     return None
 

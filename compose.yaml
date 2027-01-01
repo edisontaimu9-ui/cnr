@@ -6,7 +6,10 @@ services:
       POSTGRES_USER: cnr
       POSTGRES_DB: cnr
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
-    volumes: [dbdata:/var/lib/postgresql/data]
+      LAB_DB_PASSWORD: ${LAB_DB_PASSWORD:?set it in .env}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./infra/db/lab-database.sh:/docker-entrypoint-initdb.d/lab-database.sh:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cnr", "-d", "cnr"]
       interval: 5s
@@ -34,7 +37,7 @@ services:
       USDA_FDC_API_KEY: ${USDA_FDC_API_KEY:-}
       FATSECRET_CONSUMER_KEY: ${FATSECRET_CONSUMER_KEY:-}
       FATSECRET_CONSUMER_SECRET: ${FATSECRET_CONSUMER_SECRET:-}
-      ML_LAB_URL: ${ML_LAB_URL:-}
+      ML_LAB_URL: ${ML_LAB_URL:-http://lab:8000}
       ML_LAB_KEY: ${ML_LAB_KEY:-}
       ML_LAB_WEBHOOK_SECRET: ${ML_LAB_WEBHOOK_SECRET:-}
       GMAIL_CLIENT_ID: ${GMAIL_CLIENT_ID:-}
@@ -111,6 +114,39 @@ services:
       db: {condition: service_healthy}
       valkey: {condition: service_started}
 
+  # The ML laboratory: its own code, database and files. It and the registry talk only over HTTP.
+  lab: &lab
+    build: apps/ml-lab/api
+    restart: unless-stopped
+    env_file: [{path: lab.env, required: false}]
+    environment:
+      ENVIRONMENT: production
+      JOBS_IN_WORKER: "true"
+      DATABASE_URL: postgresql://lab:${LAB_DB_PASSWORD}@db:5432/lab
+      BOOTSTRAP_ADMIN_KEY: ${LAB_ADMIN_KEY:-}
+      PSEUDONYM_KEY: ${LAB_PSEUDONYM_KEY:-}
+      CNR_API_BASE_URL: http://api:8000
+      CNR_API_HEALTH_PATH: /ready
+      CNR_WEBHOOK_URL: http://api:8000/hooks/ml-lab
+      CNR_WEBHOOK_SECRET: ${ML_LAB_WEBHOOK_SECRET:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    volumes: [labdata:/srv/data]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      start_period: 60s
+      retries: 20
+    depends_on:
+      db: {condition: service_healthy}
+
+  # Trains models and runs analyses, one at a time, and syncs with the registry.
+  lab-worker:
+    <<: *lab
+    command: ["/srv/entrypoint.sh", "python", "-m", "app.worker"]
+    healthcheck: {disable: true}
+    depends_on:
+      lab: {condition: service_healthy} # it makes the tables
+
   caddy:
     build:
       context: .
@@ -124,7 +160,7 @@ services:
     volumes:
       - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data
-    depends_on: [api]
+    depends_on: [api, lab]
 
   backup:
     build: infra/backup
@@ -135,11 +171,12 @@ services:
       PGDATABASE: cnr
       PGPASSWORD: ${POSTGRES_PASSWORD}
       BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?set it in .env}
-    volumes: [./backups:/backups, ragfiles:/ragfiles:ro]
+    volumes: [./backups:/backups, ragfiles:/ragfiles:ro, labdata:/labdata:ro]
     depends_on:
       db: {condition: service_healthy}
 
 volumes:
   dbdata:
   ragfiles:
+  labdata:
   caddydata:

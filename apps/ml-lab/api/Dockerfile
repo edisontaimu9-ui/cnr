@@ -10,5 +10,4 @@ COPY entrypoint.sh ./entrypoint.sh
 RUN useradd -m appuser && mkdir -p /srv/data && chown -R appuser /srv && chmod +x /srv/entrypoint.sh
 # Starts as root only to fix mounted-disk ownership; entrypoint.sh then drops to appuser.
 EXPOSE 8000
-# Render injects $PORT; default 8000 for local Docker
 CMD ["/srv/entrypoint.sh"]

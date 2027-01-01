@@ -159,7 +159,7 @@ def _start_analysis(db, v: DatasetVersion, group: str, indicator: str) -> dict:
     if another_job_running(db):
         return {"analysis": "skipped", "analysis_note": "another run was in progress; will be tried at the next sync"}
     cfg = hotspot.Config(area_col="district", cases_col="cases", denominator_col="examined", period_col="month")
-    x = HotspotAnalysis(dataset_version_id=v.id, status="queued", created_by=ACTOR,
+    x = HotspotAnalysis(dataset_version_id=v.id, status="running", created_by=ACTOR,
                         params_json={"config": asdict(cfg), "dataset_id": v.dataset_id, "dataset_version": v.version,
                                      "note": f"Automatic: {indicator} in {group}"})
     db.add(x)

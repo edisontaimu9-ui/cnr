@@ -10,8 +10,12 @@ Self-hosted: FastAPI, PostgreSQL + pgvector, Valkey, Caddy, Docker Compose.
 See `docs/roadmap.md` for the phases.
 
 ## Web pages
-`apps/web` is TypeScript and Preact, built into the Caddy image and served on port 8081.
+`apps/web` is TypeScript and Preact, built into the Caddy image and served on port 8081: `/account/`,
+`/admin/` and `/lab/`.
 
     cd apps/web && npm ci
     npm run dev            # needs the API at the address in public/config.json
     npm run build && npm test
+
+## ML laboratory
+`apps/ml-lab` is Python: an API and a worker, with their own database. See its README.

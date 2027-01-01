@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from .. import audit, nlp_textmodels, nlp_training, storage
 from ..db import SessionLocal, get_db
-from ..jobs import another_job_running
+from ..jobs import another_job_running, start_job
 from ..models import NlpCorpus, NlpCorpusVersion, NlpTrainingRun, utcnow
 from ..security import Principal, require
 
@@ -192,7 +192,7 @@ def start_run(body: TrainingCreate, request: Request, background: BackgroundTask
     db.commit()
     audit.record(db, "nlp.training_created", principal=p, request=request, resource_type="nlp_training", resource_id=r.id,
                  detail={"corpus": v.corpus_id, "version": v.version, "task": body.task, "trial": body.trial, "n_iter": body.n_iter})
-    background.add_task(run_training, r.id)
+    start_job(background, run_training, r.id)
     return _out(db, r, detail=True)
 
 

@@ -1,4 +1,5 @@
 .env
+lab.env
 backups/
 .venv/
 __pycache__/

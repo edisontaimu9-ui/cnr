@@ -16,7 +16,7 @@ import urllib.parse
 import urllib.request
 
 from .config import Settings
-from .integration import _NoRedirect
+from .integration import _NoRedirect, is_container
 
 ALLOWED_PATHS = ("/rag/ask", "/rag/retrieve")
 MIN_KEY_CHARS = 16
@@ -60,7 +60,7 @@ def config_problem(s: Settings) -> str | None:
         return "The Chakudya API address must not contain credentials."
     if u.query or u.fragment:
         return "The Chakudya API address must not contain a query or fragment."
-    if s.is_production and u.scheme != "https":
+    if s.is_production and u.scheme != "https" and not is_container(u.hostname):
         return "The Chakudya API address must use https in production."
     key, source = _secret(s)
     if len(key) < MIN_KEY_CHARS or any(c.isspace() for c in key):

@@ -33,7 +33,7 @@ def configured():
 
 
 def base():
-    """The lab's origin, or None. https only, unless the host is local."""
+    """The lab's origin, or None. https only, unless it is local or the lab in compose.yaml."""
     try:
         url = urllib.parse.urlsplit(settings.ml_lab_url.strip())
         port = url.port
@@ -41,7 +41,7 @@ def base():
         return None
     if url.username or url.password or not url.hostname:
         return None
-    local = url.hostname in ("localhost", "127.0.0.1")
+    local = url.hostname in ("localhost", "127.0.0.1", "lab")
     if url.scheme != "https" and not (url.scheme == "http" and local):
         return None
     return f"{url.scheme}://{url.hostname}{f':{port}' if port else ''}"

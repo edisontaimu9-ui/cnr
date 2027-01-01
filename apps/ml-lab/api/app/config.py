@@ -81,6 +81,8 @@ class Settings(BaseSettings):
     openweight_disable_thinking: bool = True
     openweight_timeout_s: float = 90.0
     service_version: str = "0.9.0"
+    # True when app/worker.py runs beside the API: the API then only queues jobs, and the worker does them and the syncs.
+    jobs_in_worker: bool = False
     # Dataset ingestion
     dataset_storage_dir: str = "./data/datasets"
     pseudonym_key: str = ""          # >= 32 chars; enables the "pseudonymise" action

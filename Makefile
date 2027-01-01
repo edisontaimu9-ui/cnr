@@ -1,4 +1,4 @@
-.PHONY: up down test backup restore-test tables copy-database
+.PHONY: lab-database up down test backup restore-test tables copy-database
 up:
 	docker compose up -d --build --wait
 down:
@@ -17,3 +17,7 @@ tables:
 copy-database:
 	docker compose run --rm -v "$(CURDIR)/tools:/tools:ro" -e SOURCE_DATABASE_URL api \
 		/app/.venv/bin/python /tools/copy_database.py $(ARGS)
+
+# For a database made before the ML laboratory moved in. Safe to run again.
+lab-database:
+	docker compose exec -T db bash /docker-entrypoint-initdb.d/lab-database.sh
