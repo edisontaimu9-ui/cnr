@@ -21,15 +21,19 @@ WRITE = """insert into public.cnr_users (id, email, password_hash, confirmed_at,
            values (%s, %s, %s, %s, coalesce(%s, now())) on conflict do nothing"""
 
 
+def copy(old, new):
+    """(accounts found, accounts added)."""
+    users = old.execute(READ).fetchall()
+    return len(users), sum(new.execute(WRITE, user).rowcount for user in users)
+
+
 def main():
     source, target = os.environ.get("SOURCE_DATABASE_URL"), os.environ.get("DATABASE_URL")
     if not source or not target:
         sys.exit("Set SOURCE_DATABASE_URL (Supabase) and DATABASE_URL (cnr).")
     with psycopg.connect(source) as old, psycopg.connect(target) as new:
         old.read_only = True
-        users = old.execute(READ).fetchall()
-        added = sum(new.execute(WRITE, user).rowcount for user in users)
-    print(f"{len(users)} accounts found, {added} added.")
+        print("{} accounts found, {} added.".format(*copy(old, new)))
 
 
 if __name__ == "__main__":

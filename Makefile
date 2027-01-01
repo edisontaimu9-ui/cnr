@@ -1,4 +1,4 @@
-.PHONY: up down test backup restore-test
+.PHONY: up down test backup restore-test tables copy-database
 up:
 	docker compose up -d --build --wait
 down:
@@ -12,3 +12,8 @@ restore-test:
 
 tables:
 	cat infra/sql/*.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U cnr -d cnr
+
+# Needs SOURCE_DATABASE_URL in the shell. See docs/database-move.md
+copy-database:
+	docker compose run --rm -v "$(CURDIR)/tools:/tools:ro" -e SOURCE_DATABASE_URL api \
+		/app/.venv/bin/python /tools/copy_database.py $(ARGS)
