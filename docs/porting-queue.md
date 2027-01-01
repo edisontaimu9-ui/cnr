@@ -75,7 +75,9 @@ in the same commit that ports them.
       Schema in `infra/sql/who_growth.sql`; the WHO rows come across with the database move
 
 ## 5. Research
-- [ ] Research, malnutrition, data quality
+- [x] Research: `/research/variables` and `/research/convert`
+- [ ] Research: `/research/harmonise` and `/research/reference`
+- [ ] Data quality, then malnutrition (both build on harmonise, epidemiology and longitudinal)
 - [ ] Epidemiology, longitudinal, export
 
 ## 6. AI
