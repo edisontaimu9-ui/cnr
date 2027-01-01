@@ -20,6 +20,7 @@ class Caller:
     key_id: int | None = None
     is_root: bool = False
     scopes: tuple = field(default=())
+    owner_id: str | None = None
 
 
 def parse_scopes(value):
@@ -49,14 +50,16 @@ def find(conn, token):
     """The Caller for a live key, or None. Also records when the key was used."""
     row = conn.cursor(row_factory=dict_row).execute(
         "update public.api_keys set last_used_at = now() "
-        "where key_hash = %s and revoked_at is null returning id, label, role, fhir_scopes",
+        "where key_hash = %s and revoked_at is null returning id, label, role, fhir_scopes, "
+        "owner_user_id",
         (hashed(token),)).fetchone()
     if not row:
         return None
     scopes = parse_scopes(row["fhir_scopes"])
     if scopes is None:
         return None  # unreadable scopes must not widen a key's access
-    return Caller(row["label"], row["role"] or "", row["id"], scopes=scopes)
+    return Caller(row["label"], row["role"] or "", row["id"], scopes=scopes,
+                  owner_id=str(row["owner_user_id"]) if row.get("owner_user_id") else None)
 
 
 COLUMNS = ("id, label, role, fhir_scopes, key_prefix, owner_email, created_at, last_used_at, "

@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     facebook_client_id: str = ""
     facebook_client_secret: str = ""
 
+    # RAG and memory: Cohere embeds, Groq summarises.
+    cohere_api_key: str = ""
+    groq_api_key: str = ""
+    groq_text_model: str = ""
+
     # The ML laboratory. Off until the address and key are set; the webhook needs 32+ characters.
     ml_lab_url: str = ""
     ml_lab_key: str = ""

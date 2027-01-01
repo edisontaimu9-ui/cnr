@@ -92,8 +92,10 @@ in the same commit that ports them.
       API on made-up records. Reuses harmonise
 
 ## 6. AI
-- [ ] RAG (needs the live definitions of `rag_knowledge_base` and `match_documents`)
-- [ ] Memory (needs `assistant_memory`, `match_memory`, `sessions_needing_consolidation`)
+- [x] RAG: `/rag/ingest`, `/rag/retrieve` and `DELETE /rag/source`. Schema in `infra/sql/rag_memory.sql`
+- [ ] RAG: `/rag/ask`
+- [ ] RAG: `/rag/upload`, `/enqueue`, `/jobs` and `/webhook` (needs a file store and a job worker)
+- [x] Memory: `/memory/write`, `/recall` and `/consolidate`. The hourly consolidation is in section 7
 - [x] ML: `/ml/status`, `/ml/models`, `/ml/assess/{slug}` and `POST /hooks/ml-lab`. Set `ML_LAB_*` in
       `.env`
 
