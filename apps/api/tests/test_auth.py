@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import psycopg
 import pytest
@@ -143,7 +144,10 @@ def test_a_database_failure_is_not_a_bad_key(monkeypatch):
     assert client.get("/meal-plan/reference", headers=ROOT).status_code == 200
 
 
-def test_rate_limits(real_gate):
+def test_rate_limits(real_gate, monkeypatch):
+    # Counts start again each minute, so the minute must not turn over during the test
+    monkeypatch.setattr(limits, "time", SimpleNamespace(time=lambda: 1_000_000_010))
+
     def statuses(token, times):
         return [client.get("/meal-plan/reference", headers=bearer(token)).status_code
                 for _ in range(times)]

@@ -30,7 +30,7 @@
    },
    {
     "id": 4,
-    "food_name": "Made_up 100% thing",
+    "food_name": "Odd made_up 100% thing",
     "match_keywords": [
      "made"
     ],
@@ -105,7 +105,7 @@
      },
      {
       "id": 4,
-      "food_name": "Made_up 100% thing",
+      "food_name": "Odd made_up 100% thing",
       "match_keywords": [
        "made"
       ],
@@ -156,7 +156,7 @@
     "data": [
      {
       "id": 4,
-      "food_name": "Made_up 100% thing",
+      "food_name": "Odd made_up 100% thing",
       "match_keywords": [
        "made"
       ],
@@ -246,7 +246,7 @@
      },
      {
       "id": 4,
-      "food_name": "Made_up 100% thing",
+      "food_name": "Odd made_up 100% thing",
       "match_keywords": [
        "made"
       ],
