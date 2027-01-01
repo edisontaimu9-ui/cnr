@@ -20,39 +20,31 @@ export function apiBase(): Promise<string> {
   return base;
 }
 
-interface Said { message?: unknown; issue?: { diagnostics?: unknown }[]; detail?: unknown }
-
-/** Why the API refused, in its words. /fhir and the ML laboratory each answer in their own shape. */
-function reason(body: Said | null, status: number): ApiError {
-  let says = body?.message ?? body?.issue?.[0]?.diagnostics ?? body?.detail;
-  if (Array.isArray(says)) says = says.map((e: { loc?: unknown[]; msg?: string }) => `${(e.loc ?? []).slice(1).join(" ") || "input"}: ${e.msg ?? "invalid"}`).join("; ");
-  else if (says && typeof says === "object") says = (says as Said).message;
-  return new ApiError(typeof says === "string" ? says : `Something went wrong (${status}). Try again.`, status);
-}
-
-/** `at` is the address of another API, such as the ML laboratory's. `wait` is for answers that take long. */
-export async function call<T>(method: string, path: string, options: { body?: unknown; token?: string; accept?: number; at?: string; wait?: number } = {}): Promise<T> {
-  const address = options.at ?? await apiBase();
+export async function call<T>(method: string, path: string, options: { body?: unknown; token?: string; accept?: number } = {}): Promise<T> {
+  const address = await apiBase();
   const headers: Record<string, string> = {};
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   let reply: Response;
   try {
     reply = await fetch(address + path, {
-      method, headers, signal: AbortSignal.timeout(options.wait ?? TIMEOUT),
+      method, headers, signal: AbortSignal.timeout(TIMEOUT),
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {
     throw new ApiError("Couldn't reach Chakudya. Check your connection and try again.");
   }
   const body = await reply.json().catch(() => null);
-  if (!reply.ok && !(body && reply.status === options.accept)) throw reason(body, reply.status);
+  const says = body?.message ?? body?.issue?.[0]?.diagnostics; // /fhir answers in its own shape
+  if (!reply.ok && !(body && reply.status === options.accept)) {
+    throw new ApiError(typeof says === "string" ? says : `Something went wrong (${reply.status}). Try again.`, reply.status);
+  }
   return body as T;
 }
 
 /** Sends a form with a file. Unlike call(), it can say how much has gone, 0 to 1, and may take long. */
-export async function upload<T>(path: string, form: FormData, token: string, onSent: (share: number) => void, at?: string): Promise<T> {
-  const address = at ?? await apiBase();
+export async function upload<T>(path: string, form: FormData, token: string, onSent: (share: number) => void): Promise<T> {
+  const address = await apiBase();
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     request.open("POST", address + path);
@@ -60,10 +52,10 @@ export async function upload<T>(path: string, form: FormData, token: string, onS
     request.upload.onprogress = (e) => { if (e.lengthComputable) onSent(e.loaded / e.total); };
     request.onerror = () => reject(new ApiError("The upload stopped. Check your connection and try again."));
     request.onload = () => {
-      let body: Said | null = null;
+      let body: { message?: string } | null = null;
       try { body = JSON.parse(request.responseText); } catch { /* not JSON */ }
       if (request.status < 300 && body) resolve(body as T);
-      else reject(reason(body, request.status));
+      else reject(new ApiError(body?.message ?? `Something went wrong (${request.status}). Try again.`, request.status));
     };
     request.send(form);
   });
