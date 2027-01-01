@@ -1,0 +1,180 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const SESSION = { token: "made-up-session", expires_in: 3600, user: { email: "me@example.org" } };
+const KEY = { id: 1, label: "Clinic <b>app</b>", key_prefix: "cnr_ab12", created_at: "2026-12-31T23:30:00Z", last_used_at: null, usage: { today: 1, last_7_days: 1200 } };
+
+interface Asked { method: string; path: string; body: unknown; login: string | undefined }
+type Answer = { status?: number; body: unknown };
+
+/** A made-up API. Answers by "METHOD /path", and keeps what was asked. */
+async function api(page: Page, answers: Record<string, Answer | (() => Answer)>): Promise<Asked[]> {
+  const asked: Asked[] = [];
+  await page.route("**/config.json", (r) => r.fulfill({ json: { api: "http://api.test" } }));
+  await page.route("http://api.test/**", async (route) => {
+    const request = route.request();
+    const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*" };
+    if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    const path = new URL(request.url()).pathname;
+    asked.push({ method: request.method(), path, body: request.postDataJSON(), login: request.headers().authorization });
+    const found = answers[`${request.method()} ${path}`] ?? { status: 404, body: { message: "Not in this test" } };
+    const answer = typeof found === "function" ? found() : found;
+    return route.fulfill({ status: answer.status ?? 200, headers, json: answer.body });
+  });
+  return asked;
+}
+
+const keys = (...data: unknown[]): Answer => ({ body: { email: "me@example.org", max_keys: 3, data } });
+
+async function signedIn(page: Page) {
+  await page.addInitScript(() => localStorage.setItem("chakudya:session", JSON.stringify({ token: "made-up-session", email: "me@example.org", expiresAt: Date.now() + 1e6 })));
+}
+
+test("sign in, see the keys, sign out", async ({ page }) => {
+  const asked = await api(page, { "POST /auth/login": { body: SESSION }, "GET /developer/keys": keys(KEY), "POST /auth/logout": { body: {} } });
+  await page.goto("/account/");
+  await page.getByLabel("Email").fill("me@example.org");
+  await page.getByLabel("Password", { exact: true }).fill("long enough");
+  await page.locator("form").getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Clinic <b>app</b>" })).toBeVisible(); // text, not markup
+  await expect(page.getByText("Created 1 Jan 2027 · Never used")).toBeVisible(); // Malawi's day
+  await expect(page.getByText("1,200 requests")).toBeVisible();
+  expect(asked.find((a) => a.path === "/developer/keys")?.login).toBe("Bearer made-up-session");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByText("Signed out.")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("chakudya:session"))).toBeNull();
+});
+
+test("a wrong password says so and keeps the email", async ({ page }) => {
+  await api(page, { "POST /auth/login": { status: 401, body: { message: "Wrong email or password." } } });
+  await page.goto("/account/");
+  await page.getByLabel("Email").fill("me@example.org");
+  await page.getByLabel("Password", { exact: true }).fill("wrong");
+  await page.locator("form").getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("status")).toContainText("Wrong email or password.");
+  await expect(page.getByLabel("Email")).toHaveValue("me@example.org");
+});
+
+test("create an account, then choose the password from the emailed link", async ({ page }) => {
+  const asked = await api(page, { "POST /auth/signup": { body: { message: "A link is on its way." } }, "POST /auth/set-password": { body: SESSION }, "GET /developer/keys": keys() });
+  await page.goto("/account/");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("Email").fill("me@example.org");
+  await page.getByRole("button", { name: "Email me a link" }).click();
+  await expect(page.getByText("A link is on its way.")).toBeVisible();
+
+  await page.goto("/account/?token=from-the-email");
+  await expect(page).toHaveURL(/\/account\/$/); // the link does not stay in the address
+  await page.getByLabel("New password").fill("long enough");
+  await page.getByRole("button", { name: "Save and sign in" }).click();
+  await expect(page.getByText("Signed in as")).toBeVisible();
+  expect(asked.find((a) => a.path === "/auth/set-password")?.body).toEqual({ token: "from-the-email", password: "long enough" });
+});
+
+test("a short password is stopped before it is sent", async ({ page }) => {
+  const asked = await api(page, {});
+  await page.goto("/account/?token=x");
+  await page.getByLabel("New password").fill("short");
+  await page.getByRole("button", { name: "Save and sign in" }).click();
+  await expect(page.getByLabel("New password")).toBeFocused();
+  expect(asked.filter((a) => a.method === "POST")).toEqual([]);
+});
+
+test("a used link can be replaced", async ({ page }) => {
+  await api(page, { "POST /auth/set-password": { status: 400, body: { message: "That link is invalid or has expired." } } });
+  await page.goto("/account/?token=used");
+  await page.getByLabel("New password").fill("long enough");
+  await page.getByRole("button", { name: "Save and sign in" }).click();
+  await expect(page.getByText("That link is invalid or has expired.")).toBeVisible();
+  await page.getByRole("button", { name: "Back to sign in" }).click();
+  await page.getByRole("button", { name: "Forgot your password?" }).click();
+  await expect(page.getByRole("button", { name: "Send reset link" })).toBeVisible();
+});
+
+test("only the sign-in methods that are set up are shown", async ({ page }) => {
+  await api(page, { "GET /auth/providers": { body: { google: true, facebook: false } } });
+  await page.goto("/account/");
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue with Facebook" })).toHaveCount(0);
+});
+
+test("Google sign-in finishes only in the tab that began it", async ({ page }) => {
+  const asked = await api(page, { "GET /auth/providers": { body: { google: true } }, "POST /auth/exchange": { body: SESSION }, "GET /developer/keys": keys() });
+  await page.goto("/account/?code=from-a-stranger");
+  await expect(page.getByText("That sign-in began somewhere else.")).toBeVisible();
+  expect(asked.some((a) => a.path === "/auth/exchange")).toBe(false);
+
+  await page.route("http://api.test/auth/google/start", (r) => r.fulfill({ status: 302, headers: { Location: new URL("/account/?code=mine", page.url()).href } }));
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page.getByText("Signed in as")).toBeVisible();
+  expect(asked.find((a) => a.path === "/auth/exchange")?.body).toEqual({ code: "mine" });
+});
+
+test("a new key is shown once, with a working example", async ({ page }) => {
+  let held: unknown[] = [];
+  const asked = await api(page, {
+    "GET /developer/keys": () => keys(...held),
+    "POST /developer/keys": () => { held = [KEY]; return { body: { key: "cnr_made_up_key" } }; },
+  });
+  await signedIn(page);
+  await page.goto("/account/");
+  await page.getByLabel("Name").fill("Clinic app");
+  await page.getByRole("button", { name: "Create key" }).click();
+  await expect(page.getByText("cnr_made_up_key", { exact: true })).toBeVisible();
+  await expect(page.getByText("http://api.test/foods/categories")).toBeVisible();
+  expect(asked.find((a) => a.method === "POST")?.body).toEqual({ label: "Clinic app" });
+  await page.getByRole("button", { name: "I've saved it" }).click();
+  await expect(page.getByText("cnr_made_up_key")).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain("cnr_made_up_key");
+});
+
+test("revoking asks first", async ({ page }) => {
+  let held: unknown[] = [KEY];
+  const asked = await api(page, { "GET /developer/keys": () => keys(...held), "DELETE /developer/keys/1": () => { held = []; return { body: {} }; } });
+  await signedIn(page);
+  await page.goto("/account/");
+  await page.getByRole("button", { name: /^Revoke/ }).click();
+  await page.getByRole("button", { name: "Keep it" }).click();
+  expect(asked.some((a) => a.method === "DELETE")).toBe(false);
+  await page.getByRole("button", { name: /^Revoke/ }).click();
+  await page.getByRole("button", { name: "Revoke key" }).click();
+  await expect(page.getByText("is revoked.")).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(0);
+});
+
+test("with every key in use, no form is offered", async ({ page }) => {
+  await api(page, { "GET /developer/keys": keys(KEY, { ...KEY, id: 2 }, { ...KEY, id: 3 }) });
+  await signedIn(page);
+  await page.goto("/account/");
+  await expect(page.getByText("You have all 3 keys in use.")).toBeVisible();
+  await expect(page.getByLabel("Name")).toHaveCount(0);
+});
+
+test("an ended session goes back to sign in", async ({ page }) => {
+  await api(page, { "GET /developer/keys": { status: 401, body: { message: "no" } } });
+  await signedIn(page);
+  await page.goto("/account/");
+  await expect(page.getByText("Your session has ended.")).toBeVisible();
+});
+
+test("without a connection it says so and can try again", async ({ page }) => {
+  await api(page, { "GET /developer/keys": keys(KEY) });
+  await page.route("http://api.test/developer/keys", (r) => r.abort(), { times: 1 });
+  await signedIn(page);
+  await page.goto("/account/");
+  await expect(page.getByText("Couldn't reach Chakudya.")).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("article")).toBeVisible();
+});
+
+test("the page fits the screen and remembers the theme", async ({ page }) => {
+  await api(page, { "GET /developer/keys": keys({ ...KEY, label: "x".repeat(60) }, { ...KEY, id: 2 }) });
+  await signedIn(page);
+  await page.goto("/account/");
+  await expect(page.getByRole("article")).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect((await page.getByLabel("Name").boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  const before = await page.locator("html").getAttribute("data-theme");
+  await page.getByRole("button", { name: /^Switch to/ }).click();
+  await page.reload();
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", before!);
+});

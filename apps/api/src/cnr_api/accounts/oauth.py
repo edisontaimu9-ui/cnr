@@ -20,7 +20,15 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import RedirectResponse
 
 from cnr_api.accounts import letters, store
-from cnr_api.accounts.routes import account_url, address, error, fields, signed_in, with_database
+from cnr_api.accounts.routes import (
+    account_url,
+    address,
+    error,
+    fields,
+    reply,
+    signed_in,
+    with_database,
+)
 from cnr_api.auth import key_notices
 from cnr_api.core.config import settings
 
@@ -106,6 +114,12 @@ def confirmed_code(conn, email):
     conn.execute("update public.cnr_users set confirmed_at = coalesce(confirmed_at, now()) "
                  "where id = %s", (user["id"],))
     return store.new_login_code(conn, user["id"]), user["id"], store.just_joined(conn, user["id"])
+
+
+@router.get("/providers")
+def providers():
+    """Which sign-in buttons the account page should show."""
+    return reply(**{name: configured(name) is not None for name in PROVIDERS})
 
 
 @router.get("/{name}/start")

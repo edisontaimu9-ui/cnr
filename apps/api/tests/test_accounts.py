@@ -118,6 +118,11 @@ def test_an_unconfigured_provider_is_off():
     assert client.get("/auth/nope/callback").status_code == 404
 
 
+def test_the_page_can_ask_which_providers_are_set_up(google):
+    got = client.get("/auth/providers").json()
+    assert (got["google"], got["facebook"]) == (True, False)
+
+
 def test_start_sends_the_browser_to_google(google):
     browser, query = begin()
     assert query["redirect_uri"] == [f"{settings.fhir_base_url}/auth/google/callback"]

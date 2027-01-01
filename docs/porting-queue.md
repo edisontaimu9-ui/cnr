@@ -15,7 +15,8 @@ in the same commit that ports them.
 - [x] API keys, admin key management, rate limits, FHIR scopes
 - [x] Email and password accounts (`/auth`), developer keys (`/developer/keys`), user import
 - [x] Google and Facebook sign-in
-- [ ] Docs site: account and admin pages use `/auth` instead of Supabase (when cnr is live)
+- [x] Account pages, in `apps/web` (`/account/`), with `/auth` instead of Supabase
+- [ ] Admin pages, then the rest of the docs site, into `apps/web`
 - [x] FHIR audit log (AuditEvent), with `GET /fhir/AuditEvent`
 - [x] CORS headers
 - [x] Security alerts (Telegram) and key usage figures (`GET /admin/overview`)

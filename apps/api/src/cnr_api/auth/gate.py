@@ -46,8 +46,8 @@ def resolve(token):
 def key_required():
     return Refusal(
         401,
-        f"An API key is required. Create a free key at {settings.docs_url}/#/account and send "
-        "it as 'Authorization: Bearer YOUR_API_KEY'.",
+        "An API key is required. Create a free key at "
+        f"{settings.account_url or f'{settings.docs_url}/#/account'} and send it as 'Authorization: Bearer YOUR_API_KEY'.",
         headers={"WWW-Authenticate": 'Bearer realm="chakudya"'},
         extra={"code": "api_key_required"})
 
