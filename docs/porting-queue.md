@@ -76,7 +76,8 @@ in the same commit that ports them.
 
 ## 5. Research
 - [x] Research: `/research/variables` and `/research/convert`
-- [ ] Research: `/research/harmonise` and `/research/reference`
+- [x] Research: `/research/harmonise` and `/research/reference`. harmonise reads
+      `ncp_diagnosis_terms` only when diagnoses are sent
 - [ ] Data quality, then malnutrition (both build on harmonise, epidemiology and longitudinal)
 - [ ] Epidemiology, longitudinal, export
 

@@ -7,6 +7,7 @@ itself: every unit is a straight line into the canonical unit (canonical = a * v
 import json
 import math
 import re
+from decimal import ROUND_HALF_UP, Context, Decimal
 from pathlib import Path
 
 DATA = json.loads((Path(__file__).parent / "variables.json").read_text(encoding="utf-8"))
@@ -74,7 +75,9 @@ def out_of(variable, unit, value):
 
 
 def sig(value, digits=5):
-    found = float(f"{value:.{digits}g}")
+    # Ties round away from zero, as JavaScript's toPrecision does
+    context = Context(prec=digits, rounding=ROUND_HALF_UP)
+    found = float(context.plus(Decimal(value)))
     return int(found) if found.is_integer() else found
 
 
