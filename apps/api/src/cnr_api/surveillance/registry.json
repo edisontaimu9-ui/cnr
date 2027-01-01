@@ -1,0 +1,579 @@
+{
+ "regions": {
+  "Northern": [
+   "Chitipa",
+   "Karonga",
+   "Likoma",
+   "Mzimba",
+   "Nkhata Bay",
+   "Rumphi"
+  ],
+  "Central": [
+   "Dedza",
+   "Dowa",
+   "Kasungu",
+   "Lilongwe",
+   "Mchinji",
+   "Nkhotakota",
+   "Ntcheu",
+   "Ntchisi",
+   "Salima"
+  ],
+  "Southern": [
+   "Balaka",
+   "Blantyre",
+   "Chikwawa",
+   "Chiradzulu",
+   "Machinga",
+   "Mangochi",
+   "Mulanje",
+   "Mwanza",
+   "Neno",
+   "Nsanje",
+   "Phalombe",
+   "Thyolo",
+   "Zomba"
+  ]
+ },
+ "groups": {
+  "under5": {
+   "label": "Children under 5 years",
+   "age": "age_months 0-59",
+   "bands": [
+    "0-5m",
+    "6-23m",
+    "24-59m"
+   ]
+  },
+  "school_age": {
+   "label": "School-age children 5-9 years",
+   "age": "age_months 60-119",
+   "bands": [
+    "5-9y"
+   ]
+  },
+  "adolescent": {
+   "label": "Adolescents 10-19 years",
+   "age": "age_months 120-227",
+   "bands": [
+    "10-19y"
+   ]
+  },
+  "adult": {
+   "label": "Adults 19 years and older",
+   "age": "age_years 19-120",
+   "bands": [
+    "19-49y",
+    "50-64y",
+    "65+y"
+   ]
+  },
+  "pregnant_lactating": {
+   "label": "Pregnant and breastfeeding women",
+   "age": "age_years 10-54",
+   "bands": [
+    "10-19y",
+    "20-34y",
+    "35+y",
+    "unknown"
+   ]
+  }
+ },
+ "settings": [
+  "facility",
+  "community",
+  "school",
+  "outreach",
+  "survey",
+  "other"
+ ],
+ "indicators": {
+  "stunting": {
+   "label": "Stunting (length/height-for-age below -2 SD, WHO)",
+   "groups": [
+    "under5",
+    "school_age",
+    "adolescent"
+   ],
+   "statuses": [
+    "normal",
+    "moderate",
+    "severe"
+   ],
+   "case": [
+    "moderate",
+    "severe"
+   ],
+   "severe": [
+    "severe"
+   ],
+   "kind": "undernutrition",
+   "who": "stunting",
+   "computed": true,
+   "short": "stunting",
+   "actions": [
+    "Review coverage of growth monitoring and promotion, and trace children who miss visits.",
+    "Check infant and young child feeding counselling reach: exclusive breastfeeding to 6 months, then adequate complementary foods.",
+    "Look at household food security, dietary diversity, water, sanitation and hygiene in the affected catchments."
+   ]
+  },
+  "wasting": {
+   "label": "Wasting (weight-for-length/height below -2 SD, WHO)",
+   "groups": [
+    "under5"
+   ],
+   "statuses": [
+    "normal",
+    "moderate",
+    "severe"
+   ],
+   "case": [
+    "moderate",
+    "severe"
+   ],
+   "severe": [
+    "severe"
+   ],
+   "kind": "undernutrition",
+   "who": "wasting",
+   "computed": true,
+   "short": "wasting",
+   "actions": [
+    "Check that IMPOW sites (OTP and supplementary feeding) cover the area and that RUTF and RUSF are in stock.",
+    "Step up community MUAC screening and referral so cases are found early.",
+    "Look for recent shocks: food prices, floods or dry spells, disease outbreaks."
+   ]
+  },
+  "underweight": {
+   "label": "Underweight (weight-for-age below -2 SD, WHO)",
+   "groups": [
+    "under5",
+    "school_age"
+   ],
+   "statuses": [
+    "normal",
+    "moderate",
+    "severe"
+   ],
+   "case": [
+    "moderate",
+    "severe"
+   ],
+   "severe": [
+    "severe"
+   ],
+   "kind": "undernutrition",
+   "computed": true,
+   "short": "underweight",
+   "actions": [
+    "Review growth monitoring coverage and follow-up of children whose weight is falling off the curve.",
+    "Look at feeding practices and household food security alongside infection burden."
+   ]
+  },
+  "muac_gam": {
+   "label": "Low MUAC, 6-59 months (IMPOW cut-offs: below 115 mm severe, below 125 mm moderate)",
+   "groups": [
+    "under5"
+   ],
+   "statuses": [
+    "normal",
+    "moderate",
+    "severe"
+   ],
+   "case": [
+    "moderate",
+    "severe"
+   ],
+   "severe": [
+    "severe"
+   ],
+   "kind": "undernutrition",
+   "computed": true,
+   "short": "low MUAC",
+   "actions": [
+    "Step up community MUAC screening and referral, and check IMPOW site coverage and supply.",
+    "Confirm borderline and low MUAC readings with weight-for-height and an oedema check at the health facility."
+   ]
+  },
+  "acute_malnutrition": {
+   "label": "Acute malnutrition (worst of wasting, low MUAC and bilateral oedema)",
+   "groups": [
+    "under5"
+   ],
+   "statuses": [
+    "normal",
+    "moderate",
+    "severe"
+   ],
+   "case": [
+    "moderate",
+    "severe"
+   ],
+   "severe": [
+    "severe"
+   ],
+   "kind": "undernutrition",
+   "derived": true,
+   "short": "acute malnutrition",
+   "actions": [
+    "Check that IMPOW sites (OTP and supplementary feeding) cover the area and that RUTF and RUSF are in stock.",
+    "Step up community MUAC screening and referral so cases are found early.",
+    "Look for recent shocks: food prices, floods or dry spells, disease outbreaks."
+   ]
+  },
+  "overweight": {
+   "label": "Overweight (weight-for-height above +2 SD under 5; BMI-for-age above +1 SD from 5 years, WHO)",
+   "groups": [
+    "under5",
+    "school_age",
+    "adolescent"
+   ],
+   "statuses": [
+    "normal",
+    "overweight",
+    "obese"
+   ],
+   "case": [
+    "overweight",
+    "obese"
+   ],
+   "severe": [
+    "obese"
+   ],
+   "kind": "overweight",
+   "who": "overweight",
+   "computed": true,
+   "short": "overweight",
+   "actions": [
+    "Reinforce counselling on healthy diets and physical activity, and review sugary-drink and snack availability in the catchment.",
+    "Check that growth monitoring is also catching rapid weight gain, not only low weight."
+   ]
+  },
+  "thinness": {
+   "label": "Thinness (BMI-for-age below -2 SD, WHO 5-19 years)",
+   "groups": [
+    "school_age",
+    "adolescent"
+   ],
+   "statuses": [
+    "normal",
+    "moderate",
+    "severe"
+   ],
+   "case": [
+    "moderate",
+    "severe"
+   ],
+   "severe": [
+    "severe"
+   ],
+   "kind": "undernutrition",
+   "computed": true,
+   "short": "thinness",
+   "actions": [
+    "Review school feeding, deworming and school-based screening in the affected areas.",
+    "Refer thin adolescents for clinical assessment, and check household food security."
+   ]
+  },
+  "adult_underweight": {
+   "label": "Adult underweight (BMI below 18.5, WHO)",
+   "groups": [
+    "adult"
+   ],
+   "statuses": [
+    "normal",
+    "mild",
+    "moderate",
+    "severe"
+   ],
+   "case": [
+    "mild",
+    "moderate",
+    "severe"
+   ],
+   "severe": [
+    "severe"
+   ],
+   "kind": "undernutrition",
+   "computed": true,
+   "short": "underweight",
+   "actions": [
+    "Refer for clinical assessment (infection and chronic illness can be the cause) and link to food support where needed.",
+    "Check household food security and seasonal access to food."
+   ]
+  },
+  "adult_overweight": {
+   "label": "Adult overweight and obesity (BMI 25 and above, WHO)",
+   "groups": [
+    "adult"
+   ],
+   "statuses": [
+    "normal",
+    "overweight",
+    "obese"
+   ],
+   "case": [
+    "overweight",
+    "obese"
+   ],
+   "severe": [
+    "obese"
+   ],
+   "kind": "overweight",
+   "computed": true,
+   "short": "overweight and obesity",
+   "actions": [
+    "Strengthen counselling on diet and activity and link to blood pressure and diabetes screening."
+   ]
+  },
+  "maternal_muac_low": {
+   "label": "Low MUAC in pregnant or breastfeeding women (cut-off set by the submitting programme's national guideline)",
+   "groups": [
+    "pregnant_lactating"
+   ],
+   "statuses": [
+    "normal",
+    "moderate",
+    "severe"
+   ],
+   "case": [
+    "moderate",
+    "severe"
+   ],
+   "severe": [
+    "severe"
+   ],
+   "kind": "undernutrition",
+   "short": "low MUAC",
+   "actions": [
+    "Review antenatal and postnatal nutrition counselling and supplementary feeding for at-risk women.",
+    "Check iron-folic acid supply and uptake, and household food security."
+   ]
+  },
+  "anaemia_suspected": {
+   "label": "Anaemia suspected or confirmed (clinical sign or haemoglobin test, as defined by the submitting programme)",
+   "groups": [
+    "under5",
+    "school_age",
+    "adolescent",
+    "adult",
+    "pregnant_lactating"
+   ],
+   "statuses": [
+    "no",
+    "yes"
+   ],
+   "case": [
+    "yes"
+   ],
+   "severe": [],
+   "kind": "risk",
+   "short": "suspected anaemia",
+   "actions": [
+    "Confirm with haemoglobin testing where possible, and check iron-folic acid supply and uptake.",
+    "Review malaria control, deworming and the iron content of local diets."
+   ]
+  },
+  "low_dietary_diversity": {
+   "label": "Low dietary diversity (below the programme's minimum diversity score)",
+   "groups": [
+    "under5",
+    "school_age",
+    "adolescent",
+    "adult",
+    "pregnant_lactating"
+   ],
+   "statuses": [
+    "no",
+    "yes"
+   ],
+   "case": [
+    "yes"
+   ],
+   "severe": [],
+   "kind": "risk",
+   "short": "low dietary diversity",
+   "actions": [
+    "Review food-based counselling and nutrition-sensitive agriculture (diverse crops, small livestock, home gardens).",
+    "Check seasonal market access and prices for nutrient-rich foods."
+   ]
+  },
+  "food_insecure_household": {
+   "label": "Food-insecure household (programme's screening question or scale)",
+   "groups": [
+    "under5",
+    "school_age",
+    "adolescent",
+    "adult",
+    "pregnant_lactating"
+   ],
+   "statuses": [
+    "no",
+    "yes"
+   ],
+   "case": [
+    "yes"
+   ],
+   "severe": [],
+   "kind": "risk",
+   "short": "household food insecurity",
+   "actions": [
+    "Link affected households to social protection or food assistance, and plan for the lean season.",
+    "Share the finding with the district food security and nutrition coordination group."
+   ]
+  },
+  "recent_diarrhoea": {
+   "label": "Diarrhoea in the last 2 weeks",
+   "groups": [
+    "under5"
+   ],
+   "statuses": [
+    "no",
+    "yes"
+   ],
+   "case": [
+    "yes"
+   ],
+   "severe": [],
+   "kind": "risk",
+   "short": "recent diarrhoea",
+   "actions": [
+    "Review water, sanitation and hygiene conditions, and stocks of ORS and zinc."
+   ]
+  },
+  "bilateral_oedema": {
+   "label": "Bilateral pitting oedema (clinical sign of severe acute malnutrition)",
+   "groups": [
+    "under5"
+   ],
+   "statuses": [
+    "no",
+    "yes"
+   ],
+   "case": [
+    "yes"
+   ],
+   "severe": [],
+   "kind": "risk",
+   "short": "oedema",
+   "actions": [
+    "Treat as an emergency sign: confirm that children with oedema are referred for inpatient care for severe acute malnutrition."
+   ]
+  },
+  "not_exclusively_breastfed": {
+   "label": "Not exclusively breastfed (infants under 6 months)",
+   "groups": [
+    "under5"
+   ],
+   "statuses": [
+    "no",
+    "yes"
+   ],
+   "case": [
+    "yes"
+   ],
+   "severe": [],
+   "kind": "risk",
+   "short": "non-exclusive breastfeeding",
+   "actions": [
+    "Strengthen breastfeeding counselling at antenatal, postnatal and immunisation contacts."
+   ]
+  }
+ },
+ "research": {
+  "hotspot": [
+   "Compare with the latest representative survey (DHS, MICS, SMART or IPC) for this district: does it agree?",
+   "Is the finding the same across settings (facility, community, school) and age bands, or driven by one source?"
+  ],
+  "rising": [
+   "Does the rise line up with the lean season (typically November to March), a price shock, a disease outbreak or a change in who is being screened?",
+   "Did screening coverage or the reporting sites change in the recent months?"
+  ],
+  "trend": [
+   "Is the trend present in every region, or concentrated in a few districts?",
+   "Check whether the case mix (age band, setting) changed over the same period."
+  ]
+ },
+ "method": [
+  "Prevalence is cases / screened with a 95% Wilson interval. Cases are children below -2 SD (WHO), adults with BMI outside the normal range, or a yes answer for risk indicators.",
+  "Hotspot: a district is flagged when its rate is above the national rate by an exact binomial test, after Benjamini-Hochberg correction across districts (q <= 0.10). Priority rises with the ratio to the national rate and the WHO band.",
+  "Early warning: the recent months are compared with the baseline months in the same district (one-sided two-proportion test, q <= 0.10) and must rise by at least the minimum number of percentage points.",
+  "Trend: Cochran-Armitage test across monthly proportions, with a weighted slope in percentage points per month. A change is reported only with 4+ usable months.",
+  "Privacy: districts or months with fewer than the minimum cell size are hidden. Districts are compared with a national figure that includes them."
+ ],
+ "caveat": "Programme screening data, not a random survey: figures describe the people who were screened and are not district-wide prevalence. Use them to prioritise areas and questions, and confirm with a representative survey (SMART, DHS, MICS) before large resource decisions. WHO prevalence bands are written for population surveys, so here they are indicative only.",
+ "reference": {
+  "purpose": "Anonymised nutrition screening records in, hotspots, trends, early warnings and insights out.",
+  "privacy": {
+   "accepted_fields": [
+    "submission_id",
+    "consent_confirmed",
+    "observed_on",
+    "district",
+    "population_group",
+    "sex",
+    "age_months",
+    "age_years",
+    "setting",
+    "source",
+    "measurements",
+    "outcomes"
+   ],
+   "measurement_fields": [
+    "weight_kg",
+    "length_cm",
+    "height_cm",
+    "muac_cm",
+    "measured"
+   ],
+   "never_stored": [
+    "names",
+    "phone numbers",
+    "addresses",
+    "facility names",
+    "patient or device ids",
+    "exact dates",
+    "exact ages",
+    "raw measurements"
+   ],
+   "stored": "calendar month, district and region, population group, sex, age band, setting, app label, and classified outcomes",
+   "reads": "aggregates only; the three analysis calls need an admin key"
+  },
+  "send": {
+   "endpoint": "POST /surveillance/records",
+   "limits": "one record, or {\"records\":[...]} up to 100",
+   "example": {
+    "submission_id": "k3j9x2m8q1w7",
+    "consent_confirmed": true,
+    "observed_on": "2026-10-14",
+    "district": "Zomba",
+    "sex": "female",
+    "age_months": 18,
+    "setting": "community",
+    "source": "oasis",
+    "measurements": {
+     "weight_kg": 8.1,
+     "length_cm": 76.5,
+     "muac_cm": 11.9
+    },
+    "outcomes": {
+     "recent_diarrhoea": true,
+     "low_dietary_diversity": true
+    }
+   },
+   "notes": [
+    "Raw measurements are classified with the WHO tables (the same maths as /growth/assess) and then discarded.",
+    "Send 'outcomes' for anything you classify yourself. If both are sent, the server's classification wins for the same indicator.",
+    "Risk indicators accept true/false or yes/no. A false is as useful as a true: it is the denominator.",
+    "Re-sending the same submission_id is safe; it is counted once."
+   ]
+  },
+  "city_councils": "Mzuzu City, Lilongwe City, Blantyre City and Zomba City roll up to Mzimba, Lilongwe, Blantyre and Zomba.",
+  "who_prevalence_bands_pct": {
+   "note": "WHO/UNICEF thresholds for public health significance, children under 5 only. Indicative here because the data are not a random survey.",
+   "stunting": "very low below 2.5, low 2.5 to below 10, medium 10 to below 20, high 20 to below 30, very high 30 and above",
+   "wasting": "very low below 2.5, low 2.5 to below 5, medium 5 to below 10, high 10 to below 15, very high 15 and above",
+   "overweight": "very low below 2.5, low 2.5 to below 5, medium 5 to below 10, high 10 to below 15, very high 15 and above"
+  }
+ }
+}

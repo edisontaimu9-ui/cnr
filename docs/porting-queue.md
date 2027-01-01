@@ -113,7 +113,10 @@ in the same commit that ports them.
 - [x] Telegram notices for API keys and sign-ups. `/hooks/signup` is not needed: accounts live here now
 - [x] Telegram alerts for 5xx answers and failed Cohere or Groq calls, with daily counts of the latter
 - [x] Welcome and new-key emails
-- [ ] OpenMRS, DHIS2, surveillance
+- [x] `/surveillance` records, analyses and exports, and the Monday report. Schema in
+      `infra/sql/surveillance.sql`; existing records must be copied. Training rows come sorted by what they
+      hold, and a negative age is refused
+- [ ] OpenMRS and DHIS2 push
 - [x] Hourly session consolidation, in the `worker` container
 - [x] Health checks: `GET /health`, a check every five minutes in the `worker`, `/admin/health-history` and
       Telegram or webhook alerts. If the whole server is down nothing here can say so: point an outside

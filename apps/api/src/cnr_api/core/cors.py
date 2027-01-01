@@ -11,7 +11,8 @@ HEADERS = {
     "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization, apikey",
     "Access-Control-Max-Age": "86400",
-    "Access-Control-Expose-Headers": "X-Request-Id, Retry-After, WWW-Authenticate",
+    "Access-Control-Expose-Headers": "X-Request-Id, Retry-After, WWW-Authenticate, "
+    "Content-Disposition, X-Rows-Hidden-For-Privacy, X-Minimum-Group-Size, X-Label-Column",
 }
 
 

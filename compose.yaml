@@ -38,6 +38,7 @@ services:
       GMAIL_REFRESH_TOKEN: ${GMAIL_REFRESH_TOKEN:-}
       GMAIL_SENDER: ${GMAIL_SENDER:-}
       SUMMARY_EMAIL_TO: ${SUMMARY_EMAIL_TO:-}
+      SURVEILLANCE_REPORT_TO: ${SURVEILLANCE_REPORT_TO:-}
       ACCOUNT_URL: ${ACCOUNT_URL:-}
       PUBLIC_URL: ${PUBLIC_URL:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
@@ -74,6 +75,7 @@ services:
       GMAIL_REFRESH_TOKEN: ${GMAIL_REFRESH_TOKEN:-}
       GMAIL_SENDER: ${GMAIL_SENDER:-}
       SUMMARY_EMAIL_TO: ${SUMMARY_EMAIL_TO:-}
+      SURVEILLANCE_REPORT_TO: ${SURVEILLANCE_REPORT_TO:-}
     volumes: [ragfiles:/data/rag]
     depends_on:
       db: {condition: service_healthy}

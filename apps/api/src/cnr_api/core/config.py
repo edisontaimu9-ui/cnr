@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_text_model: str = ""
     groq_vision_model: str = ""  # reads label photos; empty uses the one in foods/scan.py
+    # Anonymised screening records. Groups smaller than the cell size are hidden (5 at least).
+    surveillance_store: bool = True
+    surveillance_min_cell: int = 10
+    surveillance_report_to: str = ""  # empty uses summary_email_to
     # Uploaded documents. The API and the worker share this folder.
     rag_files_dir: str = "/data/rag"
     # For /rag/webhook, which is off while this is empty.
