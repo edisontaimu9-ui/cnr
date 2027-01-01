@@ -83,7 +83,9 @@ in the same commit that ports them.
 - [x] Malnutrition: `/malnutrition/analyse` and `/malnutrition/reference`. Reuses data quality;
       the interval and grouping helpers from epidemiology are in `research/intervals.py`.
       Tested on made-up WHO rows; check with real rows after the database move
-- [ ] Epidemiology, longitudinal, export
+- [x] Epidemiology: `/epidemiology/analyse`, `/counts` and `/reference`. One change: Fisher's
+      test is omitted for very large tables from `/counts`, which would tie up a worker
+- [ ] Longitudinal, export
 
 ## 6. AI
 - [ ] RAG

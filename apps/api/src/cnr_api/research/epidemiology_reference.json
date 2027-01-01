@@ -1,0 +1,82 @@
+{
+ "sections": [
+  "designs",
+  "measures",
+  "methods",
+  "input",
+  "limits"
+ ],
+ "designs": {
+  "cross_sectional": "Records are a sample of a population at one time. Estimates prevalence and prevalence ratios. Incidence is not estimable.",
+  "cohort": "Exposure groups are followed for new outcomes. Estimates cumulative incidence (risk), risk ratio and difference; with person-time, incidence rates and rate ratios.",
+  "case_control": "Cases and controls are sampled on outcome. Only the odds ratio is estimable. Prevalence, risk, incidence, risk ratio and risk difference are refused."
+ },
+ "measures": {
+  "prevalence": "events / n among records with a known outcome (cross_sectional). Cumulative incidence (cohort) is the same arithmetic over a follow-up period for people free of the outcome at baseline.",
+  "incidence_rate": "events / person-time, per rate_per units of person-time (default 1000). Cohort only; send person_time.",
+  "ratio": "risk ratio (cohort) or prevalence ratio (cross_sectional) = proportion with the outcome among the exposed / among the unexposed.",
+  "difference": "risk or prevalence difference in percentage points.",
+  "odds_ratio": "(a x d) / (b x c). The only estimate for case_control. Close to the risk ratio only when the outcome is rare (under about 10%).",
+  "attributable": "attributable fraction among the exposed (RR - 1) / RR; population attributable fraction pe(RR - 1) / (1 + pe(RR - 1)). Causal interpretation needs no confounding. Not given for case_control.",
+  "table_cells": "a = exposed with the outcome, b = exposed without, c = unexposed with, d = unexposed without"
+ },
+ "methods": {
+  "proportion_ci": "Wilson score (default) or Clopper-Pearson exact (ci_method: exact)",
+  "risk_ratio_ci": "log method (Katz): exp(ln RR +/- z x sqrt(1/a - 1/n1 + 1/c - 1/n0))",
+  "odds_ratio_ci": "Woolf: exp(ln OR +/- z x sqrt(1/a + 1/b + 1/c + 1/d))",
+  "difference_ci": "Wald interval",
+  "rate_ci": "exact Poisson (Garwood) for a rate; log method for a rate ratio",
+  "zero_cells": "0.5 is added to every cell for ratios when any cell is zero, and the response says so. Differences are never corrected.",
+  "tests": "Pearson chi-square and Fisher's exact test (two-sided). Fisher is omitted when a design effect is supplied.",
+  "mantel_haenszel": "pooled odds ratio (Robins-Breslow-Greenland variance), pooled risk ratio and risk difference (Greenland-Robins variances), Cochran-Mantel-Haenszel test",
+  "heterogeneity": "Woolf test of whether the stratum-specific ratios differ. Low power: do not read a large p-value as proof of a common effect.",
+  "confounding": "crude and Mantel-Haenszel ratios more than 10% apart suggest the stratifier confounds the association (rule of thumb, not a test)",
+  "design_effect": "dividing the sample size by the design effect (and inflating standard errors by its square root) widens intervals for cluster surveys. Weights and clustering themselves are not modelled."
+ },
+ "input": {
+  "analyse": "POST /epidemiology/analyse: { design, records:[{...}], outcome, exposure?, strata?, adjust_for?, indicators?, means?, person_time?, baseline_outcome?, missing_codes?, confidence_level?, ci_method?, design_effect?, rate_per? }",
+  "outcome_and_exposure": "{ variable, positive: value|[values], negative?: value|[values] } or a numeric rule { variable, below | at_or_below | above | at_or_above | between: [low, high) }. With no rule the column is read as yes/no, true/false or 1/0; anything else is excluded and listed, never guessed. With positive and no negative, every other recorded value is negative and the values seen are listed in the response.",
+  "example_rules": {
+   "stunting": {
+    "variable": "haz",
+    "below": -2
+   },
+   "anaemia": {
+    "variable": "hb_g_dl",
+    "below": 11
+   },
+   "low_muac": {
+    "variable": "muac_mm",
+    "below": 125
+   },
+   "wasted_by_text": {
+    "variable": "status",
+    "positive": [
+     "wasted",
+     "sam",
+     "mam"
+    ]
+   }
+  },
+  "exposure_levels": "exposure: { variable, reference: 'value' } compares every other level with the reference level (up to 10 levels); cutpoints bands a numeric exposure",
+  "strata": "a list of up to 3: a column name, or { variable, name?, cutpoints?: [6, 24, 60] } for numeric bands. Each is analysed on its own",
+  "adjust_for": "strata names to adjust the comparison for jointly (cross-classified, up to 100 cells), by Mantel-Haenszel",
+  "indicators": "extra binary indicators: [{ name, variable, below|... }], prevalence overall and by stratum",
+  "means": "numeric columns summarised overall and by stratum: mean, SD, interval",
+  "person_time": "cohort: column of follow-up time per participant; gives incidence rates and rate ratios",
+  "baseline_outcome": "cohort: column that is positive when the participant already had the outcome at baseline; those records are left out of the risk set",
+  "counts": "POST /epidemiology/counts: { design, proportions?:[{label, events, n}], table?:{a,b,c,d}, strata?:[{label,a,b,c,d}], rates?:{events_exposed, person_time_exposed, events_unexposed, person_time_unexposed} } for published or tabulated numbers"
+ },
+ "limits": {
+  "max_records": 5000,
+  "max_strata_variables": 3,
+  "max_levels": 20,
+  "max_exposure_levels": 10,
+  "max_indicators": 10,
+  "max_means": 10,
+  "max_count_tables": 50,
+  "max_adjust_cells": 100
+ },
+ "source": "Standard epidemiological estimators: Wilson score and Clopper-Pearson intervals for proportions; Katz log method for risk ratios; Woolf method for odds ratios; Wald interval for risk differences; Mantel-Haenszel pooled odds ratio and risk ratio with the Robins-Breslow-Greenland and Greenland-Robins variances; Cochran-Mantel-Haenszel test; Woolf heterogeneity test; Garwood exact interval for Poisson rates (Rothman, Modern Epidemiology; Rothman and Greenland; Agresti, Categorical Data Analysis)",
+ "disclaimer": "Research aid for descriptive and analytic summaries, not a diagnosis or a causal conclusion. Estimates assume the sample is simple random unless a design effect is supplied; sampling weights, clustering and matching are not modelled."
+}

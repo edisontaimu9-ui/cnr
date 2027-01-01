@@ -372,13 +372,6 @@ def group_by(kids, key_of):
     return groups
 
 
-def level_order(levels):
-    numbers = {x: quality.number(x) for x in levels}
-    if all(math.isfinite(n) for n in numbers.values()):
-        return sorted(levels, key=numbers.get)
-    return sorted(levels, key=lambda x: (x.casefold(), x.swapcase()))
-
-
 def supplied_z(record, column, codes, scale):
     raw = record.get(column)
     if isinstance(raw, str):
@@ -525,7 +518,7 @@ def analyse(body, fetch_many, today=None):
             raise quality.Refused(
                 f"stratum '{name}' has {len(groups)} levels (at most {intervals.MAX_LEVELS}): "
                 "group it with cutpoints or recode it")
-        order = [x for x in order if x in groups] if order else level_order(groups)
+        order = intervals.sort_levels(groups, order)
         entry = strata_summary(name, groups, order, o, specs, under5)
         without = count(kids, lambda k, name=name: k["strata"][name] is None)
         if without:

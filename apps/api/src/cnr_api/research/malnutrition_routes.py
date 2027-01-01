@@ -41,7 +41,7 @@ async def analyse_route(request: Request):
         data = await run_in_threadpool(run_analysis, body)
     except quality.Refused as error:
         return failure(str(error))
-    return success("Malnutrition analysis", data)
+    return success("Malnutrition research analysis", data)
 
 
 @router.get("/reference")
