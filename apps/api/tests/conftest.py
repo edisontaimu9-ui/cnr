@@ -4,6 +4,7 @@ from cnr_api.auth import gate
 from cnr_api.clinical import routes
 from cnr_api.core import health
 from cnr_api.core.config import settings
+from cnr_api.foods import external
 
 REAL_CHECK = gate.check
 REAL_HEALTH = health.current
@@ -15,6 +16,7 @@ def open_gate(monkeypatch):
     monkeypatch.setattr(gate, "check", lambda request: None)
     monkeypatch.setattr(settings, "fhir_audit_store", False)
     monkeypatch.setattr(settings, "request_log_store", False)
+    monkeypatch.setattr(external, "call", lambda *_, **__: None)  # see test_food_lookup.py
     monkeypatch.setattr(health, "current", lambda: {"status": "healthy"})  # see test_health.py
 
 

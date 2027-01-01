@@ -8,7 +8,7 @@ import logging
 
 import psycopg
 
-from cnr_api.foods import matching
+from cnr_api.foods import external, lookup, matching
 from cnr_api.foods import store as foods
 from cnr_api.research import jsvalues as js
 
@@ -73,9 +73,16 @@ def shaped(row, source):
 
 
 def cached_external(conn, where, value):
-    """A food an external source gave before. The sources themselves are not ported yet."""
-    rows = select(conn, "external_foods_cache", where, (value,), 1, order="")
+    """A food an external source gave before."""
+    rows = select(conn, "external_foods_cache", f"{where} and source <> 'fatsecret'", (value,), 1,
+                  order="")
     return [(rows[0]["source"], rows[0])] if rows else []
+
+
+def outside(conn, query="", barcode=""):
+    """A food from USDA, Open Food Facts or FatSecret, asked now."""
+    found = lookup.live(conn, external.Sources(), query[:lookup.LONGEST], barcode)
+    return [(found["source"], found["food"])] if found else []
 
 
 def by_barcode(conn, barcode):
@@ -83,7 +90,7 @@ def by_barcode(conn, barcode):
     rows = select(conn, "packaged_foods", "barcode = %s and status = 'approved'", (barcode,), 1)
     if rows:
         return [("local_packaged", shaped(rows[0], "local_packaged"))]
-    return cached_external(conn, "barcode = %s", barcode)
+    return cached_external(conn, "barcode = %s", barcode) or outside(conn, barcode=barcode)
 
 
 def by_spelling(conn, query):
@@ -103,4 +110,4 @@ def by_spelling(conn, query):
             return local(best[0])
     pattern = f"%{foods.like_literal(query).replace('*', '%')}%"
     return (quietly(cached_external, conn, "food_name ilike %s", pattern)
-            or (local(best[0]) if best else []))
+            or quietly(outside, conn, query) or (local(best[0]) if best else []))

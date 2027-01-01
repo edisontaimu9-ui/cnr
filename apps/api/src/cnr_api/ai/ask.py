@@ -3,8 +3,7 @@ rerank, then answer from the numbered snippets only.
 
 Unlike the old API: every exchange, renal, formula and interaction row is scanned, not the first
 150; session memory is still used when the search itself came from the cache; and an answer the
-model failed to give is not cached. Live USDA, Open Food Facts and FatSecret lookups are not
-ported; foods they gave before are found in external_foods_cache.
+model failed to give is not cached.
 """
 
 import json

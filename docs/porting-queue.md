@@ -23,7 +23,10 @@ in the same commit that ports them.
 ## 2. Gaps in partly ported groups
 - [x] Foods: list, read and change (`/foods`, `/foods/{id}`), by-category, baby-foods, label, bulk
 - [x] Foods: convert (local foods only)
-- [ ] Foods: lookup, substitutes, compare (need the external food sources)
+- [x] Foods: lookup, substitutes, compare, with USDA, Open Food Facts and FatSecret. Schema in
+      `infra/sql/external_foods.sql`. FatSecret's answers are kept in Valkey for a day, as its terms
+      allow no longer, so leave its rows behind when copying `external_foods_cache`. Recipes, meals
+      and convert still use our own foods only
 - [x] Paediatric: growth-velocity, enteral-feeds. Load their rows into
       `clinical_reference_values` (seed kept out of this repo)
 - [x] FHIR reads: metadata, AuditEvent, CodeSystem, OperationDefinition, StructureDefinition
@@ -95,8 +98,7 @@ in the same commit that ports them.
 ## 6. AI
 - [x] RAG: `/rag/ingest`, `/rag/retrieve` and `DELETE /rag/source`. Schema in `infra/sql/rag_memory.sql`
 - [x] RAG: `/rag/ask`. Searches the knowledge base, foods, packaged foods, exchange, renal, formula and
-      interaction tables, then `external_foods_cache`. A food in none of them is not looked up live
-      (USDA, Open Food Facts, FatSecret) until the external food sources are ported
+      interaction tables, then the external food sources
 - [x] RAG: `/rag/upload`, `/enqueue`, `/jobs` and `/webhook`. Files are in the `ragfiles` volume, jobs in
       `rag_ingest_jobs` (`infra/sql/rag_jobs.sql`), and the `worker` container does the work. DOCX and
       HTML are converted locally instead of by Workers AI

@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_text_model: str = ""
     groq_vision_model: str = ""  # reads label photos; empty uses the one in foods/scan.py
+    # Foods from outside. Each is optional; Open Food Facts needs no key.
+    usda_fdc_api_key: str = ""
+    fatsecret_consumer_key: str = ""
+    fatsecret_consumer_secret: str = ""
     # Anonymised screening records. Groups smaller than the cell size are hidden (5 at least).
     surveillance_store: bool = True
     surveillance_min_cell: int = 10

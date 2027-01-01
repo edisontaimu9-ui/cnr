@@ -1,4 +1,4 @@
-"""Telegram alerts for 5xx answers and for failed calls to Cohere or Groq, from errorNotify.js and
+"""Telegram alerts for 5xx answers and for failed calls to outside services, from errorNotify.js and
 upstreamFailures.js.
 
 The first failure of a kind alerts at once. More of the same are only counted, and the next
@@ -22,7 +22,8 @@ from cnr_api.core.monitoring import round0
 
 log = logging.getLogger(__name__)
 API_WINDOW, UPSTREAM_WINDOW = 15 * 60, 30 * 60
-SERVICES = {"api.cohere.com": "cohere", "api.groq.com": "groq"}
+SERVICES = {"api.cohere.com": "cohere", "api.groq.com": "groq",
+            "api.nal.usda.gov": "usda", "platform.fatsecret.com": "fatsecret"}
 
 
 def grouped(kind, name, details, window, now=None):

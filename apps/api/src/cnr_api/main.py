@@ -21,6 +21,8 @@ from cnr_api.core.summary import router as summary_router
 from cnr_api.fhir.audit import router as audit_router
 from cnr_api.fhir.openmrs import router as openmrs_router
 from cnr_api.fhir.routes import router as fhir_router
+from cnr_api.foods.compare import router as foods_compare_router
+from cnr_api.foods.lookup import router as foods_lookup_router
 from cnr_api.foods.manage import router as foods_manage_router
 from cnr_api.foods.measures_routes import router as measures_router
 from cnr_api.foods.packaged import router as packaged_router
@@ -46,7 +48,9 @@ audit_log.setLevel(logging.INFO)
 
 app = FastAPI(title="Chakudya Nutrition Registry", version="0.1.0")
 app.include_router(foods_router)
-app.include_router(foods_manage_router)  # after it: /foods/{id} catches the rest
+app.include_router(foods_lookup_router)
+app.include_router(foods_compare_router)
+app.include_router(foods_manage_router)  # after them: /foods/{id} catches the rest
 app.include_router(measures_router)
 app.include_router(interaction_search_router)  # before /drug-interactions/{id}
 for table_router in food_table_routers:
