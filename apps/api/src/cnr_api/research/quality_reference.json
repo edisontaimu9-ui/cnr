@@ -1,0 +1,49 @@
+{
+ "sections": [
+  "checks",
+  "survey_indicators",
+  "input",
+  "limits"
+ ],
+ "checks": {
+  "from_harmonise": "out_of_range (with the units in which the value would be plausible), not_numeric, unrecognised_unit, unrecognised_category, and other value-level flags from POST /research/harmonise. Error severity: the value is left out of the table.",
+  "implausible_z": "error: a WHO z-score outside the WHO limits (haz -6/+6, waz -6/+5, whz -5/+5, baz -5/+5; hcz and muacz -5/+5), or, with flag_rule survey_mean or both, more than flag_range from the survey mean",
+  "age_mismatch": "warning: an age column and the dates disagree by more than 1 month; the dates are used",
+  "visit_before_birth": "error: assessment date before date of birth",
+  "future_date": "error: a date after today",
+  "weight_exceeds_height": "error: weight in kg above height in cm, so the columns may be swapped; both values are left out",
+  "bmi_mismatch": "warning: a recorded BMI differs from weight and height by more than bmi_tolerance (default 0.5)",
+  "z_mismatch": "warning: a supplied z-score (supplied_z) differs from the recomputed WHO z-score by more than z_tolerance (default 0.1): another reference, software version, age rounding or a unit error",
+  "duplicate_record": "warning: every key field identical to an earlier record",
+  "duplicate_visit": "warning: the same id twice for one visit date",
+  "duplicate_id": "warning: the same id twice with no visit date to tell them apart",
+  "position_notes": "info (counted in issues, not listed per record): standing height under 24 months, lying length from 24 months, age from whole years; the WHO adjustment is applied in the z-score"
+ },
+ "survey_indicators": {
+  "completeness": "records with a usable value for sex, age, weight, height or length, MUAC and head circumference, among the columns that were mapped",
+  "flagged": "records with at least one z-score error flag, overall and by indicator. For MUAC-for-age: excellent up to 1.0%, good up to 1.5%, acceptable up to 2.0%, problematic above (mwana MUAC plausibility checks)",
+  "z_scores": "mean, SD, skewness and excess kurtosis of each z-score after flagged values are removed. A WHZ SD outside sd_range (default 0.8 to 1.2) is noted: a screening convention, not a standard",
+  "digit_preference": "share of values ending in each digit, as written in the column (resolution = the finest decimal place found), a chi-square p against evenly spread digits and a heaping index (0 even, about 100 all one digit, corrected for chance so small groups compare with large ones). A top digit holding 20% or more of values is called marked (convention)",
+  "age_heaping": "for ages given as a months column: share at whole years against the share expected if ages were spread evenly; a ratio of 2 or more is flagged (convention)",
+  "sex_ratio": "exact binomial test of boys against girls among children in age_range (default 6 to 59 months)",
+  "age_ratio": "exact binomial test of the share aged 24 months or more among children in age_range against the share expected for an even spread of ages (36 of 54 months, 0.667, for 6 to 59 months; age_ratio_expected overrides)",
+  "by_group": "the same indicators for each value of group_by; a group is listed for review when its flag rate is at least double the survey's, its WHZ SD is outside sd_range, or its digit heaping index is well above the survey's and its chi-square p is under 0.01"
+ },
+ "input": {
+  "audit": "POST /data-quality/audit: { records:[{...}], columns?, units?, missing_codes?, date_format?, group_by?, supplied_z?, keep?, options? }",
+  "keep": "extra column names to leave out of the unrecognised-column warning (columns you use yourself)",
+  "harmonise_fields": "columns, units, missing_codes and date_format work exactly as in POST /research/harmonise (variable names such as weight, height, length, muac, hc, age-years, sex, date-of-birth, assessment-date, bmi, oedema)",
+  "group_by": "a column naming the team, cluster or enumerator (up to 50 groups)",
+  "supplied_z": "{ haz: 'haz_col', whz: 'whz_col' }: z-score columns from other software, compared with the recomputed WHO values",
+  "options": "flag_rule (who | survey_mean | both), flag_range, z_tolerance, bmi_tolerance, sd_range, min_n, age_range, max_issue_records, include_table, age_ratio_expected",
+  "scope": "WHO z-scores need sex and age (a date of birth with an assessment date, or an age column) and are worked out for ages up to 228 months; adults get unit and range checks only"
+ },
+ "limits": {
+  "max_records": 2000,
+  "max_groups": 50,
+  "max_issue_records": 2000,
+  "chunk": 500
+ },
+ "source": "Unit, range and variable rules from POST /research/harmonise (src/researchEngine.js); WHO Child Growth Standards and WHO 2007 reference through the classifiers behind GET /growth/assess; WHO flexible z-score limits (haz -6/+6, waz -6/+5, whz -5/+5, baz -5/+5); exact binomial and chi-square tests; flagged-record bands for MUAC from the mwana plausibility checks (1.0, 1.5 and 2.0 percent). Other screening bands are this engine's conventions and are adjustable",
+ "disclaimer": "Screening aid for data cleaning, not a verdict on a survey. A flag asks for a second look at the source record; nothing is corrected. SMART/ENA plausibility scores are not reproduced: read the statistics here against your survey protocol."
+}

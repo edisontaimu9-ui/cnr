@@ -36,6 +36,24 @@ def fetcher(conn):
     return fetch
 
 
+def many_fetcher(conn):
+    """Several ages or lengths of one WHO table in one query (for the data quality audit)."""
+    casts = {"age_months": "int", "length_height_cm": "numeric"}
+
+    def fetch_many(table, sex, column, values, measured):
+        if table not in TABLES:
+            raise ValueError(table)
+        query = (f"select to_jsonb(t) from public.{table} as t "
+                 f"where t.sex::text = %s and t.{column} = any(%s::{casts[column]}[])")
+        given = [sex, values]
+        if measured:
+            query += " and t.measured::text = %s"
+            given.append(measured)
+        return [row[0] for row in conn.execute(query, given)]
+
+    return fetch_many
+
+
 def fenton_row(conn):
     """The LMS row at or just below an age. For classifying only: never return rows to a caller."""
     query = (

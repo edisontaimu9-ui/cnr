@@ -20,6 +20,7 @@ from cnr_api.foods.packaged import router as packaged_router
 from cnr_api.foods.routes import router as foods_router
 from cnr_api.foods.tables import routers as food_table_routers
 from cnr_api.foods.tables import search_router as interaction_search_router
+from cnr_api.research.quality_routes import router as quality_router
 from cnr_api.research.routes import router as research_router
 
 audit_log = logging.getLogger("cnr_api.fhir.audit")
@@ -36,6 +37,7 @@ for table_router in food_table_routers:
 app.include_router(packaged_router)
 app.include_router(clinical_router)
 app.include_router(indicator_router)
+app.include_router(quality_router)
 app.include_router(research_router)
 app.include_router(care_plan_router)
 app.include_router(audit_router)

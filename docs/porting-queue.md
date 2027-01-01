@@ -78,7 +78,9 @@ in the same commit that ports them.
 - [x] Research: `/research/variables` and `/research/convert`
 - [x] Research: `/research/harmonise` and `/research/reference`. harmonise reads
       `ncp_diagnosis_terms` only when diagnoses are sent
-- [ ] Data quality, then malnutrition (both build on harmonise, epidemiology and longitudinal)
+- [x] Data quality: `/data-quality/audit` and `/data-quality/reference`. Only the child z-score
+      function (from longitudinal) and two tests (from epidemiology statistics) were needed
+- [ ] Malnutrition (builds on data quality, epidemiology and longitudinal)
 - [ ] Epidemiology, longitudinal, export
 
 ## 6. AI
