@@ -80,7 +80,9 @@ in the same commit that ports them.
       `ncp_diagnosis_terms` only when diagnoses are sent
 - [x] Data quality: `/data-quality/audit` and `/data-quality/reference`. Only the child z-score
       function (from longitudinal) and two tests (from epidemiology statistics) were needed
-- [ ] Malnutrition (builds on data quality, epidemiology and longitudinal)
+- [x] Malnutrition: `/malnutrition/analyse` and `/malnutrition/reference`. Reuses data quality;
+      the interval and grouping helpers from epidemiology are in `research/intervals.py`.
+      Tested on made-up WHO rows; check with real rows after the database move
 - [ ] Epidemiology, longitudinal, export
 
 ## 6. AI

@@ -637,7 +637,8 @@ def read_request(body):
     return o, group_by, supplied, extra
 
 
-def audit(body, fetch_many, today=None):
+def audit(body, fetch_many, today=None, with_rows=False):
+    """The audit; with_rows also returns the per-record values for the malnutrition engine."""
     o, group_by, supplied, extra = read_request(body)
     records = [r if isinstance(r, dict) else {} for r in body["records"]]
     not_objects = sum(1 for r in body["records"] if not isinstance(r, dict))
@@ -743,4 +744,4 @@ def audit(body, fetch_many, today=None):
             ] for r in rows]}
     data["source"] = REFERENCE["source"]
     data["disclaimer"] = REFERENCE["disclaimer"]
-    return data
+    return (data, rows) if with_rows else data

@@ -1,0 +1,194 @@
+{
+ "sections": [
+  "indicators",
+  "acute_malnutrition",
+  "thresholds",
+  "anthropometric_failure",
+  "input",
+  "limits"
+ ],
+ "indicators": {
+  "indicators": {
+   "stunting": {
+    "label": "Stunting",
+    "z_score": "haz",
+    "definition": "height-for-age z < -2 (severe < -3)",
+    "ages_months": [
+     0,
+     228
+    ],
+    "parts": [
+     "moderate (-3 <= z < -2)",
+     "severe (z < -3)"
+    ]
+   },
+   "underweight": {
+    "label": "Underweight",
+    "z_score": "waz",
+    "definition": "weight-for-age z < -2 (severe < -3); the WHO reference covers birth to 10 years",
+    "ages_months": [
+     0,
+     120
+    ],
+    "parts": [
+     "moderate (-3 <= z < -2)",
+     "severe (z < -3)"
+    ]
+   },
+   "wasting": {
+    "label": "Wasting",
+    "z_score": "whz",
+    "definition": "weight-for-length/height z < -2 (severe < -3); birth to 59 months",
+    "ages_months": [
+     0,
+     59
+    ],
+    "parts": [
+     "moderate (-3 <= z < -2)",
+     "severe (z < -3)"
+    ]
+   },
+   "overweight_whz": {
+    "label": "Overweight (under 5)",
+    "z_score": "whz",
+    "definition": "weight-for-length/height z > +2; 'obesity' part is z > +3; birth to 59 months",
+    "ages_months": [
+     0,
+     59
+    ],
+    "parts": [
+     "above +2 up to +3",
+     "above +3"
+    ]
+   },
+   "thinness": {
+    "label": "Thinness (5 to 19 years)",
+    "z_score": "baz",
+    "definition": "BMI-for-age z < -2 (severe thinness < -3); 60 to 228 months",
+    "ages_months": [
+     60,
+     228
+    ],
+    "parts": [
+     "thinness (-3 <= z < -2)",
+     "severe thinness (z < -3)"
+    ]
+   },
+   "overweight_baz": {
+    "label": "Overweight (5 to 19 years)",
+    "z_score": "baz",
+    "definition": "BMI-for-age z > +1 (obesity > +2); 60 to 228 months",
+    "ages_months": [
+     60,
+     228
+    ],
+    "parts": [
+     "overweight (+1 to +2)",
+     "obesity (above +2)"
+    ]
+   }
+  },
+  "note": "an indicator is only reported for the ages the WHO reference covers: weight-for-age to 120 months, weight-for-length/height to 59 months here, BMI-for-age 60 to 228 months for thinness and overweight",
+  "boundaries": "z-scores exactly at a cut-off are not cases (z < -2 is stunted; z = -2.00 is not)"
+ },
+ "acute_malnutrition": {
+  "gam_whz": "WHZ < -2 or bilateral oedema",
+  "sam_whz": "WHZ < -3 or bilateral oedema",
+  "gam_muac": "MUAC < 125 mm or bilateral oedema (6 to 59 months)",
+  "sam_muac": "MUAC < 115 mm or bilateral oedema (6 to 59 months)",
+  "gam_combined": "WHZ < -2 or MUAC < 125 mm or oedema, for children with both measurements (6 to 59 months)",
+  "sam_combined": "WHZ < -3 or MUAC < 115 mm or oedema, for children with both measurements (6 to 59 months)",
+  "oedema": "a child with oedema is a case whether or not a z-score is available; without an oedema column, oedematous children are counted by their measurements and acute malnutrition may be under-estimated",
+  "overlap": "children below the WHZ cut-off only, the MUAC cut-off only, both, or neither, among those with both measurements"
+ },
+ "thresholds": {
+  "public_health_significance": {
+   "thresholds_percent": {
+    "stunting": [
+     2.5,
+     10,
+     20,
+     30
+    ],
+    "wasting": [
+     2.5,
+     5,
+     10,
+     15
+    ],
+    "overweight_whz": [
+     2.5,
+     5,
+     10,
+     15
+    ]
+   },
+   "levels": [
+    "very low",
+    "low",
+    "medium",
+    "high",
+    "very high"
+   ],
+   "convention": "below the first value very low; from it up to below the next low; and so on; at or above the last, very high",
+   "source": "UNICEF/WHO/World Bank (de Onis et al. 2019); WHO Nutrition Landscape Information System",
+   "applies": "children under 5, using the point estimate; no thresholds are published for underweight"
+  },
+  "muac_cm": {
+   "severe_below": 11.5,
+   "moderate_below": 12.5,
+   "ages_months": [
+    6,
+    59
+   ]
+  },
+  "implausible_z": {
+   "haz": [
+    -6,
+    6
+   ],
+   "waz": [
+    -6,
+    5
+   ],
+   "whz": [
+    -5,
+    5
+   ],
+   "baz": [
+    -5,
+    5
+   ],
+   "note": "WHO flexible limits; supplied z-scores are checked against the same limits. options.flag_rule survey_mean flags values far from the survey mean instead (or as well)"
+  }
+ },
+ "anthropometric_failure": {
+  "groups": {
+   "A": "no failure",
+   "B": "wasting only",
+   "C": "wasting and underweight",
+   "D": "wasting, stunting and underweight",
+   "E": "stunting and underweight",
+   "F": "stunting only",
+   "Y": "underweight only"
+  },
+  "ciaf": "groups B, C, D, E, F and Y: any of wasting, stunting or underweight (all z < -2); children are counted only when haz, waz and whz are all valid, under 5 years",
+  "concurrent_wasting_and_stunting": "WHZ < -2 and HAZ < -2"
+ },
+ "input": {
+  "analyse": "POST /malnutrition/analyse: { records:[{...}], columns?, units?, missing_codes?, date_format?, z_columns?, z_scale?, oedema?, strata?, population?, confidence_level?, ci_method?, design_effect?, options? }",
+  "measurements": "columns, units, missing_codes and date_format work as in POST /research/harmonise: age (months, or a date of birth with an assessment date), sex, weight, length or height, MUAC, and optionally head circumference",
+  "z_columns": "{ haz: 'hc70', waz: 'hc71', whz: 'hc72', baz: 'hc73' }: z-score columns to use instead of recomputing (secondary analysis of survey files). z_scale 100 for values in hundredths; list the file's missing codes (such as 9996 to 9999) in missing_codes. Age is still needed for age groups and the scope",
+  "oedema": "name of a column: yes/no, true/false, 1/0 or a grade",
+  "strata": "up to 3 more columns (or { variable, name?, cutpoints? }) besides the built-in age groups and sex",
+  "population": "{ children: N }: gives expected case numbers (prevalence x N, prevalent cases)",
+  "options": "age_range ([0, 59] by default, up to 228 months), flag_rule (who | survey_mean | both), z_source (auto | supplied | recomputed), z_tolerance, include_table"
+ },
+ "limits": {
+  "max_records": 2000,
+  "max_strata_variables": 3,
+  "max_levels": 20
+ },
+ "source": "WHO Child Growth Standards (0-5 years) and WHO 2007 growth reference (5-19 years) through the classifiers behind GET /growth/assess; WHO definitions of stunting, underweight, wasting and overweight (z < -2 or > +2, severe < -3); WHO/UNICEF 2013 and 2009 case definitions of severe and global acute malnutrition (WHZ, MUAC 115 and 125 mm, bilateral oedema); UNICEF/WHO/World Bank prevalence thresholds for stunting, wasting and overweight in children under 5 (de Onis et al. 2019, Public Health Nutrition; WHO Nutrition Landscape Information System); Composite Index of Anthropometric Failure (Svedberg 2000, Nandy et al. 2005); WHO flexible z-score limits",
+ "disclaimer": "Research aid for population-level summaries, not a diagnosis or a clinical classification of any child. Intervals assume simple random sampling unless design_effect is supplied; sampling weights and clustering are not modelled, so prevalences from a weighted survey will not match published weighted estimates."
+}
