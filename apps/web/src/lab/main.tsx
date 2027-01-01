@@ -8,15 +8,27 @@ import "../styles/main.css";
 import { AccessPage } from "./access";
 import { AuditPage } from "./audit";
 import { DatasetsPage } from "./datasets";
+import { ExperimentsPage } from "./experiments";
+import { ExplorationsPage } from "./explorations";
+import { HotspotsPage } from "./hotspots";
 import { AT, words, type Me, type View } from "./lab";
+import { MatchingPage } from "./matching";
 import { ModelsPage } from "./models";
 import { NotesPage } from "./notes";
 import { OverviewPage } from "./overview";
+import { PredictPage } from "./predict";
+import { RegistryPage } from "./registry";
 
 const PAGES: Record<string, { title: string; needs?: string; Page: FunctionComponent<View> }> = {
   overview: { title: "Overview", Page: OverviewPage },
   models: { title: "Models", needs: "read:catalog", Page: ModelsPage },
   datasets: { title: "Datasets", needs: "read:datasets", Page: DatasetsPage },
+  experiments: { title: "Experiments", needs: "read:experiments", Page: ExperimentsPage },
+  registry: { title: "Registry", needs: "read:models", Page: RegistryPage },
+  predict: { title: "Predict", needs: "predict:models", Page: PredictPage },
+  explorations: { title: "Exploration", needs: "read:explorations", Page: ExplorationsPage },
+  hotspots: { title: "Hotspots", needs: "read:hotspots", Page: HotspotsPage },
+  matching: { title: "Food names", needs: "write:experiments", Page: MatchingPage },
   notes: { title: "Notes", needs: "read:notes", Page: NotesPage },
   audit: { title: "Audit log", needs: "read:audit", Page: AuditPage },
   access: { title: "Access", needs: "manage:keys", Page: AccessPage },

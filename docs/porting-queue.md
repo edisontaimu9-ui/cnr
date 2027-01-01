@@ -21,9 +21,9 @@ in the same commit that ports them.
 - [ ] The rest of the docs site, into `apps/web`
 - [x] ML laboratory into `apps/ml-lab` with its history: Python API and worker, own database, backup
 - [ ] Its dashboard, in TypeScript (`apps/web/src/lab`, at `/lab/`). Done are overview, models, datasets,
-      notes, audit log and access. Still to move: experiments, exploration, hotspots, registry, predict,
-      matching, NLP, NLP corpora, corpus builder, Ask CNR, RAG evaluation, summarise, training data and
-      CNR integration (the old JavaScript is in the history of `apps/ml-lab/dashboard`)
+      experiments, registry, predict, exploration, hotspots, food names (matching), notes, audit log and
+      access. Still to move: NLP, NLP corpora, corpus builder, Ask CNR, RAG evaluation, summarise,
+      training data and CNR integration (the old JavaScript is in the history of `apps/ml-lab/dashboard`)
 - [ ] Copy the laboratory's database and files from Render
 - [x] FHIR audit log (AuditEvent), with `GET /fhir/AuditEvent`
 - [x] CORS headers

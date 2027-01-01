@@ -14,3 +14,9 @@ export const words = (code: string) => code.replaceAll("_", " ");
 export const at = (time: string | null | undefined) => (time ? `${day(time)}, ${clock(new Date(time))}` : "never");
 export const go = (to: string) => { location.hash = to; };
 export type Cell = ComponentChildren;
+
+/** A figure as the laboratory rounded it, and a share of 1 as a percentage. */
+export const fig = (n: number | null | undefined) => (n == null ? "n/a" : String(n));
+export const share = (n: number | null | undefined) => (n == null ? "n/a" : `${(100 * n).toFixed(1)}%`);
+export const range = (of: number[] | null | undefined, show = fig) => (of ? `${show(of[0])} to ${show(of[1])}` : "n/a");
+export const signed = (n: number | null | undefined) => (n == null ? "n/a" : `${n > 0 ? "+" : ""}${n}`);

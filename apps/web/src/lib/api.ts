@@ -30,8 +30,8 @@ function reason(body: Said | null, status: number): ApiError {
   return new ApiError(typeof says === "string" ? says : `Something went wrong (${status}). Try again.`, status);
 }
 
-/** `at` is the address of another API, such as the ML laboratory's. */
-export async function call<T>(method: string, path: string, options: { body?: unknown; token?: string; accept?: number; at?: string } = {}): Promise<T> {
+/** `at` is the address of another API, such as the ML laboratory's. `wait` is for answers that take long. */
+export async function call<T>(method: string, path: string, options: { body?: unknown; token?: string; accept?: number; at?: string; wait?: number } = {}): Promise<T> {
   const address = options.at ?? await apiBase();
   const headers: Record<string, string> = {};
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
@@ -39,7 +39,7 @@ export async function call<T>(method: string, path: string, options: { body?: un
   let reply: Response;
   try {
     reply = await fetch(address + path, {
-      method, headers, signal: AbortSignal.timeout(TIMEOUT),
+      method, headers, signal: AbortSignal.timeout(options.wait ?? TIMEOUT),
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {

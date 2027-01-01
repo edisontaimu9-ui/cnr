@@ -12,7 +12,7 @@ interface Earlier { title: string; body: string; at: string; by: string }
 const KINDS = ["note", "decision", "finding", "lesson", "warning", "question"];
 const SUBJECTS: Record<string, string> = { general: "Whole lab", dataset: "Dataset", dataset_version: "Dataset version", experiment: "Experiment", exploration: "Exploration", hotspot: "Hotspot analysis", model: "Model", model_version: "Model version" };
 /** Pages that exist here. A subject without one is named, not linked. */
-const PAGE_OF: Record<string, string> = { dataset: "datasets" };
+const PAGE_OF: Record<string, string> = { dataset: "datasets", experiment: "experiments", exploration: "explorations", hotspot: "hotspots", model_version: "registry" };
 
 function NoteForm({ of, onSave, onClose }: { of?: Note; onSave: (draft: Draft) => Promise<void>; onClose: () => void }) {
   const [kind, setKind] = useState(of?.kind ?? "note");

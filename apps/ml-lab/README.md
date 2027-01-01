@@ -26,7 +26,7 @@ It exists to turn nutrition data into usable intelligence for Malawi: research, 
 ## Platform
 - **ML API** (`api/`, FastAPI): API-key authentication, five roles (plus a machine key), audit log, full metadata schema (datasets, versions, experiments, model versions), a catalogue of the nineteen planned model targets, `/health`.
 - **Worker** (`api/app/worker.py`, Python): trains, analyses, evaluates and syncs, apart from the API. The API only queues.
-- **Dashboard** (`apps/web/src/lab`, TypeScript, tests in `apps/web/tests/lab.spec.ts`): served by Caddy at `/lab/`, with the API at `/lab/api`. Moved so far: overview, models, datasets, notes, audit log and access. Still to move, page by page: see `docs/porting-queue.md`. The old one is in this folder's Git history.
+- **Dashboard** (`apps/web/src/lab`, TypeScript, tests in `apps/web/tests/lab.spec.ts`): served by Caddy at `/lab/`, with the API at `/lab/api`. Moved page by page: see `docs/porting-queue.md`. The old one is in this folder's Git history.
 - **Deployment**: part of cnr's `compose.yaml` (services `lab` and `lab-worker`), with its own database and files, both in the encrypted backup.
 - It does not touch CNR's production API. The two will talk only through authenticated endpoints (see CNR integration below).
 

@@ -31,11 +31,11 @@ export function OverviewPage({ ask }: View) {
           <div class="tiles">
             <Tile label="Planned models" value={c.model_definitions} href="#models" />
             <Tile label="Datasets" value={c.datasets} href="#datasets" />
-            <Tile label="Experiments" value={c.experiments} />
-            <Tile label="Explorations" value={c.explorations} />
-            <Tile label="Hotspot analyses" value={c.hotspot_analyses} />
-            <Tile label="Model versions" value={c.model_versions} />
-            <Tile label="Deployed models" value={c.deployed_models} />
+            <Tile label="Experiments" value={c.experiments} href="#experiments" />
+            <Tile label="Explorations" value={c.explorations} href="#explorations" />
+            <Tile label="Hotspot analyses" value={c.hotspot_analyses} href="#hotspots" />
+            <Tile label="Model versions" value={c.model_versions} href="#registry" />
+            <Tile label="Deployed models" value={c.deployed_models} href="#registry" />
           </div>
           {c.datasets === 0 && <Empty title="No datasets yet">Nothing has been trained, and no model can make predictions. It starts with a file under <a href="#datasets">Datasets</a>.</Empty>}
           <h2>What the laboratory does</h2>
