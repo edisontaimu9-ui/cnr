@@ -15,21 +15,15 @@ in the same commit that ports them.
 - [x] API keys, admin key management, rate limits, FHIR scopes
 - [x] Email and password accounts (`/auth`), developer keys (`/developer/keys`), user import
 - [x] Google and Facebook sign-in
-- [x] Account pages, in `apps/web` (`/account/`), with `/auth` instead of Supabase
-- [x] Admin sign-in by email (`ADMIN_EMAILS`), which the gateway did
-- [x] Admin pages (`/admin/`). Keys now record which admin made or revoked them
-- [ ] The rest of the docs site, into `apps/web`
+- [ ] Docs site: account and admin pages use `/auth` instead of Supabase (when cnr is live)
 - [x] FHIR audit log (AuditEvent), with `GET /fhir/AuditEvent`
 - [x] CORS headers
-- [x] Security alerts (Telegram) and key usage figures (`GET /admin/overview`)
+- [x] Security alerts (Telegram) and key usage figures (`GET /admin/overview`, API keys part only)
 
 ## 2. Gaps in partly ported groups
 - [x] Foods: list, read and change (`/foods`, `/foods/{id}`), by-category, baby-foods, label, bulk
 - [x] Foods: convert (local foods only)
-- [x] Foods: lookup, substitutes, compare, with USDA, Open Food Facts and FatSecret. Schema in
-      `infra/sql/external_foods.sql`. FatSecret's answers are kept in Valkey for a day, as its terms
-      allow no longer, so leave its rows behind when copying `external_foods_cache`. Recipes, meals
-      and convert still use our own foods only
+- [ ] Foods: lookup, substitutes, compare (need the external food sources)
 - [x] Paediatric: growth-velocity, enteral-feeds. Load their rows into
       `clinical_reference_values` (seed kept out of this repo)
 - [x] FHIR reads: metadata, AuditEvent, CodeSystem, OperationDefinition, StructureDefinition
@@ -67,68 +61,34 @@ in the same commit that ports them.
       `infra/sql`, copyrighted table, seed kept out of this repo)
 
 ## 4. Food tools and growth tables
-- [x] Recipes, meals, ingredients. Ingredient parsing asks Groq first and falls
-      back to the rules
+- [x] Recipes, meals, ingredients. Ingredient parsing is rule-based only; the AI parser waits
+      for section 6
 - [x] Measures: units, scoop sizes, unit conversion (printed reference tables left out:
       copied from books, to be loaded from private data)
 - [x] Glycaemic index, exchange lists (with the renal list). `/glycaemic-index` has its schema in
       `infra/sql`; `exchange_lists` and `renal_foods` come across with the database move
 - [x] Formulas, drug interactions, packaged foods (submit and review). `enteral_formulas` and
       `packaged_foods` come across with the database move
-- [x] `/packaged/scan` (photo of a label). Groq retires vision models often; `GROQ_VISION_MODEL`
-      overrides the default
-- [x] Telegram notices for packaged submit, approve and reject
+- [ ] `/packaged/scan` (photo of a label): needs the AI section
+- [ ] Telegram notices for packaged submit, approve and reject
 - [x] Per-indicator growth routes (weight-for-age and the like): lists, classify and bulk load.
       Schema in `infra/sql/who_growth.sql`; the WHO rows come across with the database move
 
 ## 5. Research
 - [x] Research: `/research/variables` and `/research/convert`
-- [x] Research: `/research/harmonise` and `/research/reference`. harmonise reads
-      `ncp_diagnosis_terms` only when diagnoses are sent
-- [x] Data quality: `/data-quality/audit` and `/data-quality/reference`. Only the child z-score
-      function (from longitudinal) and two tests (from epidemiology statistics) were needed
-- [x] Malnutrition: `/malnutrition/analyse` and `/malnutrition/reference`. Reuses data quality;
-      the interval and grouping helpers from epidemiology are in `research/intervals.py`.
-      Tested on made-up WHO rows; check with real rows after the database move
-- [x] Epidemiology: `/epidemiology/analyse`, `/counts` and `/reference`. One change: Fisher's
-      test is omitted for very large tables from `/counts`, which would tie up a worker
-- [x] Longitudinal: `/longitudinal/analyse`, `/cohort` and `/reference`. Reads the WHO tables only. Numbers
-      above 1e15 are refused (the old API answered with nulls). Tested on made-up rows; check with
-      real WHO rows after the database move
-- [x] Export: `/export/dataset`, `/verify` and `/reference`. Files and SHA-256 hashes match the old
-      API on made-up records. Reuses harmonise
+- [ ] Research: `/research/harmonise` and `/research/reference`
+- [ ] Data quality, then malnutrition (both build on harmonise, epidemiology and longitudinal)
+- [ ] Epidemiology, longitudinal, export
 
 ## 6. AI
-- [x] RAG: `/rag/ingest`, `/rag/retrieve` and `DELETE /rag/source`. Schema in `infra/sql/rag_memory.sql`
-- [x] RAG: `/rag/ask`. Searches the knowledge base, foods, packaged foods, exchange, renal, formula and
-      interaction tables, then the external food sources
-- [x] RAG: `/rag/upload`, `/enqueue`, `/jobs` and `/webhook`. Files are in the `ragfiles` volume, jobs in
-      `rag_ingest_jobs` (`infra/sql/rag_jobs.sql`), and the `worker` container does the work. DOCX and
-      HTML are converted locally instead of by Workers AI
-- [x] Memory: `/memory/write`, `/recall` and `/consolidate`
-- [x] ML: `/ml/status`, `/ml/models`, `/ml/assess/{slug}` and `POST /hooks/ml-lab`. Set `ML_LAB_*` in
-      `.env`
+- [ ] RAG
+- [ ] Memory
+- [ ] ML
 
 ## 7. Platform, integrations and scheduled jobs
-- [x] `/favorites`, `/history`, `/log` and `/log/summary`. Schema in `infra/sql/user_data.sql`. Days are
-      Malawi days; the old API used UTC, so its entries logged just after midnight sit a day early
-- [x] `/batch`. Each request in it passes the gate and the limits by itself
-- [x] Admin pages: `/admin/overview`, `/activity`, `/monitoring` and `/usage`. Schema in
-      `infra/sql/monitoring.sql`
-- [x] Telegram notices for API keys and sign-ups. `/hooks/signup` is not needed: accounts live here now
-- [x] Telegram alerts for 5xx answers and failed Cohere or Groq calls, with daily counts of the latter
-- [x] Welcome and new-key emails
-- [x] `/surveillance` records, analyses and exports, and the Monday report. Schema in
-      `infra/sql/surveillance.sql`; existing records must be copied. Training rows come sorted by what they
-      hold, and a negative age is refused
-- [x] DHIS2 push (`/surveillance/dhis2` and monthly in the `worker`, off unless `DHIS2_PUSH=true`) and
-      OpenMRS push (`/openmrs/push`, `/openmrs/status`). Both need https. `DHIS2_STRATEGY` is gone:
-      its DELETE would have removed values, so a push always creates or updates
-- [x] Hourly session consolidation, in the `worker` container
-- [x] Health checks: `GET /health`, a check every five minutes in the `worker`, `/admin/health-history` and
-      Telegram or webhook alerts. If the whole server is down nothing here can say so: point an outside
-      uptime monitor at `/health`
-- [x] Daily and weekly summary emails and `/admin/summary` (root key only). Set `SUMMARY_EMAIL_TO`
+- [ ] Admin, developer, batch, favorites, history, log, webhooks
+- [ ] OpenMRS, DHIS2, surveillance
+- [ ] Health checks, summary emails, session consolidation
 
 ## How we work
 - The assistant clones or pulls, ports, runs `make test` and gives a ZIP. It never pushes.
