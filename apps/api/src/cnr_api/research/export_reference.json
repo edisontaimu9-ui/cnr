@@ -1,0 +1,446 @@
+{
+ "source": "Variable names, units, plausibility limits and derived indices from the clinical nutrition research engine (src/researchEngine.js). Variable names, canonical units, LOINC codes and plausibility limits from the assessment registry in src/fhirAssessment.js; WHO adult BMI classes and weight-loss intervals, GLIM (Cederholm 2019) from src/fhirNcp.js; fixed MUAC cut-offs from src/muacFixed.js; NCP diagnostic terms (2006 edition) from the ncp_diagnosis_terms table. De-identification measures are modelled on common practice for research data release (pseudonymisation with a keyed hash, dates reduced to relative days or years, age top-coding at 90, k-anonymity on quasi-identifiers) and are not a legal certification. File layouts follow RFC 4180 (CSV) and the Frictionless Data Package and Table Schema specifications.",
+ "limits": {
+  "max_records": 500,
+  "max_include_columns": 20,
+  "max_pseudonymise_columns": 5,
+  "max_quasi_identifiers": 8,
+  "k_min": 2,
+  "k_max": 50,
+  "k_default": 5,
+  "max_text_length": 200,
+  "max_description_length": 2000,
+  "max_list_items": 20,
+  "max_verify_files": 12,
+  "max_verify_bytes": 5000000
+ },
+ "age_bands": [
+  "<6m",
+  "6-11m",
+  "12-23m",
+  "24-59m",
+  "5-9y",
+  "10-14y",
+  "15-19y",
+  "20-29y",
+  "30-39y",
+  "40-49y",
+  "50-59y",
+  "60-69y",
+  "70-79y",
+  "80-89y",
+  "90+y"
+ ],
+ "derived_meta": {
+  "bmi-category": {
+   "kind": "category",
+   "domain": "anthropometry",
+   "label": "WHO adult BMI class",
+   "levels": [
+    "severe-thinness",
+    "moderate-thinness",
+    "mild-thinness",
+    "normal",
+    "overweight",
+    "obesity-class-1",
+    "obesity-class-2",
+    "obesity-class-3"
+   ],
+   "rule": "WHO adult classes from BMI; adults only, not in pregnancy"
+  },
+  "weight-loss-significance": {
+   "kind": "category",
+   "domain": "anthropometry",
+   "label": "Significance of weight loss (Blackburn intervals)",
+   "levels": [
+    "not-significant",
+    "significant",
+    "severe",
+    "no-standard-threshold"
+   ],
+   "rule": "percent weight loss against the standard interval; only at 1 week, 1, 3 or 6 months"
+  },
+  "muac-status": {
+   "kind": "category",
+   "domain": "anthropometry",
+   "label": "MUAC status",
+   "levels": [
+    "normal",
+    "moderate",
+    "severe"
+   ],
+   "rule": "fixed MUAC cut-offs (IMPOW 6-59 months, WHO 2008 above)"
+  },
+  "glim-status": {
+   "kind": "category",
+   "domain": "clinical",
+   "label": "GLIM malnutrition status (adults)",
+   "levels": [
+    "screen-negative",
+    "criteria-not-met",
+    "insufficient-data",
+    "malnutrition-moderate",
+    "malnutrition-severe"
+   ],
+   "rule": "GLIM (Cederholm 2019): one phenotypic and one etiologic criterion after a positive screen"
+  },
+  "mortality-28d": {
+   "kind": "boolean",
+   "domain": "outcome",
+   "label": "Died within 28 days of the index date",
+   "rule": "empty when follow-up is too short to know"
+  },
+  "mortality-90d": {
+   "kind": "boolean",
+   "domain": "outcome",
+   "label": "Died within 90 days of the index date",
+   "rule": "empty when follow-up is too short to know"
+  },
+  "protein-percent-energy": {
+   "kind": "number",
+   "domain": "dietary",
+   "label": "Protein as percent of energy intake",
+   "unit": "% energy",
+   "rule": "g x 4 kcal / energy x 100"
+  },
+  "fat-percent-energy": {
+   "kind": "number",
+   "domain": "dietary",
+   "label": "Fat as percent of energy intake",
+   "unit": "% energy",
+   "rule": "g x 9 kcal / energy x 100"
+  },
+  "carbohydrate-percent-energy": {
+   "kind": "number",
+   "domain": "dietary",
+   "label": "Carbohydrate as percent of energy intake",
+   "unit": "% energy",
+   "rule": "g x 4 kcal / energy x 100"
+  },
+  "protein-intake-g-per-kg": {
+   "kind": "number",
+   "domain": "dietary",
+   "label": "Protein intake per kg body weight",
+   "unit": "g/kg/d",
+   "rule": "protein intake / current weight"
+  },
+  "energy-intake-kcal-per-kg": {
+   "kind": "number",
+   "domain": "dietary",
+   "label": "Energy intake per kg body weight",
+   "unit": "kcal/kg/d",
+   "rule": "energy intake / current weight"
+  }
+ },
+ "drop_text": {
+  "direct_identifier": "the column name looks like a direct identifier (name, contact detail, address, precise location, national ID)",
+  "looks_like_identifier": "the column name looks like an identifier. To export it as a pseudonym, list it in deidentify.pseudonymise_columns",
+  "not_a_single_value": "values are not single numbers, texts or yes/no values",
+  "long_number_looks_like_identifier": "whole numbers of 9 or more digits look like phone or ID numbers",
+  "free_text": "values longer than 40 characters or 4 words look like free text, which can contain names. Only short coded values are copied through",
+  "free_text_column": "the column name (notes, comments, remarks, description...) says it holds free text, which can contain names",
+  "contains_identifier_pattern": "values contain an email address, web address or phone-number pattern",
+  "contains_dates": "values look like dates. Map the column to a date variable (GET /research/variables) so it can be made relative or reduced to a year",
+  "unique_per_record": "every record has a different value, which behaves like an identifier",
+  "not_in_records": "no record has this column",
+  "exported_as_variable": "the column is already exported as a standard variable",
+  "is_id_column": "this is the identifier column, which is exported as a pseudonym",
+  "not_a_registered_variable": "not a registered variable, so it was left out (list it in include_columns to copy it through)"
+ },
+ "deidentify_keys": [
+  "ids",
+  "id_column",
+  "salt",
+  "dates",
+  "age",
+  "k",
+  "on_violation",
+  "quasi_identifiers",
+  "pseudonymise_columns"
+ ],
+ "dataset_keys": [
+  "id",
+  "title",
+  "description",
+  "creators",
+  "licence",
+  "version",
+  "contact",
+  "keywords",
+  "funding",
+  "ethics_approval",
+  "access_conditions"
+ ],
+ "age_columns": {
+  "months": {
+   "name": "age_months",
+   "label": "Age in completed months (90 years and over shown as 1080)",
+   "type": "integer",
+   "unit": "months"
+  },
+  "years": {
+   "name": "age_years",
+   "label": "Age in completed years (90 years and over shown as 90)",
+   "type": "integer",
+   "unit": "years"
+  },
+  "exact": {
+   "name": "age_years",
+   "label": "Age in years, 2 decimals (90 years and over shown as 90)",
+   "type": "number",
+   "unit": "years"
+  },
+  "band": {
+   "name": "age_band",
+   "label": "Age band (90 years and over grouped)",
+   "type": "category",
+   "levels": [
+    {
+     "code": "<6m",
+     "label": "<6m"
+    },
+    {
+     "code": "6-11m",
+     "label": "6-11m"
+    },
+    {
+     "code": "12-23m",
+     "label": "12-23m"
+    },
+    {
+     "code": "24-59m",
+     "label": "24-59m"
+    },
+    {
+     "code": "5-9y",
+     "label": "5-9y"
+    },
+    {
+     "code": "10-14y",
+     "label": "10-14y"
+    },
+    {
+     "code": "15-19y",
+     "label": "15-19y"
+    },
+    {
+     "code": "20-29y",
+     "label": "20-29y"
+    },
+    {
+     "code": "30-39y",
+     "label": "30-39y"
+    },
+    {
+     "code": "40-49y",
+     "label": "40-49y"
+    },
+    {
+     "code": "50-59y",
+     "label": "50-59y"
+    },
+    {
+     "code": "60-69y",
+     "label": "60-69y"
+    },
+    {
+     "code": "70-79y",
+     "label": "70-79y"
+    },
+    {
+     "code": "80-89y",
+     "label": "80-89y"
+    },
+    {
+     "code": "90+y",
+     "label": "90+y"
+    }
+   ]
+  }
+ },
+ "sections": [
+  "request",
+  "deidentification",
+  "files",
+  "naming",
+  "provenance",
+  "limits"
+ ],
+ "answers": {
+  "": {
+   "sections": [
+    "request",
+    "deidentification",
+    "files",
+    "naming",
+    "provenance",
+    "limits"
+   ],
+   "request": {
+    "endpoint": "POST /export/dataset {records: [...] | studies: [{study_id, records, columns?, units?}], dataset?, deidentify?, include?, include_columns?, include_qc?, ...standardisation options}",
+    "standardisation": "The same options as POST /research/harmonise: columns, units, target_units, unit_system, date_format, missing_codes, population, glim_bmi_cutoffs, muac_scheme, implausible, assume_alive_without_death_date. See GET /research/reference.",
+    "dataset": "Metadata for the provenance and Data Package: id, title, description, creators[], licence, version, contact, keywords[], funding, ethics_approval, access_conditions. Nothing is invented: a field you leave out is left out.",
+    "include": "Which files to return. Any of: data, dictionary, dictionary_json, datapackage, provenance, r, python, stata. The data file is always returned. Default: all.",
+    "include_columns": "Up to 20 input columns to copy through unchanged (not standardised). Each is checked: names that look like direct identifiers, free text, emails, phone numbers, dates and values that are different in every record are refused and reported.",
+    "include_qc": "Add a qc_flags column with the codes of quality flags raised for each row (default true). Codes only, no values.",
+    "verify": "POST /export/verify {files: [{name, content}], provenance?} checks files against the hashes in a provenance file."
+   },
+   "deidentification": {
+    "always": "Columns that are not registered variables are left out unless listed in include_columns. date-of-birth is never exported (age is). Free-text diagnoses are mapped to concepts; the text is not exported. Raw identifiers never appear in the response.",
+    "ids": "'pseudonymise' (default) or 'drop'. The identifier is the id, record_id, subject_id, participant_id, patient_id or pid column, or deidentify.id_column. participant_id = P + first 16 hex characters of HMAC-SHA-256(salt, study + identifier). Repeated visits of a participant share the pseudonym. In pooled studies the same identifier in two studies is two participants.",
+    "salt": "deidentify.salt (16 to 200 characters, a secret). With a salt, the same input gives the same pseudonyms in later exports, so you can link them; without one a random salt is used and discarded. The salt is never returned or stored, and it is not in the provenance.",
+    "pseudonymise_columns": "Up to 5 further identifier-like columns (household_id, cluster_id) exported as keyed hashes, prefixed H, so clusters stay intact.",
+    "dates": "'relative' (default): days from each participant's earliest date, which becomes day 0. 'year': the calendar year only. 'drop': no dates. Intervals within a participant survive 'relative'; calendar time and season do not. Exact dates are never exported.",
+    "age": "'months' (default; 'years' when population is 'adult'): completed months or years. 'band': <6m, 6-11m, 12-23m, 24-59m, 5-9y, 10-14y, 15-19y, 20-29y, 30-39y, 40-49y, 50-59y, 60-69y, 70-79y, 80-89y, 90+y. 'exact': years to 2 decimals. 'drop'. Ages of 90 years and over are top-coded in every mode.",
+    "k_anonymity": "k (2 to 50, default 5) is measured on sex, age and any deidentify.quasi_identifiers (exported column names such as a district you copied through). on_violation 'report' (default) changes nothing and warns; 'suppress' blanks the most distinctive quasi-identifier, only in rows whose group is smaller than k, until none is. A row with every quasi-identifier blank is counted as protected.",
+    "limits_of_the_method": "Measures and reduces risk on the quasi-identifiers you declare. It is not a certificate of anonymity, and it does not look at values in other columns. With few records and fine quasi-identifiers (exact age, district) most rows are unique: use age 'band'."
+   },
+   "files": {
+    "data": "<id>_data.csv: UTF-8, comma-separated, LF line ends, header row, missing = empty field. Yes/no = 1/0. Coded variables are text codes.",
+    "dictionary": "<id>_dictionary.csv and <id>_dictionary.json: for every column its name, label, type, role, unit, levels, source variable, LOINC code where the registry has one, plausible range, counts and summary.",
+    "datapackage": "datapackage.json: a Frictionless Data tabular Data Package (schema, missing values, file hash). Plausible ranges are not constraints, because out-of-range values are kept and flagged.",
+    "loaders": "<id>_load.R (base R), <id>_load.py (pandas), <id>_load.do (Stata 14+): read the file with the right types, make coded variables factors / categoricals / value-labelled numerics, and attach labels and units.",
+    "provenance": "<id>_provenance.json: see the provenance section."
+   },
+   "naming": {
+    "rule": "One name per variable in every file: lower-case letters, digits and underscores, starting with a letter, at most 32 characters (Stata's limit), never a Stata reserved word, unique. Registry names have hyphens changed to underscores (energy-intake-kcal -> energy_intake_kcal).",
+    "companions": "A below/above-detection-limit value (<5) keeps the stated number and gets a <name>_cens column (<, <=, >, >=). Names are shortened to fit 32 characters, so check the 'name' column of the dictionary.",
+    "dates": "<name>_day (days from baseline) or <name>_year. Age: age_months, age_years or age_band."
+   },
+   "provenance": {
+    "contents": "dataset metadata you gave; export id and time; engine and API version; input record count, column mapping and a SHA-256 of the canonical input JSON; every transformation with its parameters and counts (standardisation, identifiers, dates, age, k-anonymity); columns dropped and why; columns copied through; limitations; name, size and SHA-256 of every other file.",
+    "never_contains": "identifiers, values, salts, or free text from the records.",
+    "hashes": "SHA-256 of each file's exact bytes (UTF-8). The provenance file lists the hash of every file except itself."
+   },
+   "limits": {
+    "max_records": 500,
+    "max_include_columns": 20,
+    "max_pseudonymise_columns": 5,
+    "max_quasi_identifiers": 8,
+    "k_min": 2,
+    "k_max": 50,
+    "k_default": 5,
+    "max_text_length": 200,
+    "max_description_length": 2000,
+    "max_list_items": 20,
+    "max_verify_files": 12,
+    "max_verify_bytes": 5000000
+   },
+   "disclaimer": "Prepares datasets for sharing and measures what is left. It does not decide whether they may be shared.",
+   "source": "Variable names, units, plausibility limits and derived indices from the clinical nutrition research engine (src/researchEngine.js). Variable names, canonical units, LOINC codes and plausibility limits from the assessment registry in src/fhirAssessment.js; WHO adult BMI classes and weight-loss intervals, GLIM (Cederholm 2019) from src/fhirNcp.js; fixed MUAC cut-offs from src/muacFixed.js; NCP diagnostic terms (2006 edition) from the ncp_diagnosis_terms table. De-identification measures are modelled on common practice for research data release (pseudonymisation with a keyed hash, dates reduced to relative days or years, age top-coding at 90, k-anonymity on quasi-identifiers) and are not a legal certification. File layouts follow RFC 4180 (CSV) and the Frictionless Data Package and Table Schema specifications."
+  },
+  "request": {
+   "sections": [
+    "request"
+   ],
+   "request": {
+    "endpoint": "POST /export/dataset {records: [...] | studies: [{study_id, records, columns?, units?}], dataset?, deidentify?, include?, include_columns?, include_qc?, ...standardisation options}",
+    "standardisation": "The same options as POST /research/harmonise: columns, units, target_units, unit_system, date_format, missing_codes, population, glim_bmi_cutoffs, muac_scheme, implausible, assume_alive_without_death_date. See GET /research/reference.",
+    "dataset": "Metadata for the provenance and Data Package: id, title, description, creators[], licence, version, contact, keywords[], funding, ethics_approval, access_conditions. Nothing is invented: a field you leave out is left out.",
+    "include": "Which files to return. Any of: data, dictionary, dictionary_json, datapackage, provenance, r, python, stata. The data file is always returned. Default: all.",
+    "include_columns": "Up to 20 input columns to copy through unchanged (not standardised). Each is checked: names that look like direct identifiers, free text, emails, phone numbers, dates and values that are different in every record are refused and reported.",
+    "include_qc": "Add a qc_flags column with the codes of quality flags raised for each row (default true). Codes only, no values.",
+    "verify": "POST /export/verify {files: [{name, content}], provenance?} checks files against the hashes in a provenance file."
+   },
+   "disclaimer": "Prepares datasets for sharing and measures what is left. It does not decide whether they may be shared.",
+   "source": "Variable names, units, plausibility limits and derived indices from the clinical nutrition research engine (src/researchEngine.js). Variable names, canonical units, LOINC codes and plausibility limits from the assessment registry in src/fhirAssessment.js; WHO adult BMI classes and weight-loss intervals, GLIM (Cederholm 2019) from src/fhirNcp.js; fixed MUAC cut-offs from src/muacFixed.js; NCP diagnostic terms (2006 edition) from the ncp_diagnosis_terms table. De-identification measures are modelled on common practice for research data release (pseudonymisation with a keyed hash, dates reduced to relative days or years, age top-coding at 90, k-anonymity on quasi-identifiers) and are not a legal certification. File layouts follow RFC 4180 (CSV) and the Frictionless Data Package and Table Schema specifications."
+  },
+  "deidentification": {
+   "sections": [
+    "deidentification"
+   ],
+   "deidentification": {
+    "always": "Columns that are not registered variables are left out unless listed in include_columns. date-of-birth is never exported (age is). Free-text diagnoses are mapped to concepts; the text is not exported. Raw identifiers never appear in the response.",
+    "ids": "'pseudonymise' (default) or 'drop'. The identifier is the id, record_id, subject_id, participant_id, patient_id or pid column, or deidentify.id_column. participant_id = P + first 16 hex characters of HMAC-SHA-256(salt, study + identifier). Repeated visits of a participant share the pseudonym. In pooled studies the same identifier in two studies is two participants.",
+    "salt": "deidentify.salt (16 to 200 characters, a secret). With a salt, the same input gives the same pseudonyms in later exports, so you can link them; without one a random salt is used and discarded. The salt is never returned or stored, and it is not in the provenance.",
+    "pseudonymise_columns": "Up to 5 further identifier-like columns (household_id, cluster_id) exported as keyed hashes, prefixed H, so clusters stay intact.",
+    "dates": "'relative' (default): days from each participant's earliest date, which becomes day 0. 'year': the calendar year only. 'drop': no dates. Intervals within a participant survive 'relative'; calendar time and season do not. Exact dates are never exported.",
+    "age": "'months' (default; 'years' when population is 'adult'): completed months or years. 'band': <6m, 6-11m, 12-23m, 24-59m, 5-9y, 10-14y, 15-19y, 20-29y, 30-39y, 40-49y, 50-59y, 60-69y, 70-79y, 80-89y, 90+y. 'exact': years to 2 decimals. 'drop'. Ages of 90 years and over are top-coded in every mode.",
+    "k_anonymity": "k (2 to 50, default 5) is measured on sex, age and any deidentify.quasi_identifiers (exported column names such as a district you copied through). on_violation 'report' (default) changes nothing and warns; 'suppress' blanks the most distinctive quasi-identifier, only in rows whose group is smaller than k, until none is. A row with every quasi-identifier blank is counted as protected.",
+    "limits_of_the_method": "Measures and reduces risk on the quasi-identifiers you declare. It is not a certificate of anonymity, and it does not look at values in other columns. With few records and fine quasi-identifiers (exact age, district) most rows are unique: use age 'band'."
+   },
+   "disclaimer": "Prepares datasets for sharing and measures what is left. It does not decide whether they may be shared.",
+   "source": "Variable names, units, plausibility limits and derived indices from the clinical nutrition research engine (src/researchEngine.js). Variable names, canonical units, LOINC codes and plausibility limits from the assessment registry in src/fhirAssessment.js; WHO adult BMI classes and weight-loss intervals, GLIM (Cederholm 2019) from src/fhirNcp.js; fixed MUAC cut-offs from src/muacFixed.js; NCP diagnostic terms (2006 edition) from the ncp_diagnosis_terms table. De-identification measures are modelled on common practice for research data release (pseudonymisation with a keyed hash, dates reduced to relative days or years, age top-coding at 90, k-anonymity on quasi-identifiers) and are not a legal certification. File layouts follow RFC 4180 (CSV) and the Frictionless Data Package and Table Schema specifications."
+  },
+  "files": {
+   "sections": [
+    "files"
+   ],
+   "files": {
+    "data": "<id>_data.csv: UTF-8, comma-separated, LF line ends, header row, missing = empty field. Yes/no = 1/0. Coded variables are text codes.",
+    "dictionary": "<id>_dictionary.csv and <id>_dictionary.json: for every column its name, label, type, role, unit, levels, source variable, LOINC code where the registry has one, plausible range, counts and summary.",
+    "datapackage": "datapackage.json: a Frictionless Data tabular Data Package (schema, missing values, file hash). Plausible ranges are not constraints, because out-of-range values are kept and flagged.",
+    "loaders": "<id>_load.R (base R), <id>_load.py (pandas), <id>_load.do (Stata 14+): read the file with the right types, make coded variables factors / categoricals / value-labelled numerics, and attach labels and units.",
+    "provenance": "<id>_provenance.json: see the provenance section."
+   },
+   "disclaimer": "Prepares datasets for sharing and measures what is left. It does not decide whether they may be shared.",
+   "source": "Variable names, units, plausibility limits and derived indices from the clinical nutrition research engine (src/researchEngine.js). Variable names, canonical units, LOINC codes and plausibility limits from the assessment registry in src/fhirAssessment.js; WHO adult BMI classes and weight-loss intervals, GLIM (Cederholm 2019) from src/fhirNcp.js; fixed MUAC cut-offs from src/muacFixed.js; NCP diagnostic terms (2006 edition) from the ncp_diagnosis_terms table. De-identification measures are modelled on common practice for research data release (pseudonymisation with a keyed hash, dates reduced to relative days or years, age top-coding at 90, k-anonymity on quasi-identifiers) and are not a legal certification. File layouts follow RFC 4180 (CSV) and the Frictionless Data Package and Table Schema specifications."
+  },
+  "naming": {
+   "sections": [
+    "naming"
+   ],
+   "naming": {
+    "rule": "One name per variable in every file: lower-case letters, digits and underscores, starting with a letter, at most 32 characters (Stata's limit), never a Stata reserved word, unique. Registry names have hyphens changed to underscores (energy-intake-kcal -> energy_intake_kcal).",
+    "companions": "A below/above-detection-limit value (<5) keeps the stated number and gets a <name>_cens column (<, <=, >, >=). Names are shortened to fit 32 characters, so check the 'name' column of the dictionary.",
+    "dates": "<name>_day (days from baseline) or <name>_year. Age: age_months, age_years or age_band."
+   },
+   "disclaimer": "Prepares datasets for sharing and measures what is left. It does not decide whether they may be shared.",
+   "source": "Variable names, units, plausibility limits and derived indices from the clinical nutrition research engine (src/researchEngine.js). Variable names, canonical units, LOINC codes and plausibility limits from the assessment registry in src/fhirAssessment.js; WHO adult BMI classes and weight-loss intervals, GLIM (Cederholm 2019) from src/fhirNcp.js; fixed MUAC cut-offs from src/muacFixed.js; NCP diagnostic terms (2006 edition) from the ncp_diagnosis_terms table. De-identification measures are modelled on common practice for research data release (pseudonymisation with a keyed hash, dates reduced to relative days or years, age top-coding at 90, k-anonymity on quasi-identifiers) and are not a legal certification. File layouts follow RFC 4180 (CSV) and the Frictionless Data Package and Table Schema specifications."
+  },
+  "provenance": {
+   "sections": [
+    "provenance"
+   ],
+   "provenance": {
+    "contents": "dataset metadata you gave; export id and time; engine and API version; input record count, column mapping and a SHA-256 of the canonical input JSON; every transformation with its parameters and counts (standardisation, identifiers, dates, age, k-anonymity); columns dropped and why; columns copied through; limitations; name, size and SHA-256 of every other file.",
+    "never_contains": "identifiers, values, salts, or free text from the records.",
+    "hashes": "SHA-256 of each file's exact bytes (UTF-8). The provenance file lists the hash of every file except itself."
+   },
+   "disclaimer": "Prepares datasets for sharing and measures what is left. It does not decide whether they may be shared.",
+   "source": "Variable names, units, plausibility limits and derived indices from the clinical nutrition research engine (src/researchEngine.js). Variable names, canonical units, LOINC codes and plausibility limits from the assessment registry in src/fhirAssessment.js; WHO adult BMI classes and weight-loss intervals, GLIM (Cederholm 2019) from src/fhirNcp.js; fixed MUAC cut-offs from src/muacFixed.js; NCP diagnostic terms (2006 edition) from the ncp_diagnosis_terms table. De-identification measures are modelled on common practice for research data release (pseudonymisation with a keyed hash, dates reduced to relative days or years, age top-coding at 90, k-anonymity on quasi-identifiers) and are not a legal certification. File layouts follow RFC 4180 (CSV) and the Frictionless Data Package and Table Schema specifications."
+  },
+  "limits": {
+   "sections": [
+    "limits"
+   ],
+   "limits": {
+    "max_records": 500,
+    "max_include_columns": 20,
+    "max_pseudonymise_columns": 5,
+    "max_quasi_identifiers": 8,
+    "k_min": 2,
+    "k_max": 50,
+    "k_default": 5,
+    "max_text_length": 200,
+    "max_description_length": 2000,
+    "max_list_items": 20,
+    "max_verify_files": 12,
+    "max_verify_bytes": 5000000
+   },
+   "disclaimer": "Prepares datasets for sharing and measures what is left. It does not decide whether they may be shared.",
+   "source": "Variable names, units, plausibility limits and derived indices from the clinical nutrition research engine (src/researchEngine.js). Variable names, canonical units, LOINC codes and plausibility limits from the assessment registry in src/fhirAssessment.js; WHO adult BMI classes and weight-loss intervals, GLIM (Cederholm 2019) from src/fhirNcp.js; fixed MUAC cut-offs from src/muacFixed.js; NCP diagnostic terms (2006 edition) from the ncp_diagnosis_terms table. De-identification measures are modelled on common practice for research data release (pseudonymisation with a keyed hash, dates reduced to relative days or years, age top-coding at 90, k-anonymity on quasi-identifiers) and are not a legal certification. File layouts follow RFC 4180 (CSV) and the Frictionless Data Package and Table Schema specifications."
+  }
+ },
+ "notes": [
+  "Missing values are empty fields in every file and every loader. Yes/no variables are stored as 1 / 0.",
+  "Keep the salt, if you supplied one. It lets you reproduce the pseudonyms; without it nobody can.",
+  "Check the files against provenance with POST /export/verify. Do not edit line endings: the hashes are of the exact bytes."
+ ],
+ "limitations": [
+  "The listed transformations were applied and the remaining k-anonymity was measured. This is not a certificate of anonymity: whether the data may be released is for the data custodian and the approving ethics committee.",
+  "k-anonymity covers only the quasi-identifiers listed here. Other columns, rare combinations of them and outside knowledge can still identify a person.",
+  "Values are standardised to 5 significant digits. Out-of-range values are flagged (qc_flags) and not corrected unless implausible='null' was set."
+ ],
+ "verify_hint": "POST /export/verify with this file and the files to check, or compute SHA-256 of each file's exact bytes.",
+ "hash_method": "SHA-256 of the records as JSON with object keys sorted (the 'records' array, or for several studies [{study_id, records}])",
+ "salt_given": "supplied by the caller; not stored or returned. The same salt gives the same pseudonyms in another export",
+ "salt_random": "random; discarded after this export. The pseudonyms cannot be reproduced or linked to another export",
+ "no_id_warning": "No identifier column was found (id, record_id, subject_id, participant_id, patient_id or pid, or deidentify.id_column), so there is no participant_id and every row is treated as a different participant. Repeated visits cannot be linked.",
+ "package_sources": [
+  {
+   "title": "Chakudya Nutrition Registry research dataset export",
+   "path": "https://api.chakudya.xyz"
+  }
+ ]
+}

@@ -88,7 +88,8 @@ in the same commit that ports them.
 - [x] Longitudinal: `/longitudinal/analyse`, `/cohort` and `/reference`. Reads the WHO tables only. Numbers
       above 1e15 are refused (the old API answered with nulls). Tested on made-up rows; check with
       real WHO rows after the database move
-- [ ] Export (needs harmonise only)
+- [x] Export: `/export/dataset`, `/verify` and `/reference`. Files and SHA-256 hashes match the old
+      API on made-up records. Reuses harmonise
 
 ## 6. AI
 - [ ] RAG
