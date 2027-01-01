@@ -45,6 +45,11 @@ class Settings(BaseSettings):
     ml_lab_key: str = ""
     ml_lab_webhook_secret: str = ""
 
+    # Failed and slow requests, and calls per route, for the admin monitor. Needs
+    # infra/sql/monitoring.sql.
+    request_log_store: bool = True
+    request_log_slow_ms: int = 1500
+
     # Security alerts by Telegram: a bot token and chat id, or a sendMessage URL. Off if empty.
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""

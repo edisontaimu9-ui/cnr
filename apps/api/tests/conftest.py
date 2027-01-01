@@ -12,6 +12,7 @@ def open_gate(monkeypatch):
     """Route tests are about the routes. test_auth.py puts the real check back."""
     monkeypatch.setattr(gate, "check", lambda request: None)
     monkeypatch.setattr(settings, "fhir_audit_store", False)
+    monkeypatch.setattr(settings, "request_log_store", False)
 
 
 @pytest.fixture(autouse=True)

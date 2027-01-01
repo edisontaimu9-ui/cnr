@@ -18,7 +18,7 @@ in the same commit that ports them.
 - [ ] Docs site: account and admin pages use `/auth` instead of Supabase (when cnr is live)
 - [x] FHIR audit log (AuditEvent), with `GET /fhir/AuditEvent`
 - [x] CORS headers
-- [x] Security alerts (Telegram) and key usage figures (`GET /admin/overview`, API keys part only)
+- [x] Security alerts (Telegram) and key usage figures (`GET /admin/overview`)
 
 ## 2. Gaps in partly ported groups
 - [x] Foods: list, read and change (`/foods`, `/foods/{id}`), by-category, baby-foods, label, bulk
@@ -107,7 +107,12 @@ in the same commit that ports them.
 ## 7. Platform, integrations and scheduled jobs
 - [x] `/favorites`, `/history`, `/log` and `/log/summary`. Schema in `infra/sql/user_data.sql`. Days are
       Malawi days; the old API used UTC, so its entries logged just after midnight sit a day early
-- [ ] Admin, developer, batch, webhooks
+- [x] `/batch`. Each request in it passes the gate and the limits by itself
+- [x] Admin pages: `/admin/overview`, `/activity`, `/monitoring` and `/usage`. Schema in
+      `infra/sql/monitoring.sql`. `/admin/health-history` and `/admin/summary` come with the health
+      checks and summary emails
+- [x] Telegram notices for API keys and sign-ups. `/hooks/signup` is not needed: accounts live here now
+- [ ] Welcome email, upstream failure counts and 5xx alerts
 - [ ] OpenMRS, DHIS2, surveillance
 - [x] Hourly session consolidation, in the `worker` container
 - [ ] Health checks, summary emails

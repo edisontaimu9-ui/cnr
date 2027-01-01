@@ -69,6 +69,12 @@ def set_password(conn, link, password):
         return row[0]
 
 
+def just_joined(conn, user_id):
+    """Whether the address was first confirmed in the last minute."""
+    return conn.execute("select confirmed_at > now() - interval '1 minute' from public.cnr_users "
+                        "where id = %s", (user_id,)).fetchone()[0]
+
+
 def new_session(conn, user_id):
     token = f"cnrs_{secrets.token_hex(32)}"
     conn.execute("delete from public.cnr_sessions where expires_at < now()")

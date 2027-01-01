@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from starlette.background import BackgroundTask, BackgroundTasks
 
 from cnr_api.auth import gate, policy
+from cnr_api.core import monitoring
 from cnr_api.core.config import settings
 from cnr_api.fhir import audit
 
@@ -35,6 +36,16 @@ def audited(method, path, status):
     return clinical or status >= 400
 
 
+_known = {}
+
+
+def known_resources(app):
+    """The first part of every address the API has."""
+    if app not in _known:
+        _known[app] = {path.split("/")[1] for path in app.openapi()["paths"]}
+    return _known[app]
+
+
 async def access_control(request: Request, call_next):
     started, request_id = time.monotonic(), str(uuid.uuid4())
     subject = None
@@ -53,6 +64,10 @@ async def access_control(request: Request, call_next):
         else:
             response = await call_next(request)
     except Exception:
+        if settings.request_log_store:
+            await run_in_threadpool(monitoring.record, request_id, request.method,
+                                    request.url.path, 500, elapsed(),
+                                    known_resources(request.app))
         if audited(request.method, request.url.path, 500):
             await run_in_threadpool(audit.record, _event(request, request_id, 500, subject),
                                     elapsed())
@@ -65,6 +80,10 @@ async def access_control(request: Request, call_next):
     if audited(request.method, request.url.path, response.status_code):
         event = _event(request, request_id, response.status_code, subject)
         tasks.append(BackgroundTask(audit.record, event, elapsed()))
+    if settings.request_log_store:
+        tasks.append(BackgroundTask(monitoring.record, request_id, request.method,
+                                    request.url.path, response.status_code, elapsed(),
+                                    known_resources(request.app)))
     alert = getattr(request.state, "alert", None)
     if alert:
         tasks.append(BackgroundTask(alert[0], *alert[1]))

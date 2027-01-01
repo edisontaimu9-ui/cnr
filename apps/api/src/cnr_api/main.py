@@ -8,12 +8,14 @@ from cnr_api.accounts.routes import router as accounts_router
 from cnr_api.ai.ask import router as ask_router
 from cnr_api.ai.routes import router as ai_router
 from cnr_api.ai.upload_routes import router as upload_router
+from cnr_api.auth.admin_views import router as admin_views_router
 from cnr_api.auth.middleware import access_control
 from cnr_api.auth.routes import router as admin_router
 from cnr_api.careplan.routes import router as care_plan_router
 from cnr_api.clinical.indicator_routes import router as indicator_router
 from cnr_api.clinical.routes import router as clinical_router
 from cnr_api.core import checks
+from cnr_api.core.batch import router as batch_router
 from cnr_api.core.cors import cors
 from cnr_api.fhir.audit import router as audit_router
 from cnr_api.fhir.routes import router as fhir_router
@@ -63,6 +65,8 @@ app.include_router(care_plan_router)
 app.include_router(audit_router)
 app.include_router(fhir_router)
 app.include_router(admin_router)
+app.include_router(admin_views_router)
+app.include_router(batch_router)
 app.include_router(accounts_router)
 app.include_router(oauth_router)
 app.include_router(developer_router)

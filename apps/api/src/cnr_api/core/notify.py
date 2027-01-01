@@ -19,6 +19,10 @@ SERVICE_LABEL = "chakudya-api"
 # type: (emoji, title, skips the hourly cap)
 EVENTS = {
     "ml.model": ("\U0001f9e0", "ML laboratory: model status changed", False),
+    "user.signup": ("\U0001f44b", "New developer sign-up", False),
+    "user.new": ("\U0001f464", "New developer (first API key)", False),
+    "key.created": ("\U0001f511", "API key created", False),
+    "key.revoked": ("\U0001f5dd\ufe0f", "API key revoked", False),
     "food.submitted": ("\U0001f195", "Food submitted for review", False),
     "food.approved": ("\u2705", "Food approved", False),
     "food.rejected": ("\u274c", "Food rejected", False),

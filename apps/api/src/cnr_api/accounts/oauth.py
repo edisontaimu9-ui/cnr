@@ -15,12 +15,13 @@ import urllib.request
 from dataclasses import dataclass
 
 import psycopg
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, BackgroundTasks, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import RedirectResponse
 
 from cnr_api.accounts import store
 from cnr_api.accounts.routes import account_url, address, error, fields, signed_in, with_database
+from cnr_api.auth import key_notices
 from cnr_api.core.config import settings
 
 log = logging.getLogger(__name__)
@@ -100,11 +101,11 @@ def back(**query):
 
 
 def confirmed_code(conn, email):
-    """A one-use login code for the account with this verified address."""
+    """(a one-use login code for this verified address, its account, whether that is new)."""
     user = store.account_for(conn, email)
     conn.execute("update public.cnr_users set confirmed_at = coalesce(confirmed_at, now()) "
                  "where id = %s", (user["id"],))
-    return store.new_login_code(conn, user["id"])
+    return store.new_login_code(conn, user["id"]), user["id"], store.just_joined(conn, user["id"])
 
 
 @router.get("/{name}/start")
@@ -125,7 +126,7 @@ def start(name: str):
 
 
 @router.get("/{name}/callback")
-async def callback(name: str, request: Request):
+async def callback(name: str, request: Request, tasks: BackgroundTasks):
     provider = configured(name)
     if not provider:
         return error("That sign-in method is not set up on this server", 404)
@@ -141,10 +142,12 @@ async def callback(name: str, request: Request):
         return back(error=f"{name.title()} did not give a verified email address. "
                           "Sign up with your email instead.")
     try:
-        login_code = await run_in_threadpool(with_database, confirmed_code, email)
+        login_code, user_id, new = await run_in_threadpool(with_database, confirmed_code, email)
     except psycopg.Error:
         log.exception("sign-in could not be saved")
         return back(error="Sign-in failed. Please try again.")
+    if new:
+        tasks.add_task(key_notices.joined, user_id, name)
     return back(code=login_code)
 
 

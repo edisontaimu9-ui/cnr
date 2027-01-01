@@ -3,20 +3,20 @@
 Unlike the old API, 'role' must be named: it used to default to "admin".
 """
 
-import datetime
 import logging
 
 import psycopg
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, BackgroundTasks, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 
-from cnr_api.auth import keys, limits
+from cnr_api.auth import key_notices, keys
 from cnr_api.core.config import settings
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/admin")
+OWNER = "admin/reviewer key"
 
 
 def reply(data, status=200, **extra):
@@ -64,17 +64,6 @@ def key_overview(rows, days, daily_usage):
     }
 
 
-@router.get("/overview")
-async def overview():
-    """Only the API key part of the old overview so far."""
-    rows, error = await query(keys.listing)
-    if error:
-        return error
-    figures = await run_in_threadpool(key_overview, rows, limits.usage_days(), limits.daily_usage)
-    now = datetime.datetime.now(datetime.UTC).isoformat(timespec="milliseconds")
-    return reply({"generated_at": now.replace("+00:00", "Z"), "api_keys": figures})
-
-
 @router.get("/keys")
 async def list_keys():
     rows, error = await query(keys.listing)
@@ -82,7 +71,7 @@ async def list_keys():
 
 
 @router.post("/keys")
-async def create_key(request: Request):
+async def create_key(request: Request, tasks: BackgroundTasks):
     try:
         body = await request.json()
     except ValueError:
@@ -107,12 +96,13 @@ async def create_key(request: Request):
     if error:
         return error
     raw, row = made
+    tasks.add_task(key_notices.key_made, row["id"], label, role, OWNER)
     return reply(row, message="API key created — save this now, it will not be shown again",
                  key=raw)
 
 
 @router.delete("/keys/{key_id}")
-async def revoke_key(key_id: str):
+async def revoke_key(key_id: str, tasks: BackgroundTasks):
     if not (key_id.isascii() and key_id.isdigit() and len(key_id) < 19):
         return failure("API key not found", 404)
     row, error = await query(keys.revoke, int(key_id))
@@ -120,4 +110,5 @@ async def revoke_key(key_id: str):
         return error
     if not row:
         return failure("API key not found", 404)
+    tasks.add_task(key_notices.key_revoked, row["id"], OWNER)
     return reply(row, message=f"API key {key_id} revoked")

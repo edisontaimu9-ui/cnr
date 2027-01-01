@@ -13,7 +13,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
 from cnr_api.accounts import mail, store
-from cnr_api.auth import gate, limits
+from cnr_api.auth import gate, key_notices, limits
 from cnr_api.core.config import settings
 
 log = logging.getLogger(__name__)
@@ -98,7 +98,7 @@ def signed_in(conn, user_id, email):
 
 
 @router.post("/set-password")
-async def set_password(request: Request):
+async def set_password(request: Request, tasks: BackgroundTasks):
     body = await fields(request)
     link, password = body.get("token"), body.get("password")
     problem = password_problem(password)
@@ -113,6 +113,8 @@ async def set_password(request: Request):
             return error("That link is invalid or has expired. Ask for a new one.")
         email = conn.execute("select email from public.cnr_users where id = %s",
                              (user_id,)).fetchone()[0]
+        if store.just_joined(conn, user_id):
+            tasks.add_task(key_notices.joined, user_id, "email")
         return signed_in(conn, user_id, email)
 
     return await run_in_threadpool(with_database, use)

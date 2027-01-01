@@ -1,7 +1,7 @@
 """The background worker: python -m cnr_api.worker
 
 Turns uploaded documents into chunks as they arrive, and once an hour condenses each session's
-memory, as the old API's queue and hourly cron did.
+memory and removes old request counts.
 """
 
 import datetime
@@ -13,6 +13,8 @@ import time
 import psycopg
 
 from cnr_api.ai import jobs, routes, store
+from cnr_api.core import monitoring
+from cnr_api.core.config import settings
 
 log = logging.getLogger("cnr_api.worker")
 IDLE, TROUBLE = 5, 30
@@ -27,6 +29,14 @@ def consolidate_sessions():
             log.exception("memory: a session could not be condensed")
 
 
+def clean_up():
+    try:
+        with psycopg.connect(settings.database_url, connect_timeout=5, autocommit=True) as conn:
+            monitoring.clean_up(conn)
+    except psycopg.Error as error:
+        log.warning("old request counts were not removed: %s", error)
+
+
 def hour():
     return datetime.datetime.now(datetime.UTC).replace(minute=0, second=0, microsecond=0)
 
@@ -36,6 +46,7 @@ def step(last_hour):
     now = hour()
     if now != last_hour:
         consolidate_sessions()
+        clean_up()
     job = jobs.take()
     if job:
         jobs.run(job)
