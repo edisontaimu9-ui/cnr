@@ -4,7 +4,7 @@ import { ApiError } from "../lib/api";
 const EVERY = 60_000;
 
 /** Calls the API as the admin. A 401 sends the person back to sign in. */
-export type Ask = <T>(method: string, path: string, options?: { body?: unknown; accept?: number; onSent?: (share: number) => void }) => Promise<T>;
+export type Ask = <T>(method: string, path: string, options?: { body?: unknown; accept?: number; wait?: number; onSent?: (share: number) => void }) => Promise<T>;
 
 export interface Loaded<T> { data: T | null; problem: string; at: Date | null; busy: boolean; reload: () => Promise<void> }
 

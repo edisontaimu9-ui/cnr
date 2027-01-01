@@ -1,10 +1,20 @@
-"""/research/convert and /research/variables. /research/harmonise and /reference come next."""
+"""/research/harmonise, /convert, /variables and /reference."""
 
+import logging
+
+import psycopg
 from fastapi import APIRouter, Request
+from psycopg.rows import dict_row
+from starlette.concurrency import run_in_threadpool
 
 from cnr_api.clinical.routes import failure, first_values
+from cnr_api.fhir.routes import database
 from cnr_api.foods.manage import body_of
+from cnr_api.research import harmonise as h
 from cnr_api.research import variables as v
+from cnr_api.research.reference import SECTIONS, reference
+
+log = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/research", tags=["research"])
 SYSTEMS = ("conventional", "si")
@@ -134,3 +144,39 @@ def variables_route(request: Request):
         return success("Research variable dictionary", listing(first_values(request)))
     except Refused as error:
         return failure(str(error))
+
+
+def read_terms():
+    """The NCP term names. A failed read leaves codes without their text, and says so."""
+    try:
+        with database() as conn, conn.cursor(row_factory=dict_row) as cursor:
+            cursor.execute("select code, term from ncp_diagnosis_terms order by code limit 200")
+            return {row["code"]: row for row in cursor.fetchall()}, None
+    except psycopg.Error:
+        log.exception("could not read ncp_diagnosis_terms")
+        return None, "query failed"
+
+
+def run_harmonise(body):
+    terms, error = read_terms() if h.needs_terms(body) else (None, None)
+    return h.harmonise(body, terms, error)
+
+
+@router.post("/harmonise")
+async def harmonise_route(request: Request):
+    body = await body_of(request)
+    if body is None:
+        return failure("Invalid JSON body")
+    try:
+        data = await run_in_threadpool(run_harmonise, body)
+    except h.Refused as error:
+        return failure(str(error))
+    return success("Research data harmonisation", data)
+
+
+@router.get("/reference")
+def reference_route(request: Request):
+    section = first_values(request).get("section")
+    if section and section not in SECTIONS:
+        return failure(f"'section' must be one of: {', '.join(SECTIONS)}")
+    return success("Research engine reference", reference(section))
