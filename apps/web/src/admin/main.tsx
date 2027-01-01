@@ -1,18 +1,26 @@
 import { render, type FunctionComponent } from "preact";
-import { useCallback, useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { SignIn } from "../account/sign-in";
 import { ApiError, call, forget, session, type Session } from "../lib/api";
 import { Layout, type Note } from "../ui/layout";
 import "../styles/main.css";
 import type { Ask } from "./data";
+import { ActionsPage } from "./actions";
+import { ErrorsPage } from "./errors";
 import { KeysPage } from "./keys";
 import { OverviewPage } from "./overview";
 import { ReviewPage } from "./review";
+import { UptimePage } from "./uptime";
+import { UsagePage } from "./usage";
 
 const PAGES: Record<string, { title: string; Page: FunctionComponent<{ ask: Ask }> }> = {
   overview: { title: "Overview", Page: OverviewPage },
   keys: { title: "API keys", Page: KeysPage },
   review: { title: "Food review", Page: ReviewPage },
+  usage: { title: "Usage", Page: UsagePage },
+  errors: { title: "Errors and speed", Page: ErrorsPage },
+  uptime: { title: "Uptime", Page: UptimePage },
+  actions: { title: "Admin actions", Page: ActionsPage },
 };
 const chosen = () => { const name = location.hash.slice(1); return name in PAGES ? name : "overview"; };
 
@@ -31,6 +39,8 @@ function Panel({ who, onLeave }: { who: Session; onLeave: (note: Note | null) =>
       throw error;
     }
   }, [who.token, onLeave]);
+  const tabs = useRef<HTMLElement>(null);
+  useEffect(() => { tabs.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [name]);
   const { Page } = PAGES[name]!;
   return (
     <>
@@ -38,7 +48,7 @@ function Panel({ who, onLeave }: { who: Session; onLeave: (note: Note | null) =>
         <span>Signed in as <strong>{who.email}</strong></span>
         <button type="button" class="btn btn--sm" onClick={() => { void call("POST", "/auth/logout", { token: who.token }).catch(() => undefined); onLeave({ kind: "ok", text: "Signed out." }); }}>Sign out</button>
       </div>
-      <nav class="admin-nav" aria-label="Admin pages">
+      <nav ref={tabs} class="admin-nav" aria-label="Admin pages">
         {Object.entries(PAGES).map(([id, p]) => <a key={id} href={`#${id}`} aria-current={id === name ? "page" : undefined}>{p.title}</a>)}
       </nav>
       <div style={{ height: "24px" }} />

@@ -20,3 +20,8 @@ export function weekday(date: string): [string, string] {
   const at = new Date(`${date}T00:00:00Z`);
   return [at.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }), String(at.getUTCDate())];
 }
+
+export const when = (at: string) => new Date(at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: ZONE });
+export const took = (ms: number | null) => (ms === null ? "n/a" : ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`);
+export const lasted = (minutes: number) => (minutes >= 120 ? `${(minutes / 60).toFixed(1)} hours` : count(minutes, "minute"));
+export const percent = (n: number | null) => (n === null ? "n/a" : `${n}%`);

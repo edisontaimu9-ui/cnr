@@ -10,28 +10,39 @@ export interface Loaded<T> { data: T | null; problem: string; at: Date | null; b
 
 export const problemOf = (error: unknown) => (error instanceof ApiError ? error.message : "Something went wrong. Try again.");
 
-/** Loads now and every minute while the page is being looked at. Old figures stay if one load fails. */
-export function useLoaded<T>(load: () => Promise<T>): Loaded<T> {
+/** Loads now and every minute while the page is being looked at. Old figures stay if one load fails.
+ * When `of` changes, such as the number of days, it starts again. */
+export function useLoaded<T>(load: () => Promise<T>, of: unknown = null): Loaded<T> {
   const [data, setData] = useState<T | null>(null);
   const [problem, setProblem] = useState("");
   const [at, setAt] = useState<Date | null>(null);
   const [busy, setBusy] = useState(true);
   const work = useRef(load);
   work.current = load;
+  const latest = useRef(0);
   const reload = useCallback(async () => {
+    const mine = ++latest.current; // a slow answer to an older question is dropped
     setBusy(true);
     try {
-      setData(await work.current());
+      const found = await work.current();
+      if (mine !== latest.current) return;
+      setData(found);
       setAt(new Date());
       setProblem("");
-    } catch (error) { setProblem(problemOf(error)); }
+    } catch (error) {
+      if (mine !== latest.current) return;
+      setProblem(problemOf(error));
+    }
     setBusy(false);
   }, []);
   useEffect(() => {
+    setData(null);
+    setAt(null);
+    setProblem("");
     void reload();
     const timer = setInterval(() => { if (!document.hidden) void reload(); }, EVERY);
     return () => clearInterval(timer);
-  }, [reload]);
+  }, [reload, of]);
   return { data, problem, at, busy, reload };
 }
 

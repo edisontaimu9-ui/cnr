@@ -4,27 +4,12 @@ import { Dialog } from "../ui/dialog";
 import { Message, type Note } from "../ui/layout";
 import { NewKey } from "../ui/new-key";
 import { overviewOf, problemOf, useLoaded, type Ask, type Overview } from "./data";
-import { Chips, Page, Tile } from "./parts";
+import { Chips, Page, Tile, Trend } from "./parts";
 
 interface Key { id: number; label: string; role: string | null; key_prefix: string | null; owner_email: string | null; last_used_at: string | null; revoked_at: string | null }
 type Role = "reviewer" | "admin";
 type Filter = "active" | "revoked" | "all";
 const DAY = 86_400_000;
-
-function Trend({ days }: { days: Overview["api_keys"]["usage_daily"] }) {
-  const most = Math.max(1, ...days.map((d) => d.count));
-  return (
-    <ul class="trend">
-      {days.map((d) => (
-        <li key={d.day}>
-          <b>{number(d.count)}</b>
-          <i style={{ height: `${Math.max(2, Math.round((d.count / most) * 110))}px` }} />
-          <span>{weekday(d.day)[0]}<br />{weekday(d.day)[1]}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function PerKey({ usage }: { usage: Overview["api_keys"] }) {
   return (
