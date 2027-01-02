@@ -44,7 +44,9 @@ in the same commit that ports them.
       tools answer from our own DRI table, because the old server's copy had wrong values.
       `nutrition_status_classification` no longer calls every disease malnutrition: `status` keeps being
       at risk apart from a diagnosis, which needs the GLIM criteria (`evaluate_glim`)
-- [ ] The JavaScript, Python and Dart clients
+- [x] The JavaScript, Python and Dart clients, in `clients`, version 2.0.0. One script makes their
+      methods from `openapi.json`, so they have every route for developers and none for admins. All the
+      old names stay. The docs offer them from our own site (`/clients/...`)
 - [x] ML laboratory into `apps/ml-lab` with its history: Python API and worker, own database, backup
 - [x] Its dashboard, all 20 pages, in TypeScript (`apps/web/src/lab`, at `/lab/`)
 - [ ] Copy the laboratory's database and files from Render

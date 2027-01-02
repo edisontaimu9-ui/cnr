@@ -27,6 +27,29 @@ const STATUSES: [string, string][] = [
   ["404", "There is no such thing, or no such route."], ["405", "This route does not take this method."], ["409", "It is there already: a barcode that waits for review, or a fourth active key."], ["413", "What was sent is too large."],
   ["422", "Well formed, but it can't be used. FHIR routes list every problem."], ["429", "Too many requests. Wait for the seconds in Retry-After."], ["500", "Something went wrong here. The answer has a request_id to quote."], ["502, 503", "A service that the API relies on failed, or is not set up."]];
 
+const JS_SDK = `// npm install https://chakudya.xyz/clients/chakudya-sdk-2.0.0.tgz
+import { ChakudyaClient } from "chakudya-sdk";
+
+const cnr = new ChakudyaClient("${API}", { apiKey: "YOUR_API_KEY" });
+
+const maize = await cnr.foods.search({ q: "maize" });
+const growth = await cnr.growth.assess({ sex: "girls", age_months: 12, weight_kg: 9 });`;
+
+const PY_SDK = `# pip install https://chakudya.xyz/clients/chakudya_sdk-2.0.0-py3-none-any.whl
+from chakudya import ChakudyaClient
+
+cnr = ChakudyaClient(api_key="YOUR_API_KEY")
+
+maize = cnr.foods.search(q="maize")
+growth = cnr.growth.assess(sex="girls", age_months=12, weight_kg=9)`;
+
+const DART_SDK = `import 'package:chakudya_sdk/chakudya_sdk.dart';
+
+final cnr = ChakudyaClient(apiKey: const String.fromEnvironment('CHAKUDYA_KEY'));
+
+final maize = await cnr.foods.search(query: {'q': 'maize'});
+final growth = await cnr.growth.assess(query: {'sex': 'girls', 'age_months': 12, 'weight_kg': 9});`;
+
 const JS_CLIENT = `const BASE = "${API}";
 
 async function chakudya(path, options = {}, retries = 2) {
@@ -127,11 +150,11 @@ export function guidesOf({ spec, routes, lists }: About): Guide[] {
         ["codes", "Status codes", <Table head={["Code", "Meaning"]} rows={STATUSES} />],
         ["headers", "Useful headers", <Table head={["Header", "Meaning"]} rows={[[<code>X-Request-Id</code>, "The id of this request. Quote it when you report a problem."], [<code>Retry-After</code>, "With a 429, the seconds to wait."], [<code>WWW-Authenticate</code>, "With a 401, how to sign in."]]} />],
         ["client", "A client that handles them", <><p>Wait after a <code>429</code>, stop at any other error, and keep the request's id.</p><Given samples={[["JavaScript", JS_CLIENT], ["Python", PY_CLIENT]]} /></>]] },
-    { path: at("integrations"), title: "Integrations", says: "Browsers, FHIR, AI assistants and batches.", lead: <p>Ways to build the API into other systems.</p>, parts: [["all", "In this guide", <Cards of={[{ path: at("integrations/web-sdk"), title: "Browsers and clients", says: "CORS, the JavaScript client and OpenAPI." }, { path: at("integrations/fhir"), title: "FHIR R4", says: "Growth and the Nutrition Care Process for clinical systems." }, { path: at("integrations/ai-rag"), title: "AI assistants", says: "Connect Claude, or give your own assistant facts to answer from." }, { path: at("integrations/batching"), title: "Batches", says: "Up to 20 requests in one." }]} />]] },
-    { path: at("integrations/web-sdk"), under: at("integrations"), title: "Browsers and clients", says: "CORS, the JavaScript client and OpenAPI.", lead: <p>Call the API from a browser, with our JavaScript client, or with one you make from the OpenAPI file.</p>,
+    { path: at("integrations"), title: "Integrations", says: "Browsers, FHIR, AI assistants and batches.", lead: <p>Ways to build the API into other systems.</p>, parts: [["all", "In this guide", <Cards of={[{ path: at("integrations/web-sdk"), title: "Browsers and clients", says: "CORS, clients for JavaScript, Python and Dart, and OpenAPI." }, { path: at("integrations/fhir"), title: "FHIR R4", says: "Growth and the Nutrition Care Process for clinical systems." }, { path: at("integrations/ai-rag"), title: "AI assistants", says: "Connect Claude, or give your own assistant facts to answer from." }, { path: at("integrations/batching"), title: "Batches", says: "Up to 20 requests in one." }]} />]] },
+    { path: at("integrations/web-sdk"), under: at("integrations"), title: "Browsers and clients", says: "CORS, clients for JavaScript, Python and Dart, and OpenAPI.", lead: <p>Call the API from a browser, with one of our clients, or with one you make from the OpenAPI file.</p>,
       parts: [
         ["cors", "From a browser", <p>Any website may call the API: every answer allows it (CORS). Anybody who opens your page can read a key in it, though, so keep your key on a server and let your page ask that.</p>],
-        ["client", "JavaScript client", <><p>A small client with no dependencies, for browsers and Node, with TypeScript types.</p><p><a href="https://github.com/edisontaimu9-ui/Chakudya-sdk">Chakudya-sdk on GitHub</a></p></>],
+        ["client", "JavaScript, Python and Dart", <><p>Small clients with a method for each route, so your editor can show what each does and takes. An error tells you the status, how long to wait and the request's id.</p><Given samples={[["JavaScript", JS_SDK], ["Python", PY_SDK], ["Dart", DART_SDK]]} /><p>For a page with no build step: <code>{'<script src="/clients/chakudya-client.js">'}</code>, which gives <code>ChakudyaClient</code>. For Dart and Flutter, unpack <a href="/clients/chakudya_sdk-dart-2.0.0.tar.gz" download>chakudya_sdk</a> beside your app.</p></>],
         ["openapi", "OpenAPI", <><p>The whole API in one OpenAPI 3 file, to make a client in your language or to import into tools such as Postman.</p><p><a class="btn" href="/openapi.json" download>Download openapi.json</a></p></>]] },
     { path: at("integrations/fhir"), under: at("integrations"), title: "FHIR R4", says: "Growth and the Nutrition Care Process for clinical systems.", lead: <p>The <code>/fhir</code> routes evaluate growth and cover the Nutrition Care Process: screening, assessment, diagnosis, intervention, monitoring and ADIME documents. They keep nothing. An ordinary key works.</p>,
       parts: [["routes", "Routes", <Table head={["Route", "What it does"]} rows={fhir.map((r) => [<To m={r.method} p={r.path} name={`${r.method} ${r.path}`} />, r.title])} />]] },

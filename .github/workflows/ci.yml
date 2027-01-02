@@ -45,6 +45,25 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+  clients:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clients
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 22}
+      - run: cd javascript && node --test
+      - run: cd python && python3 -m unittest discover -s tests
+      - name: The packages that the docs offer install and load
+        run: |
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install ../apps/web/public/clients/*.whl
+          cd /tmp && /tmp/venv/bin/python -c 'from chakudya import ChakudyaClient; ChakudyaClient().foods.get'
+          mkdir -p /tmp/node && cd /tmp/node && npm init -y && npm install "$GITHUB_WORKSPACE"/apps/web/public/clients/*.tgz
+          node -e 'new (require("chakudya-sdk").ChakudyaClient)().foods.get.name'
+      - name: The Dart client has no mistakes and passes its tests
+        run: docker run --rm -v "$PWD/dart:/app" -w /app dart:stable sh -c 'dart pub get && dart analyze && dart test'
   stack:
     runs-on: ubuntu-latest
     steps:

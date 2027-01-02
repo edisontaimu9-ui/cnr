@@ -162,6 +162,7 @@ flowchart TB
 | [`infra/backup`](infra/backup) | Encrypted backups, and the test that restores one |
 | [`tests/golden`](tests/golden) | Clinical answers that were checked by hand |
 | [`tools`](tools) | Moving data, and checks |
+| [`clients`](clients) | The API for JavaScript, Python and Dart |
 | [`docs`](docs) | Roadmap, clinical review and what is left to do |
 
 ## Run it
@@ -226,7 +227,6 @@ Some rules are checked by tests, so a mistake stops the build:
 
 - [ ] Put it on its server and copy the live data in
 - [ ] Compare its answers with the live API, then move the traffic
-- [ ] Bring in the JavaScript, Python and Dart clients
 
 ## Safety and privacy
 

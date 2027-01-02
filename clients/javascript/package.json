@@ -1,0 +1,23 @@
+{
+  "name": "chakudya-sdk",
+  "version": "2.0.0",
+  "description": "JavaScript client for the Chakudya Nutrition Registry, Malawi's open food and clinical nutrition API. No dependencies.",
+  "type": "module",
+  "main": "index.cjs",
+  "module": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "require": "./index.cjs"
+    },
+    "./chakudya-client.js": "./chakudya-client.js"
+  },
+  "files": ["index.js", "index.cjs", "index.d.ts", "chakudya-client.js"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=18" },
+  "author": "Edison Taimu",
+  "keywords": ["chakudya", "nutrition", "malawi", "food", "dietetics"],
+  "license": "MIT"
+}
