@@ -1,11 +1,15 @@
 """Published criteria and reference tables: GLIM, SGA, AND/ASPEN, BMI, waist, MUAC, DRI and others.
 
-Two differences from the old MCP server, both on purpose:
-- The five DRI tools answer from the DRI table that /dri uses. The old server had a copy of its own
-  in which vitamin A repeated the vitamin C column (90 for a man, where the DRI is 900), omega-6 and
+Differences from the old MCP server, all on purpose:
+- The five DRI tools answer from the DRI table that /dri uses. The old server had a copy of its own,
+  from a printed logbook in which vitamin A repeated the vitamin C column (90 for a man, where the DRI is 900), omega-6 and
   iron were wrong in places, sodium and potassium were the 2005 values, and percent of energy from
   fat was called grams.
 - Energy by life stage is left to dri_eer_reference_lookup, which the answer names.
+- An arm exactly at the upper MUAC cut-off (12.5, 14.5, 18.5, or 22 cm for adults) is "No wasting", as
+  the CMAM table says. The old server said "Moderate wasting".
+- "Starvation-related malnutrition" needs poor intake. The old server said it of anybody without a
+  disease, however well fed.
 """
 
 import re
@@ -266,17 +270,24 @@ ASPEN = ("Educational/clinical-support tool only. Nutrition status categories co
          "nutrition assessment.")
 
 
+def poor_intake(args):
+    """Days without food, or less than 75% of needs, where the consensus begins to count it."""
+    percent, days = args.get("inadequate_intake_percent_of_needs"), args.get("inadequate_intake_days")
+    return bool(args.get("no_nutrition_days")) or (percent < 75 if percent is not None else bool(days))
+
+
 def nutrition_status_classification(args):
     disease, severity = args.get("has_inflammation_or_disease_process"), args.get("inflammation_severity")
     if severity == "severe_acute" or (disease and severity is None):
         category = ("acute_disease_related_malnutrition" if severity else
                     "disease_related_malnutrition (severity unspecified)")
         basis = ("Active disease process with severe acute inflammatory response (e.g. major infection, "
-                 "burns, trauma).")
+                 "burns, trauma)." if severity else
+                 "Active disease process. Give inflammation_severity to tell acute from chronic.")
     elif severity == "mild_to_moderate_chronic":
         category = "chronic_disease_related_malnutrition"
         basis = "Sustained mild-to-moderate chronic inflammation from an underlying disease process."
-    elif severity == "none" or disease is False:
+    elif (severity == "none" or disease is False) and poor_intake(args):
         category = "starvation_related_malnutrition"
         basis = ("Chronic inadequate intake without an active inflammatory disease process (pure or "
                  "social/environmental starvation).")
@@ -317,8 +328,10 @@ WHO_2000 = ((16, "Severe thinness", "Low risk"), (17, "Moderate thinness", "Low 
             (18.5, "Mild thinness", "Low risk"), (25, "Normal", "Average risk"),
             (30, "Pre-obese", "Increased risk"), (35, "Obese class 1", "Moderate risk"),
             (40, "Obese class 2", "Severe risk"), (float("inf"), "Obese class 3", "Very severe risk"))
+# the lowest arm that is not severe, and the lowest that is not wasted (for pregnant women, the
+# highest that still is)
 ARMS = {"6_59_months": (11.5, 12.5, "6-59 months"), "5_9_years": (13, 14.5, "5-9 years"),
-        "10_15_years": (16, 18.5, "10-15 years"), "adult": (19, 21.9, "Adults"),
+        "10_15_years": (16, 18.5, "10-15 years"), "adult": (19, 22, "Adults"),
         "pregnant_lactating": (19, 23, "Pregnant & lactating women (up to 6 months post-partum)")}
 
 
@@ -352,9 +365,9 @@ def waist_circumference_interpretation(args):
 def muac_cutoff_cmam_2017(args):
     severe, moderate, label = ARMS[args["age_group"]]
     arm = args["muac_cm"]
+    wasted = arm <= moderate if args["age_group"] == "pregnant_lactating" else arm < moderate
     return {"age_group": label, "muac_cm": arm, "classification": (
-        "Severe wasting" if arm < severe else "Moderate wasting" if arm <= moderate else
-        "No wasting")}, {"disclaimer": TABLES, "citation": "CMAM Guidelines, 2017"}
+        "Severe wasting" if arm < severe else "Moderate wasting" if wasted else "No wasting")}, {"disclaimer": TABLES, "citation": "CMAM Guidelines, 2017"}
 
 
 # ── DRI ─────────────────────────────────────────────────────────────────────

@@ -4842,7 +4842,7 @@
  "nutrition_status_classification": {
   "set": "clinical",
   "title": "Nutrition Status Classification (AND/ASPEN Etiology Categories)",
-  "description": "Classify nutrition status against the AND/ASPEN 2012 consensus etiology categories: adequately nourished, at risk for malnutrition, starvation-related malnutrition (chronic starvation without inflammation), chronic disease-related malnutrition (sustained mild-to- moderate inflammation), or acute disease-related malnutrition (severe inflammatory response, e.g. major infection/burns/trauma). Also flags the two inadequate-intake triggers commonly used to support a malnutrition diagnosis: no nutrition for a specified number of days, or intake below a specified percent of estimated needs for a specified number of days.",
+  "description": "Classify nutrition status against the AND/ASPEN 2012 consensus etiology categories: adequately nourished, at risk for malnutrition, starvation-related malnutrition (chronic starvation without inflammation), chronic disease-related malnutrition (sustained mild-to- moderate inflammation), or acute disease-related malnutrition (severe inflammatory response, e.g. major infection/burns/trauma). Also flags the two inadequate-intake triggers commonly used to support a malnutrition diagnosis: no nutrition for a specified number of days, or intake below a specified percent of estimated needs for a specified number of days. Starvation-related is given only with poor intake, so send the intake days or percent when known.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -4857,7 +4857,7 @@
       "mild_to_moderate_chronic",
       "severe_acute"
      ],
-     "description": "None: pure starvation/inadequate intake without disease. Mild-to-moderate chronic: sustained low-grade inflammation (e.g. organ failure, cancer, rheumatoid arthritis, sarcopenic obesity) -> chronic disease-related. Severe acute: major infection, burns, trauma, closed head injury -> acute disease-related."
+     "description": "None: no inflammation; starvation-related if intake has been poor. Mild-to-moderate chronic: sustained low-grade inflammation (e.g. organ failure, cancer, rheumatoid arthritis, sarcopenic obesity) -> chronic disease-related. Severe acute: major infection, burns, trauma, closed head injury -> acute disease-related."
     },
     "at_nutritional_risk": {
      "type": "boolean",
@@ -5469,7 +5469,7 @@
  "muac_cutoff_cmam_2017": {
   "set": "clinical",
   "title": "MUAC Single Cut-off Classification (CMAM Guidelines, 2017)",
-  "description": "Classify wasting from MUAC using the CMAM Guidelines (2017) single-cutoff table by age/status group: 6-59 months (<11.5cm severe / 11.5-12.5cm moderate / >=12.5cm no wasting); 5-9 years (<13.0cm / 13-14.5cm / >=14.5cm); 10-15 years (<16cm / 16-18.5cm / >=18.5cm); adults (<19cm / 19-21.9cm / >22cm); pregnant & lactating women up to 6 months post-partum (<19cm / 19-23cm / >23cm). This is a DISTINCT source from the NACS User's Guide Module 2 MUAC cutoffs used elsewhere in this tool set — the two overlap in places but are not identical; don't mix results from the two sources for the same patient without noting which guideline is being followed.",
+  "description": "Classify wasting from MUAC using the CMAM Guidelines (2017) single-cutoff table by age/status group: 6-59 months (<11.5cm severe / 11.5-12.5cm moderate / >=12.5cm no wasting); 5-9 years (<13.0cm / 13-14.5cm / >=14.5cm); 10-15 years (<16cm / 16-18.5cm / >=18.5cm); adults (<19cm / 19-21.9cm / >=22cm); pregnant & lactating women up to 6 months post-partum (<19cm / 19-23cm / >23cm). This is a DISTINCT source from the NACS User's Guide Module 2 MUAC cutoffs used elsewhere in this tool set — the two overlap in places but are not identical; don't mix results from the two sources for the same patient without noting which guideline is being followed.",
   "inputSchema": {
    "type": "object",
    "properties": {

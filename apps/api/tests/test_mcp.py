@@ -127,6 +127,30 @@ def test_a_printed_table_that_is_not_loaded_is_said(monkeypatch):
     assert woman["measurements"]["height_cm"] is None
 
 
+def test_an_arm_at_the_cut_off_is_not_wasted():
+    """As the CMAM 2017 table says. Only for pregnant women is the cut-off itself still wasted."""
+    for group, limit in (("6_59_months", 12.5), ("5_9_years", 14.5), ("10_15_years", 18.5),
+                         ("adult", 22), ("pregnant_lactating", 23.1)):
+        words = [call("muac_cutoff_cmam_2017", age_group=group, muac_cm=cm)["data"]["classification"]
+                 for cm in (limit, round(limit - 0.1, 1))]
+        assert words == ["No wasting", "Moderate wasting"], group
+
+
+@pytest.mark.parametrize("args, category", [
+    ({"has_inflammation_or_disease_process": False}, "adequately_nourished"),
+    ({"inflammation_severity": "none"}, "adequately_nourished"),
+    ({"inflammation_severity": "none", "no_nutrition_days": 0}, "adequately_nourished"),
+    ({"inflammation_severity": "none", "inadequate_intake_percent_of_needs": 90,
+      "inadequate_intake_days": 30}, "adequately_nourished"),
+    ({"inflammation_severity": "none", "at_nutritional_risk": True}, "at_risk_for_malnutrition"),
+    ({"inflammation_severity": "none", "inadequate_intake_percent_of_needs": 40},
+     "starvation_related_malnutrition"),
+    ({"has_inflammation_or_disease_process": False, "no_nutrition_days": 4},
+     "starvation_related_malnutrition")])
+def test_starvation_is_said_only_of_poor_intake(args, category):
+    assert call("nutrition_status_classification", **args)["data"]["category"] == category
+
+
 def test_the_whole_body_is_never_amputated():
     assert call("amputation_weight_adjustment_calculator", percent_amputation=100,
                 current_weight_kg=60) == "percent_amputation must be less than 100."
