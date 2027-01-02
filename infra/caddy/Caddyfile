@@ -1,6 +1,6 @@
 (safe) {
 	header {
-		Content-Security-Policy "default-src 'self'; connect-src 'self' {$API_URL} {$SUPPORT_URL}; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+		Content-Security-Policy "default-src 'self'; connect-src 'self' {$API_URL}; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
 		Referrer-Policy no-referrer
 		X-Content-Type-Options nosniff
 		-Server
@@ -21,7 +21,7 @@
 	handle /config.json {
 		header Content-Type application/json
 		header Cache-Control no-cache
-		respond `{"api": "{$API_URL}", "contact": "{$CONTACT_EMAIL}", "support": "{$SUPPORT_URL}"}`
+		respond `{"api": "{$API_URL}", "contact": "{$CONTACT_EMAIL}"}`
 	}
 	# The ML laboratory's API, at the same address as its pages
 	handle_path /lab/api/* {

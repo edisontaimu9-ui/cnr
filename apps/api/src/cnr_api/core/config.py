@@ -75,6 +75,10 @@ class Settings(BaseSettings):
     ml_lab_key: str = ""
     ml_lab_webhook_secret: str = ""
 
+    # Contributions. Off until the secret key and ACCOUNT_URL are set.
+    paychangu_secret_key: str = ""
+    paychangu_webhook_secret: str = ""
+
     # Failed and slow requests, and calls per route, for the admin monitor. Needs
     # infra/sql/monitoring.sql.
     request_log_store: bool = True

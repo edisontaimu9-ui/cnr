@@ -3,11 +3,11 @@ import { api, type Answer } from "./api";
 
 const PAGES = ["/", "/submit/", "/support/", "/legal/privacy/", "/legal/terms/", "/legal/data-sources/", "/legal/disclaimer/", "/offline.html", "/404.html"];
 const FOOD = { status: "success", source: "local", data: { food_name: "Made-up <b>nsima</b>", measure: "1 chunk (200g)", category: "Staples", energy_kcal: 123, protein_g: 2.6, iron_mg: null } };
-const BASE: Record<string, Answer | (() => Answer)> = { "GET /health": { body: { status: "healthy" } }, "GET /p/numbers": { body: { data: { foods: 1316, growth: 20000, life_stages: 22 } } }, "GET /p/foods/lookup": { body: FOOD } };
+const BASE: Record<string, Answer | (() => Answer)> = { "GET /health": { body: { status: "healthy" } }, "GET /p/numbers": { body: { data: { foods: 1316, growth: 20000, life_stages: 22 } } }, "GET /p/foods/lookup": { body: FOOD }, "GET /p/support": { body: { data: { open: true } } } };
 
 async function open(page: Page, path: string, more: typeof BASE = {}, settings = {}) {
   const asked = await api(page, { ...BASE, ...more });
-  await page.route("**/config.json", (r) => r.fulfill({ json: { api: "http://api.test", contact: "hello@example.org", support: "http://pay.test", ...settings } }));
+  await page.route("**/config.json", (r) => r.fulfill({ json: { api: "http://api.test", contact: "hello@example.org", ...settings } }));
   await page.goto(path);
   return asked;
 }
@@ -133,29 +133,38 @@ test("typed in: numbers are numbers, and a serving needs its size", async ({ pag
 });
 
 test("support: the amount is checked, and the person goes to the payment page", async ({ page }) => {
-  let sent: unknown;
-  await page.route("http://pay.test/**", (r) => { if (r.request().method() === "POST") sent = r.request().postDataJSON(); return r.fulfill({ status: r.request().method() === "OPTIONS" ? 204 : 200, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" }, json: { status: "success", checkout_url: "https://checkout.test/x" } }); });
   await page.route("https://checkout.test/**", (r) => r.fulfill({ body: "paying", contentType: "text/html" }));
-  await open(page, "/support/");
+  const asked = await open(page, "/support/", { "POST /p/support/pay": { body: { data: { checkout_url: "https://checkout.test/x" } } } });
   await page.getByLabel("Amount (MWK)").fill("100");
   await page.getByRole("button", { name: "Contribute MWK 100", exact: true }).click();
   await expect(page.getByText("at least MWK 500", { exact: false }).first()).toBeVisible();
   await page.getByRole("button", { name: "MWK 10,000", exact: true }).click();
   await page.getByRole("button", { name: "Contribute MWK 10,000" }).click();
   await expect(page).toHaveURL("https://checkout.test/x");
-  expect(sent).toMatchObject({ amount: 10000, currency: "MWK", title: "Support Chakudya", return_url: "http://localhost:4173/support/" });
+  expect(asked.filter((a) => a.method === "POST").map((a) => a.body)).toEqual([{ amount: 10000, currency: "MWK", name: "", email: "" }]);
 });
 
-for (const [status, says] of [["success", "The payment was received."], ["failed", "We could not confirm that payment."]] as const) {
-  test(`support: coming back after a payment that is ${status}`, async ({ page }) => {
-    await page.route("http://pay.test/api/support/verify/ref-12345", (r) => r.fulfill({ headers: { "Access-Control-Allow-Origin": "*" }, json: { status: "success", data: { status } } }));
-    await open(page, "/support/?tx_ref=ref-12345");
+test("support: why a payment could not be started is said, and it can be tried again", async ({ page }) => {
+  await open(page, "/support/", { "POST /p/support/pay": { status: 502, body: { message: "The payment service did not answer." } } });
+  await page.getByRole("button", { name: "Contribute MWK 5,000" }).click();
+  await expect(page.getByText("The payment service did not answer.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Contribute MWK 5,000" })).toBeEnabled();
+});
+
+const REF = "cnr-0123456789abcdef01234567";
+for (const [states, says, times] of [[["waiting", "paid"], "The payment was received.", 2], [["failed"], "did not go through", 1], [["waiting"], "has not confirmed the payment yet", 6], [[], "We could not confirm that payment.", 1]] as const) {
+  test(`support: coming back to a payment that is ${states.join(", then ") || "not ours"}`, async ({ page }) => {
+    await page.clock.install();
+    let n = 0;
+    const asked = await open(page, `/support/?tx_ref=${REF}&status=success`, { "POST /p/support/check": () => (states.length ? { body: { data: { state: states[Math.min(n++, states.length - 1)] } } } : { status: 404, body: { message: "We don't know that payment." } }) });
+    for (let i = 0; i < 8; i++) { await page.waitForLoadState("networkidle"); await page.clock.runFor(4000); }
     await expect(page.getByText(says)).toBeVisible();
     await expect(page).toHaveURL(/\/support\/$/);
+    expect(asked.filter((a) => a.method === "POST").map((a) => a.body)).toEqual(Array(times).fill({ ref: REF }));
   });
 }
 
-test("support: with no payment service set up, it says so", async ({ page }) => {
-  await open(page, "/support/", {}, { support: "" });
+test("support: when contributions are off, it says so", async ({ page }) => {
+  await open(page, "/support/", { "GET /p/support": { body: { data: { open: false } } } });
   await expect(page.getByText("Contributions can't be taken here right now.")).toBeVisible();
 });

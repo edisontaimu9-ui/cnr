@@ -33,7 +33,7 @@ export const LEGAL: Legal[] = [
         <li><strong>Groq</strong> and <strong>Cohere</strong> run the AI models that read label photos, search our documents and write NutriMind's answers.</li>
         <li><strong>Food databases.</strong> When a food or a barcode is not in our own tables, its name or number may be looked up in USDA FoodData Central, Open Food Facts or FatSecret.</li>
         <li><strong>Google</strong> and <strong>Facebook</strong> sign you in, if you choose that. Google also delivers our emails.</li>
-        <li><strong>PayChangu</strong> handles contributions, with a small service on <strong>Cloudflare</strong> that passes them on. Your name and email are sent only if you fill them in.</li>
+        <li><strong>PayChangu</strong> handles contributions. Your name and email go to it only if you fill them in, and we don't keep them. We keep the amount, the time and whether it was paid.</li>
       </List><P>Each of them handles data under its own policy.</P></>],
       ["use", "How we use data", <><List><li>To run, protect and improve the API and this site.</li><li>To manage accounts and API keys, and to keep limits fair.</li><li>To answer questions and fix problems.</li></List><P>We do not sell personal data or use it for advertising.</P></>],
       ["health", "Do not send patient identifiers", <p class="warn">Chakudya gives references and calculations. It is not a patient record system. Please do not send names, national IDs, phone numbers or anything else that identifies a patient. Send only the measurements a calculation needs. If you build a clinical app on the API, you are responsible for protecting patient data in your own system and for the health-data and data-protection law that applies to you.</p>],

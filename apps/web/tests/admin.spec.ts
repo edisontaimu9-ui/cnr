@@ -273,9 +273,23 @@ test("audit: search, and the reason when it is switched off", async ({ page }) =
   await expect(page.getByText("AuditEvent storage is not enabled")).toBeVisible();
 });
 
-for (const name of ["overview", "keys", "review", "usage", "errors", "uptime", "actions", "surveillance", "uploads", "audit", "foods"]) {
+const GIFT = { ref: "cnr-0123456789abcdef01234567", created_at: "2027-01-01T08:00:00Z", amount: 5000, currency: "MWK", status: "paid", mode: "live", method: "Mobile Money", receipt: "123", paid_at: "2027-01-01T08:02:00Z" };
+const GIFTS: typeof BASE = { "GET /admin/contributions": { body: { data: { open: true, webhook: false, totals: [{ currency: "MWK", amount: 25000, count: 3, last_30_days: 5000 }], contributions: [GIFT, { ...GIFT, ref: "cnr-1", amount: 700, mode: "test" }] } } } };
+
+test("contributions: totals, test payments, and what is not set up", async ({ page }) => {
+  await open(page, "#contributions", GIFTS);
+  await expect(page.getByText("MWK 25,000")).toBeVisible();
+  await expect(page.getByText("3 contributions, 5,000 in the last 30 days")).toBeVisible();
+  await expect(page.getByText("paid, test")).toHaveCount(1);
+  await expect(page.getByText("until PAYCHANGU_WEBHOOK_SECRET is set")).toBeVisible();
+  const asked = page.waitForRequest((r) => new URL(r.url()).searchParams.get("status") === "failed");
+  await page.getByRole("button", { name: "Failed", exact: true }).click();
+  await asked;
+});
+
+for (const name of ["overview", "keys", "review", "usage", "errors", "uptime", "actions", "surveillance", "uploads", "audit", "foods", "contributions"]) {
   test(`${name} fits the screen`, async ({ page }) => {
-    await open(page, `#${name}`, { ...MORE, "GET /admin/usage": { body: { data: USAGE(30) } }, "GET /packaged/pending": { body: { data: [{ ...FOOD, product_name: "x".repeat(80) }] } } });
+    await open(page, `#${name}`, { ...MORE, ...GIFTS, "GET /admin/usage": { body: { data: USAGE(30) } }, "GET /packaged/pending": { body: { data: [{ ...FOOD, product_name: "x".repeat(80) }] } } });
     await expect(page.getByRole("button", { name: "Refresh" })).toBeEnabled();
     await expect(page.getByText("Loading")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

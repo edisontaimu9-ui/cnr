@@ -85,6 +85,9 @@
   },
   {
    "name": "ML Laboratory"
+  },
+  {
+   "name": "Contributions"
   }
  ],
  "paths": {
@@ -3198,6 +3201,77 @@
      },
      "503": {
       "description": "ML_LAB_WEBHOOK_SECRET not configured"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/admin/contributions": {
+   "get": {
+    "tags": [
+     "Contributions"
+    ],
+    "summary": "Contributions and their totals",
+    "description": "Totals leave out test payments. Names and emails are not kept here: PayChangu's dashboard has them.",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "paid",
+        "waiting",
+        "failed"
+       ]
+      },
+      "description": "Only these. All by default"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 50,
+       "maximum": 200
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The totals by currency, and the newest contributions first"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/hooks/paychangu": {
+   "post": {
+    "tags": [
+     "Contributions"
+    ],
+    "summary": "Signed payment event from PayChangu",
+    "description": "Verified with HMAC-SHA256 over the body (Signature: <hex>), and then confirmed with PayChangu. Not for people.",
+    "responses": {
+     "200": {
+      "description": "Received"
+     },
+     "401": {
+      "description": "Bad signature"
+     },
+     "503": {
+      "description": "PAYCHANGU_WEBHOOK_SECRET not configured"
      }
     },
     "x-rate-limit": 60

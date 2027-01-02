@@ -26,6 +26,7 @@ EVENTS = {
     "food.submitted": ("\U0001f195", "Food submitted for review", False),
     "food.approved": ("\u2705", "Food approved", False),
     "food.rejected": ("\u274c", "Food rejected", False),
+    "payment.received": ("\U0001f49a", "Contribution received", False),
     "dhis2.push_failed": ("\U0001f4e4", "DHIS2 / OpenHIM push failed", False),
     "email.failed": ("\U0001f4e7", "Email not sent", False),
     "api.error": ("\U0001f6a8", "API error (5xx)", False),

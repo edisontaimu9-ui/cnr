@@ -22,6 +22,10 @@ in the same commit that ports them.
       replaces the gateway: no key, only what `policy.WEBSITE` lists, limited per visitor and in all.
       Admins read the ratings at `/admin/#ratings`
 - [x] The website's home page, food submission, support, legal and "not found" pages
+- [x] Contributions through PayChangu, in place of the separate Cloudflare Worker: `/p/support`,
+      `POST /hooks/paychangu` and `/admin/#contributions`. The `worker` checks unfinished payments.
+      Schema in `infra/sql/contributions.sql`. Set `PAYCHANGU_SECRET_KEY` and
+      `PAYCHANGU_WEBHOOK_SECRET`; `SUPPORT_URL` is gone
 - [x] The guides and the API reference, with search and "Try it". `apps/web/public/openapi.json` has the
       routes for developers. Those that need more than an ordinary key are in
       `apps/api/src/cnr_api/auth/admin_openapi.json`, shown only at `/admin/#routes`. A new route goes

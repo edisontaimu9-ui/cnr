@@ -10,7 +10,7 @@ export class ApiError extends Error {
   constructor(message: string, readonly status = 0, readonly detail: unknown = null) { super(message); }
 }
 
-interface Server { api: string; contact?: string; support?: string }
+interface Server { api: string; contact?: string }
 let server: Promise<Server> | null = null;
 
 /** What differs between servers. Caddy answers /config.json, so one build works on all of them. */

@@ -7,6 +7,7 @@ import "../styles/main.css";
 import type { Ask } from "./data";
 import { ActionsPage } from "./actions";
 import { AuditPage } from "./audit";
+import { ContributionsPage } from "./contributions";
 import { ErrorsPage } from "./errors";
 import { FoodsPage } from "./foods";
 import { KeysPage } from "./keys";
@@ -25,6 +26,7 @@ const PAGES: Record<string, { title: string; Page: FunctionComponent<{ ask: Ask 
   foods: { title: "Foods", Page: FoodsPage },
   review: { title: "Food review", Page: ReviewPage },
   ratings: { title: "NutriMind", Page: RatingsPage },
+  contributions: { title: "Contributions", Page: ContributionsPage },
   surveillance: { title: "Surveillance", Page: SurveillancePage },
   uploads: { title: "Documents", Page: UploadsPage },
   usage: { title: "Usage", Page: UsagePage },
