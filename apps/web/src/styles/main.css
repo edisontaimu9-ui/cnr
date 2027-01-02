@@ -278,3 +278,13 @@ details.card > * + * { margin-top: 12px; }
 .method--delete { color: var(--red); background: var(--red-bg); }
 .entry > summary { display: grid; gap: 4px; padding: 0; font-weight: 400; color: var(--text); list-style: none; }
 .entry > summary::-webkit-details-marker { display: none; }
+
+/* Foods, in the admin pages */
+.list[hidden] { display: none; }
+.food-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 12px; align-items: end; padding: 6px 0 10px; }
+.food-fields--wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); align-items: start; }
+.plain { min-width: 0; margin: 0; padding: 0; border: 0; }
+.plain legend { padding: 0; font-size: 14px; font-weight: 600; }
+.food-row { display: grid; gap: 4px; width: 100%; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.food-row:hover { border-color: var(--accent); }
+.food-row strong { overflow-wrap: anywhere; }

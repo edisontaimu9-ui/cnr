@@ -8,6 +8,7 @@ import type { Ask } from "./data";
 import { ActionsPage } from "./actions";
 import { AuditPage } from "./audit";
 import { ErrorsPage } from "./errors";
+import { FoodsPage } from "./foods";
 import { KeysPage } from "./keys";
 import { OverviewPage } from "./overview";
 import { RatingsPage } from "./ratings";
@@ -21,6 +22,7 @@ import { UsagePage } from "./usage";
 const PAGES: Record<string, { title: string; Page: FunctionComponent<{ ask: Ask }> }> = {
   overview: { title: "Overview", Page: OverviewPage },
   keys: { title: "API keys", Page: KeysPage },
+  foods: { title: "Foods", Page: FoodsPage },
   review: { title: "Food review", Page: ReviewPage },
   ratings: { title: "NutriMind", Page: RatingsPage },
   surveillance: { title: "Surveillance", Page: SurveillancePage },

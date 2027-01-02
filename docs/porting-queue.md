@@ -27,6 +27,8 @@ in the same commit that ports them.
       `apps/api/src/cnr_api/auth/admin_openapi.json`, shown only at `/admin/#routes`. A new route goes
       in one of them, and `tests/test_reference.py` checks that it is the right one
 - [x] The installable app: manifest, offline copy and `llms.txt`
+- [x] Foods page for admins (`/admin/#foods`): search, add, change and delete. A new column in
+      `infra/sql/foods.sql` needs a box in `apps/web/src/admin/food-fields.ts`, and a test checks it
 - [x] ML laboratory into `apps/ml-lab` with its history: Python API and worker, own database, backup
 - [x] Its dashboard, all 20 pages, in TypeScript (`apps/web/src/lab`, at `/lab/`)
 - [ ] Copy the laboratory's database and files from Render

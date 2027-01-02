@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { COLUMNS } from "../src/admin/food-fields";
 import { api, signedIn, type Answer } from "./api";
 
 const days = ["2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"];
@@ -271,7 +273,7 @@ test("audit: search, and the reason when it is switched off", async ({ page }) =
   await expect(page.getByText("AuditEvent storage is not enabled")).toBeVisible();
 });
 
-for (const name of ["overview", "keys", "review", "usage", "errors", "uptime", "actions", "surveillance", "uploads", "audit"]) {
+for (const name of ["overview", "keys", "review", "usage", "errors", "uptime", "actions", "surveillance", "uploads", "audit", "foods"]) {
   test(`${name} fits the screen`, async ({ page }) => {
     await open(page, `#${name}`, { ...MORE, "GET /admin/usage": { body: { data: USAGE(30) } }, "GET /packaged/pending": { body: { data: [{ ...FOOD, product_name: "x".repeat(80) }] } } });
     await expect(page.getByRole("button", { name: "Refresh" })).toBeEnabled();
@@ -290,4 +292,84 @@ test("NutriMind's ratings show the worst first when asked", async ({ page }) => 
   await expect(page.getByText("Made-up <b>answer</b>").first()).toBeVisible();
   await page.getByRole("button", { name: "Bad", exact: true }).click();
   await expect.poll(() => asked.filter((a) => a.path === "/admin/feedback").length).toBe(2);
+});
+
+const MAIZE = { id: 5, food_name: "Made-up porridge", category: "Cereals", measure: "1 cup (250 g)", weight_g: 250, kcal: 100, kj: 418, protein_g: 2, carbs_g: 21, fat_g: 0.9, iron_mg: 1.5, mfct_code: "M1" };
+const FOODS: typeof BASE = { "GET /foods/local-categories": { body: { data: [{ name: "Cereals", count: 2 }] } }, "GET /foods": { body: { count: 1, data: [MAIZE] } }, "GET /foods/5": { body: { data: MAIZE } } };
+const openFood = async (page: Page) => { await page.getByRole("button", { name: /^Made-up porridge/ }).click(); await expect(page.getByRole("heading", { name: "Made-up porridge" })).toBeVisible(); };
+
+test("foods: only what was changed is sent, and an emptied value is unknown, not 0", async ({ page }) => {
+  const asked = await open(page, "#foods", { ...FOODS, "PATCH /foods/5": { body: { data: MAIZE } } });
+  await page.getByLabel("Name contains").fill("porridge");
+  await openFood(page);
+  await expect(page.getByRole("button", { name: "Save changes" })).toBeDisabled();
+  await page.getByLabel("Protein, g").fill("2.50");
+  await page.getByText("Minerals").click();
+  await page.getByLabel("Iron, mg").fill("");
+  await page.getByLabel("Zinc, mg").fill("0");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText('"Made-up porridge" is saved.')).toBeVisible();
+  expect(asked.find((a) => a.method === "PATCH")?.body).toEqual({ protein_g: 2.5, iron_mg: null, zinc_mg: 0 });
+  await expect(page.getByLabel("Name contains")).toHaveValue("porridge"); // the search is still there
+});
+
+test("foods: slips are pointed out, and a negative value is not sent", async ({ page }) => {
+  const asked = await open(page, "#foods", FOODS);
+  await openFood(page);
+  await expect(page.getByText("Please check")).toHaveCount(0);
+  await page.getByLabel("Energy, kcal").fill("1000");
+  await expect(page.getByText("1000 kcal is about 4184 kJ, not 418 kJ.")).toBeVisible();
+  await expect(page.getByText(/add up to about 100 kcal, not 1000 kcal/)).toBeVisible();
+  await page.getByLabel("Weight of that measure").fill("200");
+  await expect(page.getByText("The measure says 250 g")).toBeVisible();
+  await page.getByText("Minerals").click();
+  await page.getByLabel("Iron, mg").fill("-1");
+  await page.getByText("Minerals").click(); // a closed part opens to show what is wrong
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByLabel("Iron, mg")).toBeVisible();
+  expect(asked.some((a) => a.method === "PATCH")).toBe(false);
+  await page.getByRole("button", { name: "Back to the list" }).click();
+  await page.getByRole("button", { name: "Keep editing" }).click();
+  await expect(page.getByLabel("Energy, kcal")).toHaveValue("1000");
+});
+
+test("foods: adding one that is there already asks first", async ({ page }) => {
+  const asked = await open(page, "#foods", { ...FOODS, "POST /foods": { body: { data: MAIZE } } });
+  await page.getByRole("button", { name: "Add a food" }).click();
+  await page.getByLabel("Name", { exact: true }).fill(" made-up Porridge ");
+  await page.getByRole("combobox", { name: "Category" }).fill("Porridges");
+  await expect(page.getByText("This will be a new category.")).toBeVisible();
+  await page.getByRole("button", { name: "Add food" }).click();
+  await expect(page.getByText("This food is already there")).toBeVisible();
+  expect(asked.some((a) => a.method === "POST")).toBe(false);
+  await page.getByRole("button", { name: "Add anyway" }).click();
+  await expect(page.getByText('"made-up Porridge" is added.')).toBeVisible();
+  expect(asked.filter((a) => a.method === "POST").map((a) => a.body)).toEqual([{ food_name: "made-up Porridge", category: "Porridges" }]);
+});
+
+test("foods: deleting asks first, and what the API refuses is shown", async ({ page }) => {
+  let refuse = true;
+  const asked = await open(page, "#foods", { ...FOODS, "DELETE /foods/5": () => (refuse ? { status: 502, body: { message: "Query failed" } } : { body: {} }) });
+  await openFood(page);
+  await page.getByRole("button", { name: "Delete food" }).click();
+  expect(asked.some((a) => a.method === "DELETE")).toBe(false);
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByText("Query failed")).toBeVisible();
+  refuse = false;
+  await page.getByRole("button", { name: "Delete food" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByText('"Made-up porridge" is deleted.')).toBeVisible();
+});
+
+test("foods: every box is a column of the table, and every column has a box", () => {
+  const sql = readFileSync("../../infra/sql/foods.sql", "utf8").split("public.foods (")[1]!.split(");")[0]!;
+  const columns = [...sql.matchAll(/^ {2}(\w+) +(text|numeric)/gm)].map((m) => m[1]!);
+  expect([...COLUMNS].sort()).toEqual(columns.sort());
+});
+
+test("foods: the form fits the screen", async ({ page }) => {
+  await open(page, "#foods", FOODS);
+  await openFood(page);
+  for (const part of ["Minerals", "Vitamins", "Other values", "Where the values come from"]) await page.getByText(part).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
