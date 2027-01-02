@@ -20,11 +20,15 @@ from cnr_api.core import batch
 from cnr_api.core.config import settings
 from cnr_api.main import app
 from cnr_api.mcp import connect, server, tools
-from cnr_api.mcp.results import capped
+from cnr_api.mcp.local import criteria, estimates, growth, tables
+from cnr_api.mcp.results import Refused, capped
 from cnr_api.mcp.schema import Wrong, checked
 
 HERE = Path(__file__).parent
-CASES = json.loads((HERE / "fixtures" / "mcp_tools.json").read_text("utf-8"))
+CASES = [case for name in ("mcp_tools.json", "mcp_local_tools.json")
+         for case in json.loads((HERE / "fixtures" / name).read_text("utf-8"))]
+TABLES = json.loads((HERE / "fixtures" / "mcp_tables.json").read_text("utf-8"))  # made up
+DRI = {name for name in tools.LIST if name.startswith("dri_") and name.endswith("_reference")}
 SQL = HERE.parents[2] / "infra" / "sql"
 DATABASE = os.environ.get("TEST_DATABASE_URL")
 BACK = "https://claude.example/callback"
@@ -57,13 +61,15 @@ def replay(case, monkeypatch):
         return found["status"], (said if isinstance(said, str) else json.dumps(said)).encode()
 
     monkeypatch.setattr(batch, "call", call)
+    for module in (criteria, estimates, growth):
+        monkeypatch.setattr(module, "table", TABLES.get)
     args = checked(case["args"], tools.LIST[case["tool"]]["inputSchema"])
     answer = asyncio.run(tools.run(case["tool"], tools.Api(None, "s-1"), args))
     assert not left
     return answer
 
 
-@pytest.mark.parametrize("name", sorted(tools.LIST))
+@pytest.mark.parametrize("name", sorted(set(tools.LIST) - DRI))
 def test_a_tool_asks_and_answers_as_it_did(name, monkeypatch):
     cases = [c for c in CASES if c["tool"] == name]
     assert cases
@@ -78,6 +84,69 @@ def test_a_tool_asks_and_answers_as_it_did(name, monkeypatch):
         if name == "fhir_questionnaire":
             was = urllib.parse.unquote(was)
         assert same(text) == same(was), case["args"]
+
+
+def call(name, **args):
+    text, failed = asyncio.run(tools.run(name, tools.Api(None), args))
+    return text if failed else json.loads(text)
+
+
+def test_dietary_reference_intakes_come_from_our_own_table():
+    """Not the old server's copy: its vitamin A was the vitamin C column, 90 for a man."""
+    man = call("dri_fat_soluble_vitamin_reference", life_stage_search="males 19-30")
+    assert [r["life_stage"] for r in man["data"]["results"]] == [
+        "Males, 19\u201330 years", "Females, 19\u201330 years"]
+    row = man["data"]["results"][0]
+    assert (row["vitamin_a_ug"], row["vitamin_d_iu"], row["vitamin_k_ug"]) == (900, 600, 120)
+    assert row["adequate_intakes"] == ["vitamin_k_ug"]
+    for name in DRI:
+        rows = call(name)["data"]["results"]
+        assert len(rows) == 22
+        assert all(v is not None for v in rows[7].values()), name
+    infant = call("dri_macronutrient_reference", life_stage_search="0-6")["data"]["results"][0]
+    assert infant["fibre_g"] is None and infant["fat_percent_of_energy"] is None
+    assert call("dri_electrolyte_water_reference", life_stage_search="Lactation, 19-30")[
+        "data"]["results"][0]["potassium_g"] == 2.8
+    assert "Life stages: Infants" in call("dri_macronutrient_reference", life_stage_search="zz")
+
+
+def test_a_printed_table_that_is_not_loaded_is_said(monkeypatch):
+    def none(name):
+        raise Refused("not loaded")
+
+    for module in (criteria, estimates, growth):
+        monkeypatch.setattr(module, "table", none)
+    assert call("stature_from_ulna_length", sex="male", age_years=40, ulna_length_cm=25) == "not loaded"
+    # A screen still goes on with what does not need the table
+    child = call("under5_integrated_screen", sex="male", age_months=20, weight_kg=9, edema=True)["data"]
+    assert child["anthropometry"]["weight_for_age"]["reason_unavailable"] == "not loaded"
+    assert child["recommended_action"]["urgency"] == "urgent"
+    woman = call("adult_integrated_screen", sex="female", age_years=40, muac_mm=180, weight_kg=40,
+                 ulna_length_cm=25)["data"]
+    assert woman["recommended_action"]["urgency"] == "urgent"
+    assert woman["measurements"]["height_cm"] is None
+
+
+def test_the_whole_body_is_never_amputated():
+    assert call("amputation_weight_adjustment_calculator", percent_amputation=100,
+                current_weight_kg=60) == "percent_amputation must be less than 100."
+
+
+@pytest.mark.skipif(not DATABASE, reason="needs a database")
+def test_printed_tables_are_private_rows(monkeypatch):
+    monkeypatch.setattr(settings, "database_url", DATABASE)
+    with psycopg.connect(DATABASE, autocommit=True) as conn:
+        conn.execute((SQL / "clinical_reference.sql").read_text("utf-8"))
+        conn.execute("delete from public.clinical_reference_values where condition = 'bedside_tools'")
+        with pytest.raises(Refused, match="not loaded"):
+            tables.table("oedema")
+        conn.execute("insert into public.clinical_reference_values (condition, topic, item_key, value, "
+                     "source) values ('bedside_tools', 'oedema', 'table', '{\"mild\": 2}', 'Made up')")
+        assert tables.table("oedema") == {"mild": 2}
+        conn.execute("delete from public.clinical_reference_values where condition = 'bedside_tools'")
+    monkeypatch.setattr(settings, "database_url", "postgresql://nobody@localhost:1/none")
+    with pytest.raises(Refused, match="cannot be read"):
+        tables.table("oedema")
 
 
 def test_every_tool_has_its_work_and_its_words():

@@ -226,7 +226,7 @@ Some rules are checked by tests, so a mistake stops the build:
 
 - [ ] Put it on its server and copy the live data in
 - [ ] Compare its answers with the live API, then move the traffic
-- [ ] Bring in the last 50 tools of the MCP server, and the JavaScript, Python and Dart clients
+- [ ] Bring in the JavaScript, Python and Dart clients
 
 ## Safety and privacy
 

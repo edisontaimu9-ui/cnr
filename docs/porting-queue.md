@@ -37,9 +37,11 @@ in the same commit that ports them.
       food itself. Schema in `infra/sql/food_changes.sql`. SQL typed on the server is not recorded
 - [x] MCP server for Claude and other assistants, at `/mcp` in the API (`apps/api/src/cnr_api/mcp`), in
       place of the Cloudflare Worker. People sign in and allow each app, which gets its own key
-      (`/connect/...`). 120 of its 170 tools: those that ask the API
-- [ ] The other 50 MCP tools, which calculate by themselves: screening, NACS, GLIM, SGA, stature, body
-      weight, WHO and INTERGROWTH z-scores, DRI tables and reference ranges
+      (`/connect/...`)
+- [x] All 170 of its tools. The 50 that calculate by themselves are in `mcp/local`: screening, NACS,
+      GLIM, SGA, stature, body weight, WHO and INTERGROWTH z-scores. Printed tables are private rows of
+      `clinical_reference_values` with the condition `bedside_tools` (separate seed file). The five DRI
+      tools answer from our own DRI table, because the old server's copy had wrong values
 - [ ] The JavaScript, Python and Dart clients
 - [x] ML laboratory into `apps/ml-lab` with its history: Python API and worker, own database, backup
 - [x] Its dashboard, all 20 pages, in TypeScript (`apps/web/src/lab`, at `/lab/`)

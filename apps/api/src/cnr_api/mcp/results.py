@@ -15,6 +15,13 @@ def known(**values):
     return {name: value for name, value in values.items() if value is not MISSING}
 
 
+def javascript(value):
+    """A number or true/false as JavaScript writes it in text: 5, not 5.0."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(int(value)) if isinstance(value, float) and value == int(value) else str(value)
+
+
 def written(value):
     return json.dumps(value, indent=2, ensure_ascii=False)
 

@@ -1,8 +1,8 @@
-"""The tools that ask the API, ported from chakudya-mcp-server-cloudflare/src/tools.
+"""The tools, ported from chakudya-mcp-server-cloudflare/src/tools.
 
-Each one makes ordinary requests to this API, in this process, with the key of the person who is
-connected. So a tool can do only what its caller can, within the same limits. Their names,
-descriptions and arguments are in tools.json.
+Most make ordinary requests to this API, in this process, with the key of the person who is
+connected. So a tool can do only what its caller can, within the same limits. The others work from
+their arguments alone (local/). Their names, descriptions and arguments are in tools.json.
 """
 
 import asyncio
@@ -13,7 +13,8 @@ import urllib.parse
 from pathlib import Path
 
 from cnr_api.core import batch
-from cnr_api.mcp.results import MISSING, Refused, capped, known, with_source
+from cnr_api.mcp.local import criteria, estimates, growth, nacs, questionnaires, screens
+from cnr_api.mcp.results import MISSING, Refused, capped, javascript, known, with_source
 
 LIST = json.loads(Path(__file__).with_name("tools.json").read_text("utf-8"))
 SETS = tuple(dict.fromkeys(tool["set"] for tool in LIST.values()))
@@ -37,13 +38,6 @@ class ApiError(Exception):
     def __init__(self, message, status, body=None):
         super().__init__(message)
         self.status, self.body = status, body
-
-
-def javascript(value):
-    """A number or true/false as JavaScript writes it in an address."""
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    return str(int(value)) if isinstance(value, float) and value == int(value) else str(value)
 
 
 class Api:
@@ -906,6 +900,46 @@ async def fhir_ncp_operation(api, args):
 async def fhir_questionnaire(api, args):
     path = f"/fhir/Questionnaire/{segment(args['id'])}" if args.get("id") else "/fhir/Questionnaire"
     return capped(content(await api.get(path)))
+
+
+# ── those that ask nobody: they work from the arguments and our own tables ───
+
+LOCAL = {**nacs.TOOLS, **questionnaires.TOOLS}
+for _module in (criteria, estimates, growth, screens):
+    LOCAL |= {name: getattr(_module, name) for name in LIST if hasattr(_module, name)}
+
+
+def tidy(value):
+    """5, not 5.0, as everywhere else."""
+    if isinstance(value, dict):
+        return {name: tidy(v) for name, v in value.items()}
+    if isinstance(value, list):
+        return [tidy(v) for v in value]
+    return int(value) if isinstance(value, float) and value.is_integer() else value
+
+
+def _local(work):
+    async def call(api, args):
+        return capped(*map(tidy, await asyncio.to_thread(work, args)))
+    return call
+
+
+HANDLERS |= {name: _local(work) for name, work in LOCAL.items()}
+
+
+@tool
+async def school_age_integrated_screen(api, args):
+    """BMI-for-age comes from the API. Without it our own sum stands in, so the screen goes on."""
+    question, said, problem = screens.school_age_question(args), None, None
+    if question:
+        try:
+            said = (await api.get("/bmi-for-age/classify", **question)).get("data")
+            if not isinstance(said, dict) or said.get("status") not in screens.SEVERITY:
+                said, problem = None, ("Unexpected response from /bmi-for-age/classify (missing or "
+                                       "unknown status).")
+        except ApiError as error:
+            problem = str(error)
+    return capped(*map(tidy, await asyncio.to_thread(screens.school_age, args, said, problem)))
 
 
 # ── calling one ─────────────────────────────────────────────────────────────

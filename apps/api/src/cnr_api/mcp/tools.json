@@ -4709,5 +4709,2257 @@
    "idempotentHint": true,
    "openWorldHint": true
   }
+ },
+ "respiratory_quotient_interpreter": {
+  "set": "energy",
+  "title": "Respiratory Quotient (RQ) Interpreter",
+  "description": "Interpret a measured respiratory quotient (RQ = VCO2/VO2) from indirect calorimetry against the reference fuel-mixture values: 1.0=carbohydrate, 0.85=mixed diet, 0.82=protein, 0.7=fat, <=0.65=ketone production. Values >1 suggest net fat synthesis / excess carbohydrate or total caloric intake; very low values may indicate inadequate nutrient intake. Note: per McClave et al (2003), RQ has low sensitivity/specificity for detecting over/underfeeding in practice and is best used as a marker of measurement validity (confirming RQ is in the physiologic 0.65-1.2 range).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "rq": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "rq"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "indication_based_energy_protein_reference": {
+  "set": "energy",
+  "title": "Indication-Based Energy & Protein Requirement Reference",
+  "description": "Look up energy and protein requirement recommendations by clinical indication (e.g. General ICU, Acute Renal Failure, Liver Disease, Short Bowel Syndrome, Open Abdomen, High/Low Output Fistula, Burns, Cancer, COPD/BPD, Cystic Fibrosis, CKD, Cardiovascular Disease, TBI/SCI/CP, Dementia/Epilepsy/Stroke, AIDS/HIV, Organ Transplant/BMT, MS, Parkinson's/MND, Thyroid Disease, Pressure Ulcer, Bariatric Surgery, Gout/Diabetes/PKU/Obesity/PCOS) compiled from a hospital dietetics guideline and an interns' nutrition requirements compilation, both citing ASPEN/ESPEN/WHO/KDIGO/Krause's and other named sources. Most indications have multiple guideline-body entries that can disagree with each other — all are returned together rather than one being picked as 'the' answer. Omit 'indication' to get the list of available indications.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "indication": {
+     "type": "string",
+     "enum": [
+      "general_icu",
+      "general_obese_icu",
+      "obesity_and_ibd",
+      "acute_renal_failure_icu",
+      "aki_ckd_renal_ward",
+      "acute_pancreatitis",
+      "crohns_disease",
+      "short_bowel_syndrome",
+      "diverticular_pu_pancreatic_insufficiency",
+      "general_surgery",
+      "liver_disease",
+      "liver_failure_espen_consensus_1997",
+      "active_tb",
+      "guillain_barre",
+      "open_abdomen",
+      "low_output_fistula",
+      "high_output_fistula",
+      "burn_patient",
+      "cancer_patient",
+      "copd_bpd",
+      "cystic_fibrosis",
+      "cv_disease",
+      "cns_tbi_sci_cp",
+      "dementia_epilepsy_stroke",
+      "aids_hiv",
+      "organ_transplant_bmt",
+      "multiple_sclerosis",
+      "parkinsons_mnd",
+      "metabolic_gout_dm_pku_obesity_pcos",
+      "thyroid_disease",
+      "pressure_ulcer",
+      "bariatric_surgery"
+     ]
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "nutrition_calculator": {
+  "set": "clinical",
+  "title": "Nutrition Calculator (BMI / BMR / TDEE)",
+  "description": "Compute BMI, Basal Metabolic Rate (Mifflin-St Jeor equation), and Total Daily Energy Expenditure from weight, height, age, sex, and activity level. Pure calculation — does not call the CNR API. Educational/clinical-support estimate only, not a substitute for individualized dietetic assessment.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "activity_level": {
+     "type": "string",
+     "enum": [
+      "sedentary",
+      "light",
+      "moderate",
+      "active",
+      "very_active"
+     ],
+     "default": "sedentary",
+     "description": "sedentary=little/no exercise, light=1-3 days/wk, moderate=3-5 days/wk, active=6-7 days/wk, very_active=hard daily exercise or physical job"
+    }
+   },
+   "required": [
+    "weight_kg",
+    "height_cm",
+    "age_years",
+    "sex"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "nutrition_status_classification": {
+  "set": "clinical",
+  "title": "Nutrition Status Classification (AND/ASPEN Etiology Categories)",
+  "description": "Classify nutrition status against the AND/ASPEN 2012 consensus etiology categories: adequately nourished, at risk for malnutrition, starvation-related malnutrition (chronic starvation without inflammation), chronic disease-related malnutrition (sustained mild-to- moderate inflammation), or acute disease-related malnutrition (severe inflammatory response, e.g. major infection/burns/trauma). Also flags the two inadequate-intake triggers commonly used to support a malnutrition diagnosis: no nutrition for a specified number of days, or intake below a specified percent of estimated needs for a specified number of days.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "has_inflammation_or_disease_process": {
+     "type": "boolean",
+     "description": "Whether there is an active disease/inflammatory process driving nutritional risk"
+    },
+    "inflammation_severity": {
+     "type": "string",
+     "enum": [
+      "none",
+      "mild_to_moderate_chronic",
+      "severe_acute"
+     ],
+     "description": "None: pure starvation/inadequate intake without disease. Mild-to-moderate chronic: sustained low-grade inflammation (e.g. organ failure, cancer, rheumatoid arthritis, sarcopenic obesity) -> chronic disease-related. Severe acute: major infection, burns, trauma, closed head injury -> acute disease-related."
+    },
+    "at_nutritional_risk": {
+     "type": "boolean",
+     "description": "Whether the patient shows some risk factors but doesn't yet meet a malnutrition category"
+    },
+    "no_nutrition_days": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Number of days with no nutritional intake, if applicable"
+    },
+    "inadequate_intake_percent_of_needs": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100,
+     "description": "Percent of estimated needs actually being met, if intake has been inadequate"
+    },
+    "inadequate_intake_days": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Number of days at that inadequate intake level"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "percent_usual_body_weight": {
+  "set": "clinical",
+  "title": "Percent Usual Body Weight (%UBW)",
+  "description": "Calculate %UBW = (current weight / usual weight) x 100. A standard anthropometric field in nutrition assessment documentation.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "current_weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "usual_weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "current_weight_kg",
+    "usual_weight_kg"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "nutrition_requirement_weight_selection": {
+  "set": "clinical",
+  "title": "Which Weight to Use for Nutrition Requirement Calculations",
+  "description": "Guidance on which weight to use for calculating energy and protein requirements. Default: actual weight. Adjust when the patient is edematous, extremely underweight (BMI <15 kg/m2 — start with actual weight, adjust upward for weight gain as feeding progresses; avoid Ideal Body Weight, which risks overfeeding), or obese (actual weight risks overfeeding — consider an Adjusted Body Weight equation instead).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "bmi": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "is_edematous": {
+     "type": "boolean"
+    },
+    "is_obese": {
+     "type": "boolean",
+     "description": "As clinically determined — this source doesn't specify a numeric BMI cutoff for obesity"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "adjusted_body_weight_calculator": {
+  "set": "clinical",
+  "title": "Adjusted Body Weight (AdjBW) Calculator",
+  "description": "Calculate Adjusted Body Weight for surgical patients: [(Actual Body Weight - Ideal Body Weight) x factor] + Ideal Body Weight. Equation 'a' (25% factor, Glynn et al 1999) assumes 25% of the weight excess is metabolically active tissue and is used for significant overfatness — this is the equation dietitians tend to use in practice. Equation 'b' (50% factor, Barak et al 2002) assumes 50% of the weight excess is metabolically active tissue.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "actual_body_weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "ideal_body_weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Supply from whatever IBW formula your institution's protocol specifies — not computed by this tool"
+    },
+    "equation": {
+     "type": "string",
+     "enum": [
+      "a_25_percent_glynn_1999",
+      "b_50_percent_barak_2002"
+     ],
+     "description": "Defaults to equation a (25%, Glynn 1999) — the more commonly used one in practice"
+    }
+   },
+   "required": [
+    "actual_body_weight_kg",
+    "ideal_body_weight_kg"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "amputation_weight_adjustment_calculator": {
+  "set": "clinical",
+  "title": "Amputation Weight Adjustment Calculator",
+  "description": "Look up the percentage of total body weight contributed by an amputated body part (from any of three source tables — Lee & Nieman 'individual body parts', and two further body-part-lost tables), and/or calculate adjusted body weight for an amputee: Adjusted Weight = [current weight / (100 - %amputation)] x 100. Provide current_weight_kg and percent_amputation directly if you already know the percentage, or provide body_part (matched against all three tables) to look up the percentage and compute the adjustment in one call. Reference values are reproduced as three separate source tables rather than merged, since they don't fully agree with each other.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "body_part": {
+     "type": "string",
+     "description": "Body part lost, e.g. 'Entire leg', 'Thigh', 'Forearm with hand', 'Lower limb', 'All four limbs'. Matched case-insensitively against all three source tables."
+    },
+    "percent_amputation": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 100,
+     "description": "Percent of total body weight the amputated part represents, if already known."
+    },
+    "current_weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Provide to also compute adjusted body weight."
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "oedema_ascites_weight_adjustment_reference": {
+  "set": "clinical",
+  "title": "Oedema/Ascites Weight Adjustment Reference",
+  "description": "Look up the estimated weight contribution of oedema (mild, moderate or severe) and/or ascites (minimal, moderate or severe) to subtract from current weight to estimate dry weight. Provide current_weight_kg to also compute the adjusted (dry) weight.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "oedema_severity": {
+     "type": "string",
+     "enum": [
+      "mild",
+      "moderate",
+      "severe"
+     ]
+    },
+    "ascites_severity": {
+     "type": "string",
+     "enum": [
+      "minimal",
+      "moderate",
+      "severe"
+     ]
+    },
+    "current_weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "percent_ideal_body_weight_calculator": {
+  "set": "clinical",
+  "title": "Percent Ideal Body Weight (%IBW) Calculator",
+  "description": "Calculate %IBW = (current body weight / ideal body weight) x 100. Requires an externally supplied ideal body weight, as this source does not specify an IBW formula. For nutritional risk interpretation of the result, use ibw_ubw_nutritional_risk_interpreter. For spinal cord injury patients, the IBW itself should first be adjusted downward — see spinal_cord_injury_ibw_adjustment_reference.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "current_weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "ideal_body_weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "current_weight_kg",
+    "ideal_body_weight_kg"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "spinal_cord_injury_ibw_adjustment_reference": {
+  "set": "clinical",
+  "title": "Spinal Cord Injury IBW Adjustment Reference",
+  "description": "Reference for adjusting ideal body weight (IBW) downward in paraplegia or quadriplegia, since immobility raises the risk of overweight at standard IBW. Returns the percent and kilograms to subtract. Provide standard_ibw_kg to also compute the adjusted IBW range.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "injury_level": {
+     "type": "string",
+     "enum": [
+      "paraplegia",
+      "quadriplegia"
+     ]
+    },
+    "standard_ibw_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "injury_level"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "percent_weight_change_calculator": {
+  "set": "clinical",
+  "title": "Percent Weight Change Calculator",
+  "description": "Calculate % weight change = [(usual weight - current weight) / usual weight] x 100. Positive values indicate weight loss. Provide time_frame_weeks or time_frame_months (or omit both) to also get the significant/severe weight-loss interpretation from weight_change_significance_interpreter in the same call.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "current_weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "usual_weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "time_frame": {
+     "type": "string",
+     "enum": [
+      "1_week",
+      "1_month",
+      "3_months",
+      "6_months"
+     ]
+    }
+   },
+   "required": [
+    "current_weight_kg",
+    "usual_weight_kg"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "ibw_ubw_nutritional_risk_interpreter": {
+  "set": "clinical",
+  "title": "%IBW / %UBW Nutritional Risk Interpreter (Width & Reinhard)",
+  "description": "Interpret nutritional risk from %IBW and/or %UBW for males and non-pregnant females (Width & Reinhard): >200 morbid obese; >120 obese; 110-120 overweight; 90-109 not at risk; 80-89% IBW / 85-95% UBW mild risk; 70-79% IBW / 75-84% UBW moderate risk; <70% IBW / <75% UBW severe risk. Provide percent_ibw and/or percent_ubw (from percent_ideal_body_weight_calculator / percent_usual_body_weight) to get the matching risk band, or omit both to see the full table.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "percent_ibw": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "percent_ubw": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "weight_change_significance_interpreter": {
+  "set": "clinical",
+  "title": "Weight Change Significance Interpreter (Width & Reinhard)",
+  "description": "Look up the significant/severe percent weight-loss thresholds by time frame (Width & Reinhard): 1 week — significant 1-2%, severe >2%; 1 month — significant 5%, severe >5%; 3 months — significant 7.5%, severe >7.5%; 6 months — significant 10%, severe >10%. Provide percent_change and time_frame to classify a specific result, or omit both to see the full table.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "percent_change": {
+     "type": "number",
+     "description": "% weight loss (positive value) to classify"
+    },
+    "time_frame": {
+     "type": "string",
+     "enum": [
+      "1_week",
+      "1_month",
+      "3_months",
+      "6_months"
+     ]
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "stature_from_knee_height": {
+  "set": "clinical",
+  "title": "Stature from Knee Height (Lee & Nieman)",
+  "description": "Estimate stature (height) from knee height when direct measurement isn't possible, using the Lee & Nieman race/sex/age-specific equations. Requires race (black/white), sex, age in years, and knee height in cm. Each equation has its own error margin, returned as error_cm.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "race": {
+     "type": "string",
+     "enum": [
+      "black",
+      "white"
+     ]
+    },
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "age_years": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "knee_height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "race",
+    "sex",
+    "age_years",
+    "knee_height_cm"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "stature_from_demi_span": {
+  "set": "clinical",
+  "title": "Stature from Demi Span (Gibson)",
+  "description": "Estimate stature (height) from demi span (sternal notch to finger web between middle/ring finger, with arm outstretched horizontally) when direct measurement isn't possible, using the Gibson sex/age-specific equations. Requires sex, age in years, and demi span in cm.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "age_years": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "demi_span_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "sex",
+    "age_years",
+    "demi_span_cm"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "stature_from_ulna_length": {
+  "set": "clinical",
+  "title": "Stature from Ulna (Forearm) Length",
+  "description": "Look up predicted height (m) from ulna (forearm) length, sex, and age band (<65 or >=65 years), using a reference table in 0.5cm ulna-length increments (range 18.5-32.0cm). The input value is rounded to the nearest 0.5cm table entry.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "age_years": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "ulna_length_cm": {
+     "type": "number",
+     "minimum": 18.5,
+     "maximum": 32
+    }
+   },
+   "required": [
+    "sex",
+    "age_years",
+    "ulna_length_cm"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "weight_from_knee_height_and_mac": {
+  "set": "clinical",
+  "title": "Weight from Knee Height & Mid-Arm Circumference (Lee & Nieman)",
+  "description": "Estimate body weight from knee height and mid-arm circumference (MAC) when direct weighing isn't possible, using the Lee & Nieman race/sex/age-specific equations. Covers ages 6-80 years, black or white race, male or female. Each equation has its own standard error of the estimate, returned as see_kg. For persons 65 years and older, weight_estimate_persons_65_and_older uses a different, more precise equation set (adding calf circumference and skinfold).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "race": {
+     "type": "string",
+     "enum": [
+      "black",
+      "white"
+     ]
+    },
+    "age_years": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "knee_height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "mid_arm_circumference_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "sex",
+    "race",
+    "age_years",
+    "knee_height_cm",
+    "mid_arm_circumference_cm"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "weight_estimate_persons_65_and_older": {
+  "set": "clinical",
+  "title": "Weight Estimate for Persons 65 Years and Older (Lee & Nieman)",
+  "description": "Estimate body weight for a patient aged 65+ from whichever of mid-(upper-)arm circumference (MUAC/MAC), calf circumference (CC), subscapular skinfold (SSF, mm), and knee height (KH) are available, using the Lee & Nieman equation set. MUAC+CC alone gives a usable but less precise estimate; adding SSF, then KH, progressively lowers the standard error of the estimate (SEE). Returns every equation for which all required inputs were supplied, sorted with the most precise (lowest SEE) result first.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "mid_arm_circumference_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "MUAC (females) / MAC (males)"
+    },
+    "calf_circumference_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "subscapular_skinfold_mm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "knee_height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "sex",
+    "mid_arm_circumference_cm",
+    "calf_circumference_cm"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "bmi_classification": {
+  "set": "clinical",
+  "title": "BMI Classification (WHO 2000 & NCST 2015)",
+  "description": "Classify BMI (kg/m2) against two source tables: the WHO (2000) classification with comorbidity risk band (severe/moderate/mild thinness, underweight, normal, overweight, pre-obese, obese class 1-3), and the Malawi NCST Guidelines (2015) nutritional status classification (normal, moderate/severe acute malnutrition, overweight, obese). Both are returned for the same bmi value since they use different bands. Provide weight_kg and height_cm instead of bmi to have BMI computed for you.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "bmi": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "BMI in kg/m2. Omit if providing weight_kg + height_cm instead."
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "waist_circumference_interpretation": {
+  "set": "clinical",
+  "title": "Waist Circumference Interpretation",
+  "description": "Interpret waist circumference action level by sex: Action level 1 (males <94cm, females <80cm) — no action; Action level 2 (males 94-101.9cm, females 80-87.9cm) — 'be aware of risk'/'avoid weight gain'; Action level 3 (males >102cm, females >88cm) — 'seek advice'/'lose or maintain weight'.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "waist_circumference_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "sex",
+    "waist_circumference_cm"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "muac_cutoff_cmam_2017": {
+  "set": "clinical",
+  "title": "MUAC Single Cut-off Classification (CMAM Guidelines, 2017)",
+  "description": "Classify wasting from MUAC using the CMAM Guidelines (2017) single-cutoff table by age/status group: 6-59 months (<11.5cm severe / 11.5-12.5cm moderate / >=12.5cm no wasting); 5-9 years (<13.0cm / 13-14.5cm / >=14.5cm); 10-15 years (<16cm / 16-18.5cm / >=18.5cm); adults (<19cm / 19-21.9cm / >22cm); pregnant & lactating women up to 6 months post-partum (<19cm / 19-23cm / >23cm). This is a DISTINCT source from the NACS User's Guide Module 2 MUAC cutoffs used elsewhere in this tool set — the two overlap in places but are not identical; don't mix results from the two sources for the same patient without noting which guideline is being followed.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "age_group": {
+     "type": "string",
+     "enum": [
+      "6_59_months",
+      "5_9_years",
+      "10_15_years",
+      "adult",
+      "pregnant_lactating"
+     ]
+    },
+    "muac_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "age_group",
+    "muac_cm"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "clinical_reference_ranges": {
+  "set": "clinical",
+  "title": "Clinical Reference Ranges (ABG, IAP, ICP, Lactate)",
+  "description": "Look up reference ranges for arterial blood gases (pH, pCO2, pO2, base excess, HCO3), intra-abdominal pressure (normal and reduced-organ-perfusion), intracranial pressure, and lactate (normal and ICU). Provide a category to get just that one, or omit to return all.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "category": {
+     "type": "string",
+     "enum": [
+      "arterial_blood_gas",
+      "intra_abdominal_pressure",
+      "intracranial_pressure",
+      "lactate"
+     ]
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "dri_macronutrient_reference": {
+  "set": "clinical",
+  "title": "DRI Macronutrient Reference by Life Stage",
+  "description": "Look up carbohydrate, fibre, fat (as percent of energy), omega-6, omega-3, and protein DRI values by life stage (infants through adults, pregnancy, lactation). Pass life_stage_search matching part of a label (e.g. 'Males 19-30', 'Pregnancy', '4-8'); omit to return the full table. For energy by life stage use dri_eer_reference_lookup.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "life_stage_search": {
+     "type": "string"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "dri_water_soluble_vitamin_reference": {
+  "set": "clinical",
+  "title": "DRI Water-Soluble Vitamin Reference by Life Stage",
+  "description": "Look up vitamin C, thiamine, riboflavin, niacin, vitamin B6, folate, vitamin B12, pantothenic acid, biotin, and choline DRI values by life stage. Pass life_stage_search matching part of a label; omit to return the full table.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "life_stage_search": {
+     "type": "string"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "dri_fat_soluble_vitamin_reference": {
+  "set": "clinical",
+  "title": "DRI Fat-Soluble Vitamin Reference by Life Stage",
+  "description": "Look up vitamin A, vitamin D, vitamin E, and vitamin K DRI values by life stage. Pass life_stage_search matching part of a label; omit to return the full table.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "life_stage_search": {
+     "type": "string"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "dri_mineral_trace_element_reference": {
+  "set": "clinical",
+  "title": "DRI Mineral & Trace Element Reference by Life Stage",
+  "description": "Look up calcium, phosphorus, magnesium, iron, zinc, iodine, fluoride, and selenium DRI values by life stage. Pass life_stage_search matching part of a label; omit to return the full table.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "life_stage_search": {
+     "type": "string"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "dri_electrolyte_water_reference": {
+  "set": "clinical",
+  "title": "DRI Electrolyte & Water Reference by Life Stage",
+  "description": "Look up sodium, chloride, potassium, and water DRI/Adequate Intake values by life stage. Pass life_stage_search matching part of a label; omit to return the full table.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "life_stage_search": {
+     "type": "string"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "nacs_classify_children_0_59m": {
+  "set": "clinical",
+  "title": "NACS Classification — Children 0-59 months",
+  "description": "Classify acute malnutrition status for a child 0-59 months old using NACS cutoffs: bilateral pitting edema, MUAC (6-59 months only), and/or weight-for-height z-score (WHZ, 6-59 months). Supply whichever measures were taken; at least one of muac_mm or whz is required unless edema is present. Returns a classification per indicator plus an overall status (edema, if present, always makes the overall classification 'severe' — this is SAM regardless of MUAC/WHZ).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "edema": {
+     "type": "boolean",
+     "description": "Any bilateral pitting edema present"
+    },
+    "muac_mm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Mid-upper arm circumference in mm (6-59 months)"
+    },
+    "whz": {
+     "type": "number",
+     "description": "Weight-for-height z-score (6-59 months)"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "nacs_classify_children_5_17y": {
+  "set": "clinical",
+  "title": "NACS Classification — Children/Adolescents 5-17 years",
+  "description": "Classify malnutrition status for a child/adolescent aged 5-17 years using NACS cutoffs: bilateral pitting edema, age-banded MUAC (5-9y, 10-14y, 15-17y), and/or BMI-for-age z-score. age_years is required if muac_mm is supplied, to select the correct MUAC band.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "age_years": {
+     "type": "number",
+     "minimum": 5,
+     "maximum": 17,
+     "description": "Required if muac_mm is supplied"
+    },
+    "edema": {
+     "type": "boolean",
+     "description": "Any bilateral pitting edema present"
+    },
+    "muac_mm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Mid-upper arm circumference in mm"
+    },
+    "bmi_for_age_z": {
+     "type": "number",
+     "description": "BMI-for-age z-score"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "nacs_classify_pregnant_postpartum": {
+  "set": "clinical",
+  "title": "NACS Classification — Pregnant/Postpartum Women",
+  "description": "Classify malnutrition status for a pregnant or postpartum woman using NACS cutoffs: bilateral pitting edema, MUAC, and/or confirmed unintentional weight loss >10% since last visit (a severe-malnutrition trigger). The MAM MUAC upper cutoff varies by country protocol (220 or 230mm) — pass moderate_muac_upper_mm if your country uses 230mm; defaults to 220mm.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "edema": {
+     "type": "boolean",
+     "description": "Any bilateral pitting edema present"
+    },
+    "muac_mm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Mid-upper arm circumference in mm"
+    },
+    "moderate_muac_upper_mm": {
+     "type": "number",
+     "enum": [
+      220,
+      230
+     ],
+     "description": "Country-specific MAM/normal MUAC boundary: 220 (default) or 230mm"
+    },
+    "confirmed_weight_loss_over_10_percent": {
+     "type": "boolean",
+     "description": "Confirmed unintentional weight loss >10% since last visit"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "nacs_classify_adult": {
+  "set": "clinical",
+  "title": "NACS Classification — Adults 18+ (non-pregnant/non-postpartum)",
+  "description": "Classify malnutrition status for a non-pregnant, non-postpartum adult (18+) using NACS cutoffs: bilateral pitting edema, MUAC, BMI, and/or confirmed unintentional weight loss >10% since last visit (a severe-malnutrition trigger). Note the guide states WHO has not established standard MUAC cutoffs for adults — the MUAC cutoffs used here are suggestions based on current practice, not a WHO standard, unlike BMI.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "edema": {
+     "type": "boolean",
+     "description": "Any bilateral pitting edema present"
+    },
+    "muac_mm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Mid-upper arm circumference in mm"
+    },
+    "bmi": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Body mass index (kg/m^2)"
+    },
+    "confirmed_weight_loss_over_10_percent": {
+     "type": "boolean",
+     "description": "Confirmed unintentional weight loss >10% since last visit"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "glim_malnutrition_diagnosis": {
+  "set": "clinical",
+  "title": "GLIM Malnutrition Diagnosis (Table 3)",
+  "description": "Determine whether an adult patient already flagged 'at risk' by a validated screening tool (MUST/MNA-SF/NRS-2002/etc) meets GLIM diagnostic criteria for malnutrition, per Table 3. Diagnosis requires at least one phenotypic criterion (weight loss, low BMI, reduced muscle mass) AND at least one etiologic criterion (reduced food intake/assimilation, disease burden/inflammation). Weight loss and BMI are auto-classified from numbers; reduced muscle mass (assessed by DXA/BIA/CT/MRI or, where unavailable, physical exam or MUAC/calf circumference) is taken as an already-assessed clinical judgment.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "weight_loss_percent": {
+     "type": "number",
+     "description": "Percent body weight lost; interpreted together with weight_loss_timeframe"
+    },
+    "weight_loss_timeframe": {
+     "type": "string",
+     "enum": [
+      "within_6_months",
+      "beyond_6_months"
+     ],
+     "description": "Per Table 3: criterion met at >5% within past 6 months, or >10% beyond 6 months"
+    },
+    "bmi": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Required together with bmi — cutoffs differ for <70y vs >=70y"
+    },
+    "bmi_region": {
+     "type": "string",
+     "enum": [
+      "non_asia",
+      "asia"
+     ],
+     "description": "Non-Asia: <20 if <70y or <22 if >=70y. Asia: <18.5 if <70y or <20 if >=70y. Defaults to non_asia if omitted."
+    },
+    "reduced_muscle_mass": {
+     "type": "boolean",
+     "description": "Whether muscle mass is reduced per a validated body composition method (DXA/BIA/CT/MRI) or, where unavailable, physical exam/anthropometry (e.g. mid-arm or calf circumference); grip strength may support but does not itself establish this criterion"
+    },
+    "reduced_food_intake_or_assimilation": {
+     "type": "boolean",
+     "description": "Met if: <=50% of estimated energy requirement for >1 week, OR any reduction in intake for >2 weeks, OR any chronic GI condition that adversely affects food assimilation or absorption (e.g. short bowel syndrome, pancreatic insufficiency, post-bariatric surgery, esophageal strictures, gastroparesis, intestinal pseudo-obstruction). GI symptoms (dysphagia, nausea, vomiting, diarrhea, constipation, abdominal pain) are supportive indicators, not the criterion itself — judge severity/frequency/duration clinically."
+    },
+    "inflammation_or_disease_burden": {
+     "type": "boolean",
+     "description": "Met if there is acute disease/injury-related inflammation (e.g. major infection, burns, trauma, closed head injury) or chronic disease-related inflammation (e.g. malignancy, COPD, congestive heart failure, chronic kidney/liver disease, rheumatoid arthritis, or any disease with chronic/recurrent inflammation). Transient mild inflammation does not meet this criterion. CRP may be used as a supportive lab measure."
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "glim_malnutrition_severity": {
+  "set": "clinical",
+  "title": "GLIM Malnutrition Severity Grading (Table 4)",
+  "description": "Grade the severity of a GLIM-diagnosed malnutrition (see glim_malnutrition_diagnosis) as Stage 1 (moderate) or Stage 2 (severe), per Table 4. Only phenotypic criteria (weight loss, BMI, reduced muscle mass) are used for severity — etiologic criteria inform intervention, not severity. Only one phenotypic criterion needs to reach a given stage's threshold for the patient to be graded at that stage; severe outranks moderate.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "weight_loss_percent": {
+     "type": "number"
+    },
+    "weight_loss_timeframe": {
+     "type": "string",
+     "enum": [
+      "within_6_months",
+      "beyond_6_months"
+     ],
+     "description": "Within 6 months: moderate 5-10%, severe >10%. Beyond 6 months: moderate 10-20%, severe >20%."
+    },
+    "bmi": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Required together with bmi"
+    },
+    "bmi_region": {
+     "type": "string",
+     "enum": [
+      "non_asia",
+      "asia"
+     ],
+     "description": "Non-Asia only: moderate <20 (<70y) / <22 (>=70y); severe <18.5 (<70y) / <20 (>=70y). Table 4 gives no separate Asia severity cutoffs — if bmi_region is 'asia', BMI is reported for reference but excluded from severity grading, with a note to that effect."
+    },
+    "muscle_mass_deficit": {
+     "type": "string",
+     "enum": [
+      "none",
+      "mild_to_moderate",
+      "severe"
+     ],
+     "description": "Clinician-assessed degree of muscle mass deficit per validated methods"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "glim_etiology_classification": {
+  "set": "clinical",
+  "title": "GLIM Etiology-Based Diagnosis Classification (Table 5)",
+  "description": "Categorize a GLIM-diagnosed malnutrition into one of four etiology-based categories per Table 5, to help guide intervention and anticipated outcomes: chronic disease with inflammation, chronic disease with minimal/no perceived inflammation, acute disease or injury with severe inflammation, or starvation-related (hunger/food shortage from socioeconomic or environmental factors). These categories are not mutually exclusive in real patients; provide your best clinical read of the dominant driver.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "starvation_related": {
+     "type": "boolean",
+     "description": "Malnutrition driven by hunger/food shortage from socioeconomic or environmental factors (e.g. poverty, food insecurity, famine) rather than disease. If true, this category takes priority over the disease-based categories below."
+    },
+    "disease_course": {
+     "type": "string",
+     "enum": [
+      "acute_disease_or_injury",
+      "chronic_disease",
+      "none"
+     ],
+     "description": "Whether the dominant driver is an acute disease/injury (e.g. major infection, burns, trauma, closed head injury) or a chronic disease (e.g. malignancy, COPD, CHF, chronic kidney/liver disease, rheumatoid arthritis)"
+    },
+    "inflammation_level": {
+     "type": "string",
+     "enum": [
+      "none",
+      "mild_to_moderate",
+      "severe"
+     ],
+     "description": "Degree of associated inflammation. Acute disease/injury is typically severe inflammation; chronic disease is typically mild-to-moderate, though chronic disease with no perceived inflammation is also a distinct GLIM category."
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "sga_rating_classification": {
+  "set": "clinical",
+  "title": "Subjective Global Assessment (SGA) Rating Structuring",
+  "description": "Structure a Subjective Global Assessment by classifying each domain (nutrient intake, weight change, symptoms, functional capacity, physical exam of fat/muscle/fluid, metabolic requirement) against the SGA form's descriptive A/B/C criteria, and surface a suggested overall rating (worst-domain-dominant) as a starting point. SGA is explicitly a gestalt clinical judgment, not an additive score — the final rating, and any trajectory-based override (recent clear improvement or recent significant deterioration), is the clinician's call, not this tool's.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "nutrient_intake_level": {
+     "type": "string",
+     "enum": [
+      "adequate",
+      "moderately_reduced",
+      "severely_reduced"
+     ],
+     "description": "Adequate: no change, adequate intake. Moderately reduced: definite decrease from usual (e.g. suboptimal solid diet or full fluids/oral supplements). Severely reduced: minimal intake, clear fluids only, or starvation."
+    },
+    "weight_loss_percent_6_months": {
+     "type": "number",
+     "description": "Non-fluid weight loss over the past 6 months, as a percent of usual weight"
+    },
+    "weight_loss_ongoing_or_no_stabilization": {
+     "type": "boolean",
+     "description": "Whether the weight loss is ongoing / has not stabilized or increased — required to reach the >10% (severe) or 5-10% (moderate) categories rather than a stabilized/past loss"
+    },
+    "symptoms_affecting_intake": {
+     "type": "string",
+     "enum": [
+      "none",
+      "intermittent_mild_few",
+      "constant_severe_multiple"
+     ],
+     "description": "Symptoms affecting oral intake (anorexia, nausea, vomiting, dysphagia, diarrhea, pain on eating, dental problems, feeling full quickly, constipation)"
+    },
+    "functional_capacity": {
+     "type": "string",
+     "enum": [
+      "no_dysfunction",
+      "reduced_ambulation_or_normal_activities",
+      "bed_or_chair_ridden"
+     ],
+     "description": "Fatigue and progressive loss of function"
+    },
+    "subcutaneous_fat_loss": {
+     "type": "string",
+     "enum": [
+      "normal",
+      "mild_to_moderate",
+      "severe"
+     ]
+    },
+    "muscle_mass_loss": {
+     "type": "string",
+     "enum": [
+      "normal",
+      "mild_to_moderate",
+      "severe"
+     ]
+    },
+    "edema_or_ascites": {
+     "type": "string",
+     "enum": [
+      "normal",
+      "mild_to_moderate",
+      "severe"
+     ]
+    },
+    "high_metabolic_requirement": {
+     "type": "boolean",
+     "description": "Presence of a high metabolic requirement (e.g. major sepsis, burns) — contextual, not independently scored"
+    },
+    "recent_trajectory": {
+     "type": "string",
+     "enum": [
+      "clear_recent_improvement",
+      "recent_significant_deterioration",
+      "stable"
+     ],
+     "description": "Per the form's 'OR *' clauses: clear recent improvement in intake/symptoms/function can justify rating an otherwise worse-looking patient one level better (toward A/B); recent significant deterioration can justify rating an otherwise better-looking patient one level worse (toward C). This tool surfaces the note but does not apply the shift automatically — that judgment is the clinician's."
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "sga_physical_exam_reference": {
+  "set": "clinical",
+  "title": "SGA Physical Exam Reference (Body Composition Guidance)",
+  "description": "Look up the SGA body-composition guidance descriptors (Normal / Mild-Moderate / Severe) for a given physical exam site — subcutaneous fat, muscle wasting, or fluid retention — to standardize exam documentation language. Pure reference lookup; does not classify a patient.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "category": {
+     "type": "string",
+     "enum": [
+      "subcutaneous_fat",
+      "muscle_wasting",
+      "fluid_retention"
+     ]
+    },
+    "site": {
+     "type": "string",
+     "description": "Optional specific site to filter to, e.g. 'triceps', 'temple', 'clavicle', 'quadriceps', 'edema', 'ascites'. Omit to return all sites for the category."
+    }
+   },
+   "required": [
+    "category"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "sga_contributing_factor_classification": {
+  "set": "clinical",
+  "title": "SGA Contributing Factor — Cachexia vs. Sarcopenia",
+  "description": "Classify whether the SGA form's 'Contributing Factor' criteria for cachexia or sarcopenia are met. Cachexia: an underlying predisposing disorder (e.g. malignancy) with evidence of reduced muscle AND fat, and no/limited improvement with optimal nutrient intake. Sarcopenia: an underlying disorder (e.g. aging) with evidence of reduced muscle mass AND strength, and no/limited improvement with optimal nutrient intake. These are not mutually exclusive with an SGA B/C rating and are not applied automatically — they're a separate clinical determination the form asks the assessor to consider alongside the main rating.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "has_underlying_predisposing_disorder": {
+     "type": "boolean",
+     "description": "E.g. malignancy or another disease/inflammatory condition (relevant to cachexia) — or aging (relevant to sarcopenia)"
+    },
+    "disorder_type": {
+     "type": "string",
+     "enum": [
+      "disease_or_inflammatory",
+      "aging",
+      "other"
+     ],
+     "description": "The nature of the underlying disorder, if known — helps distinguish the cachexia vs sarcopenia pathway"
+    },
+    "reduced_muscle_mass": {
+     "type": "boolean"
+    },
+    "reduced_fat_mass": {
+     "type": "boolean",
+     "description": "Relevant to cachexia"
+    },
+    "reduced_strength": {
+     "type": "boolean",
+     "description": "Relevant to sarcopenia"
+    },
+    "improvement_with_optimal_nutrient_intake": {
+     "type": "string",
+     "enum": [
+      "none",
+      "limited",
+      "adequate"
+     ],
+     "description": "Response to optimal nutrient intake — cachexia/sarcopenia require no or limited improvement"
+    }
+   },
+   "required": [
+    "has_underlying_predisposing_disorder",
+    "reduced_muscle_mass",
+    "improvement_with_optimal_nutrient_intake"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "under5_anthropometric_assessment": {
+  "set": "screening",
+  "title": "Under-5 Anthropometric Assessment",
+  "description": "Deterministic anthropometric assessment for a child 0-59 months: weight-for-age, height/length-for-age, weight-for-length-or-height, and BMI-for-age WHO z-scores (reusing who_growth_zscore's logic), plus NACS edema/MUAC/WHZ classification (reusing nacs_classify_children_0_59m's logic) when edema, MUAC, and/or a computed WHZ are available. Applies the WHO 0.7cm recumbent-length/standing-height conversion when measurement_method doesn't match the WHO-recommended method for the child's age. Never invents a missing measurement — missing inputs are reported as unavailable, not defaulted.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "age_days": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_months": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    },
+    "date_of_birth": {
+     "type": "string",
+     "description": "ISO date YYYY-MM-DD"
+    },
+    "assessment_date": {
+     "type": "string",
+     "description": "ISO date YYYY-MM-DD — required alongside date_of_birth"
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "length_or_height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "measurement_method": {
+     "type": "string",
+     "enum": [
+      "recumbent_length",
+      "standing_height"
+     ],
+     "description": "How length_or_height_cm was actually measured, if different from the WHO-recommended method for this child's age"
+    },
+    "muac_mm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "edema": {
+     "type": "boolean",
+     "description": "Bilateral pitting oedema present"
+    }
+   },
+   "required": [
+    "sex"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "strongkids_screen": {
+  "set": "screening",
+  "title": "STRONGkids Nutritional Risk Screen",
+  "description": "Deterministic STRONGkids score (Hulst et al. 2010): 4 yes/no items -> total 0-5 -> low/medium/high risk. Validated primarily in hospitalized pediatric inpatient populations. Interpret with caution in community or health-centre screening, where anthropometry + NACS (edema/MUAC/WHZ) classification above is the primary, WHO/NACS-grounded indicator. Age applicability: ~1 month to 16-18 years.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "clinical_assessment_poor_nutritional_status": {
+     "type": "boolean",
+     "description": "Subjective clinical judgement: reduced fat/muscle mass and/or sunken face"
+    },
+    "high_risk_disease": {
+     "type": "boolean",
+     "description": "Presence of an underlying disease with a known high risk of malnutrition"
+    },
+    "reduced_intake_or_losses": {
+     "type": "boolean",
+     "description": "Diarrhoea >=5/day and/or vomiting >=3/day recently, reduced intake before admission, existing dietitian-advised intervention, or intake reduced by pain"
+    },
+    "weight_loss_or_poor_gain": {
+     "type": "boolean",
+     "description": "Weight loss or poor weight gain during the last weeks/months"
+    }
+   },
+   "required": [
+    "clinical_assessment_poor_nutritional_status",
+    "high_risk_disease",
+    "reduced_intake_or_losses",
+    "weight_loss_or_poor_gain"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "pnst_screen": {
+  "set": "screening",
+  "title": "PNST (Paediatric Nutrition Screening Tool)",
+  "description": "Deterministic PNST score (White et al. 2016): 4 yes/no items -> >=2 affirmative = at risk of malnutrition. Validated primarily in hospitalized pediatric inpatient populations. Interpret with caution in community or health-centre screening, where anthropometry + NACS (edema/MUAC/WHZ) classification above is the primary, WHO/NACS-grounded indicator. Age applicability: hospitalized children up to ~16 years.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "recent_weight_loss_or_failure_to_gain": {
+     "type": "boolean"
+    },
+    "reduced_intake_recent_weeks": {
+     "type": "boolean"
+    },
+    "looks_underweight": {
+     "type": "boolean"
+    },
+    "looks_thin": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "recent_weight_loss_or_failure_to_gain",
+    "reduced_intake_recent_weeks",
+    "looks_underweight",
+    "looks_thin"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "pyms_screen": {
+  "set": "screening",
+  "title": "PYMS (Paediatric Yorkhill Malnutrition Score)",
+  "description": "Deterministic PYMS score (Gerasimidis et al. 2010): 4 components each 0-2 -> total 0-8 -> at-risk if >=2 (the primary source's binary referral cutoff). Validated primarily in hospitalized pediatric inpatient populations. Interpret with caution in community or health-centre screening, where anthropometry + NACS (edema/MUAC/WHZ) classification above is the primary, WHO/NACS-grounded indicator. Age applicability: hospitalized children approximately 1-16 years — do not use for children under 12 months.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "bmi_band": {
+     "type": "string",
+     "enum": [
+      "gt_9th_centile",
+      "2nd_to_9th_centile",
+      "lt_2nd_centile"
+     ]
+    },
+    "weight_loss_band": {
+     "type": "string",
+     "enum": [
+      "none",
+      "uncertain_or_mild",
+      "obvious"
+     ]
+    },
+    "intake_band": {
+     "type": "string",
+     "enum": [
+      "no_change",
+      "decreased_more_than_half",
+      "little_or_none_last_week"
+     ]
+    },
+    "prognosis_band": {
+     "type": "string",
+     "enum": [
+      "none_expected",
+      "probable_decrease",
+      "no_or_minimal_intake_expected"
+     ]
+    }
+   },
+   "required": [
+    "bmi_band",
+    "weight_loss_band",
+    "intake_band",
+    "prognosis_band"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "stamp_screen": {
+  "set": "screening",
+  "title": "STAMP (Screening Tool for the Assessment of Malnutrition in Paediatrics)",
+  "description": "Deterministic STAMP score (McCarthy et al. 2012): 3 components -> total 0-9 -> low (0-1) / medium (2-3) / high (>=4) risk. Validated primarily in hospitalized pediatric inpatient populations. Interpret with caution in community or health-centre screening, where anthropometry + NACS (edema/MUAC/WHZ) classification above is the primary, WHO/NACS-grounded indicator. Age applicability: ~2 weeks to 16 years.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "diagnosis_band": {
+     "type": "string",
+     "enum": [
+      "no_nutritional_implications",
+      "possible_nutritional_implications",
+      "definite_nutritional_implications"
+     ]
+    },
+    "intake_band": {
+     "type": "string",
+     "enum": [
+      "no_change_good",
+      "recently_decreased_or_poor",
+      "none"
+     ]
+    },
+    "centile_gap_band": {
+     "type": "string",
+     "enum": [
+      "0_to_1_centile_space",
+      "2_centile_spaces",
+      "3_or_more_centile_spaces_or_below_2nd_weight_centile"
+     ]
+    }
+   },
+   "required": [
+    "diagnosis_band",
+    "intake_band",
+    "centile_gap_band"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "under5_integrated_screen": {
+  "set": "screening",
+  "title": "Under-5 Integrated Malnutrition Screening",
+  "description": "The primary orchestration tool for under-5 (0-59 month) malnutrition screening. Takes a child's information ONCE and internally reuses under5_anthropometric_assessment's logic (WHO z-scores + NACS edema/MUAC/WHZ classification) plus, where age-applicable and answers are supplied, the STRONGkids/PNST/PYMS/STAMP questionnaires. Returns anthropometry, NACS classification, screening results on TWO separate risk axes (anthropometric malnutrition status vs. questionnaire-based nutrition risk — these are not collapsed into one number, since they can legitimately disagree), clinical flags, a deterministic recommended action/referral, an evidence-traceable explanation, and limitations. Children under 12 months are screened via anthropometry + NACS only (questionnaires are not administered for this age band by design). The AI layer calling this tool MUST treat its output as authoritative and MUST NOT recompute, override, or soften any classification, and MUST NOT invent measurements the caller did not supply.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "age_days": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_months": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    },
+    "date_of_birth": {
+     "type": "string",
+     "description": "ISO date YYYY-MM-DD"
+    },
+    "assessment_date": {
+     "type": "string",
+     "description": "ISO date YYYY-MM-DD — required alongside date_of_birth"
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "length_or_height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "measurement_method": {
+     "type": "string",
+     "enum": [
+      "recumbent_length",
+      "standing_height"
+     ]
+    },
+    "muac_mm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "edema": {
+     "type": "boolean"
+    },
+    "measurement_context": {
+     "type": "string",
+     "enum": [
+      "community",
+      "health_centre",
+      "nutrition_rehabilitation",
+      "hospital"
+     ],
+     "description": "Defaults to community"
+    },
+    "strongkids": {
+     "type": "object",
+     "properties": {
+      "clinical_assessment_poor_nutritional_status": {
+       "type": "boolean",
+       "description": "Subjective clinical judgement: reduced fat/muscle mass and/or sunken face"
+      },
+      "high_risk_disease": {
+       "type": "boolean",
+       "description": "Presence of an underlying disease with a known high risk of malnutrition"
+      },
+      "reduced_intake_or_losses": {
+       "type": "boolean",
+       "description": "Diarrhoea >=5/day and/or vomiting >=3/day recently, reduced intake before admission, existing dietitian-advised intervention, or intake reduced by pain"
+      },
+      "weight_loss_or_poor_gain": {
+       "type": "boolean",
+       "description": "Weight loss or poor weight gain during the last weeks/months"
+      }
+     },
+     "required": [
+      "clinical_assessment_poor_nutritional_status",
+      "high_risk_disease",
+      "reduced_intake_or_losses",
+      "weight_loss_or_poor_gain"
+     ],
+     "description": "Omit to skip STRONGkids (e.g. answers not collected)"
+    },
+    "pnst": {
+     "type": "object",
+     "properties": {
+      "recent_weight_loss_or_failure_to_gain": {
+       "type": "boolean"
+      },
+      "reduced_intake_recent_weeks": {
+       "type": "boolean"
+      },
+      "looks_underweight": {
+       "type": "boolean"
+      },
+      "looks_thin": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "recent_weight_loss_or_failure_to_gain",
+      "reduced_intake_recent_weeks",
+      "looks_underweight",
+      "looks_thin"
+     ],
+     "description": "Omit to skip PNST"
+    },
+    "pyms": {
+     "type": "object",
+     "properties": {
+      "bmi_band": {
+       "type": "string",
+       "enum": [
+        "gt_9th_centile",
+        "2nd_to_9th_centile",
+        "lt_2nd_centile"
+       ]
+      },
+      "weight_loss_band": {
+       "type": "string",
+       "enum": [
+        "none",
+        "uncertain_or_mild",
+        "obvious"
+       ]
+      },
+      "intake_band": {
+       "type": "string",
+       "enum": [
+        "no_change",
+        "decreased_more_than_half",
+        "little_or_none_last_week"
+       ]
+      },
+      "prognosis_band": {
+       "type": "string",
+       "enum": [
+        "none_expected",
+        "probable_decrease",
+        "no_or_minimal_intake_expected"
+       ]
+      }
+     },
+     "required": [
+      "bmi_band",
+      "weight_loss_band",
+      "intake_band",
+      "prognosis_band"
+     ],
+     "description": "Omit to skip PYMS"
+    },
+    "stamp": {
+     "type": "object",
+     "properties": {
+      "diagnosis_band": {
+       "type": "string",
+       "enum": [
+        "no_nutritional_implications",
+        "possible_nutritional_implications",
+        "definite_nutritional_implications"
+       ]
+      },
+      "intake_band": {
+       "type": "string",
+       "enum": [
+        "no_change_good",
+        "recently_decreased_or_poor",
+        "none"
+       ]
+      },
+      "centile_gap_band": {
+       "type": "string",
+       "enum": [
+        "0_to_1_centile_space",
+        "2_centile_spaces",
+        "3_or_more_centile_spaces_or_below_2nd_weight_centile"
+       ]
+      }
+     },
+     "required": [
+      "diagnosis_band",
+      "intake_band",
+      "centile_gap_band"
+     ],
+     "description": "Omit to skip STAMP"
+    }
+   },
+   "required": [
+    "sex"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "pregnant_postpartum_integrated_screen": {
+  "set": "screening",
+  "title": "Pregnant/Postpartum Integrated Malnutrition Screening",
+  "description": "Orchestration tool for pregnant/postpartum malnutrition screening. Internally reuses classifyPregnantPostpartum's logic (nacs_classify_pregnant_postpartum) and adds a deterministic recommended action/referral, clinical flags, an evidence-traceable explanation, and limitations. The AI layer calling this tool MUST treat its output as authoritative and MUST NOT recompute, override, or soften any classification, and MUST NOT invent measurements the caller did not supply.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "edema": {
+     "type": "boolean",
+     "description": "Any bilateral pitting edema present"
+    },
+    "muac_mm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Mid-upper arm circumference in mm"
+    },
+    "moderate_muac_upper_mm": {
+     "type": "number",
+     "enum": [
+      220,
+      230
+     ],
+     "description": "Country-specific MAM/normal MUAC boundary: 220 (default) or 230mm"
+    },
+    "confirmed_weight_loss_over_10_percent": {
+     "type": "boolean",
+     "description": "Confirmed unintentional weight loss >10% since last visit"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "school_age_integrated_screen": {
+  "set": "screening",
+  "title": "School-Age Children & Adolescents (5-17y) Integrated Malnutrition Screening",
+  "description": "Orchestration tool for malnutrition screening of school-age children and adolescents 5 to under 18 years (for 0-59 months use under5_integrated_screen; for 18+ use adult_integrated_screen; for pregnant/postpartum girls and women use pregnant_postpartum_integrated_screen). Takes the child's details ONCE and combines: BMI-for-age (WHO 2007 table via the Chakudya API /bmi-for-age/classify, with an in-process WHO 2007 fallback and z-score/percentile), NACS bilateral-oedema and age-banded MUAC classification, and an optional STRONGkids risk questionnaire. Returns per-indicator classifications (including overweight/obesity), an overall NACS status, clinical flags, a deterministic recommended action/referral, an evidence-traceable explanation and limitations. Provide age via age_years, age_months, age_days, or date_of_birth + assessment_date; provide weight_kg + height_cm (preferred) or bmi. Height-for-age/weight-for-age are not assessed for this age range. The AI layer calling this tool MUST treat its output as authoritative and MUST NOT recompute, override, or soften any classification, and MUST NOT invent measurements the caller did not supply.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "age_days": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_months": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    },
+    "date_of_birth": {
+     "type": "string",
+     "description": "ISO date YYYY-MM-DD"
+    },
+    "assessment_date": {
+     "type": "string",
+     "description": "ISO date YYYY-MM-DD — required alongside date_of_birth"
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Standing height in cm"
+    },
+    "bmi": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Only if weight_kg and height_cm are not available"
+    },
+    "muac_mm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "edema": {
+     "type": "boolean",
+     "description": "Bilateral pitting oedema present"
+    },
+    "pregnant_or_postpartum": {
+     "type": "boolean",
+     "description": "If true the tool declines and points to pregnant_postpartum_integrated_screen"
+    },
+    "measurement_context": {
+     "type": "string",
+     "enum": [
+      "community",
+      "health_centre",
+      "nutrition_rehabilitation",
+      "hospital"
+     ],
+     "description": "Defaults to community"
+    },
+    "strongkids": {
+     "type": "object",
+     "properties": {
+      "clinical_assessment_poor_nutritional_status": {
+       "type": "boolean",
+       "description": "Subjective clinical judgement: reduced fat/muscle mass and/or sunken face"
+      },
+      "high_risk_disease": {
+       "type": "boolean",
+       "description": "Presence of an underlying disease with a known high risk of malnutrition"
+      },
+      "reduced_intake_or_losses": {
+       "type": "boolean",
+       "description": "Diarrhoea >=5/day and/or vomiting >=3/day recently, reduced intake before admission, existing dietitian-advised intervention, or intake reduced by pain"
+      },
+      "weight_loss_or_poor_gain": {
+       "type": "boolean",
+       "description": "Weight loss or poor weight gain during the last weeks/months"
+      }
+     },
+     "required": [
+      "clinical_assessment_poor_nutritional_status",
+      "high_risk_disease",
+      "reduced_intake_or_losses",
+      "weight_loss_or_poor_gain"
+     ],
+     "description": "Omit to skip STRONGkids"
+    }
+   },
+   "required": [
+    "sex"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "must_screen": {
+  "set": "screening",
+  "title": "MUST — Malnutrition Universal Screening Tool (adults)",
+  "description": "Deterministic BAPEN MUST score for an adult: BMI score (> 20 = 0, 18.5-20 = 1, < 18.5 = 2) + unplanned weight-loss score over 3-6 months (< 5% = 0, 5-10% = 1, > 10% = 2) + acute-disease score (2 if acutely ill with no nutritional intake for > 5 days) -> 0 low, 1 medium, >= 2 high risk. Supply the BMI directly (the MUAC-based BMI estimate is not implemented). For a fuller workflow (NACS classification + referral action) use adult_integrated_screen.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "bmi": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "BMI in kg/m^2"
+    },
+    "weight_loss_band": {
+     "type": "string",
+     "enum": [
+      "lt_5_percent",
+      "5_to_10_percent",
+      "gt_10_percent"
+     ],
+     "description": "Unplanned weight loss in the past 3-6 months: < 5%, 5-10%, or > 10%"
+    },
+    "acute_disease_no_intake_over_5_days": {
+     "type": "boolean",
+     "description": "Acutely ill AND there has been or is likely to be no nutritional intake for more than 5 days"
+    }
+   },
+   "required": [
+    "bmi",
+    "weight_loss_band",
+    "acute_disease_no_intake_over_5_days"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "adult_integrated_screen": {
+  "set": "screening",
+  "title": "Adult (18+) Integrated Malnutrition Screening",
+  "description": "Orchestration tool for malnutrition screening of adults 18 years and older who are NOT pregnant or postpartum — men and non-pregnant women, including older adults (for pregnant/postpartum women use pregnant_postpartum_integrated_screen; for 5-17 years use school_age_integrated_screen; for 0-59 months use under5_integrated_screen). Takes the person's details ONCE and combines NACS classification (bilateral oedema, MUAC, BMI calculated from weight_kg + height_cm, confirmed >10% weight loss) with an optional BAPEN MUST risk score on a SEPARATE axis. Returns per-indicator classifications (including overweight/obesity), an overall NACS status, clinical flags, a deterministic recommended action/referral, an evidence-traceable explanation and limitations. Provide age via age_years, age_months, age_days, or date_of_birth + assessment_date. If standing height cannot be measured, give ulna_length_cm (or knee_height_cm + race) and the height is estimated and clearly labelled as an estimate. If the person cannot be weighed, set estimate_weight_if_missing with muac_mm and calf_circumference_cm (65+) and/or knee_height_cm + race: weight is then estimated (large standard error, always labelled, BMI reported as a range). The AI layer calling this tool MUST treat its output as authoritative and MUST NOT recompute, override, or soften any classification, and MUST NOT invent measurements the caller did not supply.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "age_days": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_months": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    },
+    "date_of_birth": {
+     "type": "string",
+     "description": "ISO date YYYY-MM-DD"
+    },
+    "assessment_date": {
+     "type": "string",
+     "description": "ISO date YYYY-MM-DD — required alongside date_of_birth"
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "bmi": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Only if weight_kg and height_cm are not available"
+    },
+    "muac_mm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "edema": {
+     "type": "boolean",
+     "description": "Bilateral pitting oedema present"
+    },
+    "confirmed_weight_loss_over_10_percent": {
+     "type": "boolean",
+     "description": "Confirmed unintentional weight loss >10% since last visit"
+    },
+    "ulna_length_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Ulna length in cm (point of the elbow to the midpoint of the wrist bone). Estimates height when height_cm is not given. Table range 18.5-32.0."
+    },
+    "knee_height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Knee height in cm. Estimates height when height_cm and a usable ulna_length_cm are not given; needs race."
+    },
+    "race": {
+     "type": "string",
+     "enum": [
+      "black",
+      "white"
+     ],
+     "description": "Only used with knee_height_cm (Lee & Nieman equations are race-specific)"
+    },
+    "calf_circumference_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Calf circumference in cm. Used only when weight is estimated (65+ equations)."
+    },
+    "subscapular_skinfold_mm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Subscapular skinfold in mm. Used only when weight is estimated (65+ equations)."
+    },
+    "estimate_weight_if_missing": {
+     "type": "boolean",
+     "description": "Explicit opt-in. If true and weight_kg is absent, weight is ESTIMATED from muac_mm plus calf_circumference_cm (65+) and/or knee_height_cm + race (up to 80). Estimates carry large standard errors (about 4-14 kg) and are always labelled; BMI is then reported as a range."
+    },
+    "pregnant_or_postpartum": {
+     "type": "boolean",
+     "description": "If true the tool declines and points to pregnant_postpartum_integrated_screen"
+    },
+    "measurement_context": {
+     "type": "string",
+     "enum": [
+      "community",
+      "health_centre",
+      "nutrition_rehabilitation",
+      "hospital"
+     ],
+     "description": "Defaults to community"
+    },
+    "must": {
+     "type": "object",
+     "properties": {
+      "weight_loss_band": {
+       "type": "string",
+       "enum": [
+        "lt_5_percent",
+        "5_to_10_percent",
+        "gt_10_percent"
+       ],
+       "description": "Unplanned weight loss in the past 3-6 months: < 5%, 5-10%, or > 10%"
+      },
+      "acute_disease_no_intake_over_5_days": {
+       "type": "boolean",
+       "description": "Acutely ill AND there has been or is likely to be no nutritional intake for more than 5 days"
+      }
+     },
+     "required": [
+      "weight_loss_band",
+      "acute_disease_no_intake_over_5_days"
+     ],
+     "description": "Omit to skip MUST. BMI is taken from weight_kg + height_cm (or bmi)."
+    }
+   },
+   "required": [
+    "sex"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "who_growth_zscore": {
+  "set": "paediatric",
+  "title": "WHO Growth Standard Z-Score Calculator",
+  "description": "Compute a WHO growth reference z-score and approximate percentile for a measurement, using the LMS method. Currently supports: weight_for_age, height_for_age, bmi_for_age_0_5y, bmi_for_age_5_19y, head_circumference_for_age, weight_for_length, weight_for_height — see each standard's rangeLabel in the tool result for its exact source and valid range (0-5y standards use the WHO Child Growth Standards; bmi_for_age_5_19y uses the separate WHO Reference 2007 dataset). Most standards are keyed by age — provide age_days, age_months, or age_years (any one). weight_for_length and weight_for_height are instead keyed by the child's body size — provide length_or_height_cm (recumbent length for weight_for_length, standing height for weight_for_height) instead of an age. Calling this tool with an unsupported standard or an out-of-range key returns an error rather than a guess.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "standard": {
+     "type": "string",
+     "enum": [
+      "weight_for_age",
+      "height_for_age",
+      "bmi_for_age_0_5y",
+      "bmi_for_age_5_19y",
+      "head_circumference_for_age",
+      "weight_for_length",
+      "weight_for_height"
+     ]
+    },
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "value": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "The measurement in the standard's units (kg for weight_for_age / weight_for_length / weight_for_height, cm for height_for_age / head_circumference_for_age, kg/m^2 for bmi_for_age_0_5y / bmi_for_age_5_19y)"
+    },
+    "age_days": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_months": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    },
+    "length_or_height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Required instead of age for body-size-keyed standards (weight_for_length: recumbent length in cm; weight_for_height: standing height in cm)"
+    }
+   },
+   "required": [
+    "standard",
+    "sex",
+    "value"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "intergrowth_preterm_postnatal_growth_zscore": {
+  "set": "paediatric",
+  "title": "INTERGROWTH-21st Preterm Postnatal Growth Z-Score",
+  "description": "Compute an INTERGROWTH-21st Postnatal Growth Standards for Preterm Infants z-score and approximate percentile (Villar et al, Lancet Glob Health 2015) for weight (kg), length (cm), or head_circumference (cm) at a given postmenstrual age in exact weeks (27-64). This is the openly published alternative to the Fenton 2013 chart, used to track a preterm infant's growth after birth against a postmenstrual-age reference (not chronological/corrected age from birth — use who_growth_zscore for that once the infant is past 64 postmenstrual weeks or you're assessing corrected age against WHO standards). Values outside 27-64 weeks are rejected rather than guessed.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "measurement": {
+     "type": "string",
+     "enum": [
+      "weight",
+      "length",
+      "head_circumference"
+     ]
+    },
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "value": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "kg for weight; cm for length or head_circumference"
+    },
+    "postmenstrual_age_weeks": {
+     "type": "number",
+     "minimum": 27,
+     "maximum": 64,
+     "description": "Exact postmenstrual age in weeks, 27-64 (fractional weeks OK, e.g. 32.5)"
+    }
+   },
+   "required": [
+    "measurement",
+    "sex",
+    "value",
+    "postmenstrual_age_weeks"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
  }
 }
