@@ -1,15 +1,11 @@
-"""GET/POST /foods, /foods/{id} and the routes beside them, ported from handleFoods,
-handleFoodsByCategory, handleBabyFoods, handleFoodsLabel and handleBulkInsert.
-
-The gate lets anyone with a key read, and only admins write. Unlike the old API, unknown
-columns are refused by name and a bulk insert names the row that is wrong.
+"""GET /foods, /foods/{id} and the routes beside them, ported from handleFoods,
+handleFoodsByCategory, handleBabyFoods and handleFoodsLabel. Those that write are in changes.py.
 """
 
 import logging
 
 import psycopg
 from fastapi import APIRouter, Request
-from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
 from cnr_api.core.config import settings
@@ -151,76 +147,5 @@ def one_food(key: str, request: Request):
         if request.query_params.get("with_servings") in TRUE:
             food["serving_sizes"] = label.serving_sizes(food)
         return {"status": "success", "data": food}
-
-    return with_database(run)
-
-
-@router.post("")
-async def create_food(request: Request):
-    row = await body_of(request)
-    if not isinstance(row, dict) or not row.get("food_name"):
-        return error("'food_name' is required")
-
-    def run(conn):
-        return {"status": "success", "message": "Food created",
-                "data": library.insert(conn, [row])[0]}
-
-    return await run_in_threadpool(with_database, run)
-
-
-@router.post("/bulk")
-async def create_many(request: Request):
-    body = await body_of(request)
-    items = body.get("items") if isinstance(body, dict) else None
-    if not isinstance(items, list) or not items:
-        return error("'items' must be a non-empty array")
-    if len(items) > library.BULK_MAX:
-        return error(f"Too many items — max {library.BULK_MAX} per request, got {len(items)}")
-    for i, item in enumerate(items):
-        if not isinstance(item, dict) or not item.get("food_name"):
-            return error(f"Item at index {i} is missing required field 'food_name'")
-
-    def run(conn):
-        made = library.insert(conn, items)
-        return {"status": "success", "message": f"{len(made)} foods created",
-                "count": len(made), "data": made}
-
-    return await run_in_threadpool(with_database, run)
-
-
-async def change(key, request, replace):
-    number = food_id(key)
-    if number is None:
-        return error("Food not found", 404)
-    row = await body_of(request)
-
-    def run(conn):
-        done = library.update(conn, number, row, replace)
-        if done is None:
-            return error("Food not found", 404)
-        return {"status": "success", "data": done,
-                "message": "Food replaced" if replace else "Food updated"}
-
-    return await run_in_threadpool(with_database, run)
-
-
-@router.put("/{key}")
-async def replace_food(key: str, request: Request):
-    return await change(key, request, True)
-
-
-@router.patch("/{key}")
-async def update_food(key: str, request: Request):
-    return await change(key, request, False)
-
-
-@router.delete("/{key}")
-def delete_food(key: str):
-    number = food_id(key)
-
-    def run(conn):
-        if number is None or not library.delete(conn, number):
-            return error("Food not found", 404)
-        return {"status": "success", "message": f"Food {number} deleted", "data": None}
 
     return with_database(run)

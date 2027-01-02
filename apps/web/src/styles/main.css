@@ -288,3 +288,5 @@ details.card > * + * { margin-top: 12px; }
 .food-row { display: grid; gap: 4px; width: 100%; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
 .food-row:hover { border-color: var(--accent); }
 .food-row strong { overflow-wrap: anywhere; }
+.changes { display: grid; gap: 4px; margin: 0; padding-left: 18px; font-size: 14px; overflow-wrap: anywhere; }
+.was { color: var(--text-2); text-decoration: line-through; }

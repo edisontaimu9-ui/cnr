@@ -33,7 +33,7 @@ def test_figures_match_the_old_api():
     for counts, want in FIXTURE["p95"]:
         assert monitoring.p95(counts) == ((want["p95_ms"], want["over_cap"]) if want
                                           else (None, False))
-    shown = admin_views.latest(FIXTURE["keys"], FIXTURE["reviews"], 30)
+    shown = admin_views.latest(FIXTURE["keys"], FIXTURE["reviews"], [], 30)
     assert shown["events"] == FIXTURE["events"]
 
 
@@ -166,7 +166,7 @@ def test_pages_survive_missing_tables(database):
     assert client.get("/admin/usage").json()["data"]["available"] is False
     assert client.get("/admin/monitoring?hours=9999").json()["data"]["window_hours"] == 168
     assert client.get("/admin/activity").json()["data"]["sources"] == {
-        "api_keys": True, "packaged_reviews": False}
+        "api_keys": True, "packaged_reviews": False, "food_changes": False}
 
 
 def test_overview_and_activity(database):

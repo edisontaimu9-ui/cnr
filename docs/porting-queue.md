@@ -33,6 +33,8 @@ in the same commit that ports them.
 - [x] The installable app: manifest, offline copy and `llms.txt`
 - [x] Foods page for admins (`/admin/#foods`): search, add, change and delete. A new column in
       `infra/sql/foods.sql` needs a box in `apps/web/src/admin/food-fields.ts`, and a test checks it
+- [x] History of each food: who changed what, with the old values put back from Admin actions or the
+      food itself. Schema in `infra/sql/food_changes.sql`. SQL typed on the server is not recorded
 - [x] ML laboratory into `apps/ml-lab` with its history: Python API and worker, own database, backup
 - [x] Its dashboard, all 20 pages, in TypeScript (`apps/web/src/lab`, at `/lab/`)
 - [ ] Copy the laboratory's database and files from Render

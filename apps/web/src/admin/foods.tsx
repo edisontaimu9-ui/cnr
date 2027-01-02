@@ -4,6 +4,7 @@ import { Dialog } from "../ui/dialog";
 import { Message, type Note } from "../ui/layout";
 import { problemOf, useLoaded, type Ask } from "./data";
 import { changes, doubts, draftOf, GROUPS, WORDS, type Draft, type Food } from "./food-fields";
+import { FoodHistory } from "./food-history";
 import { Page, Select } from "./parts";
 
 interface Category { name: string; count: number }
@@ -17,6 +18,7 @@ function Form({ ask, food, categories, onDone, onClose }: { ask: Ask; food: Food
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<Note | null>(null);
   const [asking, setAsking] = useState<"leave" | "delete" | "same" | null>(null);
+  const [past, setPast] = useState(false);
   const top = useRef<HTMLHeadingElement>(null);
   const changed = changes(before.current, draft);
   const any = Object.keys(changed).length > 0;
@@ -90,14 +92,20 @@ function Form({ ask, food, categories, onDone, onClose }: { ask: Ask; food: Food
           {food && <button type="button" class="btn btn--danger" disabled={busy} onClick={() => setAsking("delete")}>Delete food</button>}
         </div>
       </form>
-        {asking === "leave" && <Dialog title="Leave without saving?" confirm="Leave" danger cancel="Keep editing" onClose={() => setAsking(null)} onConfirm={onClose}>What you changed will be lost.</Dialog>}
-        {asking === "same" && <Dialog title="This food is already there" confirm="Add anyway" onClose={() => setAsking(null)} onConfirm={() => void save(true)}>There is a food with the name "{draft.food_name!.trim()}". Adding it again gives two.</Dialog>}
-        {asking === "delete" && food && (
-          <Dialog title={`Delete "${nameOf(food)}"?`} confirm="Delete" danger onClose={() => setAsking(null)}
-            onConfirm={() => void work(async () => { await ask("DELETE", `/foods/${food.id}`); return `"${nameOf(food)}" is deleted.`; })}>
-            Searches and meals stop finding it at once, and it can't be brought back from here.
-          </Dialog>
-        )}
+      {food && (
+        <details onToggle={(e) => { if (e.currentTarget.open) setPast(true); }}>
+          <summary>History of this food</summary>
+          {past && <FoodHistory ask={ask} food={food} unsaved={any} onUndone={onDone} />}
+        </details>
+      )}
+      {asking === "leave" && <Dialog title="Leave without saving?" confirm="Leave" danger cancel="Keep editing" onClose={() => setAsking(null)} onConfirm={onClose}>What you changed will be lost.</Dialog>}
+      {asking === "same" && <Dialog title="This food is already there" confirm="Add anyway" onClose={() => setAsking(null)} onConfirm={() => void save(true)}>There is a food with the name "{draft.food_name!.trim()}". Adding it again gives two.</Dialog>}
+      {asking === "delete" && food && (
+        <Dialog title={`Delete "${nameOf(food)}"?`} confirm="Delete" danger onClose={() => setAsking(null)}
+          onConfirm={() => void work(async () => { await ask("DELETE", `/foods/${food.id}`); return `"${nameOf(food)}" is deleted.`; })}>
+          Searches and meals stop finding it at once. You can bring it back later, under Admin actions.
+        </Dialog>
+      )}
     </>
   );
 }

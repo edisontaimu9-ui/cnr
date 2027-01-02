@@ -68,8 +68,9 @@ export function Long<T>({ items, step = 10, none, children }: { items: T[]; step
 
 export type Mood = "good" | "fair" | "bad";
 
-/** One thing in a list: a title, a marked figure beside it, an optional bar, and a line of detail. */
-export function Entry({ title, code = false, mark, mood, bar, children }: { title: ComponentChildren; code?: boolean; mark: ComponentChildren; mood?: Mood; bar?: number; children: ComponentChildren }) {
+/** One thing in a list: a title, a marked figure beside it, an optional bar, a line of detail, and
+ * whatever more there is. */
+export function Entry({ title, code = false, mark, mood, bar, more, children }: { title: ComponentChildren; code?: boolean; mark: ComponentChildren; mood?: Mood; bar?: number; more?: ComponentChildren; children: ComponentChildren }) {
   return (
     <article class="entry">
       <div class="entry__head">
@@ -78,6 +79,7 @@ export function Entry({ title, code = false, mark, mood, bar, children }: { titl
       </div>
       {bar !== undefined && <div class={`bar ${mood ? `bar--${mood}` : ""}`} aria-hidden="true"><span style={{ width: `${Math.min(100, Math.max(1, bar))}%` }} /></div>}
       <p class="quiet">{children}</p>
+      {more}
     </article>
   );
 }

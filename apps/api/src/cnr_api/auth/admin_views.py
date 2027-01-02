@@ -126,9 +126,16 @@ def review_events(found):
     return events
 
 
-def latest(held, reviews, limit):
-    events = key_events(held or []) + review_events(reviews or [])
-    return {"sources": {"api_keys": held is not None, "packaged_reviews": reviews is not None},
+def food_events(found):
+    return [{"type": f"food_{c['action']}", "at": c["at"], "actor": c["actor"],
+             "subject": c["food_name"] or f"food #{c['food_id']}",
+             "detail": ", ".join(c["columns"] or []), "ref": str(c["id"])} for c in found]
+
+
+def latest(held, reviews, foods, limit):
+    events = key_events(held or []) + review_events(reviews or []) + food_events(foods or [])
+    return {"sources": {"api_keys": held is not None, "packaged_reviews": reviews is not None,
+                        "food_changes": foods is not None},
             "events": sorted(events, key=lambda e: e["at"], reverse=True)[:limit]}
 
 
@@ -141,7 +148,11 @@ def activity_data(conn, limit):
         "select to_jsonb(t) from (select id, product_name, brand, barcode, status, reviewed_at, "
         "reviewed_by, rejection_reason from public.packaged_foods where reviewed_at is not null "
         "order by reviewed_at desc limit 100) t"))
-    return {"generated_at": now(), **latest(held, reviews, limit)}
+    foods = tried(rows, conn, (
+        "select to_jsonb(t) from (select id, at, food_id, food_name, action, actor, case when "
+        "action = 'changed' then array(select jsonb_object_keys(after)) end as columns "
+        "from public.food_changes order by id desc limit 100) t"))
+    return {"generated_at": now(), **latest(held, reviews, foods, limit)}
 
 
 @router.get("/activity")

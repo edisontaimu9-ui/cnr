@@ -15,6 +15,10 @@ const TEXT = ["food_name", "category", "measure", ...WORDS.map(([k]) => k)];
 const NUMBERS = ["weight_g", ...GROUPS.flatMap(([, fields]) => fields.map(([k]) => k))];
 export const COLUMNS = [...TEXT, ...NUMBERS];
 
+const SHOWN = new Map<string, Field>([["food_name", "Name", ""], ["category", "Category", ""], ["measure", "Usual measure", ""], ["weight_g", "Weight of the measure", "g"], ...WORDS, ...GROUPS.flatMap(([, fields]) => fields)].map((f) => [f[0]!, f as Field]));
+/** A column as people know it: "Iron, mg". */
+export const labelOf = (column: string) => { const [, name, unit] = SHOWN.get(column) ?? ["", column, ""]; return unit ? `${name}, ${unit}` : name; };
+
 export const draftOf = (food: Food | null): Draft => Object.fromEntries(COLUMNS.map((k) => [k, food?.[k] === null || food?.[k] === undefined ? "" : String(food[k])]));
 
 const valueOf = (draft: Draft, k: string) => { const text = draft[k]!.trim(); return text === "" ? null : NUMBERS.includes(k) ? Number(text) : text; };

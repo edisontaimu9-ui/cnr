@@ -39,7 +39,7 @@ OWNED = {
 MERGED = {"clinical_reference_values": ("condition", "topic", "item_key"),
           "fhir_audit_events": ("id",)}
 LEFT = {
-    "contributions": "cnr keeps its own",
+    "contributions": "cnr keeps its own", "food_changes": "cnr keeps its own",
     "health_checks": "cnr keeps its own", "request_log": "cnr keeps its own",
     "upstream_failures": "cnr keeps its own",
     "rag_ingest_jobs": "its files are in Supabase Storage; the chunks are copied"}

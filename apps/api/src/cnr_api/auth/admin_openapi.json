@@ -493,7 +493,7 @@
      "API Keys"
     ],
     "summary": "Recent admin actions",
-    "description": "Newest-first list of recent admin actions for the admin monitor page - API keys created and revoked, and packaged foods approved or rejected (with the reviewer and rejection reason). Built from existing tables, so nothing extra is stored. Key changes carry no actor because the API does not record one. Developer self-service keys are left out. Never returns a raw key or its hash. Needs the root key.",
+    "description": "Newest-first list of recent admin actions for the admin monitor page - API keys created and revoked, packaged foods approved or rejected (with the reviewer and rejection reason), and foods added, changed or deleted (with the names of the values). Key changes carry no actor because the API does not record one. Developer self-service keys are left out. Never returns a raw key or its hash. Needs the root key.",
     "parameters": [
      {
       "name": "limit",
@@ -3275,6 +3275,80 @@
      }
     },
     "x-rate-limit": 60
+   }
+  },
+  "/admin/food-changes": {
+   "get": {
+    "tags": [
+     "Foods"
+    ],
+    "summary": "Who changed which food, newest first",
+    "description": "What each change made through the API did, with the values before and after. 'can_undo' is false once the food has been changed again. Needs the root key.",
+    "parameters": [
+     {
+      "name": "food",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Only this food, by its id"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 30,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The changes"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/admin/food-changes/{id}/undo": {
+   "post": {
+    "tags": [
+     "Foods"
+    ],
+    "summary": "Put a changed or deleted food back as it was",
+    "description": "Only the values of that change are put back. This is recorded as a change of its own. Needs the root key.",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The food as it is now"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "409": {
+      "description": "The food has been changed again since, or this is undone already"
+     }
+    },
+    "x-rate-limit": 30
    }
   }
  },

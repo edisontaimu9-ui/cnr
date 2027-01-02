@@ -29,6 +29,7 @@ CONFORMANCE = frozenset(("CodeSystem", "OperationDefinition", "StructureDefiniti
 BULK = frozenset(["foods", "exchange", "renal", "formulas", "drug-interactions", "glycaemic-index", "bmi-for-age", "hc-velocity", "length-velocity", "weight-velocity", "muac-for-age", "length-height-for-age", "weight-for-age", "weight-for-length-height", "bmi-for-age-under-5", "hc-for-age", "fenton-preterm", "activity-energy"])
 ADMIN_AREAS = frozenset(("keys", "overview", "activity", "monitoring", "usage",
                          "health-history", "summary", "feedback", "contributions",
+                         "food-changes",
                          "routes"))
 # What the website's pages may send to /p without a key: requests per minute for one visitor, and
 # for all of them together, so that nobody can use up the AI providers' limits from outside.

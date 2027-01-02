@@ -132,7 +132,8 @@ const MONITORING = { available: true, storage_enabled: true, slow_ms: 2000, tota
 const HISTORY = { available: true, storage_enabled: true, uptime_pct: 99.3, coverage_pct: 100, current: { at, status: "healthy", stale: false },
   services: { api: { checks: 288, errors: 0, uptime_pct: 100, avg_ms: 4, p95_ms: 9, max_ms: 20, required: true }, groq: { checks: 288, errors: 2, uptime_pct: 99.3, avg_ms: 210, p95_ms: 400, max_ms: 900, required: true }, cohere: { checks: 0, errors: 0, uptime_pct: null, avg_ms: null, p95_ms: null, max_ms: null, required: true } },
   incidents: [{ started_at: "2027-01-01T20:00:00Z", ongoing: false, duration_minutes: 150, failing_services: ["groq"], detail: "groq: HTTP 503" }], daily: [{ day: "2027-01-01", checks: 288, healthy: 286, uptime_pct: 99.3 }] };
-const ACTIVITY = { sources: { api_keys: true, packaged_reviews: true }, events: [
+const ACTIVITY = { sources: { api_keys: true, packaged_reviews: true, food_changes: true }, events: [
+  { type: "food_changed", at: "2027-01-01T23:00:00Z", actor: "me@example.org", subject: "Made-up beans", detail: "iron_mg, kcal", ref: "9" },
   { type: "packaged_rejected", at: "2027-01-01T22:30:00Z", actor: "me@example.org", subject: "Made-up crackers", detail: "Blurred label", ref: "7" },
   { type: "key_created", at: "2027-01-01T10:00:00Z", actor: null, subject: "Grace", detail: "role reviewer", ref: "2" }] };
 const MORE: typeof BASE = { "GET /admin/usage": { body: { data: USAGE(7) } }, "GET /admin/monitoring": { body: { data: MONITORING } }, "GET /admin/health-history": { body: { data: HISTORY } }, "GET /admin/activity": { body: { data: ACTIVITY } } };
@@ -386,4 +387,42 @@ test("foods: the form fits the screen", async ({ page }) => {
   await openFood(page);
   for (const part of ["Minerals", "Vitamins", "Other values", "Where the values come from"]) await page.getByText(part).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+const PAST = { id: 9, at: "2027-01-01T23:00:00Z", food_id: 5, food_name: "Made-up porridge", action: "changed", actor: "me@example.org", before: { iron_mg: null, kcal: 90 }, after: { iron_mg: 1.5, kcal: 100 }, undoes: null, can_undo: true };
+const CHANGES = { changes: [{ ...PAST, id: 11, action: "deleted", food_name: "Made-up cassava", before: { id: 6, kcal: 1 }, after: null }, PAST, { ...PAST, id: 8, can_undo: false, undoes: 7 }], has_more: false };
+
+test("admin actions: a changed food says what changed, and can be put back", async ({ page }) => {
+  let undone = false;
+  const asked = await open(page, "#actions", { ...MORE, "GET /admin/food-changes": () => ({ body: { data: { ...CHANGES, changes: CHANGES.changes.map((c) => ({ ...c, can_undo: c.can_undo && !undone })) } } }), "POST /admin/food-changes/9/undo": () => { undone = true; return { body: { data: {} } }; }, "POST /admin/food-changes/11/undo": { status: 409, body: { message: "This can't be undone" } } });
+  await expect(page.getByText("Iron, mg; Energy, kcal")).toBeVisible();
+  await page.getByRole("button", { name: "Foods", exact: true }).click();
+  await expect(page.getByRole("article").nth(1)).toContainText("Energy, kcal: 90 → 100Iron, mg: not known → 1.5");
+  await expect(page.getByRole("button", { name: "Put the old values back" })).toHaveCount(1);
+  await page.getByRole("button", { name: "Bring it back" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Bring it back" }).click();
+  await expect(page.getByText("This can't be undone")).toBeVisible();
+  await page.getByRole("button", { name: "Put the old values back" }).click();
+  await expect(page.getByRole("dialog")).toContainText("this puts back: Energy, kcal: 90; Iron, mg: not known. Its other values stay.");
+  expect(asked.some((a) => a.path.endsWith("/9/undo"))).toBe(false);
+  await page.getByRole("dialog").getByRole("button", { name: "Put back" }).click();
+  await expect(page.getByText('The old values of "Made-up porridge" are back.')).toBeVisible();
+  await expect(page.getByRole("button", { name: "Put the old values back" })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("foods: the history is of the open food, and waits for what is not saved", async ({ page }) => {
+  const asked = page.waitForRequest((r) => r.url().endsWith("/admin/food-changes?limit=20&offset=0&food=5"));
+  await open(page, "#foods", { ...FOODS, "GET /admin/food-changes": { body: { data: { changes: [PAST], has_more: false } } }, "POST /admin/food-changes/9/undo": { body: { data: {} } } });
+  await openFood(page);
+  await page.getByText("History of this food").click();
+  await asked;
+  const button = page.getByRole("button", { name: "Put the old values back" });
+  await page.getByLabel("Protein, g").fill("3");
+  await expect(button).toBeDisabled();
+  await page.getByLabel("Protein, g").fill("2");
+  await button.click();
+  await page.getByRole("dialog").getByRole("button", { name: "Put back" }).click();
+  await expect(page.getByText('The old values of "Made-up porridge" are back.')).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add a food" })).toBeVisible();
 });
