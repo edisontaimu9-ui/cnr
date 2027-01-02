@@ -22,8 +22,10 @@ in the same commit that ports them.
       replaces the gateway: no key, only what `policy.WEBSITE` lists, limited per visitor and in all.
       Admins read the ratings at `/admin/#ratings`
 - [x] The website's home page, food submission, support, legal and "not found" pages
-- [ ] The guides and the API reference, with search, "Try it" and `/openapi.json`. Add what they need
-      to `policy.WEBSITE`, and their paths to `HERE` in `apps/web/src/site/old-links.ts`
+- [x] The guides and the API reference, with search and "Try it". `apps/web/public/openapi.json` has the
+      routes for developers. Those that need more than an ordinary key are in
+      `apps/api/src/cnr_api/auth/admin_openapi.json`, shown only at `/admin/#routes`. A new route goes
+      in one of them, and `tests/test_reference.py` checks that it is the right one
 - [ ] The installable app: manifest, offline copy and `llms.txt`
 - [x] ML laboratory into `apps/ml-lab` with its history: Python API and worker, own database, backup
 - [x] Its dashboard, all 20 pages, in TypeScript (`apps/web/src/lab`, at `/lab/`)

@@ -1,11 +1,9 @@
 import { useEffect, useState } from "preact/hooks";
-import { DOCS } from "../ui/layout";
 import { LONGEST } from "./ask";
 import { Again, Branch, Edit, Thumb } from "./icons";
 import type { Message } from "./kept";
 import { Words } from "./words";
 
-export { DOCS };
 const REASONS: [string, string][] = [["inaccurate", "Inaccurate"], ["incomplete", "Missing info"], ["unclear", "Unclear"], ["other", "Other"]];
 const Face = () => <img class="nm-face" src="/images/nutrimind-mark-96.png" width="28" height="28" alt="" />;
 

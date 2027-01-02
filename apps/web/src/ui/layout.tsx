@@ -3,9 +3,6 @@ import { useState } from "preact/hooks";
 import { lasting } from "../lib/store";
 import { Leaf, Moon, Sun } from "./icons";
 
-/** The docs stay at their own address until they move here. */
-export const DOCS = "https://chakudya.xyz";
-
 export function ThemeButton() {
   const [theme, setTheme] = useState(document.documentElement.dataset.theme);
   const next = theme === "light" ? "dark" : "light";
@@ -37,7 +34,7 @@ export function Layout({ children, wide = false, theme = <ThemeButton />, foot }
           </a>
           <nav class="header__nav" aria-label="Main">
             <a href="/nutrimind/">NutriMind</a>
-            <a href={`${DOCS}/docs/getting-started/`}>Docs</a>
+            <a href="/docs/getting-started/">Docs</a>
             {theme}
           </nav>
         </div>

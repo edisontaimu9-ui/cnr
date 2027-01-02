@@ -6,7 +6,7 @@ import { aboutBarcode, barcodeIn, isBarcode } from "../lib/barcode";
 import { Drawer } from "./drawer";
 import { Branch, History, Photos, Scan, Send, Stop } from "./icons";
 import { activeOf, forgotten, load, newChat, newest, noticed, save, visitor, welcome, type Chat, type Kept, type Message } from "./kept";
-import { Answer, DOCS, fit, Question, sends, Thinking } from "./message";
+import { Answer, fit, Question, sends, Thinking } from "./message";
 import type { Mode } from "./topics";
 import "../styles/main.css";
 import "../styles/nutrimind.css";
@@ -135,7 +135,7 @@ function NutriMind() {
       <div class="nm-composer">
         <div class="chips" role="group" aria-label="What to look in">{MODES.map(([id, name]) => <button key={id} type="button" aria-pressed={id === chat.mode} onClick={() => alter(chat.id, () => ({ mode: id }))}>{name}</button>)}</div>
         <Composer busy={busy} revealing={revealing !== null} onAsk={(q) => void ask(q)} onSkip={() => setRevealing(null)} />
-        <p class="nm-fine">NutriMind uses AI and can be wrong. It gives general information and does not replace a health professional. Don't share personal or patient details. <a href={`${DOCS}/legal/disclaimer/`}>Clinical disclaimer</a></p>
+        <p class="nm-fine">NutriMind uses AI and can be wrong. It gives general information and does not replace a health professional. Don't share personal or patient details. <a href="/legal/disclaimer/">Clinical disclaimer</a></p>
       </div>
       {toast && <p class="nm-toast" role="status">{toast}</p>}
       {drawer && <Drawer of={k} onClose={() => setDrawer(false)} onOpen={(id) => { change({ activeId: id }); setDrawer(false); }} onNew={() => open(newChat())} onDelete={remove} onForget={() => { change(forgotten(now.current)); setFresh(fresh + 1); }} onServer={(server) => change({ server })} />}

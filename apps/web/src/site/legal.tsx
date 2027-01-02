@@ -1,6 +1,5 @@
 import type { ComponentChildren } from "preact";
 import { Live } from "./frame";
-import { ISSUES } from "./contact";
 
 const UPDATED = "2 January 2027";
 type Part = [id: string, title: string, says: ComponentChildren];
@@ -8,7 +7,7 @@ export interface Legal { id: string; title: string; lead: string; first: Compone
 
 const P = ({ children }: { children: ComponentChildren }) => <p>{children}</p>;
 const List = ({ children }: { children: ComponentChildren }) => <ul>{children}</ul>;
-const CONTACT = <>Questions or requests? <Live part="contact">Open an issue on <a href={ISSUES}>GitHub</a>.</Live></>;
+const CONTACT = <>Questions or requests? <Live part="contact" /></>;
 
 export const LEGAL: Legal[] = [
   {
@@ -26,7 +25,8 @@ export const LEGAL: Legal[] = [
       ["browser", "Kept on your device", <><P>A few things are kept in your browser so that the site works the way you left it. None of them tells us who you are.</P><List>
         <li>The theme you chose, dark or light.</li>
         <li>Your NutriMind chats and the topics you ask about. Delete them under its clock button.</li>
-        <li>Your session, only if you sign in. API keys are never kept there.</li>
+        <li>Your session, only if you sign in.</li>
+        <li>The language you chose for code samples. An API key typed into "Try it" is kept until you close that tab, and goes only to our API.</li>
       </List></>],
       ["third", "Services we rely on", <><List>
         <li><strong>Groq</strong> and <strong>Cohere</strong> run the AI models that read label photos, search our documents and write NutriMind's answers.</li>
@@ -73,7 +73,7 @@ export const LEGAL: Legal[] = [
       ["gi", "Glycaemic index and load", <P>Glycaemic values are included only where a published figure exists, and each carries its citation. The values for Malawian nsima come from Mlotha et al. (2016). Where nothing is published, the API says so and does not estimate.</P>],
       ["clinical", "Clinical reference tables", <P>Exchange lists, formulas, drug-nutrient interactions and other clinical tables carry the citation stored with each record. Treat a record without one as informational.</P>],
       ["standards", "Standards", <P>FHIR resources follow HL7 FHIR R4. Observations use LOINC codes where one fits, and our own code systems where none does. HL7 and FHIR are registered trademarks of Health Level Seven International. LOINC is a registered trademark of Regenstrief Institute.</P>],
-      ["credit", "How to credit us", <P>When you show Chakudya data, please credit <strong>Chakudya Nutrition Registry</strong> and keep the citations that come with it. Report an error or a missing source on <a href={ISSUES}>GitHub</a>.</P>],
+      ["credit", "How to credit us", <><P>When you show Chakudya data, please credit <strong>Chakudya Nutrition Registry</strong> and keep the citations that come with it. </P><p>Found an error or a missing source? <Live part="contact" /></p></>],
     ],
   },
   {

@@ -76,6 +76,8 @@ def website(request, route):
         if wait is not None:
             raise Refusal(429, "Too many requests. Please slow down.",
                           headers={"Retry-After": str(wait)})
+    if (request.method, route) in policy.FORWARDED:
+        request.scope["path"] = f"/{route}"
 
 
 def check(request):

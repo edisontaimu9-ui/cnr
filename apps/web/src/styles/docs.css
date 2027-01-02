@@ -1,0 +1,47 @@
+.docs { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; }
+.docs .read { width: 100%; margin: 0; }
+.docs__side { position: sticky; top: 20px; align-self: start; max-height: calc(100vh - 40px); overflow-y: auto; }
+.docs__side h2, .docs__menu h2 { margin: 18px 0 4px; font: 600 13px var(--body); color: var(--text-3); }
+.docs__side h2:first-child { margin-top: 0; }
+.docs__side a, .docs__menu a { display: block; padding: 7px 10px; font-size: 14px; color: var(--text-2); text-decoration: none; border-left: 2px solid var(--border); }
+.docs__side a:hover, .docs__menu a:hover { color: var(--text); }
+.docs__side a[aria-current], .docs__menu a[aria-current] { font-weight: 600; color: var(--text); border-color: var(--accent); }
+.docs__menu { display: none; }
+@media (max-width: 900px) {
+  .docs { display: block; }
+  .docs__side { display: none; }
+  .docs__menu { display: block; margin-top: -10px; }
+  .docs__menu a { padding: 10px; }
+}
+.docs .lead p { margin: 0; }
+.docs .read h3 { margin-top: 6px; }
+.docs ol { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.docs .card, .docs .card h3 { color: var(--text); }
+.docs p .dot { display: inline-block; margin-right: 6px; }
+.docs code { overflow-wrap: anywhere; }
+.docs p code, .docs li code, .docs td code { padding: 1px 5px; background: var(--code); border-radius: 5px; }
+.docs .route code { padding: 0; background: none; font-size: 14px; }
+.docs ul.routes { display: block; padding: 0; list-style: none; }
+.docs .routes li + li { border-top: 1px solid var(--border); }
+.docs .routes a { display: grid; gap: 3px; padding: 11px 0; color: var(--text); text-decoration: none; }
+.docs .routes a:hover code { text-decoration: underline; }
+.docs .routes small { font-size: 14px; color: var(--text-2); }
+.says { display: grid; gap: 14px; }
+.says dt { font-weight: 600; }
+.says dd { color: var(--text-2); }
+.pager { display: flex; justify-content: space-between; gap: 12px; padding-top: 20px; border-top: 1px solid var(--border); }
+.docs .pager a { max-width: 50%; font-weight: 600; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.pager small { display: block; font-weight: 400; color: var(--text-2); }
+.pager a:last-child { text-align: right; }
+
+.find { position: relative; }
+.find input { width: 100%; height: 46px; padding: 0 14px; font: 16px var(--body); color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--round); }
+.docs .find ul { position: absolute; z-index: 4; inset: 50px 0 auto; display: block; max-height: 60vh; overflow-y: auto; padding: 6px; list-style: none; background: var(--raised); border: 1px solid var(--border-strong); border-radius: var(--round); }
+.docs .find a { display: block; padding: 9px 10px; color: var(--text); text-decoration: none; border-radius: 6px; }
+.docs .find a:hover, .docs .find a:focus { background: var(--hover); }
+.find b { display: block; font-size: 14px; }
+.find small { color: var(--text-2); overflow-wrap: anywhere; }
+.samples__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.samples .tabs { border: 0; }
+.code--tall { max-height: 70vh; overflow: auto; }
+.field textarea.mono { font: 14px/1.5 var(--mono); }

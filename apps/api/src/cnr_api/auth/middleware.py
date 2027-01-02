@@ -1,6 +1,7 @@
 """Runs the gate before every route, and audits what happens under /fhir."""
 
 import datetime
+import logging
 import time
 import uuid
 
@@ -36,6 +37,7 @@ def audited(method, path, status):
     return clinical or status >= 400
 
 
+log = logging.getLogger(__name__)
 _known = {}
 
 
@@ -44,6 +46,13 @@ def known_resources(app):
     if app not in _known:
         _known[app] = {path.split("/")[1] for path in app.openapi()["paths"]}
     return _known[app]
+
+
+def failed(request, request_id):
+    """An id to quote, and nothing of what went wrong."""
+    return gate.refusal_response(request, gate.Refusal(
+        500, "Internal server error", "exception", {"X-Request-Id": request_id},
+        {"request_id": request_id}))
 
 
 async def access_control(request: Request, call_next):
@@ -74,7 +83,8 @@ async def access_control(request: Request, call_next):
         if audited(request.method, request.url.path, 500):
             await run_in_threadpool(audit.record, _event(request, request_id, 500, subject),
                                     elapsed())
-        raise
+        log.exception("%s %s failed, request %s", request.method, request.url.path, request_id)
+        return failed(request, request_id)
     if response.status_code == 413 and "json" not in response.headers.get("content-type", ""):
         # The server refuses an oversized body in plain text, before the route sees it
         response = JSONResponse({"status": "error", "message": "The request is too large"}, 413)

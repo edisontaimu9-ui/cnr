@@ -111,9 +111,12 @@ def test_the_numbers_leave_out_what_cannot_be_read(monkeypatch):
     assert found == {"foods": 5, "glycaemic": 2, "exchange": 2, "formulas": 2, "interactions": 2}
 
 
-def test_a_food_is_looked_up_without_a_key(monkeypatch):
-    monkeypatch.setattr(website, "lookup_route", lambda request: dict(request.query_params))
-    assert client.get("/p/foods/lookup?q=nsima").json() == {"q": "nsima"}
+@pytest.mark.parametrize("path", ["foods/lookup?q=", "foods?cursor=x", "foods/compare"])
+def test_some_of_the_apis_own_routes_work_without_a_key(path):
+    direct = client.get(f"/{path}", headers={"Authorization": "Bearer root-secret"})
+    forwarded = client.get(f"/p/{path}")
+    assert client.get(f"/{path}").status_code == 401
+    assert (forwarded.status_code, forwarded.json()) == (400, direct.json())
 
 
 def test_a_key_changes_nothing(monkeypatch):

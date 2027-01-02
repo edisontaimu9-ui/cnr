@@ -269,3 +269,12 @@ details.card > * + * { margin-top: 12px; }
 .sources { margin: 0; padding-left: 22px; }
 .sources li { padding: 3px 0; font-size: 14px; overflow-wrap: anywhere; }
 .warn-line { display: block; font-size: 13px; color: var(--accent-strong); }
+
+/* ── Routes, in the documentation and the admin pages ──── */
+.route { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.route code { overflow-wrap: anywhere; }
+.method { flex: none; min-width: 52px; padding: 2px 7px; font: 600 12px/1.5 var(--mono); text-align: center; color: var(--green); background: var(--green-bg); border-radius: 5px; }
+.method--post, .method--put, .method--patch { color: var(--accent-strong); background: var(--accent-bg); }
+.method--delete { color: var(--red); background: var(--red-bg); }
+.entry > summary { display: grid; gap: 4px; padding: 0; font-weight: 400; color: var(--text); list-style: none; }
+.entry > summary::-webkit-details-marker { display: none; }

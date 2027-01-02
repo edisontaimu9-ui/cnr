@@ -24,6 +24,7 @@ def check(response, out, what):
 
 
 def test_exports_match_the_old_api(monkeypatch):
+    monkeypatch.setattr(client.app, "version", "0.1.0")
     monkeypatch.setattr(export_routes, "read_terms", lambda: (FIXTURE["terms"], None))
     real = export.export_dataset
     monkeypatch.setattr(export, "export_dataset",

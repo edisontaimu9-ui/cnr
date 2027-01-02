@@ -28,13 +28,18 @@ CONFORMANCE = frozenset(("CodeSystem", "OperationDefinition", "StructureDefiniti
                          "ConceptMap", "Questionnaire"))
 BULK = frozenset(["foods", "exchange", "renal", "formulas", "drug-interactions", "glycaemic-index", "bmi-for-age", "hc-velocity", "length-velocity", "weight-velocity", "muac-for-age", "length-height-for-age", "weight-for-age", "weight-for-length-height", "bmi-for-age-under-5", "hc-for-age", "fenton-preterm", "activity-energy"])
 ADMIN_AREAS = frozenset(("keys", "overview", "activity", "monitoring", "usage",
-                         "health-history", "summary", "feedback"))
+                         "health-history", "summary", "feedback",
+                         "routes"))
 # What the website's pages may send to /p without a key: requests per minute for one visitor, and
 # for all of them together, so that nobody can use up the AI providers' limits from outside.
 WEBSITE = {("POST", "rag/ask"): (15, 45), ("POST", "memory/write"): (15, 45),
            ("POST", "feedback"): (20, 120), ("GET", "numbers"): (30, 600),
            ("GET", "foods/lookup"): (20, 120), ("POST", "packaged/submit"): (10, 60),
-           ("POST", "packaged/scan"): (5, 20)}
+           ("POST", "packaged/scan"): (5, 20), ("GET", "foods"): (20, 120),
+           ("GET", "foods/compare"): (20, 120), ("POST", "meals/analyze"): (15, 60)}
+# Of these, the ones that are the API's own route and need nothing more.
+FORWARDED = frozenset((("GET", "foods"), ("GET", "foods/lookup"), ("GET", "foods/compare"),
+                       ("POST", "meals/analyze")))
 
 
 def _rows(text):
@@ -187,7 +192,7 @@ def route_policy(resource, method, param="", action=""):
 
 def is_open(resource, method, param=""):
     """Routes that work with no key at all. /ready is new: the stack's health checks use it."""
-    if method == "GET" and resource in ("health", "ready"):
+    if method == "GET" and resource in ("", "health", "ready"):
         return True
     return (resource == "fhir" and method == "GET"
             and (param == "metadata" or param in CONFORMANCE))

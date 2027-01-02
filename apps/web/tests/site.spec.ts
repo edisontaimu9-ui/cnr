@@ -22,6 +22,7 @@ test.describe("without JavaScript", () => {
       await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.{30}/);
       await expect(page.locator('link[rel="canonical"]')).toHaveCount(path === "/404.html" ? 0 : 1);
       await expect(page.getByRole("contentinfo").getByRole("link", { name: "Privacy Policy" })).toBeVisible();
+      await expect(page.locator('a[href*="edisontaimu9-ui/cnr"]')).toHaveCount(0); // the code will be private
     });
   }
 });

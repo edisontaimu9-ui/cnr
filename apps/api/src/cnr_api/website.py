@@ -22,7 +22,6 @@ from cnr_api.auth.routes import with_database
 from cnr_api.clinical import dri
 from cnr_api.core.config import settings
 from cnr_api.foods import packaged, scan
-from cnr_api.foods.lookup import lookup_route
 from cnr_api.foods.notices import told
 from cnr_api.foods.scan import clean
 
@@ -117,11 +116,6 @@ async def feedback_route(request: Request):
 
 
 # ── foods ───────────────────────────────────────────────────────────────────
-
-@router.get("/p/foods/lookup")
-def food(request: Request):
-    return lookup_route(request)
-
 
 def received(given, via):
     """What the visitor may see: how it went, and not the row, which can name its reviewer."""

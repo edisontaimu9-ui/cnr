@@ -1,11 +1,12 @@
 import type { ComponentChildren } from "preact";
 import { Layout } from "../ui/layout";
 import { LEGAL } from "./legal";
-import { at } from "./old-links";
 
-/** A part that main.ts brings to life. What is inside is shown until then. */
-export const Live = ({ part, block = false, children }: { part: string; block?: boolean; children?: ComponentChildren }) =>
-  (block ? <div data-part={part}>{children}</div> : <span data-part={part}>{children}</span>);
+/** A part that main.ts brings to life, with what it needs. What is inside is shown until then. */
+export function Live({ part, block = false, props, children }: { part: string; block?: boolean; props?: object; children?: ComponentChildren }) {
+  const Box = block ? "div" : "span";
+  return <Box data-part={part} data-props={props && JSON.stringify(props)}>{children}</Box>;
+}
 
 const Foot = () => (
   <footer class="foot">
@@ -20,8 +21,8 @@ const Foot = () => (
         <a href="/nutrimind/">NutriMind</a>
         <a href="/account/">Get an API key</a>
         <a href="/submit/">Submit a food</a>
-        <a href={at("/docs/getting-started/")}>Documentation</a>
-        <a href={at("/docs/api-reference/")}>API reference</a>
+        <a href="/docs/getting-started/">Documentation</a>
+        <a href="/docs/api-reference/">API reference</a>
         <a href="/support/">Support Chakudya</a>
         <a href="https://wa.me/265886295324">Thanzi Coach on WhatsApp</a>
       </nav>
@@ -30,7 +31,6 @@ const Foot = () => (
         <a href="https://www.linkedin.com/in/edison-taimu-a37415367">LinkedIn</a>
         <a href="https://x.com/edisontaimu">X</a>
         <a href="https://www.facebook.com/share/1GixAae4hT/">Facebook</a>
-        <a href="https://github.com/edisontaimu9-ui/cnr">GitHub</a>
         <a href="https://edisontaimu.online">Edison Taimu</a>
       </nav>
       <nav aria-label="Legal">

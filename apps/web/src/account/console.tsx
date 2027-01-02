@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "preact/hooks";
 import { ApiError, call, forget, type Session } from "../lib/api";
 import { count, day } from "../lib/show";
 import { Dialog } from "../ui/dialog";
-import { CopyButton, DOCS, Message, type Note } from "../ui/layout";
+import { CopyButton, Message, type Note } from "../ui/layout";
 import { NewKey } from "../ui/new-key";
 
 interface Key {
@@ -134,9 +134,9 @@ export function Console({ session, onSignOut }: { session: Session; onSignOut: (
             <div class="actions"><CopyButton text={HEADER} label="Copy header" /></div>
             <p class="quiet">Keep your key private. Never put it in a public web page or app, and revoke it if anyone else sees it. Keys can read data and run calculations, but never change the registry.</p>
             <ul class="links">
-              <li><a href={`${DOCS}/docs/getting-started/`}>Quick start</a></li>
-              <li><a href={`${DOCS}/docs/authentication/`}>Rate limits</a></li>
-              <li><a href={`${DOCS}/docs/api-reference/`}>API reference</a></li>
+              <li><a href="/docs/getting-started/">Quick start</a></li>
+              <li><a href="/docs/authentication/">Rate limits</a></li>
+              <li><a href="/docs/api-reference/">API reference</a></li>
             </ul>
           </div>
         </>

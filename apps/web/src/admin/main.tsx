@@ -12,6 +12,7 @@ import { KeysPage } from "./keys";
 import { OverviewPage } from "./overview";
 import { RatingsPage } from "./ratings";
 import { ReviewPage } from "./review";
+import { RoutesPage } from "./routes";
 import { SurveillancePage } from "./surveillance";
 import { UploadsPage } from "./uploads";
 import { UptimePage } from "./uptime";
@@ -29,6 +30,7 @@ const PAGES: Record<string, { title: string; Page: FunctionComponent<{ ask: Ask 
   uptime: { title: "Uptime", Page: UptimePage },
   actions: { title: "Admin actions", Page: ActionsPage },
   audit: { title: "FHIR audit", Page: AuditPage },
+  routes: { title: "API", Page: RoutesPage },
 };
 const chosen = () => { const name = location.hash.slice(1); return name in PAGES ? name : "overview"; };
 

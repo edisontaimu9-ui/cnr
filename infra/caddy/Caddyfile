@@ -26,6 +26,8 @@
 	handle_path /lab/api/* {
 		reverse_proxy lab:8000
 	}
+	# The same file was once offered as YAML. JSON is valid YAML too
+	redir /openapi.yaml /openapi.json 301
 	handle {
 		file_server
 	}

@@ -1,0 +1,3644 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Chakudya admin routes",
+  "version": "1.83.0",
+  "description": "Routes that need an admin key, a reviewer key, a signed-in developer or a shared secret. Served only to admins."
+ },
+ "servers": [
+  {
+   "url": "https://api.chakudya.xyz",
+   "description": "Production"
+  }
+ ],
+ "security": [
+  {
+   "bearerAuth": []
+  }
+ ],
+ "tags": [
+  {
+   "name": "API Keys"
+  },
+  {
+   "name": "Developer keys"
+  },
+  {
+   "name": "Foods"
+  },
+  {
+   "name": "Glycaemic Index"
+  },
+  {
+   "name": "Exchange"
+  },
+  {
+   "name": "Renal"
+  },
+  {
+   "name": "Formulas"
+  },
+  {
+   "name": "Drug Interactions"
+  },
+  {
+   "name": "BMI for age"
+  },
+  {
+   "name": "HC velocity"
+  },
+  {
+   "name": "Length velocity"
+  },
+  {
+   "name": "Weight velocity"
+  },
+  {
+   "name": "MUAC for age"
+  },
+  {
+   "name": "Length height for age"
+  },
+  {
+   "name": "Weight for age"
+  },
+  {
+   "name": "Weight for length height"
+  },
+  {
+   "name": "BMI for age under 5"
+  },
+  {
+   "name": "HC for age"
+  },
+  {
+   "name": "FHIR"
+  },
+  {
+   "name": "Packaged"
+  },
+  {
+   "name": "RAG"
+  },
+  {
+   "name": "Memory"
+  },
+  {
+   "name": "ML Laboratory"
+  }
+ ],
+ "paths": {
+  "/admin/summary": {
+   "get": {
+    "tags": [
+     "API Keys"
+    ],
+    "summary": "Preview the daily or weekly summary email",
+    "description": "Builds the same summary that is emailed every day at 06:00 Malawi time (previous day) and every Monday (previous 7 days) - usage, uptime, failed requests, upstream failures, keys and pipelines. A section whose table is off shows as not available. Needs the root key.",
+    "parameters": [
+     {
+      "name": "period",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "daily",
+        "weekly"
+       ],
+       "default": "daily"
+      }
+     },
+     {
+      "name": "day",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date"
+      },
+      "description": "Last Malawi day to include (default yesterday)."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Subject, email text and the underlying figures"
+     }
+    },
+    "x-rate-limit": 30
+   },
+   "post": {
+    "tags": [
+     "API Keys"
+    ],
+    "summary": "Send the summary email now",
+    "description": "Emails the summary to SUMMARY_EMAIL_TO. Requires `send=true`. Needs the GMAIL_* secrets.",
+    "parameters": [
+     {
+      "name": "period",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "daily",
+        "weekly"
+       ]
+      }
+     },
+     {
+      "name": "send",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Sent"
+     },
+     "502": {
+      "description": "Gmail refused or was unreachable"
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/admin/usage": {
+   "get": {
+    "tags": [
+     "API Keys"
+    ],
+    "summary": "Usage by endpoint",
+    "description": "Which endpoints get called most. Calls are counted per UTC day, method and route (ids replaced, for example `/foods/:id`) in `route_usage`. Counts only - no keys, IPs, query strings or bodies. Skipped - OPTIONS, `/`, `/health` and `/admin/*`. When storage is not ready the response has `available` false and a note. Needs the root key.",
+    "parameters": [
+     {
+      "name": "days",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 7,
+       "maximum": 30
+      },
+      "description": "Look-back window in UTC days, including today."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Call counts per endpoint",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Success"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "data": {
+             "type": "object",
+             "properties": {
+              "generated_at": {
+               "type": "string",
+               "format": "date-time"
+              },
+              "window_days": {
+               "type": "integer"
+              },
+              "available": {
+               "type": "boolean"
+              },
+              "storage_enabled": {
+               "type": "boolean"
+              },
+              "truncated": {
+               "type": "boolean"
+              },
+              "totals": {
+               "type": "object",
+               "description": "calls, errors and routes (number of distinct endpoints used)."
+              },
+              "daily": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "description": "day and count, oldest first, zero-filled."
+               }
+              },
+              "top": {
+               "type": "array",
+               "description": "Up to 25 busiest endpoints.",
+               "items": {
+                "type": "object",
+                "description": "method, route, calls, errors, error_rate (percent), avg_ms, p95_ms (estimated from latency buckets, null until traffic arrives), share (percent of all calls) and last_day."
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "Not the root key",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/admin/health-history": {
+   "get": {
+    "tags": [
+     "API Keys"
+    ],
+    "summary": "Uptime, upstream status and outage timeline",
+    "description": "Reads the health probe history. A cron runs the same checks as `GET /health` every 5 minutes and stores one row per run. Returns uptime percent, coverage (how many of the expected probes actually ran), per-upstream uptime and probe latency (average, p95, max), an outage timeline (runs of consecutive degraded probes, newest first) and daily uptime. `current.stale` is true when the latest probe is older than 15 minutes, which usually means the cron is not running. A probe that could not reach the database is held in KV and written with the next one, so a database outage still shows up. Only the database, Cohere and Groq count towards an outage. Needs the root key. When storage is not ready the response has `available` false and a note.",
+    "parameters": [
+     {
+      "name": "hours",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 24,
+       "maximum": 720
+      },
+      "description": "Look-back window in hours."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Health history summary",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Success"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "data": {
+             "type": "object",
+             "properties": {
+              "generated_at": {
+               "type": "string",
+               "format": "date-time"
+              },
+              "window_hours": {
+               "type": "integer"
+              },
+              "available": {
+               "type": "boolean"
+              },
+              "storage_enabled": {
+               "type": "boolean"
+              },
+              "probe_every_minutes": {
+               "type": "integer"
+              },
+              "truncated": {
+               "type": "boolean"
+              },
+              "totals": {
+               "type": "object",
+               "description": "checks, healthy and degraded counts."
+              },
+              "uptime_pct": {
+               "type": "number",
+               "nullable": true,
+               "description": "Healthy probes as a percent of all probes in the window."
+              },
+              "coverage_pct": {
+               "type": "number",
+               "nullable": true,
+               "description": "Probes that ran as a percent of probes expected since the first one in the window."
+              },
+              "current": {
+               "type": "object",
+               "nullable": true,
+               "description": "Latest probe, with age_minutes, stale and each service status."
+              },
+              "services": {
+               "type": "object",
+               "description": "Per service checks, errors, uptime_pct, avg_ms, p95_ms, max_ms and required."
+              },
+              "incidents": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "description": "started_at, resolved_at, ongoing, checks, duration_minutes, failing_services and detail."
+               }
+              },
+              "daily": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "description": "day, checks, healthy and uptime_pct."
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "Not the root key",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/admin/monitoring": {
+   "get": {
+    "tags": [
+     "API Keys"
+    ],
+    "summary": "Failed calls and slow endpoints",
+    "description": "Summary of failed and slow requests for the admin monitor. Only failures (5xx, 429 and 4xx other than 401 and 404) and slow calls (at or above `REQUEST_LOG_SLOW_MS`, default 1500 ms) are stored, so this shows what is breaking and what is slow, not an overall error rate. Rows hold the method, a route with ids replaced, status, duration and request id - never query strings, bodies, tokens or IPs. When storage is not ready the response has `available` false and a note. Needs the root key.",
+    "parameters": [
+     {
+      "name": "hours",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 24,
+       "maximum": 168
+      },
+      "description": "Look-back window in hours."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Failed and slow request summary",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Success"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "data": {
+             "type": "object",
+             "properties": {
+              "generated_at": {
+               "type": "string",
+               "format": "date-time"
+              },
+              "window_hours": {
+               "type": "integer"
+              },
+              "available": {
+               "type": "boolean"
+              },
+              "storage_enabled": {
+               "type": "boolean"
+              },
+              "slow_ms": {
+               "type": "integer"
+              },
+              "truncated": {
+               "type": "boolean"
+              },
+              "totals": {
+               "type": "object",
+               "description": "failed, slow and by_status counts."
+              },
+              "failing_endpoints": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "description": "method, route, count, statuses and last_at."
+               }
+              },
+              "slow_endpoints": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "description": "method, route, count, avg_ms, max_ms and last_at."
+               }
+              },
+              "recent": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "description": "at, request_id, method, route, status, duration_ms and kind."
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "Not the root key",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/admin/activity": {
+   "get": {
+    "tags": [
+     "API Keys"
+    ],
+    "summary": "Recent admin actions",
+    "description": "Newest-first list of recent admin actions for the admin monitor page - API keys created and revoked, and packaged foods approved or rejected (with the reviewer and rejection reason). Built from existing tables, so nothing extra is stored. Key changes carry no actor because the API does not record one. Developer self-service keys are left out. Never returns a raw key or its hash. Needs the root key.",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 30,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Recent admin actions",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Success"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "data": {
+             "type": "object",
+             "properties": {
+              "generated_at": {
+               "type": "string",
+               "format": "date-time"
+              },
+              "sources": {
+               "type": "object",
+               "description": "Whether each source answered (api_keys, packaged_reviews)."
+              },
+              "events": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "type": {
+                  "type": "string",
+                  "enum": [
+                   "key_created",
+                   "key_revoked",
+                   "packaged_approved",
+                   "packaged_rejected"
+                  ]
+                 },
+                 "at": {
+                  "type": "string",
+                  "format": "date-time"
+                 },
+                 "actor": {
+                  "type": "string",
+                  "nullable": true
+                 },
+                 "subject": {
+                  "type": "string"
+                 },
+                 "detail": {
+                  "type": "string"
+                 },
+                 "ref": {
+                  "type": "string"
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "Not the root key",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/admin/overview": {
+   "get": {
+    "tags": [
+     "API Keys"
+    ],
+    "summary": "Admin monitor snapshot",
+    "description": "Read-only snapshot for the admin monitor page - registry record counts, the packaged-food review queue (pending, approved, rejected), RAG ingest job counts by status, and API key and usage totals (active keys by role, usage today and over the last 7 days, daily totals and the top keys). Never returns a raw key or its hash. Needs the root key; admin, reviewer and consumer keys are refused.",
+    "responses": {
+     "200": {
+      "description": "Snapshot of registry, review queue, ingest jobs and key usage",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Success"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "data": {
+             "type": "object",
+             "properties": {
+              "registry": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "label": {
+                  "type": "string"
+                 },
+                 "table": {
+                  "type": "string"
+                 },
+                 "count": {
+                  "type": "integer",
+                  "nullable": true
+                 }
+                }
+               }
+              },
+              "packaged_review": {
+               "type": "object",
+               "description": "Packaged-food counts by review status."
+              },
+              "ingest_jobs": {
+               "type": "object",
+               "description": "RAG ingest job counts keyed by queued, processing, done and failed."
+              },
+              "keys": {
+               "type": "object",
+               "description": "Key totals, counts by role, usage today and last 7 days, usage_daily and top keys."
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "Not the root key",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/admin/keys": {
+   "get": {
+    "tags": [
+     "API Keys"
+    ],
+    "summary": "List API keys",
+    "description": "Never returns the raw key or its hash - id/label/timestamps only.",
+    "responses": {
+     "200": {
+      "description": "List of keys",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Success"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "data": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/ApiKey"
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 30
+   },
+   "post": {
+    "tags": [
+     "API Keys"
+    ],
+    "summary": "Create a new API key",
+    "description": "The raw key is returned exactly once in the response - only its SHA-256 hash is stored. If lost, revoke it and mint a new one.\n",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "label"
+        ],
+        "properties": {
+         "label": {
+          "type": "string",
+          "example": "Grace - reviewer"
+         },
+         "role": {
+          "type": "string",
+          "enum": [
+           "admin",
+           "reviewer"
+          ],
+          "default": "admin",
+          "description": "\"admin\" = full access (default). \"reviewer\" = packaged review queue (pending/approve/reject) + reads only.\n"
+         },
+         "fhir_scopes": {
+          "type": "string",
+          "description": "Optional space-separated FHIR scopes, e.g. \"system/Bundle.write system/*.read\". Defaults come from the role.",
+          "example": "system/*.read"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Key created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Success"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "key": {
+             "type": "string",
+             "description": "Raw key - shown once only.",
+             "example": "cnr_9f2a1b...c81b"
+            },
+            "data": {
+             "$ref": "#/components/schemas/ApiKey"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/admin/keys/{id}": {
+   "delete": {
+    "tags": [
+     "API Keys"
+    ],
+    "summary": "Revoke an API key",
+    "description": "Soft-revoke - sets `revoked_at`, the row is kept for audit history.",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Key revoked",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Success"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "data": {
+             "$ref": "#/components/schemas/ApiKey"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/developer/keys": {
+   "get": {
+    "tags": [
+     "Developer keys"
+    ],
+    "summary": "List your consumer API keys",
+    "description": "Your active keys with last-used time and usage counts. Authenticate with your login access token (the docs site account page does this for you). Never returns a raw key or its hash.",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string",
+           "example": "success"
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "label": {
+              "type": "string"
+             },
+             "key_prefix": {
+              "type": "string",
+              "example": "cnr_1a2b3c4d"
+             },
+             "created_at": {
+              "type": "string",
+              "format": "date-time"
+             },
+             "last_used_at": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+             },
+             "usage": {
+              "type": "object",
+              "properties": {
+               "today": {
+                "type": "integer"
+               },
+               "last_7_days": {
+                "type": "integer"
+               }
+              }
+             }
+            }
+           }
+          },
+          "email": {
+           "type": "string"
+          },
+          "max_keys": {
+           "type": "integer",
+           "example": 3
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    },
+    "x-rate-limit": 30
+   },
+   "post": {
+    "tags": [
+     "Developer keys"
+    ],
+    "summary": "Create a consumer API key",
+    "description": "Creates a key with the `consumer` role. The raw key is returned once; only its hash is stored. Up to 3 active keys per account, and the account email must be confirmed. A consumer key gets 3x each route's rate limit (tracked per key) and FHIR scopes `system/*.*` (never AuditEvent). It can never reach admin routes or write data.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "label"
+        ],
+        "properties": {
+         "label": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "The app or project this key is for.",
+          "example": "Thanzi mobile app"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string",
+           "example": "success"
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            },
+            "label": {
+             "type": "string"
+            },
+            "key_prefix": {
+             "type": "string",
+             "example": "cnr_1a2b3c4d"
+            },
+            "created_at": {
+             "type": "string",
+             "format": "date-time"
+            },
+            "last_used_at": {
+             "type": "string",
+             "format": "date-time",
+             "nullable": true
+            },
+            "usage": {
+             "type": "object",
+             "properties": {
+              "today": {
+               "type": "integer"
+              },
+              "last_7_days": {
+               "type": "integer"
+              }
+             }
+            }
+           }
+          },
+          "message": {
+           "type": "string"
+          },
+          "key": {
+           "type": "string",
+           "example": "cnr_0123...",
+           "description": "Shown once. Store it now."
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "Email address not confirmed yet",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Already at the limit of 3 active keys",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/developer/keys/{id}": {
+   "delete": {
+    "tags": [
+     "Developer keys"
+    ],
+    "summary": "Revoke one of your keys",
+    "description": "Revokes a key you own. Apps using it stop working immediately.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string",
+           "example": "success"
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            }
+           }
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/foods": {
+   "post": {
+    "tags": [
+     "Foods"
+    ],
+    "summary": "Create a food",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Food"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/foods/bulk": {
+   "post": {
+    "tags": [
+     "Foods"
+    ],
+    "summary": "Bulk-create foods",
+    "description": "Batch insert, max 500 items per request, all-or-nothing (one PostgREST request - a constraint violation on any row rejects the whole batch).\n",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/foods/{id}": {
+   "put": {
+    "tags": [
+     "Foods"
+    ],
+    "summary": "Replace a food",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Food"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    },
+    "x-rate-limit": 60
+   },
+   "patch": {
+    "tags": [
+     "Foods"
+    ],
+    "summary": "Partially update a food",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Food"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    },
+    "x-rate-limit": 60
+   },
+   "delete": {
+    "tags": [
+     "Foods"
+    ],
+    "summary": "Delete a food",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/glycaemic-index": {
+   "post": {
+    "tags": [
+     "Glycaemic Index"
+    ],
+    "summary": "Create a glycaemic index entry",
+    "description": "Requires food_name, a non-empty match_keywords array, and source - GI/GL values are never accepted without a traceable citation.\n",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "food_name",
+         "match_keywords",
+         "source"
+        ],
+        "properties": {
+         "food_name": {
+          "type": "string"
+         },
+         "match_keywords": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "source": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/glycaemic-index/bulk": {
+   "post": {
+    "tags": [
+     "Glycaemic Index"
+    ],
+    "summary": "Bulk-create glycaemic index entries",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/glycaemic-index/{id}": {
+   "put": {
+    "tags": [
+     "Glycaemic Index"
+    ],
+    "summary": "Replace a glycaemic index entry",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   },
+   "patch": {
+    "tags": [
+     "Glycaemic Index"
+    ],
+    "summary": "Partially update a glycaemic index entry",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   },
+   "delete": {
+    "tags": [
+     "Glycaemic Index"
+    ],
+    "summary": "Delete a glycaemic index entry",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/exchange": {
+   "post": {
+    "tags": [
+     "Exchange"
+    ],
+    "summary": "Create an exchange list entry",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/exchange/bulk": {
+   "post": {
+    "tags": [
+     "Exchange"
+    ],
+    "summary": "Bulk-create exchange list entries",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/exchange/{id}": {
+   "put": {
+    "tags": [
+     "Exchange"
+    ],
+    "summary": "Replace an exchange list entry",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   },
+   "patch": {
+    "tags": [
+     "Exchange"
+    ],
+    "summary": "Partially update an exchange list entry",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   },
+   "delete": {
+    "tags": [
+     "Exchange"
+    ],
+    "summary": "Delete an exchange list entry",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/renal": {
+   "post": {
+    "tags": [
+     "Renal"
+    ],
+    "summary": "Create a renal food entry",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/renal/bulk": {
+   "post": {
+    "tags": [
+     "Renal"
+    ],
+    "summary": "Bulk-create renal food entries",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/renal/{id}": {
+   "put": {
+    "tags": [
+     "Renal"
+    ],
+    "summary": "Replace a renal food entry",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   },
+   "patch": {
+    "tags": [
+     "Renal"
+    ],
+    "summary": "Partially update a renal food entry",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   },
+   "delete": {
+    "tags": [
+     "Renal"
+    ],
+    "summary": "Delete a renal food entry",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/formulas": {
+   "post": {
+    "tags": [
+     "Formulas"
+    ],
+    "summary": "Create an enteral formula",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/formulas/bulk": {
+   "post": {
+    "tags": [
+     "Formulas"
+    ],
+    "summary": "Bulk-create enteral formulas",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/formulas/{id}": {
+   "put": {
+    "tags": [
+     "Formulas"
+    ],
+    "summary": "Replace an enteral formula",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   },
+   "patch": {
+    "tags": [
+     "Formulas"
+    ],
+    "summary": "Partially update an enteral formula",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   },
+   "delete": {
+    "tags": [
+     "Formulas"
+    ],
+    "summary": "Delete an enteral formula",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/drug-interactions": {
+   "post": {
+    "tags": [
+     "Drug Interactions"
+    ],
+    "summary": "Create a drug-nutrient interaction entry",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "drug"
+        ],
+        "properties": {
+         "drug": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/drug-interactions/bulk": {
+   "post": {
+    "tags": [
+     "Drug Interactions"
+    ],
+    "summary": "Bulk-create drug-nutrient interaction entries",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/drug-interactions/{id}": {
+   "put": {
+    "tags": [
+     "Drug Interactions"
+    ],
+    "summary": "Replace a drug-nutrient interaction entry",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   },
+   "patch": {
+    "tags": [
+     "Drug Interactions"
+    ],
+    "summary": "Partially update a drug-nutrient interaction entry",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   },
+   "delete": {
+    "tags": [
+     "Drug Interactions"
+    ],
+    "summary": "Delete a drug-nutrient interaction entry",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/bmi-for-age/bulk": {
+   "post": {
+    "tags": [
+     "BMI for age"
+    ],
+    "summary": "Bulk-create BMI-for-age rows",
+    "description": "Seed file scripts/bmi_for_age_seed.json (336 rows). A unique (sex, age_months) constraint rejects re-seeding.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/hc-velocity/bulk": {
+   "post": {
+    "tags": [
+     "HC velocity"
+    ],
+    "summary": "Bulk-create HC velocity rows",
+    "description": "Seed file scripts/who_hc_velocity_seed.json (38 rows). A unique (sex, interval_start_months) constraint rejects re-seeding.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/length-velocity/bulk": {
+   "post": {
+    "tags": [
+     "Length velocity"
+    ],
+    "summary": "Bulk-create Length velocity rows",
+    "description": "Seed file scripts/who_length_velocity_seed.json (38 rows). A unique (sex, interval_start_months) constraint rejects re-seeding.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/weight-velocity/bulk": {
+   "post": {
+    "tags": [
+     "Weight velocity"
+    ],
+    "summary": "Bulk-create weight velocity rows",
+    "description": "Seed file scripts/who_weight_velocity_seed.json (38 rows). A unique (sex, interval_start_months) constraint rejects re-seeding.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/muac-for-age/bulk": {
+   "post": {
+    "tags": [
+     "MUAC for age"
+    ],
+    "summary": "Bulk-create MUAC-for-age rows",
+    "description": "Seed file scripts/muac_for_age_seed.json. A unique (sex, age_months) constraint rejects re-seeding of months already present.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/length-height-for-age/bulk": {
+   "post": {
+    "tags": [
+     "Length height for age"
+    ],
+    "summary": "Bulk-create length/height-for-age rows",
+    "description": "Seed files scripts/length_height_for_age_seed.json (124 rows, 0-60 months) and scripts/height_for_age_5_19_seed.json (336 rows, 61-228 months; run). A unique (sex, age_months, measured) constraint rejects re-seeding.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/weight-for-age/bulk": {
+   "post": {
+    "tags": [
+     "Weight for age"
+    ],
+    "summary": "Bulk-create weight-for-age rows",
+    "description": "Seed file scripts/weight_for_age_seed.json (242 rows). A unique (sex, age_months) constraint rejects re-seeding.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/weight-for-length-height/bulk": {
+   "post": {
+    "tags": [
+     "Weight for length height"
+    ],
+    "summary": "Bulk-create weight-for-length/height rows",
+    "description": "Seed parts scripts/weight_for_length_height_seed_1.json to _5.json (2404 rows in total, at most 500 per request). A unique (sex, measured, length_height_cm) constraint rejects re-seeding.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/bmi-for-age-under-5/bulk": {
+   "post": {
+    "tags": [
+     "BMI for age under 5"
+    ],
+    "summary": "Bulk-create BMI-for-age (under 5) rows",
+    "description": "Seed file scripts/bmi_for_age_under5_seed.json (124 rows). A unique (sex, age_months, measured) constraint rejects re-seeding.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/hc-for-age/bulk": {
+   "post": {
+    "tags": [
+     "HC for age"
+    ],
+    "summary": "Bulk-create head circumference-for-age rows",
+    "description": "Seed file scripts/hc_for_age_seed.json (122 rows). A unique (sex, age_months) constraint rejects re-seeding.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/BulkSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 10
+   }
+  },
+  "/fhir/AuditEvent": {
+   "get": {
+    "tags": [
+     "FHIR"
+    ],
+    "summary": "Search stored audit events",
+    "description": "Requires the root key, the admin role, or a credential with an explicit system/AuditEvent.read scope, . Read-only and immutable through the API. Answers 501 when audit storage is off. Events never contain request bodies, query strings, tokens, full IPs or (by default) patient references. Always needs a credential: the admin role (or root key) or an explicit `system/AuditEvent.read` scope. A wildcard `system/*` scope never covers AuditEvent.",
+    "parameters": [
+     {
+      "name": "date",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "ge/le/gt/lt/eq prefix on recorded, e.g. ge2026-10-01; may be given twice for a range"
+     },
+     {
+      "name": "outcome",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "0",
+        "4",
+        "8",
+        "12"
+       ]
+      }
+     },
+     {
+      "name": "agent-name",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Label of the API key"
+     },
+     {
+      "name": "operation",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter by the audited route or operation name"
+     },
+     {
+      "name": "_count",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 50,
+       "maximum": 200
+      }
+     },
+     {
+      "name": "_offset",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 0
+      },
+      "description": "Number of events to skip, for paging. The Bundle's total is the full match count."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "FHIR searchset Bundle of AuditEvent",
+      "content": {
+       "application/fhir+json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "FHIR OperationOutcome - bad date or outcome"
+     },
+     "401": {
+      "description": "Credential required",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FhirOperationOutcome"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Credential lacks admin role or system/AuditEvent.read",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FhirOperationOutcome"
+        }
+       }
+      }
+     },
+     "501": {
+      "description": "FHIR OperationOutcome (not-supported) - audit storage not enabled"
+     }
+    },
+    "x-rate-limit": 100
+   }
+  },
+  "/fhir/AuditEvent/{id}": {
+   "get": {
+    "tags": [
+     "FHIR"
+    ],
+    "summary": "Read one stored audit event",
+    "description": "The id is the request id (X-Request-Id) of the audited request. Always needs a credential, in every access mode: the admin role (or root key) or an explicit `system/AuditEvent.read` scope. A wildcard `system/*` scope never covers AuditEvent.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "FHIR AuditEvent",
+      "content": {
+       "application/fhir+json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Credential required",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FhirOperationOutcome"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Credential lacks admin role or system/AuditEvent.read",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FhirOperationOutcome"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "FHIR OperationOutcome"
+     },
+     "501": {
+      "description": "FHIR OperationOutcome (not-supported)"
+     }
+    },
+    "x-rate-limit": 100
+   }
+  },
+  "/packaged/pending": {
+   "get": {
+    "tags": [
+     "Packaged"
+    ],
+    "summary": "Admin review queue",
+    "description": "Rows with status \"pending\" from either submission path, oldest first.",
+    "parameters": [
+     {
+      "name": "source",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "manual",
+        "ocr_ai"
+       ]
+      }
+     },
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Offset"
+     }
+    ],
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/ListOrCursor"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/packaged/{id}/approve": {
+   "post": {
+    "tags": [
+     "Packaged"
+    ],
+    "summary": "Approve a pending packaged food",
+    "description": "Moves status to \"approved\". Body may include field corrections applied in the same update. reviewed_by defaults to the calling API key's label; pass an explicit reviewed_by to override.\n",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reviewed_by": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/packaged/{id}/reject": {
+   "post": {
+    "tags": [
+     "Packaged"
+    ],
+    "summary": "Reject a pending packaged food",
+    "description": "Moves status to \"rejected\". Requires a reason string.",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "reason"
+        ],
+        "properties": {
+         "reason": {
+          "type": "string"
+         },
+         "reviewed_by": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/packaged/{id}": {
+   "put": {
+    "tags": [
+     "Packaged"
+    ],
+    "summary": "Replace a packaged food",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PackagedFood"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    },
+    "x-rate-limit": 60
+   },
+   "patch": {
+    "tags": [
+     "Packaged"
+    ],
+    "summary": "Partially update a packaged food",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PackagedFood"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    },
+    "x-rate-limit": 60
+   },
+   "delete": {
+    "tags": [
+     "Packaged"
+    ],
+    "summary": "Delete a packaged food",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PathId"
+     }
+    ],
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/rag/source": {
+   "delete": {
+    "tags": [
+     "RAG"
+    ],
+    "summary": "Bulk-remove RAG chunks by citation",
+    "description": "Removes every chunk whose `source` matches exactly. /rag/ingest only ever inserts (never upserts), so re-ingesting a fixed document leaves old bad chunks alongside the new ones unless cleared first via this route.\n",
+    "parameters": [
+     {
+      "name": "source",
+      "in": "query",
+      "required": true,
+      "description": "The citation string, matching the --source used at ingest time.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/rag/ingest": {
+   "post": {
+    "tags": [
+     "RAG"
+    ],
+    "summary": "Ingest a document into the RAG knowledge base",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "content",
+         "source"
+        ],
+        "properties": {
+         "content": {
+          "type": "string"
+         },
+         "source": {
+          "type": "string"
+         },
+         "context": {
+          "type": "string",
+          "enum": [
+           "clinical",
+           "general",
+           "both"
+          ],
+          "default": "both"
+         },
+         "metadata": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 300
+   }
+  },
+  "/rag/upload": {
+   "post": {
+    "tags": [
+     "RAG"
+    ],
+    "summary": "Upload a document for automatic ingestion",
+    "description": "Multipart upload. The file is stored, an ingest job is created and queued; a background consumer extracts text, chunks it, embeds it and writes the chunks to the knowledge base. Poll `GET /rag/jobs/{id}` for status. Allowed types: pdf, docx, txt, md, csv, html. Maximum size 25 MB.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "file"
+        ],
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         },
+         "source": {
+          "type": "string",
+          "description": "Citation string stored with each chunk. Defaults to the file name without its extension."
+         },
+         "context": {
+          "type": "string",
+          "enum": [
+           "clinical",
+           "general",
+           "both"
+          ],
+          "default": "both"
+         },
+         "replace": {
+          "type": "boolean",
+          "description": "Remove previously ingested chunks for this document first.",
+          "default": false
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Job created and queued",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Success"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "413": {
+      "description": "File larger than 25 MB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "Storage upload failed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Ingest queue is not bound on this deployment",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-rate-limit": 20
+   }
+  },
+  "/rag/enqueue": {
+   "post": {
+    "tags": [
+     "RAG"
+    ],
+    "summary": "Queue an already-uploaded file, or retry a failed job",
+    "description": "Send `path` and `source` for a file already in the `rag-uploads` storage bucket, or send `job_id` to re-queue a failed job.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "path": {
+          "type": "string",
+          "description": "Object path inside the rag-uploads bucket."
+         },
+         "source": {
+          "type": "string",
+          "description": "Citation string. Required with `path`."
+         },
+         "context": {
+          "type": "string",
+          "enum": [
+           "clinical",
+           "general",
+           "both"
+          ],
+          "default": "both"
+         },
+         "replace": {
+          "type": "boolean",
+          "default": false
+         },
+         "job_id": {
+          "type": "string",
+          "description": "Retry an existing job instead of creating one."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "503": {
+      "description": "Ingest queue is not bound on this deployment",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-rate-limit": 20
+   }
+  },
+  "/rag/jobs": {
+   "get": {
+    "tags": [
+     "RAG"
+    ],
+    "summary": "List recent ingestion jobs",
+    "description": "Ingest jobs, newest first. Defaults to the 20 most recent; the response includes the total match count.",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "queued",
+        "processing",
+        "done",
+        "failed"
+       ]
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 20,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/rag/jobs/{id}": {
+   "get": {
+    "tags": [
+     "RAG"
+    ],
+    "summary": "Get one ingestion job",
+    "description": "Returns the job row: status (queued, processing, done, failed), attempts, chunk_count and any error.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/rag/webhook": {
+   "post": {
+    "tags": [
+     "RAG"
+    ],
+    "summary": "Storage trigger webhook",
+    "description": "Called by the database storage trigger when a file lands in the `rag-uploads` bucket. Authenticated with the `x-webhook-secret` header, not a bearer token. Files under `api/` (already have a job) and unsupported types are skipped with a 200. Folder picks the context: `clinical/`, `general/`, anything else is `both`.",
+    "parameters": [
+     {
+      "name": "x-webhook-secret",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "bucket",
+         "name"
+        ],
+        "properties": {
+         "bucket": {
+          "type": "string",
+          "example": "rag-uploads"
+         },
+         "name": {
+          "type": "string",
+          "description": "Object path in the bucket."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "503": {
+      "description": "INGEST_WEBHOOK_SECRET or the ingest queue is not configured",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/memory/consolidate": {
+   "post": {
+    "tags": [
+     "Memory"
+    ],
+    "summary": "Manually trigger consolidation for one session",
+    "description": "Also runs automatically every hour via cron. Sessions with fewer than 6 unconsolidated facts are skipped (status=\"skipped\").\n",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "session_id"
+        ],
+        "properties": {
+         "session_id": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "$ref": "#/components/responses/MutationSuccess"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
+  "/ml/status": {
+   "get": {
+    "tags": [
+     "ML Laboratory"
+    ],
+    "summary": "ML laboratory link status",
+    "description": "Lab reachability, whether the service key is accepted, deployed models and the last event the lab sent per model.",
+    "responses": {
+     "200": {
+      "description": "Status"
+     },
+     "401": {
+      "description": "Missing or invalid API key"
+     },
+     "403": {
+      "description": "Admin key required"
+     },
+     "503": {
+      "description": "ML_LAB_URL or ML_LAB_KEY not configured"
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/ml/models": {
+   "get": {
+    "tags": [
+     "ML Laboratory"
+    ],
+    "summary": "Deployed models and their feature contract",
+    "responses": {
+     "200": {
+      "description": "Models with the features each expects"
+     },
+     "409": {
+      "description": "Relayed from the lab"
+     },
+     "502": {
+      "description": "Lab unreachable or key rejected"
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/ml/assess/{slug}": {
+   "post": {
+    "tags": [
+     "ML Laboratory"
+    ],
+    "summary": "Risk estimates from a deployed model",
+    "description": "Up to 50 cases, each an opaque case_ref plus measurements. Never a diagnosis. 409 when no model is deployed for the slug.",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "cases"
+        ],
+        "properties": {
+         "cases": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+           "type": "object",
+           "required": [
+            "case_ref",
+            "features"
+           ],
+           "properties": {
+            "case_ref": {
+             "type": "string",
+             "description": "Opaque reference only CNR can map to a person. No names, emails, phones or ID numbers."
+            },
+            "features": {
+             "type": "object",
+             "description": "Measurements named in GET /ml/models"
+            }
+           }
+          }
+         }
+        }
+       },
+       "example": {
+        "cases": [
+         {
+          "case_ref": "cnr-8f3a21",
+          "features": {
+           "age_months": 20,
+           "weight_kg": 6.1
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "One risk estimate per case_ref, with model version and caveats"
+     },
+     "400": {
+      "description": "Invalid request"
+     },
+     "409": {
+      "description": "No approved model is deployed for this slug"
+     },
+     "422": {
+      "description": "Invalid feature, relayed from the lab"
+     },
+     "429": {
+      "description": "Lab rate limit"
+     },
+     "502": {
+      "description": "Lab unreachable, paused, or key rejected"
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/hooks/ml-lab": {
+   "post": {
+    "tags": [
+     "ML Laboratory"
+    ],
+    "summary": "Signed model-status event from the lab",
+    "description": "Verified with HMAC-SHA256 over \"<x-ml-lab-timestamp>.<body>\" (x-ml-lab-signature: sha256=<hex>), five-minute window. Not for people.",
+    "responses": {
+     "200": {
+      "description": "Accepted (or a duplicate event_id)"
+     },
+     "401": {
+      "description": "Bad signature or stale timestamp"
+     },
+     "503": {
+      "description": "ML_LAB_WEBHOOK_SECRET not configured"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  }
+ },
+ "components": {
+  "parameters": {
+   "PathId": {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   },
+   "Limit": {
+    "name": "limit",
+    "in": "query",
+    "schema": {
+     "type": "integer",
+     "default": 50,
+     "maximum": 100
+    }
+   },
+   "Offset": {
+    "name": "offset",
+    "in": "query",
+    "schema": {
+     "type": "integer",
+     "default": 0
+    }
+   }
+  },
+  "responses": {
+   "BadRequest": {
+    "description": "Invalid request",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "Unauthorized": {
+    "description": "Missing/invalid API key",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "NotFound": {
+    "description": "Resource not found",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "RateLimited": {
+    "description": "Rate limit exceeded",
+    "headers": {
+     "Retry-After": {
+      "schema": {
+       "type": "integer"
+      }
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "MutationSuccess": {
+    "description": "Success",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Success"
+      }
+     }
+    }
+   },
+   "BulkSuccess": {
+    "description": "Bulk insert success",
+    "content": {
+     "application/json": {
+      "schema": {
+       "allOf": [
+        {
+         "$ref": "#/components/schemas/Success"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "count": {
+           "type": "integer"
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "ListOrCursor": {
+    "description": "Offset/limit list (default) or cursor page (when ?cursor= is present)",
+    "content": {
+     "application/json": {
+      "schema": {
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/ListSuccess"
+        },
+        {
+         "$ref": "#/components/schemas/CursorSuccess"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "example": "error"
+     },
+     "message": {
+      "type": "string"
+     },
+     "request_id": {
+      "type": "string",
+      "description": "Present on 500 responses."
+     }
+    }
+   },
+   "Success": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "example": "success"
+     },
+     "message": {
+      "type": "string"
+     },
+     "data": {
+      "oneOf": [
+       {
+        "type": "object",
+        "additionalProperties": true
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": true
+        }
+       }
+      ]
+     }
+    }
+   },
+   "FhirOperationOutcome": {
+    "type": "object",
+    "description": "FHIR R4 OperationOutcome - the shape every /fhir/* error response uses in place of the plain { status, message } Error schema.\n",
+    "properties": {
+     "resourceType": {
+      "type": "string",
+      "enum": [
+       "OperationOutcome"
+      ]
+     },
+     "issue": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "severity": {
+         "type": "string",
+         "enum": [
+          "error",
+          "warning"
+         ]
+        },
+        "code": {
+         "type": "string",
+         "example": "invalid"
+        },
+        "diagnostics": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   },
+   "ListSuccess": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "example": "success"
+     },
+     "count": {
+      "type": "integer"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "data": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     }
+    }
+   },
+   "CursorSuccess": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "example": "success"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "has_more": {
+      "type": "boolean"
+     },
+     "next_cursor": {
+      "type": "integer",
+      "nullable": true
+     },
+     "data": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     }
+    }
+   },
+   "BulkRequest": {
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "properties": {
+     "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     }
+    }
+   },
+   "ApiKey": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "label": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "admin",
+       "reviewer"
+      ],
+      "default": "admin"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "last_used_at": {
+      "type": "string",
+      "format": "date-time",
+      "nullable": true
+     },
+     "revoked_at": {
+      "type": "string",
+      "format": "date-time",
+      "nullable": true
+     }
+    }
+   },
+   "Food": {
+    "type": "object",
+    "required": [
+     "food_name"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "food_name": {
+      "type": "string",
+      "example": "Nsima (thick, maize)"
+     },
+     "category": {
+      "type": "string",
+      "example": "Staples"
+     },
+     "measure": {
+      "type": "string",
+      "example": "1 cup / chikombe (240g)"
+     },
+     "weight_g": {
+      "type": "number"
+     },
+     "kcal": {
+      "type": "number"
+     },
+     "kj": {
+      "type": "number"
+     },
+     "protein_g": {
+      "type": "number"
+     },
+     "carbs_g": {
+      "type": "number"
+     },
+     "fat_g": {
+      "type": "number"
+     }
+    },
+    "additionalProperties": true
+   },
+   "PackagedFood": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "product_name": {
+      "type": "string"
+     },
+     "brand": {
+      "type": "string",
+      "nullable": true
+     },
+     "barcode": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "approved",
+       "rejected"
+      ]
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "manual",
+       "ocr_ai"
+      ],
+      "nullable": true
+     },
+     "ai_confidence": {
+      "type": "number",
+      "nullable": true
+     },
+     "submitted_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "reviewed_at": {
+      "type": "string",
+      "format": "date-time",
+      "nullable": true
+     },
+     "reviewed_by": {
+      "type": "string",
+      "nullable": true
+     },
+     "rejection_reason": {
+      "type": "string",
+      "nullable": true
+     },
+     "energy_kcal": {
+      "type": "number",
+      "nullable": true
+     },
+     "protein_g": {
+      "type": "number",
+      "nullable": true
+     },
+     "fat_g": {
+      "type": "number",
+      "nullable": true
+     },
+     "carbs_g": {
+      "type": "number",
+      "nullable": true
+     }
+    },
+    "additionalProperties": true
+   }
+  },
+  "securitySchemes": {
+   "bearerAuth": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "Your API key, from the account page."
+   }
+  }
+ }
+}

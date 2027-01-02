@@ -10,6 +10,7 @@ from cnr_api.ai.routes import router as ai_router
 from cnr_api.ai.upload_routes import router as upload_router
 from cnr_api.auth.admin_views import router as admin_views_router
 from cnr_api.auth.middleware import access_control
+from cnr_api.auth.reference import router as reference_router
 from cnr_api.auth.routes import router as admin_router
 from cnr_api.careplan.routes import router as care_plan_router
 from cnr_api.clinical.indicator_routes import router as indicator_router
@@ -47,7 +48,8 @@ audit_log = logging.getLogger("cnr_api.fhir.audit")
 audit_log.addHandler(logging.StreamHandler())
 audit_log.setLevel(logging.INFO)
 
-app = FastAPI(title="Chakudya Nutrition Registry", version="0.1.0")
+# The website shows the routes that developers can use, and /admin/routes the others
+app = FastAPI(title="Chakudya Nutrition Registry", version="1.83.0", openapi_url=None)
 app.include_router(foods_router)
 app.include_router(foods_lookup_router)
 app.include_router(foods_compare_router)
@@ -80,6 +82,7 @@ app.include_router(audit_router)
 app.include_router(fhir_router)
 app.include_router(admin_router)
 app.include_router(admin_views_router)
+app.include_router(reference_router)
 app.include_router(summary_router)
 app.include_router(batch_router)
 app.include_router(accounts_router)
@@ -90,6 +93,15 @@ app.include_router(website_router)
 
 app.middleware("http")(access_control)
 app.middleware("http")(cors)  # added last, so it runs first
+
+
+@app.get("/")
+def about():
+    """What this is, for whoever opens the address."""
+    return {"status": "success", "data": {
+        "name": "Chakudya Nutrition Registry (CNR)", "version": app.version,
+        "api_key_required": True,
+        "auth": "Send 'Authorization: Bearer YOUR_API_KEY'. Make a free key on the website."}}
 
 
 @app.get("/health")

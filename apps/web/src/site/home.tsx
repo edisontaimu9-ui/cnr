@@ -1,9 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { Live } from "./frame";
 import { Icon, type IconName } from "./icons";
-import { at } from "./old-links";
-
-const GUIDE = at("/docs/getting-started/"), ROUTES = at("/docs/api-reference/");
 
 const PILLARS: [IconName, string, string, string][] = [
   ["leaf", "Food composition and dietary data", "Explore the nutritional composition of Malawian foods, packaged products, glycaemic index data, food exchange lists and other dietary references, with international sources for broader coverage.", "/api/get-foods/"],
@@ -46,7 +43,7 @@ export const Home = () => (
 
     <Part over="What is Chakudya?" title="A connected foundation for nutrition science and health intelligence" lead={<><p class="lead">Chakudya means “food” in Chichewa. The registry connects food composition data, nutritional computation, anthropometric assessment, clinical knowledge and computational tools through one shared infrastructure.</p><p class="lead">From the value of local foods to assessing growth, estimating requirements and disease-specific nutrition, it brings essential data and practical tools together for research, clinical practice, education and health innovation.</p></>}>
       <ul class="flow" aria-label="How it connects">{FLOW.map((f) => <li key={f}>{f}</li>)}</ul>
-      <div class="cards">{PILLARS.map(([icon, title, says, to]) => <a key={title} class="card" href={at(to)}><Icon name={icon} /><h3>{title}</h3><p class="quiet">{says}</p></a>)}</div>
+      <div class="cards">{PILLARS.map(([icon, title, says, to]) => <a key={title} class="card" href={to}><Icon name={icon} /><h3>{title}</h3><p class="quiet">{says}</p></a>)}</div>
     </Part>
 
     <div class="cards cards--2">
@@ -55,7 +52,7 @@ export const Home = () => (
     </div>
 
     <Part over="Who it is for" title="Made for everyone who cares about nutrition">
-      <div class="cards">{PEOPLE.map(([icon, who, says, to, name]) => <article key={who} class="card"><Icon name={icon} /><h3>{who}</h3><p class="quiet">{says}</p><a class="link" href={at(to)}>{name}</a></article>)}</div>
+      <div class="cards">{PEOPLE.map(([icon, who, says, to, name]) => <article key={who} class="card"><Icon name={icon} /><h3>{who}</h3><p class="quiet">{says}</p><a class="link" href={to}>{name}</a></article>)}</div>
     </Part>
 
     <Part over="Community" title="Help the registry grow" lead={<p class="lead">Know a packaged food that is missing? Photograph its label or type in its details, and help others to find accurate nutrition information.</p>}>
@@ -77,7 +74,7 @@ export const Home = () => (
     <Part id="developers" over="For developers" title="Your first call takes one line" lead={<p class="lead">One API serves everything on this site. Make a free key, send it as a bearer token, and call it from a script, a terminal or a server.</p>}>
       <pre class="code" tabIndex={0}>{CURL}</pre>
       <p class="pills">{["OpenAPI", "Free keys", "Batched requests", "FHIR R4 care workflows", "Answers from documents, with sources"].map((u) => <span key={u} class="pill">{u}</span>)}</p>
-      <div class="actions"><a class="btn btn--primary" href="/account/">Get an API key</a><a class="btn" href={GUIDE}>Read the docs</a><a class="btn" href={ROUTES}>API reference</a></div>
+      <div class="actions"><a class="btn btn--primary" href="/account/">Get an API key</a><a class="btn" href="/docs/getting-started/">Read the docs</a><a class="btn" href="/docs/api-reference/">API reference</a></div>
     </Part>
   </div>
 );
