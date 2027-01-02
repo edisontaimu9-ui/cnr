@@ -8,14 +8,16 @@ Differences from the old MCP server, all on purpose:
 - Energy by life stage is left to dri_eer_reference_lookup, which the answer names.
 - An arm exactly at the upper MUAC cut-off (12.5, 14.5, 18.5, or 22 cm for adults) is "No wasting", as
   the CMAM table says. The old server said "Moderate wasting".
-- "Starvation-related malnutrition" needs poor intake. The old server said it of anybody without a
-  disease, however well fed.
+- A disease, or none, is never malnutrition by itself. nutrition_status_classification diagnoses only by
+  the GLIM criteria and keeps being at risk apart from that. The old server called everybody with a
+  disease, and everybody without one, malnourished.
 """
 
 import re
 
 from cnr_api.clinical import dietary
 from cnr_api.clinical.growth import rnd
+from cnr_api.fhir.assessment import evaluate_glim
 from cnr_api.mcp.local.tables import table
 from cnr_api.mcp.results import MISSING, Refused, known
 from cnr_api.mcp.results import javascript as js
@@ -261,56 +263,133 @@ def sga_contributing_factor_classification(args):
                 "replacement for it."}, {"disclaimer": SGA}
 
 
-# ── AND/ASPEN ───────────────────────────────────────────────────────────────
+# ── nutrition status: risk, then diagnosis by GLIM, named by AND/ASPEN ──────
 
 ASPEN = ("Educational/clinical-support tool only. Nutrition status categories correspond to the "
          "published AND/ASPEN 2012 consensus characteristics for identifying and documenting adult "
          "malnutrition (White et al, JPEN 2012;36(3):275-283) \u2014 a distinct etiology-based framework "
          "from the GLIM tools elsewhere in this tool set. Not a substitute for a full clinical "
          "nutrition assessment.")
+STATUS = ("Educational/clinical-support tool only. Malnutrition is diagnosed here only by the GLIM "
+          "criteria (Cederholm et al, 2019); the category names follow the AND/ASPEN 2012 etiologies. "
+          "For adults. Being at risk is not a diagnosis. Not a substitute for a full clinical nutrition "
+          "assessment.")
+INFLAMED = {"none": "none", "mild_to_moderate_chronic": "chronic-disease",
+            "severe_acute": "acute-disease-or-injury"}
+CRITERIA = {"weight-loss": "weight_loss", "low-bmi": "low_bmi",
+            "reduced-muscle-mass": "reduced_muscle_mass",
+            "reduced-intake": "reduced_food_intake_or_assimilation",
+            "reduced-assimilation": "reduced_food_intake_or_assimilation",
+            "inflammation": "inflammation_or_disease_burden"}
 
 
-def poor_intake(args):
-    """Days without food, or less than 75% of needs, where the consensus begins to count it."""
-    percent, days = args.get("inadequate_intake_percent_of_needs"), args.get("inadequate_intake_days")
-    return bool(args.get("no_nutrition_days")) or (percent < 75 if percent is not None else bool(days))
+def glim(args):
+    """The GLIM criteria that are met and those not assessed, by the same rules as the API's own."""
+    fasting, eaten = args.get("no_nutrition_days"), args.get("inadequate_intake_percent_of_needs")
+    intake = {"intake": eaten, "intake_days": args.get("inadequate_intake_days")}
+    poorly = args.get("reduced_food_intake_or_assimilation")
+    muscle, severity = args.get("reduced_muscle_mass"), args.get("inflammation_severity")
+    if severity is None and args.get("has_inflammation_or_disease_process") is False:
+        severity = "none"
+    rest = {
+        "bmi": args.get("bmi"), "age": args.get("age_years"),
+        "bmi_set": "asian" if args.get("bmi_region") == "asia" else "default",
+        "loss": args.get("weight_loss_percent"),
+        # It asks for days; the two answers stand for either side of six months
+        "loss_days": {"within_6_months": 1, "beyond_6_months": 366}.get(
+            args.get("weight_loss_timeframe")),
+        "muscle": None if muscle is None else "mild-moderate" if muscle else "none",
+        "inflammation": INFLAMED.get(severity), "malabsorption": poorly}
+    found = [evaluate_glim(**rest, **intake)]
+    if fasting is not None:  # days without food are days at 0% of needs
+        found.append(evaluate_glim(**rest, intake=0, intake_days=fasting))
+    met = {kind: list(dict.fromkeys(CRITERIA[c] for f in found for c in f[kind]))
+           for kind in ("phenotypic", "etiologic")}
+    unknown = [CRITERIA[c] for c in found[-1]["not_assessed"]
+               if c != "reduced-intake" or (poorly is None and eaten is None)]
+    return met, unknown
+
+
+def risk_factors(args):
+    """What puts somebody at risk. A disease is not here: alone, it says nothing about nutrition."""
+    eaten, days = args.get("inadequate_intake_percent_of_needs"), args.get("inadequate_intake_days")
+    return [name for name, there in (
+        ("reduced_food_intake", bool(args.get("no_nutrition_days"))
+         or (eaten < 100 if eaten is not None else bool(days))
+         or args.get("reduced_food_intake_or_assimilation") is True),
+        ("unintentional_weight_loss", (args.get("weight_loss_percent") or 0) > 0),
+        ("at_nutritional_risk", args.get("at_nutritional_risk") is True)) if there]
+
+
+def cause(args):
+    """(status, category, basis) for malnutrition that GLIM confirms."""
+    severity = args.get("inflammation_severity")
+    disease = args.get("has_inflammation_or_disease_process")
+    if severity == "severe_acute":
+        return "disease_related_malnutrition", "acute_disease_related_malnutrition", (
+            "Active disease process with severe acute inflammatory response (e.g. major infection, burns, "
+            "trauma).")
+    if severity == "mild_to_moderate_chronic":
+        return "disease_related_malnutrition", "chronic_disease_related_malnutrition", (
+            "Sustained mild-to-moderate chronic inflammation from an underlying disease process.")
+    if disease and severity == "none":
+        return "disease_related_malnutrition", "disease_related_malnutrition (no inflammation)", (
+            "Active disease process without inflammation.")
+    if disease:
+        return "disease_related_malnutrition", "disease_related_malnutrition (severity unspecified)", (
+            "Active disease process. Give inflammation_severity to tell acute from chronic.")
+    if disease is False or severity == "none":
+        return "starvation_related_malnutrition", "starvation_related_malnutrition", (
+            "Chronic inadequate intake without an active inflammatory disease process (pure or "
+            "social/environmental starvation).")
+    return "malnutrition_etiology_unspecified", "malnutrition (etiology unspecified)", (
+        "Say whether there is a disease process, and how severe any inflammation is, to name the cause.")
 
 
 def nutrition_status_classification(args):
-    disease, severity = args.get("has_inflammation_or_disease_process"), args.get("inflammation_severity")
-    if severity == "severe_acute" or (disease and severity is None):
-        category = ("acute_disease_related_malnutrition" if severity else
-                    "disease_related_malnutrition (severity unspecified)")
-        basis = ("Active disease process with severe acute inflammatory response (e.g. major infection, "
-                 "burns, trauma)." if severity else
-                 "Active disease process. Give inflammation_severity to tell acute from chronic.")
-    elif severity == "mild_to_moderate_chronic":
-        category = "chronic_disease_related_malnutrition"
-        basis = "Sustained mild-to-moderate chronic inflammation from an underlying disease process."
-    elif (severity == "none" or disease is False) and poor_intake(args):
-        category = "starvation_related_malnutrition"
-        basis = ("Chronic inadequate intake without an active inflammatory disease process (pure or "
-                 "social/environmental starvation).")
-    elif args.get("at_nutritional_risk"):
-        category = "at_risk_for_malnutrition"
+    if args.get("age_years") is not None and args["age_years"] < 18:
+        raise Refused("The GLIM criteria are for adults. For a younger person use under5_integrated_screen "
+                      "or school_age_integrated_screen.")
+    if args.get("bmi") is not None and args.get("age_years") is None:
+        raise Refused("age_years is needed with bmi, because the GLIM cut-off changes at 70 years.")
+    met, unknown = glim(args)
+    looks, causes, risks = met["phenotypic"], met["etiologic"], risk_factors(args)
+    if looks and causes:
+        status, category, basis = cause(args)
+        basis = ("Meets the GLIM criteria for malnutrition (at least one phenotypic and one etiologic). "
+                 f"{basis}")
+        then = "Grade it with glim_malnutrition_severity and confirm with a full clinical assessment."
+    elif looks or risks:
+        status, category = "at_risk", "at_risk_for_malnutrition"
         basis = "Risk factors present but does not yet meet a malnutrition category."
+        then = ("Assess food intake, absorption and inflammation: a phenotypic criterion is met, and GLIM "
+                "needs an etiologic one too." if looks else
+                "Assess weight loss, BMI and muscle mass: GLIM needs a phenotypic criterion before "
+                "malnutrition is diagnosed.")
     else:
-        category = "adequately_nourished"
-        basis = "No indicators of inadequate intake, inflammation, or nutritional risk provided."
+        status, category = "well_nourished", "adequately_nourished"
+        basis = "No evidence of malnutrition or nutritional risk in what was given." + (
+            " A disease or inflammation alone is not malnutrition."
+            if causes or args.get("has_inflammation_or_disease_process") else "")
+        then = ("Not everything was assessed; see glim.not_assessed." if unknown else
+                "Screen again if the condition, intake or weight changes.")
     flags = []
     if args.get("no_nutrition_days"):
         flags.append(f"No nutrition for {js(args['no_nutrition_days'])} day(s)")
     if _pair(args, "inadequate_intake_percent_of_needs", "inadequate_intake_days"):
         flags.append(f"Intake <{js(args['inadequate_intake_percent_of_needs'])}% of estimated needs for "
                      f"{js(args['inadequate_intake_days'])} day(s)")
-    return {"category": category, "basis": basis, "inadequate_intake_flags": flags, "note": (
-        "This is the etiology-based AND/ASPEN 2012 framework, not the GLIM 2019 framework used elsewhere "
-        "in this tool set (glim_malnutrition_diagnosis / glim_etiology_classification). The two "
-        "frameworks are related but distinct and can produce different categorizations for the same "
-        "patient \u2014 check both if reconciling for a specific documentation requirement.")}, {
-            "disclaimer": ASPEN,
-            "citation": "White et al, JPEN J Parenter Enteral Nutr 2012;36(3):275-283 (AND/ASPEN "
-                        "consensus)"}
+    return {"category": category, "status": status, "basis": basis, "next_step": then,
+            "risk_factors": risks,
+            "glim": {"criteria_met": bool(looks and causes), "phenotypic_criteria_met": looks,
+                     "etiologic_criteria_met": causes, "not_assessed": unknown},
+            "inadequate_intake_flags": flags, "note": (
+                "Risk and diagnosis are kept apart: at_risk asks for further assessment, and malnutrition "
+                "is named only when the GLIM 2019 criteria are met. The category then gives the cause in "
+                "the words of AND/ASPEN 2012.")}, {
+        "disclaimer": STATUS,
+        "citation": "Cederholm et al, J Cachexia Sarcopenia Muscle 2019;10(1):207-217 (GLIM); White et al, "
+                    "JPEN J Parenter Enteral Nutr 2012;36(3):275-283 (AND/ASPEN consensus)"}
 
 
 def percent_usual_body_weight(args):

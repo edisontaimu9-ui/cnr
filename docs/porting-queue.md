@@ -41,7 +41,9 @@ in the same commit that ports them.
 - [x] All 170 of its tools. The 50 that calculate by themselves are in `mcp/local`: screening, NACS,
       GLIM, SGA, stature, body weight, WHO and INTERGROWTH z-scores. Printed tables are private rows of
       `clinical_reference_values` with the condition `bedside_tools` (separate seed file). The five DRI
-      tools answer from our own DRI table, because the old server's copy had wrong values
+      tools answer from our own DRI table, because the old server's copy had wrong values.
+      `nutrition_status_classification` no longer calls every disease malnutrition: `status` keeps being
+      at risk apart from a diagnosis, which needs the GLIM criteria (`evaluate_glim`)
 - [ ] The JavaScript, Python and Dart clients
 - [x] ML laboratory into `apps/ml-lab` with its history: Python API and worker, own database, backup
 - [x] Its dashboard, all 20 pages, in TypeScript (`apps/web/src/lab`, at `/lab/`)

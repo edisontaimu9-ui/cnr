@@ -4841,14 +4841,14 @@
  },
  "nutrition_status_classification": {
   "set": "clinical",
-  "title": "Nutrition Status Classification (AND/ASPEN Etiology Categories)",
-  "description": "Classify nutrition status against the AND/ASPEN 2012 consensus etiology categories: adequately nourished, at risk for malnutrition, starvation-related malnutrition (chronic starvation without inflammation), chronic disease-related malnutrition (sustained mild-to- moderate inflammation), or acute disease-related malnutrition (severe inflammatory response, e.g. major infection/burns/trauma). Also flags the two inadequate-intake triggers commonly used to support a malnutrition diagnosis: no nutrition for a specified number of days, or intake below a specified percent of estimated needs for a specified number of days. Starvation-related is given only with poor intake, so send the intake days or percent when known.",
+  "title": "Nutrition Status Classification (Risk, and Diagnosis by GLIM)",
+  "description": "Classify an adult's nutrition status, keeping risk apart from diagnosis. status is well_nourished, at_risk (reduced intake, unintentional weight loss or another risk factor, pending further assessment), disease_related_malnutrition, starvation_related_malnutrition or malnutrition_etiology_unspecified. Malnutrition is named only when the GLIM criteria are met: at least one phenotypic (weight loss, low BMI, reduced muscle mass) and one etiologic (reduced intake/assimilation, inflammation). A disease alone is never malnutrition, and is not assumed to cause inflammation. category gives the same answer in the AND/ASPEN 2012 words, such as adequately_nourished or chronic_disease_related_malnutrition. Send all that is known; glim.not_assessed lists what is missing.",
   "inputSchema": {
    "type": "object",
    "properties": {
     "has_inflammation_or_disease_process": {
      "type": "boolean",
-     "description": "Whether there is an active disease/inflammatory process driving nutritional risk"
+     "description": "Whether there is an active disease process. Alone it never means malnutrition or inflammation; give inflammation_severity for that."
     },
     "inflammation_severity": {
      "type": "string",
@@ -4857,11 +4857,11 @@
       "mild_to_moderate_chronic",
       "severe_acute"
      ],
-     "description": "None: no inflammation; starvation-related if intake has been poor. Mild-to-moderate chronic: sustained low-grade inflammation (e.g. organ failure, cancer, rheumatoid arthritis, sarcopenic obesity) -> chronic disease-related. Severe acute: major infection, burns, trauma, closed head injury -> acute disease-related."
+     "description": "None: no inflammation. Mild-to-moderate chronic: sustained low-grade inflammation (e.g. organ failure, cancer, rheumatoid arthritis, sarcopenic obesity). Severe acute: major infection, burns, trauma, closed head injury. Both of these meet the GLIM inflammation criterion; leave it out if it was not assessed."
     },
     "at_nutritional_risk": {
      "type": "boolean",
-     "description": "Whether the patient shows some risk factors but doesn't yet meet a malnutrition category"
+     "description": "Whether a screening tool or the clinician found the patient at nutritional risk"
     },
     "no_nutrition_days": {
      "type": "number",
@@ -4878,6 +4878,43 @@
      "type": "number",
      "minimum": 0,
      "description": "Number of days at that inadequate intake level"
+    },
+    "weight_loss_percent": {
+     "type": "number",
+     "description": "Percent of body weight lost without meaning to; the GLIM criterion needs weight_loss_timeframe too"
+    },
+    "weight_loss_timeframe": {
+     "type": "string",
+     "enum": [
+      "within_6_months",
+      "beyond_6_months"
+     ],
+     "description": "Per Table 3: criterion met at >5% within past 6 months, or >10% beyond 6 months"
+    },
+    "bmi": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Required together with bmi. 18 or over"
+    },
+    "bmi_region": {
+     "type": "string",
+     "enum": [
+      "non_asia",
+      "asia"
+     ],
+     "description": "Non-Asia: <20 if <70y or <22 if >=70y. Asia: <18.5 if <70y or <20 if >=70y. Defaults to non_asia if omitted."
+    },
+    "reduced_muscle_mass": {
+     "type": "boolean",
+     "description": "Whether muscle mass is reduced per a validated body composition method (DXA/BIA/CT/MRI) or, where unavailable, physical exam/anthropometry (e.g. mid-arm or calf circumference); grip strength may support but does not itself establish this criterion"
+    },
+    "reduced_food_intake_or_assimilation": {
+     "type": "boolean",
+     "description": "Met if: <=50% of estimated energy requirement for >1 week, OR any reduction in intake for >2 weeks, OR any chronic GI condition that adversely affects food assimilation or absorption (e.g. short bowel syndrome, pancreatic insufficiency, post-bariatric surgery, esophageal strictures, gastroparesis, intestinal pseudo-obstruction). GI symptoms (dysphagia, nausea, vomiting, diarrhea, constipation, abdominal pain) are supportive indicators, not the criterion itself — judge severity/frequency/duration clinically."
     }
    }
   },

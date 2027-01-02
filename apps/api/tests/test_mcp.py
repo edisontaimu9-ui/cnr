@@ -69,7 +69,11 @@ def replay(case, monkeypatch):
     return answer
 
 
-@pytest.mark.parametrize("name", sorted(set(tools.LIST) - DRI))
+# Those that answer otherwise than the old server did, on purpose, have tests of their own
+CHANGED = {*DRI, "nutrition_status_classification"}
+
+
+@pytest.mark.parametrize("name", sorted(set(tools.LIST) - CHANGED))
 def test_a_tool_asks_and_answers_as_it_did(name, monkeypatch):
     cases = [c for c in CASES if c["tool"] == name]
     assert cases
@@ -136,19 +140,96 @@ def test_an_arm_at_the_cut_off_is_not_wasted():
         assert words == ["No wasting", "Moderate wasting"], group
 
 
-@pytest.mark.parametrize("args, category", [
-    ({"has_inflammation_or_disease_process": False}, "adequately_nourished"),
-    ({"inflammation_severity": "none"}, "adequately_nourished"),
-    ({"inflammation_severity": "none", "no_nutrition_days": 0}, "adequately_nourished"),
-    ({"inflammation_severity": "none", "inadequate_intake_percent_of_needs": 90,
-      "inadequate_intake_days": 30}, "adequately_nourished"),
-    ({"inflammation_severity": "none", "at_nutritional_risk": True}, "at_risk_for_malnutrition"),
-    ({"inflammation_severity": "none", "inadequate_intake_percent_of_needs": 40},
-     "starvation_related_malnutrition"),
-    ({"has_inflammation_or_disease_process": False, "no_nutrition_days": 4},
-     "starvation_related_malnutrition")])
-def test_starvation_is_said_only_of_poor_intake(args, category):
-    assert call("nutrition_status_classification", **args)["data"]["category"] == category
+ILL, WELL = {"has_inflammation_or_disease_process": True}, {"has_inflammation_or_disease_process": False}
+CHRONIC, ACUTE = ({"inflammation_severity": s} for s in ("mild_to_moderate_chronic", "severe_acute"))
+CALM = {"inflammation_severity": "none"}
+LOST = {"weight_loss_percent": 8, "weight_loss_timeframe": "within_6_months"}
+STEADY = {"weight_loss_percent": 0, "weight_loss_timeframe": "within_6_months"}
+EATING = {"reduced_food_intake_or_assimilation": False}
+HALF = {"inadequate_intake_percent_of_needs": 50, "inadequate_intake_days": 10}
+
+
+def status(*parts, **more):
+    return call("nutrition_status_classification", **{k: v for p in parts for k, v in p.items()}, **more)[
+        "data"]
+
+
+@pytest.mark.parametrize("args, expected, category", [
+    # A disease, or inflammation, is not malnutrition by itself
+    ([ILL], "well_nourished", "adequately_nourished"),
+    ([ILL, CHRONIC], "well_nourished", "adequately_nourished"),
+    ([ILL, ACUTE], "well_nourished", "adequately_nourished"),
+    ([ILL, CHRONIC, EATING, STEADY, {"bmi": 23, "age_years": 50, "reduced_muscle_mass": False}],
+     "well_nourished", "adequately_nourished"),
+    # and neither is having none
+    ([{}], "well_nourished", "adequately_nourished"),
+    ([WELL], "well_nourished", "adequately_nourished"),
+    ([CALM], "well_nourished", "adequately_nourished"),
+    ([WELL, EATING, STEADY], "well_nourished", "adequately_nourished"),
+    ([WELL, {"inadequate_intake_percent_of_needs": 100, "inadequate_intake_days": 30}],
+     "well_nourished", "adequately_nourished"),
+    # Risk, which is not a diagnosis
+    ([ILL, HALF], "at_risk", "at_risk_for_malnutrition"),
+    ([ILL, CHRONIC, HALF], "at_risk", "at_risk_for_malnutrition"),
+    ([ILL, CHRONIC, {"no_nutrition_days": 9}], "at_risk", "at_risk_for_malnutrition"),
+    ([ILL, {"reduced_food_intake_or_assimilation": True}], "at_risk", "at_risk_for_malnutrition"),
+    ([WELL, {"no_nutrition_days": 4}], "at_risk", "at_risk_for_malnutrition"),
+    ([ILL, {"at_nutritional_risk": True}], "at_risk", "at_risk_for_malnutrition"),
+    ([ILL, CHRONIC, {"weight_loss_percent": 12}], "at_risk", "at_risk_for_malnutrition"),
+    ([ILL, CHRONIC, {**LOST, "weight_loss_percent": 3}], "at_risk", "at_risk_for_malnutrition"),
+    ([ILL, LOST], "at_risk", "at_risk_for_malnutrition"),  # inflammation is never assumed
+    ([ILL, CALM, LOST], "at_risk", "at_risk_for_malnutrition"),
+    # Diagnosed by GLIM
+    ([ILL, CHRONIC, LOST], "disease_related_malnutrition", "chronic_disease_related_malnutrition"),
+    ([ACUTE, LOST], "disease_related_malnutrition", "acute_disease_related_malnutrition"),
+    ([ILL, LOST, HALF], "disease_related_malnutrition",
+     "disease_related_malnutrition (severity unspecified)"),
+    ([ILL, CALM, LOST, HALF], "disease_related_malnutrition",
+     "disease_related_malnutrition (no inflammation)"),
+    ([ILL, CHRONIC, {"reduced_muscle_mass": True}], "disease_related_malnutrition",
+     "chronic_disease_related_malnutrition"),
+    ([WELL, LOST, HALF], "starvation_related_malnutrition", "starvation_related_malnutrition"),
+    ([LOST, HALF], "malnutrition_etiology_unspecified", "malnutrition (etiology unspecified)")])
+def test_risk_disease_and_malnutrition_are_kept_apart(args, expected, category):
+    said = status(*args)
+    assert (said["status"], said["category"]) == (expected, category)
+    assert said["glim"]["criteria_met"] is ("malnutrition" in expected)
+
+
+@pytest.mark.parametrize("bmi, years, region, expected", [
+    (17, 50, None, "disease_related_malnutrition"), (19.9, 69, None, "disease_related_malnutrition"),
+    (20, 69, None, "well_nourished"), (21.9, 70, None, "disease_related_malnutrition"),
+    (22, 70, None, "well_nourished"), (19, 50, "asia", "well_nourished"),
+    (18.4, 50, "asia", "disease_related_malnutrition")])
+def test_low_bmi_with_inflammation_goes_by_the_glim_cut_offs(bmi, years, region, expected):
+    assert status(ILL, CHRONIC, bmi=bmi, age_years=years, bmi_region=region)["status"] == expected
+
+
+def test_the_glim_limits_themselves_are_not_met():
+    for percent, time, met in ((5, "within_6_months", False), (5.1, "within_6_months", True),
+                               (10, "beyond_6_months", False), (10.1, "beyond_6_months", True)):
+        said = status(CHRONIC, weight_loss_percent=percent, weight_loss_timeframe=time)
+        assert said["glim"]["criteria_met"] is met, percent
+    for percent, days, met in ((50, 7, False), (50, 8, True), (51, 8, False), (99, 14, False),
+                               (99, 15, True)):
+        said = status(WELL, LOST, inadequate_intake_percent_of_needs=percent, inadequate_intake_days=days)
+        assert said["glim"]["criteria_met"] is met, (percent, days)
+
+
+def test_a_status_says_what_it_rests_on():
+    said = status(ILL, HALF, no_nutrition_days=2)
+    assert said["risk_factors"] == ["reduced_food_intake"]
+    assert said["glim"]["etiologic_criteria_met"] == ["reduced_food_intake_or_assimilation"]
+    assert said["glim"]["not_assessed"] == ["weight_loss", "low_bmi", "reduced_muscle_mass",
+                                            "inflammation_or_disease_burden"]
+    assert said["inadequate_intake_flags"] == [
+        "No nutrition for 2 day(s)", "Intake <50% of estimated needs for 10 day(s)"]
+    assert {"category", "basis", "inadequate_intake_flags", "note"} <= set(said)  # as it always had
+    assert "phenotypic" in said["next_step"] and "alone is not malnutrition" in status(ILL)["basis"]
+    full = status(ILL, CHRONIC, EATING, STEADY, bmi=23, age_years=50, reduced_muscle_mass=False)
+    assert full["glim"]["not_assessed"] == []
+    assert "age_years is needed" in call("nutrition_status_classification", bmi=16)
+    assert "for adults" in call("nutrition_status_classification", bmi=15, age_years=9)
 
 
 def test_the_whole_body_is_never_amputated():
