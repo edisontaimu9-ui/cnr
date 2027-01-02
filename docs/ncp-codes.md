@@ -37,6 +37,7 @@ An item gets a code only if the term means exactly the same.
 | sodium | BD-1.2.5 |
 | potassium | BD-1.2.7 |
 | chloride | BD-1.2.6 |
+| bun (only when the laboratory reported BUN, never urea) | BD-1.2.1 |
 | creatinine | BD-1.2.2 |
 | egfr | BD-1.2.4 |
 | osmolality | BD-1.2.12 |
@@ -104,8 +105,12 @@ An item gets a code only if the term means exactly the same.
 | Goal: Initial energy (starting target) | FH-1.1.1.1.1 |
 | Goal: Eventual energy goal | FH-1.1.1.1.1 |
 | Goal: Protein intake | FH-1.5.3.1.1 |
-| "RUTF if outpatient care applies..." | ND-3.1.2 |
-| "Outpatient, if the appetite test is passed..." | ND-3.1.2 |
+| "RUTF if outpatient care applies..." | ND-3.1.2, for the RUTF |
+| "Outpatient, if the appetite test is passed..." | ND-3.1.2, for the RUTF and the packaged likuni phala or Vitameal |
+| "Supplementary food: 300 g likuni phala..." | ND-3.1.2, for the packaged product |
+| "Pregnant or breastfeeding: give likuni phala..." | ND-3.1.2, for the packaged product |
+| "Manage moderate wasting..." | ND-3.1.2, for the RUSF or packaged fortified blended food |
+| "Fortify nsima porridge, phala and relishes..." | ND-3.1.4, for the home-cooked food that is enriched |
 | "Energy- and protein-dense meals..." | ND-1.2.2.1, ND-1.2.3.2, ND-1.3 |
 | "Energy-reduced healthful diet..." | ND-1.2.2.2 |
 | "Thiamin (ASPEN)..." | ND-3.2.3(6) |
@@ -116,6 +121,28 @@ An item gets a code only if the term means exactly the same.
 | "Refer to the nearest IMPOW site..." | RC-1.5 |
 | "Look for and treat the cause with the clinical team..." | RC-1.4 |
 | "Tell the medical team..." | RC-1.4 |
+
+### Commercial food or modified food
+
+Both codes are under ND-3.1, which the eNCPT 2020 sheet for that class defines as commercial or prepared food
+and drink meant to add energy, protein, carbohydrate, fibre or fat, and perhaps vitamins and minerals. The
+sheet lists the two terms and **does not define each of them**. cnr reads "commercial" as a product that a factory
+made, and "modified" as the prepared food of the definition: food that someone changed to add nutrients.
+
+| Food | Code | Why |
+| --- | --- | --- |
+| Ready-to-use therapeutic food (RUTF): a specially formulated, commercially manufactured therapeutic food, eaten from the sachet without cooking or water | ND-3.1.2 | It is a commercial food, and it is given for its energy and protein |
+| Ready-to-use supplementary food (RUSF) | ND-3.1.2 | The same |
+| Likuni phala (CSB+), Vitameal or another fortified blended food, packaged and commercially manufactured | ND-3.1.2 | It is made and fortified in a factory. Cooking it with water as the packet says does not change what was given |
+| Home porridge, nsima or relish that the household enriches with groundnut flour, soya flour, milk or oil | ND-3.1.4 | The household changes its own food on purpose to add energy and protein |
+| A home-cooked meal with packaged likuni phala in it | ND-3.1.2 for the packaged likuni phala that is given, ND-3.1.4 for the meal **if it is enriched on purpose** | They are two things. The ingredient stays commercial, and the meal is never given the code of the packet |
+| Likuni phala milled and mixed at home or in the village, not a packaged product | ND-3.1.4 if it is enriched on purpose | It is not a commercial product. The plan never writes this, so a person has to choose it |
+| An ordinary home meal | None of these | Nothing was added |
+
+When a text names more than one thing, the code in the plan has `for`, which says which of them it is for.
+
+These codes are for what is **given or advised**. What the patient **ate** is another list: FH-1.2.2.2.1 (fortified
+food), FH-1.2.2.2.4 (medical food) and FH-1.2.2.2.7 (self prepared food). The plan does not record those.
 
 For a micronutrient gap, the goal gets the code of the intake and the food-first advice gets that of the diet:
 
@@ -197,7 +224,7 @@ A goal sent to `$monitor` with one of these codes finds the follow-up value of t
 
 | What | Why |
 | --- | --- |
-| Urea | NCP has BUN. In mg/dL the same blood gives 2.14 times as much urea |
+| Urea | NCP has only BUN, which is another analyte. See [Urea and BUN](#urea-and-bun) |
 | Glucose, when it is not known if fasting | NCP has only fasting, casual and other timed ones |
 | Bilateral pitting oedema | NCP has +1 to +4 pitting edema. The plan is only told that it is there |
 | Appetite rating (good, fair, poor) | NCP has findings such as a decrease in appetite, not a rating |
@@ -205,6 +232,38 @@ A goal sent to `$monitor` with one of these codes finds the follow-up value of t
 | Medical conditions | NCP has one term for each body system, which someone must choose |
 | Fluid balance, thiamin given | NCP has intake and urine volume, not the balance, and no term for a dose given |
 | Exit from a programme, a full ration, laboratory values in general | Not one measurement |
-| Fortified home food, supplements in general, likuni phala | Could be a commercial or a modified food |
+| "Oral nutritional supplements or a locally available fortified blended food" | The advice leaves the choice open: a drink (ND-3.1.1) or a food (ND-3.1.2). Code the one that is given |
+| F-75 and F-100 | The plan names them only as part of inpatient care by IMPOW |
 | Managing by IMPOW or NCST, refeeding precautions, continued breastfeeding | No term of that meaning |
 | Checks and medicines that are asked of the clinical team | The dietitian does not do them |
+
+## Urea and BUN
+
+They are related, and they are not the same analyte. Urea is the whole molecule. Blood urea nitrogen (BUN) is only
+the nitrogen in it, so in mg/dL the same blood gives 2.14 times as much urea as BUN.
+
+- **Two analytes.** `urea` and `bun` are separate in `/biochemistry`, care plans and the lists of analytes. A name that
+  says both, such as "urea/BUN", is refused.
+- **Codes.** A result sent as BUN gets BD-1.2.1. A result sent as urea gets no code, in any unit.
+- **The result is never changed.** `input` and the care plan keep the analyte, value and unit that were sent.
+- **Conversion only to compare.** The stored adult range is for urea and the paediatric one is for BUN. When a result
+  meets the range of the other, the answer shows it beside the result: `conversion` has both values and the
+  formula, `range_analyte` says what the range is for, and its text ends with "(as BUN)" or "(as urea)".
+
+```text
+BUN (mg/dL)   = Urea (mg/dL) / 2.14
+Urea (mmol/L) = BUN (mg/dL) x 0.357
+```
+
+For example, urea of 40 mg/dL is BUN of 18.7 mg/dL, or 6.7 mmol/L of urea. The old API read every mg/dL as BUN, so it
+took that urea for 14.3 mmol/L.
+
+eNCPT allows BUN in mmol/L too. In mmol/L the two figures are equal, because each counts molecules of urea. cnr still
+gives urea no code there, so that the code never depends on the unit.
+
+## Open questions
+
+- The Academy's sheet does not define "commercial food" and "modified food". Ask the Academy, or look in its
+  electronic edition, whether RUTF and fortified blended foods are meant to be under ND-3.1.2.
+- NCP has no term for serum urea.
+- NCP has no term for a ready-to-use therapeutic food, or for a ration of an IMPOW or NCST programme.

@@ -20,11 +20,15 @@ MUAC_FOR_AGE_Z = "AD-1.1.7.21"
 ENERGY_NEEDS, ENERGY_METHOD = "CS-1.1.1", "CS-1.1.2"
 PROTEIN_PER_KG, PROTEIN_METHOD = "CS-2.2.2", "CS-2.2.3"
 PRESCRIPTION = "NP-1.1"
+# Food given to supplement energy and protein (ND-3.1, "commercial or prepared foods"). What decides is
+# who made the product: a factory, as with RUTF, RUSF and packaged likuni phala, or the household, which
+# enriches its own food. A packaged product stays commercial as an ingredient; the enriched meal is modified
+COMMERCIAL_FOOD, MODIFIED_FOOD = "ND-3.1.2", "ND-3.1.4"
 VITAL_SIGNS = ("PD-1.1.21.5", "PD-1.1.21.1", "PD-1.1.21.2", "PD-1.1.21.9", "PD-1.1.21.10")
 
-# Urea is not here: NCP has BUN, and the same blood gives 2.14 times as much urea in mg/dL
+# Urea is not here. NCP has only BUN, another analyte: BUN (mg/dL) = urea (mg/dL) / 2.14
 LABS = {
-    "sodium": "BD-1.2.5", "potassium": "BD-1.2.7", "chloride": "BD-1.2.6",
+    "sodium": "BD-1.2.5", "potassium": "BD-1.2.7", "chloride": "BD-1.2.6", "bun": "BD-1.2.1",
     "creatinine": "BD-1.2.2", "egfr": "BD-1.2.4", "osmolality": "BD-1.2.12", "calcium": "BD-1.2.9",
     "calcium_ionized": "BD-1.2.10", "magnesium": "BD-1.2.8", "phosphate": "BD-1.2.11",
     "pth": "BD-1.2.13", "urate": "BD-1.4.45", "vitamin_d": "BD-1.13.3", "albumin": "BD-1.11.1",
@@ -60,8 +64,12 @@ NUTRIENTS = {
 }
 # What starts a text that careplan/intervention.py writes -> the codes of what it asks for
 PLANNED = (
-    ("RUTF if outpatient care applies", ("ND-3.1.2",)),
-    ("Outpatient, if the appetite test is passed", ("ND-3.1.2",)),
+    ("RUTF if outpatient care applies", (COMMERCIAL_FOOD,)),
+    ("Outpatient, if the appetite test is passed", (COMMERCIAL_FOOD,)),
+    ("Supplementary food: 300 g likuni phala", (COMMERCIAL_FOOD,)),
+    ("Pregnant or breastfeeding: give likuni phala", (COMMERCIAL_FOOD,)),
+    ("Manage moderate wasting", (COMMERCIAL_FOOD,)),
+    ("Fortify nsima porridge, phala and relishes", (MODIFIED_FOOD,)),
     ("Energy- and protein-dense meals", ("ND-1.2.2.1", "ND-1.2.3.2", "ND-1.3")),
     ("Energy-reduced healthful diet", ("ND-1.2.2.2",)),
     ("Thiamin (ASPEN)", ("ND-3.2.3(6)",)),
@@ -73,6 +81,18 @@ PLANNED = (
     ("Look for and treat the cause with the clinical team", ("RC-1.4",)),
     ("Tell the medical team", ("RC-1.4",)),
 )
+# What exactly the code is for, where the text names more than one thing
+MEANT = {
+    "RUTF if outpatient care applies": "the RUTF",
+    "Outpatient, if the appetite test is passed": "the RUTF and the packaged likuni phala or Vitameal, not the "
+                                                  "family meals",
+    "Supplementary food: 300 g likuni phala": "the packaged likuni phala or Vitameal, not the porridge made "
+                                              "from it or the local foods",
+    "Pregnant or breastfeeding: give likuni phala": "the packaged likuni phala or other supplementary food",
+    "Manage moderate wasting": "the RUSF or packaged fortified blended food, not the counselling",
+    "Fortify nsima porridge, phala and relishes": "the home-cooked food that the household enriches, not the "
+                                                  "ingredients",
+}
 # What fhir/measurements.json calls a measurement -> its code
 MEASUREMENTS = {
     "weight": WEIGHT, "height": HEIGHT, "length": "AD-1.1.1.2", "hc": "AD-1.1.6.3", "muac": MUAC,
@@ -107,6 +127,10 @@ def nutrient(name):
 
 def planned(text):
     return next((codes for start, codes in PLANNED if text.startswith(start)), ())
+
+
+def meant(text):
+    return next((what for start, what in MEANT.items() if text.startswith(start)), None)
 
 
 def every_code():

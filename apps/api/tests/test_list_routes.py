@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from urea import as_one
 
 from cnr_api.clinical import reference
 from cnr_api.clinical import routes as clinical_routes
@@ -38,7 +39,7 @@ def test_matches_the_old_api(monkeypatch, case):
     expected = case["expected"]
     if expected["ok"]:
         assert response.status_code == 200
-        assert response.json()["data"] == expected["data"]
+        assert as_one(response.json()["data"]) == expected["data"]
     else:
         assert response.status_code == expected["status"]
         assert response.json()["message"] == expected["error"]

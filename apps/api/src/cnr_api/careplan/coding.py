@@ -1,6 +1,6 @@
 """Puts NCP codes beside what a finished care plan found, planned and will monitor. Pure: no I/O.
 
-Each coded item gets `ncp`, a list of {code, term}. The words of the plan stay as they are. What has no
+Each coded item gets `ncp`, a list of {code, term} and sometimes `for`, which says what exactly is meant. The words of the plan stay as they are. What has no
 code of exactly its meaning is counted and named under adime.ncp_coding, never forced into a near one.
 """
 
@@ -126,6 +126,8 @@ def add_codes(plan, terms, gaps=()):
             text = item["text"]
             put(item, [n[1] for n in nutrients if n] if text.startswith("Food-first for the intake gaps")
                 else m.planned(text), f"{group}: {text[:60].rstrip()}")
+            if "ncp" in item and m.meant(text):
+                item["ncp"] = [{**x, "for": m.meant(text)} for x in item["ncp"]]
     for row in adime["monitoring_evaluation"]["indicators"]:
         put(row, _monitored(row, months), f"monitoring: {row['indicator']}")
     adime["ncp_coding"] = {

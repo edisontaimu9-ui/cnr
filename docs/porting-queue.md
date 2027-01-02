@@ -74,6 +74,7 @@ in the same commit that ports them.
       `/ncp/terms/{code}`, and every term for admins at `/ncp/terms`. Schema in `infra/sql/ncp_terms.sql`
 - [x] Use those terms in the care plan, `$intervene`, `$monitor` and `Goal/$evaluate`
 - [ ] A dietitian checks the tables in [ncp-codes.md](ncp-codes.md)
+- [x] Urea and BUN are two analytes. The old API read urea in mg/dL as BUN, more than twice too high
 - [ ] Load the 2020 terms (`make ncp-terms`), once the Academy's licence allows it
 
 ## 3. Clinical calculators

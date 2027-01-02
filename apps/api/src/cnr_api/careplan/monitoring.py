@@ -32,7 +32,7 @@ def _re(pattern):
     return re.compile(pattern, re.IGNORECASE | re.ASCII)
 
 
-FAST_LAB = _re(r"sodium|potass|magnes|phosph|calcium|glucose|urea|creatinine|bicarb|chlorid|lactate")
+FAST_LAB = _re(r"sodium|potass|magnes|phosph|calcium|glucose|urea|\bbun\b|creatinine|bicarb|chlorid|lactate")
 POTASSIUM, PHOSPHATE, MAGNESIUM = _re(r"potass"), _re(r"phosph"), _re(r"magnes")
 ELECTROLYTES = _re(r"potass|phosph|magnes")
 CANNOT_CORRECT = _re(r"decrease calories|difficult to correct")

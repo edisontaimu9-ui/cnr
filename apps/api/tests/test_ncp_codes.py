@@ -11,6 +11,7 @@ from edition import without_codes
 from fastapi.testclient import TestClient
 
 from cnr_api.careplan import intervention as planned_texts
+from cnr_api.careplan import ncst
 from cnr_api.careplan import routes as plan_routes
 from cnr_api.careplan.build import build_care_plan
 from cnr_api.careplan.request import parse_care_plan_request
@@ -86,6 +87,52 @@ def test_the_words_that_the_codes_hang_on_are_still_written():
     from cnr_api.careplan import coding
     for start in [s for s, _ in mapping.PLANNED] + [s for s, _ in coding.INDICATORS] + list(coding.GOALS):
         assert start in source, start
+
+
+def planned_foods():
+    """{text: entries} for each thing that the plan can write about a food that is given or enriched."""
+    written = {}
+    for name in CASES:
+        for item in plan(name)["adime"]["intervention"]["strategies"]:
+            written[item["text"]] = item.get("ncp", [])
+    for classification, maternal in itertools.product(("severe_undernutrition", "moderate_undernutrition"),
+                                                      (True, False)):
+        strategies = []
+        ncst.add_intervention(
+            {"patient": {"sex": "male", "ageYears": 30}, "provided": {"intentional": True}},
+            {"classification": classification, "maternal": maternal, "reasons": []}, False, [], strategies,
+            [], planned_texts._add)
+        for item in strategies:
+            written.setdefault(item["text"], [{"code": c, "for": mapping.meant(item["text"])}
+                                              for c in mapping.planned(item["text"])])
+    return written
+
+
+def test_a_packaged_food_is_commercial_and_a_home_enriched_one_is_modified():
+    foods = planned_foods()
+    given = {t: e for t, e in foods.items() if re.search(r"RUTF|likuni phala|RUSF", t)
+             and not t.startswith(("Refeeding risk", "Manage severe"))}
+    home = {t: e for t, e in foods.items() if t.startswith("Fortify nsima")}
+    assert len(given) >= 4 and len(home) == 1
+    for text, entries in given.items():
+        assert [e["code"] for e in entries] == ["ND-3.1.2"], text
+        assert re.search("RUTF|packaged", entries[0]["for"]), text
+    for text, entries in home.items():
+        assert [e["code"] for e in entries] == ["ND-3.1.4"], text
+        assert "home-cooked" in entries[0]["for"]
+
+
+def test_the_packet_and_the_meal_are_told_apart():
+    for start, codes in mapping.PLANNED:
+        assert not {mapping.COMMERCIAL_FOOD, mapping.MODIFIED_FOOD} <= set(codes), start
+        if {mapping.COMMERCIAL_FOOD, mapping.MODIFIED_FOOD} & set(codes):
+            assert mapping.meant(start), f"{start}: say what exactly the code is for"
+    assert set(mapping.MEANT) <= {start for start, _ in mapping.PLANNED}
+    assert "not the porridge made from it" in mapping.meant("Supplementary food: 300 g likuni phala (CSB+)")
+
+
+def test_a_choice_between_a_drink_and_a_food_has_no_code():
+    assert mapping.planned("Add oral nutritional supplements or a locally available fortified blended food") == ()
 
 
 def test_every_code_is_one_and_urea_is_not_taken_for_bun():

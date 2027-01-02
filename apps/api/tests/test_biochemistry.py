@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+from urea import as_one
 
 from cnr_api.clinical.biochemistry import _sig, index_rows, interpret
 
@@ -12,9 +13,14 @@ REFERENCES = {
 }
 
 
-@pytest.mark.parametrize("case", FIXTURES["cases"], ids=lambda c: c["name"])
+# The name "Urea / blood urea nitrogen" says both, so it is refused now
+BOTH = "urea-3"
+
+
+@pytest.mark.parametrize("case", [c for c in FIXTURES["cases"] if c["name"] != BOTH],
+                         ids=lambda c: c["name"])
 def test_matches_the_javascript(case):
-    answer = interpret(case["body"], REFERENCES[case["rows"]])
+    answer = as_one(interpret(case["body"], REFERENCES[case["rows"]]))
     assert answer == case["out"]
     # Also catches 5.0 where the old API printed 5.
     assert json.dumps(answer, sort_keys=True) == json.dumps(case["out"], sort_keys=True)

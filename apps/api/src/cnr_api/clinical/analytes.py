@@ -11,7 +11,9 @@ ANALYTES = (
     _a("potassium", "Potassium", ("k",), r"^potassium$", r"^potassium_", u="mono"),
     _a("chloride", "Chloride", ("cl",), r"^chloride$", r"^chloride_", u="mono"),
     _a("bicarbonate", "Bicarbonate / total CO2", ("hco3", "co2", "total co2", "carbon dioxide"), r"^bicarbonate$", r"^co2_venous_all$", u="mono"),
-    _a("urea", "Urea / blood urea nitrogen", ("bun", "blood urea nitrogen", "urea nitrogen"), r"^urea$", r"^bun_all$", u="urea"),
+    # Two analytes that share one pair of ranges: the adult table has urea, the paediatric one BUN
+    _a("urea", "Urea", ("serum urea", "blood urea"), r"^urea$", r"^bun_all$", u="urea"),
+    _a("bun", "Blood urea nitrogen (BUN)", ("blood urea nitrogen", "urea nitrogen", "serum urea nitrogen"), r"^urea$", r"^bun_all$", u="bun"),
     _a("creatinine", "Creatinine", ("serum creatinine", "scr"), r"^creatinine_(male|female)$", r"^creatinine_(cord|newborn|child|adolescent|adult_male|adult_female)$", u="crea"),
     _a("creatinine_clearance", "Creatinine clearance", ("crcl",), r"^creatinine_clearance_(male|female)$", r"^creatinine_clearance_all$"),
     _a("egfr", "eGFR (CKD G-category)", ("gfr", "estimated gfr", "ckd stage"), r"^gfr_g\d[ab]?$", None, flags={"gfr_g1": "normal", "gfr_g2": "low", "gfr_g3a": "low", "gfr_g3b": "low", "gfr_g4": "low", "gfr_g5": "low"}, kind="category"),
