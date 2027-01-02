@@ -152,7 +152,6 @@ const ROUTES = {
     "carePlanIntervene": "POST /fhir/CarePlan/$intervene",
     "carePlanMonitor": "POST /fhir/CarePlan/$monitor",
     "codeSystem": "GET /fhir/CodeSystem/{name}",
-    "codeSystemNcpDiagnosis": "GET /fhir/CodeSystem/ncp-diagnosis",
     "conceptMap": "GET /fhir/ConceptMap/{id}",
     "conceptMapTranslate": "POST /fhir/ConceptMap/$translate",
     "conditionDiagnose": "POST /fhir/Condition/$diagnose",

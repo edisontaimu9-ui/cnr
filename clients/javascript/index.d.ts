@@ -274,8 +274,6 @@ export interface Fhir {
   carePlanMonitor(body?: Body, query?: Query): Promise<any>;
   /** FHIR CodeSystem used by the facade `GET /fhir/CodeSystem/{name}` */
   codeSystem(name: string | number, query?: Query): Promise<any>;
-  /** NCP nutrition diagnostic terminology (2020 edition) as a FHIR CodeSystem `GET /fhir/CodeSystem/ncp-diagnosis` */
-  codeSystemNcpDiagnosis(query?: Query): Promise<any>;
   /** Published terminology mapping `GET /fhir/ConceptMap/{id}` */
   conceptMap(id: string | number, query?: Query): Promise<any>;
   /** Translate a Chakudya code (LOINC, HL7 practitioner-role, v3 ObservationInterpretation) `POST /fhir/ConceptMap/$translate` */

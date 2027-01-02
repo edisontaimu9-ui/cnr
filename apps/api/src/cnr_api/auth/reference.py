@@ -33,7 +33,7 @@ def plain(path):
 def for_developers(method, path):
     """Whether an ordinary key, or nobody at all, may call this route."""
     resource, param, action = parts(path)
-    if policy.is_open(resource, method, param):
+    if policy.is_open(resource, method, param, action):
         return True
     return (policy.route_policy(resource, method, param, action).auth == "key"
             and not (resource == "fhir" and policy.fhir_refusal(method, param, action, ANYBODY)))

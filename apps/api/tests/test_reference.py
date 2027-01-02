@@ -50,7 +50,7 @@ def test_each_route_is_in_the_right_half_and_says_the_right_limit(spec, develope
         assert reference.for_developers(method, path) is developers, where
         assert op["x-rate-limit"] == policy.route_policy(
             resource, method, param, action).limit, where
-        assert (op.get("security") == []) is policy.is_open(resource, method, param), where
+        assert (op.get("security") == []) is policy.is_open(resource, method, param, action), where
 
 
 def test_the_public_half_says_nothing_of_how_it_is_run():

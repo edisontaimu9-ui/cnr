@@ -87,7 +87,7 @@
         "code": "read"
        }
       ],
-      "documentation": "Every code system the facade emits, incl. 'ncp-diagnosis' (NCP nutrition diagnostic terminology, 2020 edition)."
+      "documentation": "Every code system the facade emits, incl. 'ncp-diagnosis' (NCP nutrition diagnostic terminology, 2020 edition), which only admins may read."
      },
      {
       "type": "OperationDefinition",

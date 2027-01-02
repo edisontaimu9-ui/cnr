@@ -91,7 +91,6 @@
  "POST /fhir/CarePlan/$intervene": "fhir.carePlanIntervene",
  "POST /fhir/CarePlan/$monitor": "fhir.carePlanMonitor",
  "GET /fhir/CodeSystem/{name}": "fhir.codeSystem",
- "GET /fhir/CodeSystem/ncp-diagnosis": "fhir.codeSystemNcpDiagnosis",
  "GET /fhir/ConceptMap/{id}": "fhir.conceptMap",
  "POST /fhir/ConceptMap/$translate": "fhir.conceptMapTranslate",
  "POST /fhir/Condition/$diagnose": "fhir.conditionDiagnose",

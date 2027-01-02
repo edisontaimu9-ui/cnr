@@ -376,7 +376,8 @@ def test_tools_for_admins_are_hidden_from_others(guarded, monkeypatch):
     monkeypatch.setattr(limits, "count_use", lambda key: None)
     names = {t["name"] for t in rpc("tools/list").json()["result"]["tools"]}
     assert set(tools.LIST) - names == {
-        "ingest_document", "list_pending_packaged_foods", "memory_consolidate"}
+        "ingest_document", "list_pending_packaged_foods", "memory_consolidate",
+        "fhir_ncp_diagnosis_codes"}
     assert "error" in rpc("tools/call", {"name": "ingest_document", "arguments": {}}).json()
 
 

@@ -12,6 +12,8 @@ WORDS = {"Involuntary weight loss": "Unintended weight loss",
          "Altered nutrition-related laboratory values": "Altered nutrition related laboratory values",
          "2006 edition": "2020 edition", "edition 2006": "edition 2020", "default 2006": "default 2020",
          "NCP terminology (2006 ": "NCP terminology (2020 ",
+         # Only admins may read the list now, so the answer no longer points there
+         " See GET /fhir/CodeSystem/ncp-diagnosis.": "",
          # Some made-up cases have a term of the other edition
          "edition 2020": "edition 2006"}
 SWAPPED = {"2006": "2020", "2020": "2006"}

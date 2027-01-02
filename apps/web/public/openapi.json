@@ -7456,39 +7456,13 @@
     "x-rate-limit": 100
    }
   },
-  "/fhir/CodeSystem/ncp-diagnosis": {
-   "get": {
-    "tags": [
-     "FHIR"
-    ],
-    "summary": "NCP nutrition diagnostic terminology (2020 edition) as a FHIR CodeSystem",
-    "description": "The terms (Intake NI, Clinical NC, Behavioral-Environmental NB) read from the database. Used by Condition/$diagnose to resolve problemCode values such as NC-4.1.\n",
-    "responses": {
-     "200": {
-      "description": "FHIR CodeSystem",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "429": {
-      "$ref": "#/components/responses/RateLimited"
-     }
-    },
-    "security": [],
-    "x-rate-limit": 100
-   }
-  },
   "/fhir/CodeSystem/{name}": {
    "get": {
     "tags": [
      "FHIR"
     ],
     "summary": "FHIR CodeSystem used by the facade",
-    "description": "Static code lists behind the system URLs in FHIR responses (ncp-step, ncp-assessment-domain, glim, growth-status, ...). ncp-diagnosis is served from the database and has its own path above.\n",
+    "description": "Static code lists behind the system URLs in FHIR responses (ncp-step, ncp-assessment-domain, glim, growth-status, ...). ncp-diagnosis, the list of NCP terms, is licensed and only for admins.\n",
     "parameters": [
      {
       "name": "name",

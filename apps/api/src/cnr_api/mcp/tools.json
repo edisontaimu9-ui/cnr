@@ -3358,8 +3358,9 @@
  },
  "fhir_ncp_diagnosis_codes": {
   "set": "clinical",
+  "admin": true,
   "title": "NCP Nutrition Diagnosis Terminology (NI / NC / NB)",
-  "description": "The Nutrition Care Process diagnosis terminology (2020 edition: intake NI-, clinical NC-, behavioural-environmental NB- codes) as a FHIR CodeSystem.",
+  "description": "The Nutrition Care Process diagnosis terminology (2020 edition: intake NI-, clinical NC-, behavioural-environmental NB- codes) as a FHIR CodeSystem. Only for admins.",
   "inputSchema": {
    "type": "object",
    "properties": {}

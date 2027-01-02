@@ -103,7 +103,7 @@ def check(request):
         return website(request, "/".join(segments[1:]))
     rule = policy.route_policy(resource, method, param, action)
     token = bearer(request)
-    opened = policy.is_open(resource, method, param)
+    opened = policy.is_open(resource, method, param, action)
     # "login" routes carry a session token, not an API key, and check it themselves.
     caller = resolve(token) if rule.auth != "login" and (token or not opened) else None
     request.state.caller = caller

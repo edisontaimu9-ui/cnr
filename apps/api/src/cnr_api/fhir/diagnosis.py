@@ -87,8 +87,7 @@ def _condition(base, now, subject, label, raw, terms, terms_error, edition):
             raise Refused(f"{label}.problemCode: {old}")
         if not term:
             raise Refused(f'{label}.problemCode "{code}" is not in the NCP diagnostic '
-                          f"terminology ({edition} edition). "
-                          "See GET /fhir/CodeSystem/ncp-diagnosis.")
+                          f"terminology ({edition} edition).")
         if row_edition(term) != edition:
             raise Refused(f'{label}.problemCode "{code}" is stored as NCP terminology edition '
                           f"{row_edition(term)}, but this service is configured for edition "

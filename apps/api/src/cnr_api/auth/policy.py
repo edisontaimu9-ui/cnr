@@ -31,6 +31,9 @@ ADMIN_AREAS = frozenset(("keys", "overview", "activity", "monitoring", "usage",
                          "health-history", "summary", "feedback", "contributions",
                          "food-changes",
                          "routes"))
+# The NCP terms are the Academy's, under a licence. Each answer names the ones it uses, but only
+# admins may read the whole list.
+LICENSED = ("CodeSystem", "ncp-diagnosis")
 # What the website's pages may send to /p without a key: requests per minute for one visitor, and
 # for all of them together, so that nobody can use up the AI providers' limits from outside.
 WEBSITE = {("POST", "rag/ask"): (15, 45), ("POST", "memory/write"): (15, 45),
@@ -166,6 +169,8 @@ def route_policy(resource, method, param="", action=""):
     if (method, resource, param) in ROUTES:
         return ROUTES[method, resource, param]
     if resource == "fhir":
+        if (param, action) == LICENSED:
+            return _admin(60)
         if (method == "GET" and (param in ("metadata", "Questionnaire", "AuditEvent")
                                  or (action and param in CONFORMANCE))):
             return _key(100)
@@ -198,12 +203,12 @@ def route_policy(resource, method, param="", action=""):
     return _admin(60) if method != "GET" else _key(100)
 
 
-def is_open(resource, method, param=""):
+def is_open(resource, method, param="", action=""):
     """Routes that work with no key at all. /ready is new: the stack's health checks use it."""
     if method == "GET" and resource in ("", "health", "ready"):
         return True
     return (resource == "fhir" and method == "GET"
-            and (param == "metadata" or param in CONFORMANCE))
+            and (param == "metadata" or param in CONFORMANCE) and (param, action) != LICENSED)
 
 
 def _scopes_for(role, is_root):
@@ -214,6 +219,12 @@ def _scopes_for(role, is_root):
 
 def fhir_refusal(method, param, action, caller):
     """None, or (status, code, message) for a /fhir request the caller may not make."""
+    if (param, action) == LICENSED:
+        if caller and (caller.is_root or caller.role == "admin"):
+            return None
+        return (403 if caller else 401, "forbidden" if caller else "login", (
+            "The list of NCP diagnosis terms is licensed and only for admins. Condition/$diagnose and "
+            "the care plan still name the terms that they use."))
     if method == "GET" and (param == "metadata" or param in CONFORMANCE):
         return None
     if param == "AuditEvent":

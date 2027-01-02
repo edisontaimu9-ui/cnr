@@ -69,7 +69,7 @@ in the same commit that ports them.
 - [x] Energy: factors, food-energy (factors leaves out the printed DRI EER table, REE protocol and
       walking miles, to be loaded from private data)
 - [x] NCP terminology: 2020 edition only. Malnutrition is NC-4.1, by its cause when that is given. Old codes
-      are refused with the new one named
+      are refused with the new one named. The whole list (`/fhir/CodeSystem/ncp-diagnosis`) is for admins
 - [ ] Load the 2020 terms (`make ncp-terms`), once the Academy's licence allows it
 
 ## 3. Clinical calculators

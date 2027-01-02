@@ -6,10 +6,13 @@ from pathlib import Path
 
 import psycopg
 import pytest
+from conftest import REAL_CHECK
 from fastapi.testclient import TestClient
 
+from cnr_api.auth import gate, keys
 from cnr_api.careplan import diagnosis, pes
 from cnr_api.core.config import settings
+from cnr_api.fhir import routes
 from cnr_api.main import app
 from cnr_api.research import diagnoses
 
@@ -114,3 +117,24 @@ def test_the_terms_load_and_answer(monkeypatch):
         assert (coding["version"], coding["display"]) == ("2020", "Made-up kind")
         assert client.get("/fhir/CodeSystem/ncp-diagnosis").json()["count"] == 12
         conn.execute("delete from public.ncp_diagnosis_terms")
+
+
+@pytest.mark.parametrize("path", ["/fhir/CodeSystem/ncp-diagnosis", "/fhir/CodeSystem/ncp%2Ddiagnosis",
+                                  "/fhir/CodeSystem/ncp-diagnosis/", "//fhir/CodeSystem/ncp-diagnosis"])
+def test_only_admins_read_the_whole_list(monkeypatch, path):
+    """The terms are licensed. The list of its kinds, which is ours, stays open."""
+    monkeypatch.setattr(gate, "check", REAL_CHECK)
+    monkeypatch.setattr(routes, "load_diagnosis_terms", lambda: [
+        {"code": "NC-4.1", "term": "Made-up secret", "domain": "clinical", "class_name": "x"}])
+    callers = {"consumer": keys.Caller("app", "consumer", 4), "reviewer": keys.Caller("r", "reviewer", 5),
+               "scoped": keys.Caller("s", "consumer", 6, scopes=[("*", "*")]),
+               "admin": keys.Caller("a", "admin", 7), "root": keys.Caller("root", "admin", is_root=True)}
+    monkeypatch.setattr(gate, "resolve", callers.get)
+    for who in (None, "wrong", "consumer", "reviewer", "scoped"):
+        said = client.get(path, headers={"Authorization": f"Bearer {who}"} if who else {})
+        assert said.status_code in (401, 403, 404) and "Made-up" not in said.text, who
+    if path == "/fhir/CodeSystem/ncp-diagnosis":
+        assert said.status_code == 403 and "licensed" in said.json()["issue"][0]["diagnostics"]
+        for who in ("admin", "root"):
+            assert client.get(path, headers={"Authorization": f"Bearer {who}"}).json()["count"] == 1
+    assert client.get("/fhir/CodeSystem/ncp-diagnosis-domain").status_code == 200
