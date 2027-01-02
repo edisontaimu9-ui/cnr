@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /lab/
+
+Sitemap: https://chakudya.xyz/sitemap.xml

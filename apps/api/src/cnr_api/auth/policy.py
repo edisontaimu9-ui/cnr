@@ -32,7 +32,9 @@ ADMIN_AREAS = frozenset(("keys", "overview", "activity", "monitoring", "usage",
 # What the website's pages may send to /p without a key: requests per minute for one visitor, and
 # for all of them together, so that nobody can use up the AI providers' limits from outside.
 WEBSITE = {("POST", "rag/ask"): (15, 45), ("POST", "memory/write"): (15, 45),
-           ("POST", "feedback"): (20, 120)}
+           ("POST", "feedback"): (20, 120), ("GET", "numbers"): (30, 600),
+           ("GET", "foods/lookup"): (20, 120), ("POST", "packaged/submit"): (10, 60),
+           ("POST", "packaged/scan"): (5, 20)}
 
 
 def _rows(text):

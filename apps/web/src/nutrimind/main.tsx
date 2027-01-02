@@ -2,7 +2,7 @@ import { render } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Layout } from "../ui/layout";
 import { answerTo, inFull, LONGEST, noteDown, rate } from "./ask";
-import { aboutBarcode, barcodeIn, isBarcode } from "./barcode";
+import { aboutBarcode, barcodeIn, isBarcode } from "../lib/barcode";
 import { Drawer } from "./drawer";
 import { Branch, History, Photos, Scan, Send, Stop } from "./icons";
 import { activeOf, forgotten, load, newChat, newest, noticed, save, visitor, welcome, type Chat, type Kept, type Message } from "./kept";

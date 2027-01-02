@@ -6,7 +6,7 @@ import { Leaf, Moon, Sun } from "./icons";
 /** The docs stay at their own address until they move here. */
 export const DOCS = "https://chakudya.xyz";
 
-function ThemeButton() {
+export function ThemeButton() {
   const [theme, setTheme] = useState(document.documentElement.dataset.theme);
   const next = theme === "light" ? "dark" : "light";
   function change() {
@@ -21,13 +21,14 @@ function ThemeButton() {
   );
 }
 
-export function Layout({ children, wide = false }: { children: ComponentChildren; wide?: boolean }) {
+/** `theme` and `foot` are given by pages that are written when the site is built. */
+export function Layout({ children, wide = false, theme = <ThemeButton />, foot }: { children: ComponentChildren; wide?: boolean; theme?: ComponentChildren; foot?: ComponentChildren }) {
   return (
     <>
       <a class="skip-link" href="#main">Skip to content</a>
       <header class="header">
         <div class={`header__row ${wide ? "main--wide" : ""}`}>
-          <a class="brand" href={DOCS} aria-label="Chakudya Nutrition Registry home">
+          <a class="brand" href="/" aria-label="Chakudya Nutrition Registry home">
             <span class="brand__mark"><Leaf /></span>
             <span>
               <span class="brand__name">Chakudya</span>
@@ -37,11 +38,12 @@ export function Layout({ children, wide = false }: { children: ComponentChildren
           <nav class="header__nav" aria-label="Main">
             <a href="/nutrimind/">NutriMind</a>
             <a href={`${DOCS}/docs/getting-started/`}>Docs</a>
-            <ThemeButton />
+            {theme}
           </nav>
         </div>
       </header>
       <main id="main" class={`main ${wide ? "main--wide" : ""}`}>{children}</main>
+      {foot}
     </>
   );
 }

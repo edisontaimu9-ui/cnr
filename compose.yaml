@@ -157,6 +157,8 @@ services:
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
       WEB_ADDRESS: ${WEB_ADDRESS:-:81}
       API_URL: ${PUBLIC_URL:-http://localhost:${HTTP_PORT:-8080}}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      SUPPORT_URL: ${SUPPORT_URL:-}
     volumes:
       - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data

@@ -7,11 +7,13 @@ from pathlib import Path
 import psycopg
 import pytest
 from conftest import REAL_CHECK
+from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
 
 from cnr_api import website
 from cnr_api.auth import gate, keys, limits, scope
 from cnr_api.core.config import settings
+from cnr_api.foods import notices
 from cnr_api.main import app
 
 HERE = Path(__file__).parent
@@ -65,11 +67,53 @@ def test_what_gets_through_is_what_the_gateway_let_through(case, monkeypatch):
 
     monkeypatch.setattr(website, "ask", took)
     monkeypatch.setattr(website, "write", took)
+    monkeypatch.setattr(website.packaged, "add", lambda body: took(website.CALLER, body))
+    monkeypatch.setattr(website.scan, "scan", lambda body: took(website.CALLER, body))
     monkeypatch.setattr(psycopg, "connect", lambda *args, **more: Connection())
     response = send(case["route"], case["raw"])
     assert response.status_code == case["status"]
     assert [body for _, body in got] == ([case["sent"]] if case["sent"] else [])
     assert all(caller in (None, website.CALLER) for caller, _ in got)
+
+
+@pytest.mark.parametrize(("route", "module", "work"), [
+    ("submit", "packaged", "add"), ("scan", "scan", "scan")])
+def test_a_visitor_sees_how_it_went_and_not_the_row(route, module, work, monkeypatch):
+    row = {"id": 4, "product_name": "Made-up", "reviewed_by": "someone@example.org"}
+    sent = {"barcode": "5901234123457", "product_name": "Made-up", "energy_kcal": 1,
+            "images": ["data:image/png;base64,AAAA"]}
+    told, answers = [], [
+        {"status": "success", "message": "Thanks", "needs_review": True, "data": row},
+        JSONResponse({"status": "success", "message": "There already", "data": row}, 409)]
+    monkeypatch.setattr(getattr(website, module), work, lambda body: answers.pop(0))
+    monkeypatch.setattr(notices, "notify", lambda *args: told.append(args[0]))
+    first, second = (send(f"packaged/{route}", json.dumps(sent)) for _ in range(2))
+    assert first.json() == {"status": "success", "message": "Thanks", "needs_review": True}
+    assert (second.status_code, second.json()) == (
+        409, {"status": "success", "message": "There already"})
+    assert told == ["food.submitted"]
+    trap = send(f"packaged/{route}", json.dumps(sent | {"website": "http://spam.example"}))
+    assert trap.json() == website.THANKS  # and nothing was added: no answers are left
+
+
+def test_the_numbers_leave_out_what_cannot_be_read(monkeypatch):
+    class Connection:
+        def execute(self, query, *args):
+            raise psycopg.OperationalError("no such table")
+
+    monkeypatch.setattr(website, "size", lambda conn, table: {"foods": 5, "renal_foods": 0}.get(
+        table, 2) if table != "who_hc_velocity" else Connection().execute(""))
+    monkeypatch.setattr(website, "with_database", lambda work: work(Connection()))
+    monkeypatch.setattr(website.cache, "get", lambda *args: None)
+    monkeypatch.setattr(website.cache, "put", lambda *args: None)
+    found = client.get("/p/numbers").json()["data"]
+    assert found.pop("life_stages") > 10
+    assert found == {"foods": 5, "glycaemic": 2, "exchange": 2, "formulas": 2, "interactions": 2}
+
+
+def test_a_food_is_looked_up_without_a_key(monkeypatch):
+    monkeypatch.setattr(website, "lookup_route", lambda request: dict(request.query_params))
+    assert client.get("/p/foods/lookup?q=nsima").json() == {"q": "nsima"}
 
 
 def test_a_key_changes_nothing(monkeypatch):

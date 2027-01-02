@@ -21,7 +21,10 @@ in the same commit that ports them.
 - [x] NutriMind, at `/nutrimind/`, and its feedback table. Its pages ask the API at `/p/...`, which
       replaces the gateway: no key, only what `policy.WEBSITE` lists, limited per visitor and in all.
       Admins read the ratings at `/admin/#ratings`
-- [ ] The rest of the docs site, into `apps/web`. Add what it needs to `policy.WEBSITE`
+- [x] The website's home page, food submission, support, legal and "not found" pages
+- [ ] The guides and the API reference, with search, "Try it" and `/openapi.json`. Add what they need
+      to `policy.WEBSITE`, and their paths to `HERE` in `apps/web/src/site/old-links.ts`
+- [ ] The installable app: manifest, offline copy and `llms.txt`
 - [x] ML laboratory into `apps/ml-lab` with its history: Python API and worker, own database, backup
 - [x] Its dashboard, all 20 pages, in TypeScript (`apps/web/src/lab`, at `/lab/`)
 - [ ] Copy the laboratory's database and files from Render

@@ -10,16 +10,16 @@ export class ApiError extends Error {
   constructor(message: string, readonly status = 0, readonly detail: unknown = null) { super(message); }
 }
 
-let base: Promise<string> | null = null;
+interface Server { api: string; contact?: string; support?: string }
+let server: Promise<Server> | null = null;
 
-/** The API's address. Caddy answers /config.json, so one build works on every server. */
-export function apiBase(): Promise<string> {
-  base ??= fetch("/config.json")
-    .then((r) => r.json())
-    .then((c: { api: string }) => c.api.replace(/\/+$/, ""))
-    .catch(() => { base = null; throw new ApiError("Couldn't load this page's settings. Reload to try again."); });
-  return base;
+/** What differs between servers. Caddy answers /config.json, so one build works on all of them. */
+export function serverSettings(): Promise<Server> {
+  server ??= fetch("/config.json").then((r) => r.json() as Promise<Server>)
+    .catch(() => { server = null; throw new ApiError("Couldn't load this page's settings. Reload to try again."); });
+  return server;
 }
+export const apiBase = async () => (await serverSettings()).api.replace(/\/+$/, "");
 
 interface Said { message?: unknown; issue?: { diagnostics?: unknown }[]; detail?: unknown }
 

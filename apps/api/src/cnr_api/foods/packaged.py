@@ -174,9 +174,7 @@ def one_packaged(key: str):
     return with_database(run)
 
 
-@router.post("/submit")
-async def submit(request: Request):
-    payload = await body_of(request)
+def add(payload):
     if not isinstance(payload, dict) or not payload:
         return error("Request body required")
     for name in ("barcode", "product_name"):
@@ -210,7 +208,12 @@ async def submit(request: Request):
             answer["resubmission_of_rejected"] = duplicate["id"]
         return {**answer, "data": saved}
 
-    return told(await run_in_threadpool(with_database, run), "submitted", "submit")
+    return with_database(run)
+
+
+@router.post("/submit")
+async def submit(request: Request):
+    return told(await run_in_threadpool(add, await body_of(request)), "submitted", "submit")
 
 
 def reviewer(request, payload):

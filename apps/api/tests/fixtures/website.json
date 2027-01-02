@@ -198,6 +198,169 @@
   "sent": null
  },
  {
+  "route": "packaged/submit",
+  "raw": "{\"barcode\":\"12345678\",\"product_name\":\"Made-up crackers\",\"energy_kcal\":400,\"per\":\"100g\"}",
+  "status": 200,
+  "sent": {
+   "barcode": "12345678",
+   "product_name": "Made-up crackers",
+   "per": "100g",
+   "energy_kcal": 400
+  }
+ },
+ {
+  "route": "packaged/submit",
+  "raw": "{\"barcode\":\"1234\",\"product_name\":\"Made-up crackers\",\"energy_kcal\":400,\"per\":\"100g\"}",
+  "status": 400,
+  "sent": null
+ },
+ {
+  "route": "packaged/submit",
+  "raw": "{\"barcode\":\"12345678\",\"product_name\":\" \",\"energy_kcal\":400,\"per\":\"100g\"}",
+  "status": 400,
+  "sent": null
+ },
+ {
+  "route": "packaged/submit",
+  "raw": "{\"barcode\":\"1234-5678 901\",\"product_name\":\"Made-up crackers\",\"energy_kcal\":400,\"per\":\"100g\",\"status\":\"approved\",\"reviewed_by\":\"me\",\"id\":4}",
+  "status": 200,
+  "sent": {
+   "barcode": "12345678901",
+   "product_name": "Made-up crackers",
+   "per": "100g",
+   "energy_kcal": 400
+  }
+ },
+ {
+  "route": "packaged/submit",
+  "raw": "{\"barcode\":\"12345678\",\"product_name\":\"Made-up crackers\",\"energy_kcal\":\"\",\"per\":\"100g\"}",
+  "status": 400,
+  "sent": null
+ },
+ {
+  "route": "packaged/submit",
+  "raw": "{\"barcode\":\"12345678\",\"product_name\":\"Made-up crackers\",\"energy_kcal\":400,\"per\":\"100g\",\"protein_g\":\"3.5\",\"fat_g\":null,\"salt_g\":-1}",
+  "status": 400,
+  "sent": null
+ },
+ {
+  "route": "packaged/submit",
+  "raw": "{\"barcode\":\"12345678\",\"product_name\":\"Made-up crackers\",\"energy_kcal\":400,\"per\":\"100g\",\"protein_g\":\"3.5\",\"fat_g\":null,\"iron_mg\":5}",
+  "status": 200,
+  "sent": {
+   "barcode": "12345678",
+   "product_name": "Made-up crackers",
+   "per": "100g",
+   "energy_kcal": 400,
+   "protein_g": 3.5
+  }
+ },
+ {
+  "route": "packaged/submit",
+  "raw": "{\"barcode\":\"12345678\",\"product_name\":\"Made-up crackers\",\"energy_kcal\":400,\"per\":\"100g\",\"carbs_g\":\"lots\"}",
+  "status": 400,
+  "sent": null
+ },
+ {
+  "route": "packaged/submit",
+  "raw": "{\"barcode\":\"12345678\",\"product_name\":\"Made-up crackers\",\"energy_kcal\":400,\"per\":\"serving\"}",
+  "status": 400,
+  "sent": null
+ },
+ {
+  "route": "packaged/submit",
+  "raw": "{\"barcode\":\"12345678\",\"product_name\":\"Made-up crackers\",\"energy_kcal\":400,\"per\":\"serving\",\"serving_size\":\"30g\",\"brand\":\" B \",\"ingredients_text\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+  "status": 200,
+  "sent": {
+   "barcode": "12345678",
+   "product_name": "Made-up crackers",
+   "brand": "B",
+   "per": "serving",
+   "serving_size": "30g",
+   "energy_kcal": 400,
+   "ingredients_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "route": "packaged/submit",
+  "raw": "{\"barcode\":\"12345678\",\"product_name\":\"Made-up crackers\",\"energy_kcal\":400,\"per\":\"bag\"}",
+  "status": 200,
+  "sent": {
+   "barcode": "12345678",
+   "product_name": "Made-up crackers",
+   "energy_kcal": 400
+  }
+ },
+ {
+  "route": "packaged/submit",
+  "raw": "{\"barcode\":12345678,\"product_name\":\"Made-up crackers\",\"energy_kcal\":400,\"per\":\"100g\"}",
+  "status": 200,
+  "sent": {
+   "barcode": "12345678",
+   "product_name": "Made-up crackers",
+   "per": "100g",
+   "energy_kcal": 400
+  }
+ },
+ {
+  "route": "packaged/scan",
+  "raw": "{\"barcode\":\"5901234123457\",\"images\":[\"data:image/jpeg;base64,AAAA\"]}",
+  "status": 200,
+  "sent": {
+   "images": [
+    "data:image/jpeg;base64,AAAA"
+   ],
+   "barcode": "5901234123457"
+  }
+ },
+ {
+  "route": "packaged/scan",
+  "raw": "{\"barcode\":\"5901234123458\",\"images\":[\"data:image/jpeg;base64,AAAA\"]}",
+  "status": 400,
+  "sent": null
+ },
+ {
+  "route": "packaged/scan",
+  "raw": "{\"barcode\":\"5901234123457\",\"images\":[]}",
+  "status": 400,
+  "sent": null
+ },
+ {
+  "route": "packaged/scan",
+  "raw": "{\"barcode\":\"5901234123457\",\"images\":[\"data:image/jpeg;base64,AAAA\",\"data:image/jpeg;base64,AAAA\",\"data:image/jpeg;base64,AAAA\",\"data:image/jpeg;base64,AAAA\",\"data:image/jpeg;base64,AAAA\",\"data:image/jpeg;base64,AAAA\"]}",
+  "status": 400,
+  "sent": null
+ },
+ {
+  "route": "packaged/scan",
+  "raw": "{\"barcode\":\"5901234123457\",\"images\":[\"data:image/jpeg;base64,AAAA\",\"http://x/y.jpg\"]}",
+  "status": 400,
+  "sent": null
+ },
+ {
+  "route": "packaged/scan",
+  "raw": "{\"barcode\":\"5901234123457\",\"images\":[\"data:image/jpeg;base64,AAAA\",\"data:image/svg+xml;base64,AAAA\"]}",
+  "status": 400,
+  "sent": null
+ },
+ {
+  "route": "packaged/scan",
+  "raw": "{\"barcode\":\"5901234123457\",\"images\":[7]}",
+  "status": 400,
+  "sent": null
+ },
+ {
+  "route": "packaged/scan",
+  "raw": "{\"barcode\":\"590-1234 123457\",\"images\":[\"data:image/jpeg;base64,AAAA\"],\"source\":\"me\"}",
+  "status": 200,
+  "sent": {
+   "images": [
+    "data:image/jpeg;base64,AAAA"
+   ],
+   "barcode": "5901234123457"
+  }
+ },
+ {
   "route": "rag/retrieve",
   "raw": "{\"query\":\"q\"}",
   "status": 403,

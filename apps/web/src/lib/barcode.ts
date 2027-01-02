@@ -44,12 +44,19 @@ function read(zx: typeof ZXing, picture: ReturnType<typeof greys>): string | nul
   return null;
 }
 
-/** The first barcode in the photos, or null. The reader is loaded only when somebody scans. */
-export async function barcodeIn(photos: File[]): Promise<string | null> {
+/** The reader is loaded only when somebody scans. */
+export async function barcodeOf(photo: ImageBitmap): Promise<string | null> {
   const zx = await import("@zxing/library");
+  return read(zx, greys(photo, 1600)) ?? read(zx, greys(photo, 1000));
+}
+
+export const opened = (file: File) => createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => null);
+
+/** The first barcode in the photos, or null. */
+export async function barcodeIn(photos: File[]): Promise<string | null> {
   for (const file of photos) {
-    const photo = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => null);
-    const code = photo && (read(zx, greys(photo, 1600)) ?? read(zx, greys(photo, 1000)));
+    const photo = await opened(file);
+    const code = photo && await barcodeOf(photo);
     photo?.close();
     if (code) return code;
   }
