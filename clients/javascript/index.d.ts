@@ -477,6 +477,13 @@ export interface MuacForAge {
   list(query?: { sex?: string; age_months?: number; limit?: number; offset?: number; cursor?: string } & Query): Promise<any>;
 }
 
+export interface Ncp {
+  /** Find a Nutrition Care Process term by its words or its code `GET /ncp/search` */
+  search(query: { q: string; step?: string } & Query): Promise<any>;
+  /** One Nutrition Care Process term by its code `GET /ncp/terms/{code}` */
+  term(code: string | number, query?: Query): Promise<any>;
+}
+
 export interface Nfpe {
   /** The six Academy/ASPEN malnutrition characteristics `GET /nfpe/aspen` */
   aspen(query?: { context?: string } & Query): Promise<any>;
@@ -717,6 +724,7 @@ export declare class ChakudyaClient {
   micronutrients: Micronutrients;
   muac: Muac;
   muacForAge: MuacForAge;
+  ncp: Ncp;
   nfpe: Nfpe;
   packaged: Packaged;
   paediatric: Paediatric;

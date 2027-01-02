@@ -168,6 +168,7 @@ cnr/
 │   │   │   ├── foods/           # search, labels, packaged foods, history
 │   │   │   ├── mcp/             # the tools for Claude and other assistants
 │   │   │   ├── ml/              # asks the laboratory
+│   │   │   ├── ncp/             # finding NCP terms
 │   │   │   ├── research/        # study data, statistics, export
 │   │   │   ├── surveillance/    # district trends, DHIS2
 │   │   │   ├── main.py          # where the API starts

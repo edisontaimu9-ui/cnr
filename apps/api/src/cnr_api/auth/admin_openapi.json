@@ -2428,6 +2428,38 @@
     "x-rate-limit": 60
    }
   },
+  "/ncp/terms": {
+   "get": {
+    "tags": [
+     "NCP terminology"
+    ],
+    "summary": "Every Nutrition Care Process term",
+    "description": "All the lists, or one of them. Needs an admin key: the terminology is licensed by the Academy of Nutrition and Dietetics. Load it with make ncp-terms.\n",
+    "parameters": [
+     {
+      "name": "prefix",
+      "in": "query",
+      "description": "What the codes start with, such as FH",
+      "schema": {
+       "type": "string",
+       "example": "FH"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The terms, in the order of their codes"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "503": {
+      "description": "The terms are not loaded"
+     }
+    },
+    "x-rate-limit": 60
+   }
+  },
   "/packaged/pending": {
    "get": {
     "tags": [

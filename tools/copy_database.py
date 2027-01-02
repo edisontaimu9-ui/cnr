@@ -40,6 +40,7 @@ MERGED = {"clinical_reference_values": ("condition", "topic", "item_key"),
           "fhir_audit_events": ("id",)}
 LEFT = {
     "ncp_diagnosis_terms": "the source has the 2006 edition, and cnr uses 2020",
+    "ncp_terms": "the source has none",
     "contributions": "cnr keeps its own", "food_changes": "cnr keeps its own",
     "health_checks": "cnr keeps its own", "request_log": "cnr keeps its own",
     "upstream_failures": "cnr keeps its own",

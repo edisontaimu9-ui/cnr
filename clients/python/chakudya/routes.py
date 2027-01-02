@@ -1294,6 +1294,23 @@ class MuacForAge(Group):
         return self._send("GET", "/muac-for-age", None, params, query)
 
 
+class Ncp(Group):
+    def search(self, params=None, **query):
+        """Find a Nutrition Care Process term by its words or its code
+
+        GET /ncp/search
+        Query: q (needed), step
+        """
+        return self._send("GET", "/ncp/search", None, params, query)
+
+    def term(self, code, params=None, **query):
+        """One Nutrition Care Process term by its code
+
+        GET /ncp/terms/{code}
+        """
+        return self._send("GET", f"/ncp/terms/{_in_path(code)}", None, params, query)
+
+
 class Nfpe(Group):
     def aspen(self, params=None, **query):
         """The six Academy/ASPEN malnutrition characteristics
@@ -1896,6 +1913,7 @@ GROUPS = {
     "micronutrients": Micronutrients,
     "muac": Muac,
     "muac_for_age": MuacForAge,
+    "ncp": Ncp,
     "nfpe": Nfpe,
     "packaged": Packaged,
     "paediatric": Paediatric,

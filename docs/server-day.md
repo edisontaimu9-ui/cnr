@@ -13,7 +13,7 @@ ones.
 | A server with Ubuntu 24.04 or newer. Start with 4 CPUs, 8 GB memory and 80 GB disk if you can. With 4 GB memory, do the swap step in part 1 | Everything |
 | Access to Cloudflare, where the domain's names are | Parts 2 and 9 |
 | The Supabase password | Part 5 |
-| The private files: `seed-diabetes-tables.sql`, `seed-paediatric-tables.sql`, `seed-renal-tables.sql`, `seed-bedside-tools.sql`, `ncp-terms.csv` | Part 6 |
+| The private files: `seed-diabetes-tables.sql`, `seed-paediatric-tables.sql`, `seed-renal-tables.sql`, `seed-bedside-tools.sql`, `ncp-terms.csv`, `ncp-terms-other.csv` | Part 6 |
 | The old API's keys: Cohere, Groq, USDA, FatSecret, Gmail, Telegram, Google and Facebook | Part 4 |
 | Render's `DATABASE_URL` and `PSEUDONYM_KEY` | Parts 4 and 7 |
 | A password manager | Keeping the secrets |
@@ -164,21 +164,21 @@ The check says DIFFERENT for every table before the first copy. That also proves
 On your own device, in the folder that holds the files:
 
 ```sh
-scp seed-*.sql ncp-terms.csv cnr@203.0.113.10:
+scp seed-*.sql ncp-terms*.csv cnr@203.0.113.10:
 ```
 
 On the server:
 
 ```sh
-mkdir -p -m 700 ~/private && mv ~/seed-*.sql ~/private/ && mv ~/ncp-terms.csv ~/cnr/
+mkdir -p -m 700 ~/private && mv ~/seed-*.sql ~/private/ && mv ~/ncp-terms*.csv ~/cnr/
 cd ~/cnr && for f in ~/private/seed-*.sql; do echo "$f"; docker compose exec -T db psql -q -v ON_ERROR_STOP=1 -U cnr -d cnr < "$f" || break; done
 make ncp-terms && make ncp-terms ARGS=--load
 ```
 
-**Check:** the list has `bedside_tools`, `diabetes_nutrition`, `paediatric` and `renal_nutrition`, and the second number is 112:
+**Check:** the list has `bedside_tools`, `diabetes_nutrition`, `paediatric` and `renal_nutrition`, and the last two numbers are 112 and 1771:
 
 ```sh
-docker compose exec -T db psql -U cnr -d cnr -c "select condition, count(*) from clinical_reference_values group by 1 order by 1" -c "select count(*) from ncp_diagnosis_terms"
+docker compose exec -T db psql -U cnr -d cnr -c "select condition, count(*) from clinical_reference_values group by 1 order by 1" -c "select count(*) from ncp_diagnosis_terms" -c "select count(*) from ncp_terms"
 ```
 
 ## 7. The laboratory's data

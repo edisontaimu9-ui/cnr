@@ -27,6 +27,7 @@ REGISTRY = (
     ("Enteral formulas", "enteral_formulas"),
     ("Drug-nutrient interactions", "drug_nutrient_interactions"),
     ("Food synonyms", "food_synonyms"), ("NCP diagnosis terms", "ncp_diagnosis_terms"),
+    ("Other NCP terms", "ncp_terms"),
     ("Fenton preterm rows", "fenton_preterm_lms"), ("BMI-for-age rows", "bmi_for_age"),
 )
 NO_KEYS = {"total": None, "active": 0, "by_role": {}, "usage_today": 0, "usage_last_7_days": 0,

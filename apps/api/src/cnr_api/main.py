@@ -36,6 +36,7 @@ from cnr_api.foods.tables import search_router as interaction_search_router
 from cnr_api.mcp.connect import router as connect_router
 from cnr_api.mcp.server import router as mcp_router
 from cnr_api.ml.routes import router as ml_router
+from cnr_api.ncp.routes import router as ncp_router
 from cnr_api.payments import router as payments_router
 from cnr_api.research.epidemiology_routes import router as epidemiology_router
 from cnr_api.research.export_routes import router as export_router
@@ -85,6 +86,7 @@ app.include_router(dhis2_router)
 app.include_router(surveillance_report_router)  # before /surveillance/{name}
 app.include_router(surveillance_router)
 app.include_router(care_plan_router)
+app.include_router(ncp_router)
 app.include_router(audit_router)
 app.include_router(fhir_router)
 app.include_router(admin_router)

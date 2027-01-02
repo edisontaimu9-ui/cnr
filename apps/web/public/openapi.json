@@ -139,6 +139,10 @@
    "name": "Care plan"
   },
   {
+   "name": "NCP terminology",
+   "description": "Terms of the Nutrition Care Process (eNCPT, 2020 edition), licensed by the Academy of Nutrition and Dietetics."
+  },
+  {
    "name": "Paediatric nutrition"
   },
   {
@@ -14439,6 +14443,157 @@
      }
     },
     "x-rate-limit": 30
+   }
+  },
+  "/ncp/search": {
+   "get": {
+    "tags": [
+     "NCP terminology"
+    ],
+    "summary": "Find a Nutrition Care Process term by its words or its code",
+    "description": "Searches the assessment, diagnosis, intervention and monitoring terms (eNCPT, 2020 edition). Every word must be in the term or its class, and the start of a word is enough. British spellings such as fibre work too. Gives the 10 best at most; `more` says if there were others. The terms are licensed by the Academy of Nutrition and Dietetics, so there are no pages and no full list.\n",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Words, or a code",
+      "schema": {
+       "type": "string",
+       "example": "fiber intake"
+      }
+     },
+     {
+      "name": "step",
+      "in": "query",
+      "description": "Only the terms of one step",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "assessment",
+        "diagnosis",
+        "intervention",
+        "monitoring"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The best matches",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "status": "success",
+         "count": 1,
+         "more": false,
+         "data": [
+          {
+           "code": "XX-1.1",
+           "term": "A term",
+           "steps": [
+            "assessment",
+            "monitoring"
+           ],
+           "domain": "Its domain",
+           "class": "Its class",
+           "specify_required": false
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "503": {
+      "description": "The terms are not loaded on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-rate-limit": 30
+   }
+  },
+  "/ncp/terms/{code}": {
+   "get": {
+    "tags": [
+     "NCP terminology"
+    ],
+    "summary": "One Nutrition Care Process term by its code",
+    "description": "Also gives the code it belongs under (`parent_code`) and its Academy identifier (`anduid`), which is for electronic records and not for notes. Diagnoses have neither here. A choice that is printed as a number in brackets is written after its term's code, such as `FH-1.6.1.1(3)`.\n",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "example": "FH-1.1.1.1"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The term",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "status": "success",
+         "data": {
+          "code": "XX-1.1",
+          "term": "A term",
+          "steps": [
+           "assessment",
+           "monitoring"
+          ],
+          "domain": "Its domain",
+          "class": "Its class",
+          "specify_required": false,
+          "parent_code": null,
+          "anduid": "00000"
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "404": {
+      "description": "No such code in the 2020 edition",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "The terms are not loaded on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-rate-limit": 60
    }
   },
   "/meal-plan/generate": {

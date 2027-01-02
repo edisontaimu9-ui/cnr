@@ -160,6 +160,8 @@
  "GET /muac/classify": "muac.classify",
  "GET /muac-for-age/classify": "muacForAge.classify",
  "GET /muac-for-age": "muacForAge.list",
+ "GET /ncp/search": "ncp.search",
+ "GET /ncp/terms/{code}": "ncp.term",
  "GET /nfpe/aspen": "nfpe.aspen",
  "GET /nfpe/findings": "nfpe.findings",
  "POST /nfpe/interpret": "nfpe.interpret",

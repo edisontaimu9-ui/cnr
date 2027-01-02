@@ -263,6 +263,10 @@ const ROUTES = {
     "classify": "GET /muac-for-age/classify",
     "list": "GET /muac-for-age"
   },
+  "ncp": {
+    "search": "GET /ncp/search",
+    "term": "GET /ncp/terms/{code}"
+  },
   "nfpe": {
     "aspen": "GET /nfpe/aspen",
     "findings": "GET /nfpe/findings",

@@ -1400,6 +1400,27 @@ class MuacForAgeApi {
 
 }
 
+/// The `ncp` routes.
+class NcpApi {
+  NcpApi(this._client);
+  final ChakudyaClient _client;
+
+  /// Find a Nutrition Care Process term by its words or its code
+  ///
+  /// `GET /ncp/search`
+  ///
+  /// Query: `q` (needed), `step`
+  Future<dynamic> search({Map<String, dynamic>? query}) =>
+      _client.request('GET', '/ncp/search', query: query);
+
+  /// One Nutrition Care Process term by its code
+  ///
+  /// `GET /ncp/terms/{code}`
+  Future<dynamic> term(Object code, {Map<String, dynamic>? query}) =>
+      _client.request('GET', '/ncp/terms/${_inPath(code)}', query: query);
+
+}
+
 /// The `nfpe` routes.
 class NfpeApi {
   NfpeApi(this._client);
@@ -2033,6 +2054,7 @@ mixin ChakudyaGroups {
   late final MicronutrientsApi micronutrients = MicronutrientsApi(_self);
   late final MuacApi muac = MuacApi(_self);
   late final MuacForAgeApi muacForAge = MuacForAgeApi(_self);
+  late final NcpApi ncp = NcpApi(_self);
   late final NfpeApi nfpe = NfpeApi(_self);
   late final PackagedApi packaged = PackagedApi(_self);
   late final PaediatricApi paediatric = PaediatricApi(_self);

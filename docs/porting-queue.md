@@ -70,6 +70,9 @@ in the same commit that ports them.
       walking miles, to be loaded from private data)
 - [x] NCP terminology: 2020 edition only. Malnutrition is NC-4.1, by its cause when that is given. Old codes
       are refused with the new one named. The whole list (`/fhir/CodeSystem/ncp-diagnosis`) is for admins
+- [x] The other NCP terms (assessment, intervention, monitoring, etiology categories): `/ncp/search` and
+      `/ncp/terms/{code}`, and every term for admins at `/ncp/terms`. Schema in `infra/sql/ncp_terms.sql`
+- [ ] Use those terms in the care plan, `$intervene` and `$monitor`
 - [ ] Load the 2020 terms (`make ncp-terms`), once the Academy's licence allows it
 
 ## 3. Clinical calculators

@@ -9,11 +9,12 @@ import pytest
 from conftest import REAL_CHECK
 from fastapi.testclient import TestClient
 
-from cnr_api.auth import gate, keys
+from cnr_api.auth import gate, keys, limits
 from cnr_api.careplan import diagnosis, pes
 from cnr_api.core.config import settings
 from cnr_api.fhir import routes
 from cnr_api.main import app
+from cnr_api.ncp import terms
 from cnr_api.research import diagnoses
 
 ROOT = Path(__file__).parents[3]
@@ -138,3 +139,107 @@ def test_only_admins_read_the_whole_list(monkeypatch, path):
         for who in ("admin", "root"):
             assert client.get(path, headers={"Authorization": f"Bearer {who}"}).json()["count"] == 1
     assert client.get("/fhir/CodeSystem/ncp-diagnosis-domain").status_code == 200
+
+
+OTHER = ["code,term,class_name,parent_code,anduid,specify_required",
+         *(f"{p}-9.{i}.1,Made-up {p} thing,Made-up class,,{10000 + i},no"
+           for i, p in enumerate(loader.OTHER_PREFIXES, 1)),
+         "FH-8.1.1.1,Made-up fiber intake,Fiber intake,,20001,yes",
+         "FH-8.1.1.1(2),Made-up fiber choice,Fiber intake,FH-8.1.1.1,20002,",
+         *(f"PD-7.1.{i},Made-up edema {i},Edema,,{30000 + i}," for i in range(1, 15))]
+
+
+def test_a_file_of_the_other_terms_is_read():
+    rows, problems = loader.read_other(OTHER)
+    assert not problems
+    assert ("FH-8.1.1.1(2)", "Made-up fiber choice", "Fiber intake", "FH-8.1.1.1", "20002", False,
+            "2020") in rows
+    assert set(loader.OTHER_PREFIXES) | set(loader.DOMAINS) == set(terms.DOMAINS)
+    assert all(terms.CODE.fullmatch(row[0]) for row in rows)
+
+
+@pytest.mark.parametrize("line, says", [
+    ("NI-1.1,a,b,,20003,", "needs a code such as FH-1.1.1.1"), ("FH-8.2,a,b,,123,", "must be 5 digits"),
+    ("FH-8.2,a,b,,20001,", "is there twice"), ("FH-8.1.1.1,a,b,,20003,", "is there twice"),
+    ("FH-8.2,a,b,FH-8.3,20003,", "under FH-8.3, which is not in the file")])
+def test_a_wrong_line_is_refused(line, says):
+    assert any(says in problem for problem in loader.read_other([*OTHER, line])[1])
+    assert "no term at all for AD" in loader.read_other(
+        [x for x in OTHER if not x.startswith("AD")])[1][0]
+
+
+@pytest.mark.parametrize("text, found", [
+    ("Fibre intakes", ["fiber", "intake"]), ("oedema, anaemia", ["edema", "anemia"]),
+    ("loss", ["loss"]), ("MUAC", ["mid", "upper", "arm", "circumference"]), ("(.*)", []), ("B6", ["b6"])])
+def test_the_words_of_a_search(text, found):
+    assert terms.words(text) == found
+
+
+@pytest.mark.parametrize("path, status", [
+    ("/ncp/search", 400), ("/ncp/search?q=a", 400), ("/ncp/search?q=" + "a" * 101, 400),
+    ("/ncp/search?q=weight&step=screening", 400), ("/ncp/terms/weight", 400), ("/ncp/terms?prefix=XX", 400),
+    ("/ncp/search?q=weight", 503)])
+def test_what_a_search_refuses(monkeypatch, path, status):
+    monkeypatch.setattr(settings, "database_url", "postgresql://nobody@127.0.0.1:1/nothing")
+    assert client.get(path).status_code == status
+
+
+def test_who_may_see_how_much(monkeypatch):
+    """Everybody needs a key, and only an admin's gives every term."""
+    monkeypatch.setattr(gate, "check", REAL_CHECK)
+    monkeypatch.setattr(settings, "database_url", "postgresql://nobody@127.0.0.1:1/nothing")
+    callers = {"consumer": keys.Caller("app", "consumer", 4), "reviewer": keys.Caller("r", "reviewer", 5),
+               "admin": keys.Caller("a", "admin", 7)}
+    monkeypatch.setattr(gate, "resolve", callers.get)
+    monkeypatch.setattr(limits, "retry_after", lambda *_: None)
+    monkeypatch.setattr(limits, "count_use", lambda *_: None)
+    def asked(path, who=None):
+        return client.get(path, headers={"Authorization": f"Bearer {who}"} if who else {}).status_code
+    for path in ("/ncp/search?q=weight", "/ncp/terms/FH-1.1.1"):
+        assert [asked(path), asked(path, "consumer")] == [401, 503]
+    assert [asked("/ncp/terms", w) for w in (None, "consumer", "reviewer", "admin")] == [401, 401, 401, 503]
+
+
+@pytest.mark.skipif(not DATABASE, reason="needs a database")
+def test_terms_are_found(monkeypatch, tmp_path):
+    monkeypatch.setattr(settings, "database_url", DATABASE)
+    monkeypatch.setenv("DATABASE_URL", DATABASE)
+    def ask(path, **params):
+        return client.get(f"/ncp/{path}", params=params)
+    with psycopg.connect(DATABASE, autocommit=True) as conn:
+        for name in ("clinical_reference", "ncp_terms"):
+            conn.execute((ROOT / f"infra/sql/{name}.sql").read_text("utf-8"))
+        conn.execute("delete from public.ncp_diagnosis_terms; delete from public.ncp_terms")
+        assert ask("search", q="fiber").status_code == 503
+        first, second = tmp_path / "a.csv", tmp_path / "b.csv"
+        first.write_text(GOOD)
+        second.write_text("\n".join(OTHER) + "\nFH-1.1,a,b,,1,")
+        monkeypatch.setattr(sys, "argv", ["x", str(first), str(second), "--load"])
+        with pytest.raises(SystemExit, match="Nothing was changed"):
+            loader.main()
+        assert conn.execute("select count(*) from public.ncp_diagnosis_terms").fetchone() == (0,)
+        second.write_text("\n".join(OTHER))
+        for _ in range(2):
+            loader.main()
+
+        said = ask("search", q="fibre intake").json()
+        assert said["count"] == 2 and not said["more"]
+        assert said["data"][0] == {
+            "code": "FH-8.1.1.1", "term": "Made-up fiber intake", "steps": ["assessment", "monitoring"],
+            "domain": "Food and nutrition related history", "class": "Fiber intake", "specify_required": True}
+        assert "anduid" not in said["data"][0]
+        many = ask("search", q="oedema").json()
+        assert many["count"] == 10 and many["more"] and "narrow" in many["message"]
+        assert ask("search", q="edema", step="intervention").json()["count"] == 0
+        assert ask("search", q="CH thing", step="monitoring").json()["count"] == 0
+        assert ask("search", q="CH thing", step="assessment").json()["data"][0]["code"] == "CH-9.5.1"
+        assert ask("search", q="nc-4.1").json()["data"][0]["steps"] == ["diagnosis"]
+        one = ask("terms/FH-8.1.1.1(2)").json()["data"]
+        assert (one["parent_code"], one["anduid"]) == ("FH-8.1.1.1", "20002")
+        assert ask("terms/FH-1.1.1").status_code == 404
+        assert "it is NI-5.6.1" in ask("terms/NI-52.1").json()["message"]
+        every = [r["code"] for r in ask("terms").json()["data"]]
+        assert len(every) == 12 + len(OTHER) - 1
+        assert every.index("PD-7.1.2") < every.index("PD-7.1.10")
+        assert {c[:2] for c in (r["code"] for r in ask("terms", prefix="fh").json()["data"])} == {"FH"}
+        conn.execute("delete from public.ncp_diagnosis_terms; delete from public.ncp_terms")

@@ -15,8 +15,8 @@ On the server, in the cnr folder:
 3. `make copy-database ARGS=--check` compares and changes nothing. Before the first copy every table
    says DIFFERENT.
 4. `make copy-database`. Add `ARGS=--no-demo` to leave out the made-up surveillance records.
-5. Put `ncp-terms.csv` in the cnr folder, then `make ncp-terms` to check it and
-   `make ncp-terms ARGS=--load`. `tools/load_ncp_terms.py` says what the file holds.
+5. Put `ncp-terms.csv` and `ncp-terms-other.csv` in the cnr folder, then `make ncp-terms` to check it and
+   `make ncp-terms ARGS=--load`. `tools/load_ncp_terms.py` says what they hold.
 6. `make backup restore-test`, then `unset SOURCE_DATABASE_URL`.
 
 If cnr already has keys, records or documents of its own, the copy stops and says so.

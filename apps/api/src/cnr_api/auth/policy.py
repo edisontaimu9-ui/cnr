@@ -90,6 +90,7 @@ POST recipes calculate 15
 POST meals analyze 15
 POST ingredients parse 20
 GET drug-interactions search 30
+GET ncp search 30
 """)
 # Calculators at the common limit: (POST names, GET names).
 for _resource, _posts, _gets in (
@@ -168,6 +169,8 @@ def route_policy(resource, method, param="", action=""):
         return _key(100)
     if (method, resource, param) in ROUTES:
         return ROUTES[method, resource, param]
+    if resource == "ncp" and param == "terms":
+        return _key(60) if action else _admin(60)  # one term, or every term
     if resource == "fhir":
         if (param, action) == LICENSED:
             return _admin(60)
