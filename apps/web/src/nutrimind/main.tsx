@@ -1,5 +1,6 @@
 import { render } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { startApp } from "../app/install";
 import { Layout } from "../ui/layout";
 import { answerTo, inFull, LONGEST, noteDown, rate } from "./ask";
 import { aboutBarcode, barcodeIn, isBarcode } from "../lib/barcode";
@@ -143,4 +144,5 @@ function NutriMind() {
   );
 }
 
+startApp();
 render(<Layout><NutriMind /></Layout>, document.getElementById("app")!);

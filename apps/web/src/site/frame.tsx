@@ -15,6 +15,7 @@ const Foot = () => (
         <img src="/images/chakudya-logo-192.webp" alt="" width="64" height="64" loading="lazy" />
         <p><strong>Chakudya Nutrition Registry</strong><br />Better food data. Healthier Malawi.</p>
         <p class="quiet"><Live part="contact" /></p>
+        <Live part="install" block />
       </div>
       <nav aria-label="Resources">
         <h2>Resources</h2>

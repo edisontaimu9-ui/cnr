@@ -26,7 +26,7 @@ in the same commit that ports them.
       routes for developers. Those that need more than an ordinary key are in
       `apps/api/src/cnr_api/auth/admin_openapi.json`, shown only at `/admin/#routes`. A new route goes
       in one of them, and `tests/test_reference.py` checks that it is the right one
-- [ ] The installable app: manifest, offline copy and `llms.txt`
+- [x] The installable app: manifest, offline copy and `llms.txt`
 - [x] ML laboratory into `apps/ml-lab` with its history: Python API and worker, own database, backup
 - [x] Its dashboard, all 20 pages, in TypeScript (`apps/web/src/lab`, at `/lab/`)
 - [ ] Copy the laboratory's database and files from Render

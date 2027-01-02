@@ -37,10 +37,18 @@ const Missing = () => (
   </section>
 );
 
+const Offline = () => (
+  <section class="narrow">
+    <Head over="No connection" title="You are offline">This page is not saved on your device yet. The guides, and any page you have opened before, can be read without a connection. Answers from NutriMind and the API always need one.</Head>
+    <div class="actions"><a class="btn btn--primary" href="/docs/getting-started/">Read the guides</a><a class="btn" href="/nutrimind/">My NutriMind chats</a></div>
+  </section>
+);
+
 export const PAGES: SitePage[] = [
   { path: "/", title: "", wide: true, view: <Home />, description: "Open nutrition data and intelligence for Malawi: food composition, growth assessment, nutrition calculators and clinical nutrition, with a free API." },
   { path: "/submit/", title: "Submit a packaged food", view: <SubmitPage />, description: "Add a missing packaged product to the Chakudya Nutrition Registry by photographing its label or typing in its details." },
   { path: "/support/", title: "Support Chakudya", view: <SupportPage />, description: "Help to keep the Chakudya Nutrition Registry free and online with a contribution by mobile money, bank transfer or card." },
   ...LEGAL.map((l): SitePage => ({ path: `/legal/${l.id}/`, title: l.title, description: l.lead, view: <LegalPage of={l} /> })),
+  { path: "/offline.html", title: "Offline", hidden: true, view: <Offline />, description: "You are offline, and this page is not saved on your device." },
   { path: "/404.html", title: "Not found", hidden: true, view: <Missing />, description: "There is nothing at this address." },
 ];

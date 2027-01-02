@@ -5,7 +5,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: "line",
-  use: { baseURL: "http://localhost:4173", channel: "chrome", trace: "retain-on-failure" },
+  use: { baseURL: "http://localhost:4173", channel: "chrome", serviceWorkers: "block", trace: "retain-on-failure" },
   projects: [
     { name: "phone", use: { ...devices["Pixel 7"], channel: "chrome" } },
     { name: "desktop", use: { ...devices["Desktop Chrome"], channel: "chrome" } },

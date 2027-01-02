@@ -36,7 +36,7 @@ function RoutePage({ of: r, list, places, before, after }: { of: Route; list: En
 const brief = (text: string) => { const plain = text.replace(/[`*]/g, "").replace(/\s+/g, " ").trim(); return plain.length > 155 ? `${plain.slice(0, 152).replace(/\s+\S*$/, "")}...` : plain; };
 
 /** Every page of the documentation, and what the search looks through. */
-export function docsOf(spec: Spec): { pages: SitePage[]; search: Listed[] } {
+export function docsOf(spec: Spec): { pages: SitePage[]; search: Listed[]; guides: Entry[]; lists: Entry[] } {
   const all = routesOf(spec);
   const named = new Set(CATEGORIES.flatMap((c) => c[3]));
   const groups = [...CATEGORIES, ["more", "More routes", "Other routes.", [...new Set(all.map((r) => r.tag))].filter((t) => !named.has(t))] as (typeof CATEGORIES)[number]]
@@ -57,5 +57,5 @@ export function docsOf(spec: Spec): { pages: SitePage[]; search: Listed[] } {
     ...ordered.map(({ r, list }, i): SitePage => ({ path: addressOf(r), title: `${r.title} (${r.method} ${r.path})`, description: brief(`${r.method} ${r.path}: ${r.says || r.title}`), wide: true, view: <RoutePage of={r} list={list} places={places} before={ordered[i - 1]?.r} after={ordered[i + 1]?.r} /> })),
   ];
   const search: Listed[] = [...guides.map((g): Listed => [g.path, g.title, "Guide", g.says]), ...groups.map((g): Listed => [g.entry.path, g.entry.title, "Routes", g.entry.says]), ...ordered.map(({ r }): Listed => [addressOf(r), r.title, `${r.method} ${r.path}`, r.tag])];
-  return { pages, search };
+  return { pages, search, guides, lists };
 }

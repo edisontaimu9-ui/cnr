@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { api, type Answer } from "./api";
 
-const PAGES = ["/", "/submit/", "/support/", "/legal/privacy/", "/legal/terms/", "/legal/data-sources/", "/legal/disclaimer/", "/404.html"];
+const PAGES = ["/", "/submit/", "/support/", "/legal/privacy/", "/legal/terms/", "/legal/data-sources/", "/legal/disclaimer/", "/offline.html", "/404.html"];
 const FOOD = { status: "success", source: "local", data: { food_name: "Made-up <b>nsima</b>", measure: "1 chunk (200g)", category: "Staples", energy_kcal: 123, protein_g: 2.6, iron_mg: null } };
 const BASE: Record<string, Answer | (() => Answer)> = { "GET /health": { body: { status: "healthy" } }, "GET /p/numbers": { body: { data: { foods: 1316, growth: 20000, life_stages: 22 } } }, "GET /p/foods/lookup": { body: FOOD } };
 
@@ -20,7 +20,7 @@ test.describe("without JavaScript", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
       await expect(page).toHaveTitle(/Chakudya Nutrition Registry/);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.{30}/);
-      await expect(page.locator('link[rel="canonical"]')).toHaveCount(path === "/404.html" ? 0 : 1);
+      await expect(page.locator('link[rel="canonical"]')).toHaveCount(path.endsWith(".html") ? 0 : 1);
       await expect(page.getByRole("contentinfo").getByRole("link", { name: "Privacy Policy" })).toBeVisible();
       await expect(page.locator('a[href*="edisontaimu9-ui/cnr"]')).toHaveCount(0); // the code will be private
     });

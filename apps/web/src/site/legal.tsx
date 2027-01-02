@@ -26,6 +26,7 @@ export const LEGAL: Legal[] = [
         <li>The theme you chose, dark or light.</li>
         <li>Your NutriMind chats and the topics you ask about. Delete them under its clock button.</li>
         <li>Your session, only if you sign in.</li>
+        <li>The public pages you have opened, so that you can read them without a connection.</li>
         <li>The language you chose for code samples. An API key typed into "Try it" is kept until you close that tab, and goes only to our API.</li>
       </List></>],
       ["third", "Services we rely on", <><List>

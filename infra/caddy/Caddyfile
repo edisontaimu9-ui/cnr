@@ -15,6 +15,7 @@
 	root * /srv
 	encode
 	import safe
+	header /sw.js Cache-Control no-cache
 	header /assets/* Cache-Control "public, max-age=31536000, immutable"
 	# Where the pages find the API, so one build works on every server
 	handle /config.json {
