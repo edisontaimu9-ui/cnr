@@ -9,9 +9,21 @@ import re
 from cnr_api.careplan import pes
 from cnr_api.clinical.energy import js, round_to
 
+# Malnutrition by its cause, which the Academy/ASPEN criteria take from clinical.context. The last
+# number of a code is how severe it is: for adults 1 moderate and 2 severe, for children 2 and 3
+MALNUTRITION = {
+    False: {"social": ("NC-4.1.1", "starvation related malnutrition"),
+            "chronic": ("NC-4.1.2", "chronic disease or condition related malnutrition"),
+            "acute": ("NC-4.1.3", "acute disease or injury related malnutrition")},
+    True: {"social": ("NC-4.1.4", "non illness related pediatric malnutrition"),
+           "chronic": ("NC-4.1.5", "illness related pediatric malnutrition"),
+           "acute": ("NC-4.1.5", "illness related pediatric malnutrition")},
+}
 ORDER = (
-    "NI-5.2", "NC-3.2", "NC-3.1", "NC-3.3", "NI-1.4",
-    "NI-52.1", "NC-2.2", "NI-55.1", "NI-54.1", "NI-53.5",
+    *(f"{code}.{n + child}" for child, causes in MALNUTRITION.items()
+      for code in dict.fromkeys(code for code, _ in causes.values()) for n in (1, 2)),
+    "NC-4.1", "NC-3.2", "NC-3.1", "NC-3.3", "NI-1.2",
+    "NI-5.6.1", "NC-2.2", "NI-5.10.1", "NI-5.9.1", "NI-5.8.5",
 )
 MINERAL = re.compile(
     r"iron|zinc|calcium|magnes|potass|phosph|selen|copper|mangan|iodin|sodium|fluor|chrom|molyb",
@@ -33,6 +45,15 @@ def _label(gap):
 
 def _severity(severe, moderate, other="moderate"):
     return "severe" if severe else "moderate" if moderate else other
+
+
+def malnutrition(child, context, severe):
+    """(code, term). A disease that is only listed is not its cause, so that gives the plain term."""
+    found = MALNUTRITION[bool(child)].get(context)
+    if not found:
+        return "NC-4.1", "Malnutrition (undernutrition)"
+    code, term = found
+    return f"{code}.{1 + bool(child) + bool(severe)}", f"{'Severe' if severe else 'Moderate'} {term}"
 
 
 def _public(sign):
@@ -99,20 +120,21 @@ def build_diagnoses(ctx):
                 pes.sign("bilateral pitting oedema", "oedema", "anthropometry", "observed")
             )
         severe = anthro["oedema"] or (acute or {}).get("level") == "severe"
-        add("NI-5.2", "Evident protein-energy malnutrition", signs,
+        add(*malnutrition(patient["child"], clinical.get("context"), severe), signs,
             severity=_severity(severe, True))
     elif ctx.get("aspen_malnutrition"):
         source = "nutrition-focused physical exam"
         sites = (assessed or {}).get("sites_flagged")
+        severe = aspen["status"] == "severe_malnutrition_criteria_met"
         add(
-            "NI-5.2", "Evident protein-energy malnutrition",
+            *malnutrition(patient["child"], clinical.get("context"), severe),
             [
                 pes.sign(aspen["summary"], "nfpe:aspen", source,
                          "classified from the supplied findings"),
                 pes.sign(f"{js(sites)} NFPE site(s) with fat or muscle loss", "nfpe:sites",
                          source, "observed") if sites else None,
             ],
-            severity=_severity(aspen["status"] == "severe_malnutrition_criteria_met", True),
+            severity=_severity(severe, True),
         )
 
     if patient["child"] and not child_acute:
@@ -146,7 +168,7 @@ def build_diagnoses(ctx):
                 f"usual {js(anthro['usualKg'])} kg, now {js(anthro['weightKg'])} kg",
                 "weight-loss", "weight history", "supplied weights",
             ))
-        add("NC-3.2", "Involuntary weight loss", signs,
+        add("NC-3.2", "Unintended weight loss", signs,
             severity=_severity(history["significance"] == "severe", True))
 
     if not patient["child"] and bmi is not None and bmi >= 25:
@@ -164,7 +186,7 @@ def build_diagnoses(ctx):
 
     if energy_pct is not None and energy_pct < 75:
         add(
-            "NI-1.4", "Inadequate energy intake",
+            "NI-1.2", "Inadequate energy intake",
             [
                 pes.sign(
                     f"reported intake about {js(energy_pct)}% of estimated energy needs",
@@ -181,7 +203,7 @@ def build_diagnoses(ctx):
 
     if protein_pct is not None and protein_pct < 75:
         add(
-            "NI-52.1", "Inadequate protein intake",
+            "NI-5.6.1", "Inadequate protein intake",
             [pes.sign(
                 f"reported protein about {js(protein_pct)}% of target", "intake-protein",
                 "dietary intake", "reported intake against a reference target", intake_limited,
@@ -210,7 +232,7 @@ def build_diagnoses(ctx):
                 f"{f['analyte']} {f['status']} ({js(f['value'])}{unit})",
                 f"lab:{str(f['analyte']).lower()}", "biochemistry", "measured result",
             ))
-        add("NC-2.2", "Altered nutrition-related laboratory values", signs,
+        add("NC-2.2", "Altered nutrition related laboratory values", signs,
             specify=", ".join(str(f["analyte"]) for f in usable))
 
     gaps = [
@@ -237,14 +259,14 @@ def build_diagnoses(ctx):
         return out
 
     for code, term, items in (
-        ("NI-55.1", "Inadequate mineral intake", minerals),
-        ("NI-54.1", "Inadequate vitamin intake", vitamins),
+        ("NI-5.10.1", "Inadequate mineral intake", minerals),
+        ("NI-5.9.1", "Inadequate vitamin intake", vitamins),
     ):
         if items:
             add(code, term, gap_signs(items), severity="mild",
                 specify=", ".join(_label(g) for g in items))
     if fibre:
-        add("NI-53.5", "Inadequate fiber intake", gap_signs(fibre), severity="mild")
+        add("NI-5.8.5", "Inadequate fiber intake", gap_signs(fibre), severity="mild")
 
     merged = pes.consolidate(candidates, ORDER)
     issues, built = [], []

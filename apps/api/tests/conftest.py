@@ -1,3 +1,6 @@
+import sys
+from pathlib import Path
+
 import pytest
 
 from cnr_api.auth import gate
@@ -6,6 +9,8 @@ from cnr_api.core import health
 from cnr_api.core.config import settings
 from cnr_api.foods import external
 
+# Where edition.py is, which reads the old API's answers as they are in the 2020 NCP edition
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests" / "golden"))
 REAL_CHECK = gate.check
 REAL_HEALTH = health.current
 

@@ -11,6 +11,7 @@ from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from psycopg.rows import dict_row
 
+from cnr_api.careplan import pes
 from cnr_api.careplan.build import build_care_plan
 from cnr_api.careplan.diagnosis import ORDER
 from cnr_api.careplan.request import parse_care_plan_request
@@ -41,7 +42,7 @@ log = logging.getLogger(__name__)
 router = APIRouter(tags=["care plan"])
 
 ACTIVITY_KEYS = ("pal_category", "pal", "activity_factor", "activity_position", "activities")
-EDITION = "2006"
+EDITION = pes.DEFAULT_EDITION
 
 
 def diet_days(req):

@@ -731,7 +731,7 @@ class Fhir(Group):
         return self._send("GET", f"/fhir/CodeSystem/{_in_path(name)}", None, params, query)
 
     def code_system_ncp_diagnosis(self, params=None, **query):
-        """NCP nutrition diagnostic terminology (2006 edition) as a FHIR CodeSystem
+        """NCP nutrition diagnostic terminology (2020 edition) as a FHIR CodeSystem
 
         GET /fhir/CodeSystem/ncp-diagnosis
         """

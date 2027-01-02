@@ -109,7 +109,7 @@ def build_intervention(ctx):
              "Teach the caregiver how to use the supplementary food (not shared, hygiene) and "
              "complementary feeding with local foods.")
 
-    if (codes & {"NC-3.1", "NC-3.2", "NI-1.4", "NI-52.1"}
+    if (codes & {"NC-3.1", "NC-3.2", "NI-1.2", "NI-5.6.1"}
             or (ctx.get("malnourished") and not child_acute)):
         _add(strategies, FOOD, "Energy- and protein-dense meals and snacks, small and frequent "
                                "(about 6 eating times a day).")

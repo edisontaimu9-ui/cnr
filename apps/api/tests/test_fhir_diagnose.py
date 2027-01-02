@@ -1,13 +1,14 @@
 import json
 from pathlib import Path
 
+from edition import in_2020
 from fastapi.testclient import TestClient
 
 from cnr_api.fhir import diagnosis
 from cnr_api.fhir.growth import Refused, outcome
 from cnr_api.main import app
 
-FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "fhir_diagnose.json").read_text())
+FIXTURE = in_2020(json.loads((Path(__file__).parent / "fixtures" / "fhir_diagnose.json").read_text()))
 
 
 def run(body, **options):

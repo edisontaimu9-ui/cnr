@@ -2,14 +2,15 @@ import itertools
 import json
 from pathlib import Path
 
+from edition import in_2020
 from fastapi.testclient import TestClient
 
 from cnr_api.fhir.diagnosis_structured import diagnose_structured
 from cnr_api.fhir.growth import Refused, outcome
 from cnr_api.main import app
 
-FIXTURE = json.loads(
-    (Path(__file__).parent / "fixtures" / "fhir_diagnose_structured.json").read_text())
+FIXTURE = in_2020(json.loads(
+    (Path(__file__).parent / "fixtures" / "fhir_diagnose_structured.json").read_text()))
 
 
 def run(body):

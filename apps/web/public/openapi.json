@@ -6067,7 +6067,7 @@
      "FHIR"
     ],
     "summary": "NCP Step 2: nutrition diagnosis (PES statement)",
-    "description": "Validates and shapes clinician-supplied PES statements (problem, etiology, signs/symptoms) into Condition resources. Does not choose the diagnosis. problemCode values like NI-5.2 are resolved against the NCP diagnostic terminology in the database (503 if the terminology is not loaded). The PES statement is stored as components (`pes-statement` extension: statement, coded problem, etiologies, signs with evidence references) as well as text. Optional `etiologyItem` / `signItem` parts add coded components and evidence: a `signItem` can hold an inline `observation` (validated like $nutrition-assessment, returned in the Bundle and linked from Condition.evidence) or `evidence` references to existing Observations; `additionalCoding` adds ICD-10/SNOMED CT beside the NCP term. With `author` (and optional `source`, `asserter`, `encounter`) the Conditions get recorder/encounter and one Provenance per diagnosis. Stateless: nothing is stored. Body is a FHIR Parameters resource; success is a Bundle of Conditions (plus evidence Observations and Provenance); errors are OperationOutcomes listing every problem. Access: this operation needs a Bearer credential carrying the scope `system/Condition.write`. A missing credential returns 401, a missing scope 403 (both as OperationOutcome).",
+    "description": "Validates and shapes clinician-supplied PES statements (problem, etiology, signs/symptoms) into Condition resources. Does not choose the diagnosis. problemCode values like NC-4.1 are resolved against the NCP diagnostic terminology in the database (503 if the terminology is not loaded). The PES statement is stored as components (`pes-statement` extension: statement, coded problem, etiologies, signs with evidence references) as well as text. Optional `etiologyItem` / `signItem` parts add coded components and evidence: a `signItem` can hold an inline `observation` (validated like $nutrition-assessment, returned in the Bundle and linked from Condition.evidence) or `evidence` references to existing Observations; `additionalCoding` adds ICD-10/SNOMED CT beside the NCP term. With `author` (and optional `source`, `asserter`, `encounter`) the Conditions get recorder/encounter and one Provenance per diagnosis. Stateless: nothing is stored. Body is a FHIR Parameters resource; success is a Bundle of Conditions (plus evidence Observations and Provenance); errors are OperationOutcomes listing every problem. Access: this operation needs a Bearer credential carrying the scope `system/Condition.write`. A missing credential returns 401, a missing scope 403 (both as OperationOutcome).",
     "requestBody": {
      "required": true,
      "content": {
@@ -7461,8 +7461,8 @@
     "tags": [
      "FHIR"
     ],
-    "summary": "NCP nutrition diagnostic terminology (2006 edition) as a FHIR CodeSystem",
-    "description": "62 terms (Intake NI, Clinical NC, Behavioral-Environmental NB) read from the database. Used by Condition/$diagnose to resolve problemCode values such as NI-5.2.\n",
+    "summary": "NCP nutrition diagnostic terminology (2020 edition) as a FHIR CodeSystem",
+    "description": "The terms (Intake NI, Clinical NC, Behavioral-Environmental NB) read from the database. Used by Condition/$diagnose to resolve problemCode values such as NC-4.1.\n",
     "responses": {
      "200": {
       "description": "FHIR CodeSystem",

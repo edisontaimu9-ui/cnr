@@ -87,7 +87,7 @@
         "code": "read"
        }
       ],
-      "documentation": "Every code system the facade emits, incl. 'ncp-diagnosis' (NCP nutrition diagnostic terminology, 2006 edition)."
+      "documentation": "Every code system the facade emits, incl. 'ncp-diagnosis' (NCP nutrition diagnostic terminology, 2020 edition)."
      },
      {
       "type": "OperationDefinition",
@@ -2902,7 +2902,7 @@
    "kind": "operation",
    "date": "2026-10-10",
    "publisher": "Chakudya Nutrition Registry",
-   "description": "NCP step 2. Shapes clinician-supplied PES statements into Condition resources; it does not choose the diagnosis. problemCode values such as NI-5.2 are resolved against the NCP diagnostic terminology (CodeSystem ncp-diagnosis). Stateless: nothing is stored.",
+   "description": "NCP step 2. Shapes clinician-supplied PES statements into Condition resources; it does not choose the diagnosis. problemCode values such as NC-4.1 are resolved against the NCP diagnostic terminology (CodeSystem ncp-diagnosis). Stateless: nothing is stored.",
    "affectsState": false,
    "code": "diagnose",
    "resource": [

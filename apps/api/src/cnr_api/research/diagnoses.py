@@ -2,6 +2,7 @@
 
 import re
 
+from cnr_api.careplan.pes import DEFAULT_EDITION, renumbered
 from cnr_api.research import variables as v
 from cnr_api.research.reference import CONCEPTS
 
@@ -14,7 +15,7 @@ NEGATION = re.compile(
     r"\b(?:no|not|non|without|negative|nil|absent|denies|excluded|ruled out|rule out|resolved"
     r"|history of|hx of|suspected|possible|probable|query|r/o)\b|\?", re.ASCII)
 ICD = re.compile(r"[A-TV-Z][0-9]{2}(?:\.[0-9]{1,4})?")
-NCP = re.compile(r"N[IBC]-[0-9]+(?:\.[0-9]+)?")
+NCP = re.compile(r"N[IBC]-[0-9]+(?:\.[0-9]+){0,3}")
 
 
 def _flag(code, message, **extra):
@@ -47,8 +48,8 @@ def one(item, terms):
         if NCP.fullmatch(code):
             if terms is not None and code not in terms:
                 return out | {"status": "invalid_code", "code": code, "flags": [_flag(
-                    "unknown_ncp_code",
-                    f"{code} is not in the NCP diagnostic terminology (2006 edition).")]}
+                    "unknown_ncp_code", renumbered(code) or
+                    f"{code} is not in the NCP diagnostic terminology ({DEFAULT_EDITION} edition).")]}
             return out | {"status": "mapped", "matched_by": "ncp_code", "code": code,
                           "ncp": _ref(code, terms),
                           "concepts_listing_this_code": [
@@ -64,7 +65,7 @@ def one(item, terms):
         if not text:
             return out | {"status": "invalid_code", "code": code, "flags": [_flag(
                 "unrecognised_code", f"'{code}' is neither an ICD-10 code (for example E43) nor "
-                "an NCP code (for example NI-5.2).")]}
+                "an NCP code (for example NC-4.1).")]}
     if not text:
         return out | {"flags": [_flag("empty_diagnosis", "No text or code was given.")]}
 

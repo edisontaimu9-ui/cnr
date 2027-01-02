@@ -1,11 +1,13 @@
 import json
 from pathlib import Path
 
+from edition import in_2020
+
 from cnr_api.careplan import intervention
 
-CASES = json.loads(
+CASES = in_2020(json.loads(
     (Path(__file__).parent / "fixtures" / "careplan_intervention.json").read_text()
-)
+))
 
 
 def test_matches_the_javascript():

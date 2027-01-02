@@ -18,7 +18,7 @@ from cnr_api.clinical.energy import round_to
 SOURCE = (
     "Composed from the API's own engines: WHO growth references, IOM/Mifflin-St Jeor energy "
     "(Krause 16th ed. ch. 2), biochemistry and NFPE references (clinical_reference_values), DRI "
-    "dietary assessment, Academy/ASPEN malnutrition characteristics, NCP terminology (2006 "
+    "dietary assessment, Academy/ASPEN malnutrition characteristics, NCP terminology (2020 "
     "edition)"
 )
 DISCLAIMER = (

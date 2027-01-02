@@ -33,6 +33,7 @@ VOLATILE = {"request_id", "requestId", "timestamp", "generated_at", "lastUpdated
 
 sys.path.insert(0, str(ROOT / "tests" / "golden"))
 from cases import CASES
+from edition import in_2020
 
 
 def call(base, key, method, path, params):
@@ -88,7 +89,8 @@ def differences(old, new, where="$"):
 
 def record(key):
     RECORDED.mkdir(parents=True, exist_ok=True)
-    review = ["# Clinical review", "", "Check each answer by hand. Tick it only if correct.", ""]
+    review = ["# Clinical review", "", "Check each answer by hand. Tick it only if correct.", "",
+              "These are the old API's answers, with NCP codes of the 2006 edition. cnr uses 2020.", ""]
     failed = []
     verified = json.loads(VERIFIED.read_text()) if VERIFIED.exists() else {}
     for case_id, method, path, params in CASES:
@@ -127,7 +129,9 @@ def compare(base, key, only=""):
             print(f"MISSING {case_id}")
             bad += 1
             continue
+        # The recorded answers are in the 2006 edition of the NCP terminology, which the old API uses
         old = json.loads(file.read_text())
+        old = in_2020(old) if base.rstrip("/") != OLD_API else old
         status, body = call(base, key, method, path, params)
         found = differences(old, {"status": status, "body": clean(body)})
         print(f"{'DIFF' if found else 'ok  '} {case_id}")

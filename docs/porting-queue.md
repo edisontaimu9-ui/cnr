@@ -68,6 +68,9 @@ in the same commit that ports them.
 - [x] Lists: `/nfpe/{sites,findings,systems,aspen}`, `/biochemistry/{lookup,analytes}`
 - [x] Energy: factors, food-energy (factors leaves out the printed DRI EER table, REE protocol and
       walking miles, to be loaded from private data)
+- [x] NCP terminology: 2020 edition only. Malnutrition is NC-4.1, by its cause when that is given. Old codes
+      are refused with the new one named
+- [ ] Load the 2020 terms (`make ncp-terms`), once the Academy's licence allows it
 
 ## 3. Clinical calculators
 - [x] Renal nutrition. Load its book tables into `clinical_reference_values` (condition

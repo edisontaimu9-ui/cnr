@@ -7,17 +7,15 @@ SNOMED 44054006, which is type 2 diabetes mellitus.
 tests/fixtures/fhir_diagnose.json holds the old API's answers.
 """
 
-import re
 import uuid
 
-from cnr_api.careplan.pes import DEFAULT_EDITION, row_edition
+from cnr_api.careplan.pes import DEFAULT_EDITION, TERM_CODE, renumbered, row_edition
 from cnr_api.fhir.growth import Refused, text_of
 from cnr_api.fhir.screening import _all, _system, _text, read_parameters
 
 SNOMED = "http://snomed.info/sct"
 ICD10 = "http://hl7.org/fhir/sid/icd-10"
 HL7 = "http://terminology.hl7.org/CodeSystem"
-TERM_CODE = re.compile(r"N[ICB]-\d{1,2}\.\d{1,2}", re.IGNORECASE | re.ASCII)
 DOMAINS = {
     "intake": "Nutrition intake",
     "clinical": "Nutrition clinical",
@@ -84,6 +82,9 @@ def _condition(base, now, subject, label, raw, terms, terms_error, edition):
         if terms_error:
             raise Refused(f"Nutrition diagnosis terminology lookup failed ({terms_error}).", 503)
         term = (terms or {}).get(code.upper())
+        old = not term and renumbered(code.upper())
+        if old:
+            raise Refused(f"{label}.problemCode: {old}")
         if not term:
             raise Refused(f'{label}.problemCode "{code}" is not in the NCP diagnostic '
                           f"terminology ({edition} edition). "

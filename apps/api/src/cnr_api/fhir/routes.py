@@ -100,6 +100,9 @@ def diagnose_now(body, now):
             with database() as conn, conn.cursor(row_factory=dict_row) as cursor:
                 cursor.execute("select * from ncp_diagnosis_terms where code = any(%s)", [codes])
                 terms = {row["code"]: row for row in cursor.fetchall()}
+                if not terms and not cursor.execute(
+                        "select 1 from ncp_diagnosis_terms limit 1").fetchone():
+                    error = "no terms are loaded"
         except psycopg.Error:
             log.exception("could not read ncp_diagnosis_terms")
             error = "query failed"

@@ -15,12 +15,16 @@ On the server, in the cnr folder:
 3. `make copy-database ARGS=--check` compares and changes nothing. Before the first copy every table
    says DIFFERENT.
 4. `make copy-database`. Add `ARGS=--no-demo` to leave out the made-up surveillance records.
-5. `make backup restore-test`, then `unset SOURCE_DATABASE_URL`.
+5. Put `ncp-terms.csv` in the cnr folder, then `make ncp-terms` to check it and
+   `make ncp-terms ARGS=--load`. `tools/load_ncp_terms.py` says what the file holds.
+6. `make backup restore-test`, then `unset SOURCE_DATABASE_URL`.
 
 If cnr already has keys, records or documents of its own, the copy stops and says so.
 `ARGS=--replace` deletes them. Rows in `clinical_reference_values` that are only in cnr always stay.
 
-Not copied: FatSecret foods (its terms allow a day at most), old health checks and request logs,
+Not copied: the NCP diagnosis terms. The source has the 2006 edition and cnr uses only 2020, where the
+same code can mean another thing (NI-5.2 was malnutrition). Until step 5 is done, `$diagnose` answers
+503 for NCP codes and the care plan marks its codes as not checked. Also not copied: FatSecret foods (its terms allow a day at most), old health checks and request logs,
 and the upload job list. What NutriMind remembered of its visitors' questions is copied but no longer
 found, because the website has no key of its own here. It starts again with the next question.
 

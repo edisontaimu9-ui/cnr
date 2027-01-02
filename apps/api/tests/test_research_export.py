@@ -1,17 +1,38 @@
 """The old API's own answers for made-up records: files and hashes must match byte for byte."""
 
+import hashlib
 import json
 from pathlib import Path
 
+from edition import in_2020
 from fastapi.testclient import TestClient
 
 from cnr_api.main import app
 from cnr_api.research import export, export_routes
 from cnr_api.research import jsvalues as js
 
-FIXTURE = json.loads(
+RECORDED = json.loads(
     (Path(__file__).parent / "fixtures" / "research_export.json").read_text(encoding="utf-8"))
+FIXTURE = in_2020(RECORDED)
 client = TestClient(app)
+
+
+def sha256(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def hashed_again(case, recorded):
+    """The recorded answer with the hashes that its words have in the 2020 edition."""
+    if not case["out"]["ok"]:
+        return case["out"]
+    def records(sent):
+        return sha256(js.dumps(sent.get("records", sent.get("studies")), sort=True))
+    text = json.dumps(case["out"])
+    text = text.replace(records(recorded["sent"]), records(case["sent"]))
+    for i in range(len(case["out"]["data"]["files"])):
+        file = json.loads(text)["data"]["files"][i]
+        text = text.replace(file["sha256"], sha256(file["content"]))
+    return json.loads(text)
 
 
 def check(response, out, what):
@@ -29,8 +50,9 @@ def test_exports_match_the_old_api(monkeypatch):
     real = export.export_dataset
     monkeypatch.setattr(export, "export_dataset",
                         lambda *args: real(*args, now=FIXTURE["now"]))
-    for case in FIXTURE["dataset"]:
-        check(client.post("/export/dataset", json=case["sent"]), case["out"], case["sent"])
+    for case, recorded in zip(FIXTURE["dataset"], RECORDED["dataset"], strict=True):
+        check(client.post("/export/dataset", json=case["sent"]), hashed_again(case, recorded),
+              case["sent"])
 
 
 def test_verify_matches_the_old_api():

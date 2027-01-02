@@ -7,11 +7,20 @@ tests/fixtures/pes.json holds the answers the JavaScript gives.
 
 import re
 
-DEFAULT_EDITION = "2006"
-TERM_CODE = re.compile(r"N[ICB]-\d{1,2}\.\d{1,2}", re.IGNORECASE)
+DEFAULT_EDITION = "2020"
+TERM_CODE = re.compile(r"N[ICB]-\d{1,2}(?:\.\d{1,2}){1,3}", re.IGNORECASE | re.ASCII)
+# 2006 codes that are not in 2020, and what each is now. Others kept their code but changed what it
+# means (NI-5.2 was malnutrition and is inadequate protein energy intake), so those can't be caught.
+RENUMBERED = {
+    "NI-5.5": "NI-5.4", "NI-51.1": "NI-5.5.1", "NI-51.2": "NI-5.5.2", "NI-51.3": "NI-5.5.3",
+    "NI-52.1": "NI-5.6.1", "NI-52.2": "NI-5.6.2", "NI-52.3": "NI-5.7.1", "NI-53.1": "NI-5.8.1",
+    "NI-53.2": "NI-5.8.2", "NI-53.3": "NI-5.8.3", "NI-53.4": "NI-5.8.4", "NI-53.5": "NI-5.8.5",
+    "NI-53.6": "NI-5.8.6", "NI-54.1": "NI-5.9.1", "NI-54.2": "NI-5.9.2", "NI-55.1": "NI-5.10.1",
+    "NI-55.2": "NI-5.10.2",
+}
 NO_ETIOLOGY_TEXT = "cause not stated (to be confirmed by the dietitian)"
 ETIOLOGY_STATUS = ("confirmed", "suspected")
-INTAKE_ETIOLOGY_CODES = {"NI-1.4", "NI-52.1"}
+INTAKE_ETIOLOGY_CODES = {"NI-1.2", "NI-5.6.1"}
 # Appetite is deliberately absent: it is cited as evidence, so as a cause it would be circular.
 INTAKE_LIMITING = re.compile(
     r"nausea|vomit|dysphag|swallow|mouth|diarrh|pain|taste|full quickly|early satiety|constipat",
@@ -31,6 +40,13 @@ def _unique(items):
 
 def _bad(error):
     return {"ok": False, "error": error}
+
+
+def renumbered(code):
+    """What to say of a code from the 2006 edition, or None."""
+    now = RENUMBERED.get(code)
+    return now and (f"{code} is from the 2006 edition of the NCP terminology. In the "
+                    f"{DEFAULT_EDITION} edition it is {now}.")
 
 
 def row_edition(row):
@@ -64,6 +80,9 @@ def parse_etiologies(raw, conditions=()):
                 f"'{at}.diagnosis' must be an NCP code such as NC-3.2 (or a list of them): "
                 "an etiology is always tied to the diagnosis it explains"
             )
+        old = next(filter(None, map(renumbered, codes)), None)
+        if old:
+            return _bad(f"'{at}.diagnosis': {old}")
         text = item.get("text")
         text = text.strip()[:120] if isinstance(text, str) else ""
         if not text:
@@ -88,7 +107,9 @@ def parse_etiologies(raw, conditions=()):
 
 def resolve_etiology(code, etiologies=(), symptoms=(), conditions=()):
     """The "related to" part: clinician confirmed, then suspected, then intake symptoms."""
-    mine = [e for e in etiologies if code in e["codes"]]
+    # NC-4.1 also explains NC-4.1.2.1, which is one kind of it
+    mine = [e for e in etiologies
+            if any(code == c or code.startswith(f"{c}.") for c in e["codes"])]
     confirmed = [e for e in mine if e["status"] == "confirmed"]
     suspected = [e for e in mine if e["status"] == "suspected"]
     suspected_text = "; ".join(e["text"] for e in suspected)
@@ -152,6 +173,8 @@ def check_term(code, specify, terms=None, terms_error=None, edition=DEFAULT_EDIT
         return {"ok": False, "issue": {"code": code, "kind": kind,
                                        "message": f"{message} The diagnosis was not generated."}}
 
+    if not row and code in RENUMBERED:
+        return refuse("unknown_code", renumbered(code))
     if not row:
         return refuse(
             "unknown_code",

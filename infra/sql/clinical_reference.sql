@@ -22,8 +22,9 @@ create table if not exists public.clinical_reference_values (
 create table if not exists public.ncp_diagnosis_terms (
   code                text primary key,
   term                text not null,
-  domain              text not null check (domain in ('intake', 'clinical', 'behavioral-environmental')),
-  domain_prefix       text not null check (domain_prefix in ('NI', 'NC', 'NB')),
+  domain              text not null check (domain in
+    ('intake', 'clinical', 'behavioral-environmental', 'other')),
+  domain_prefix       text not null check (domain_prefix in ('NI', 'NC', 'NB', 'NO')),
   class_number        text not null,
   class_name          text not null,
   class_definition    text,
@@ -31,6 +32,17 @@ create table if not exists public.ncp_diagnosis_terms (
   specify_required    boolean not null default false,
   use_with_caution    boolean not null default false,
   specify_options     text[],
-  edition             text not null default '2006',
+  edition             text not null default '2020',
   created_at          timestamptz not null default now()
 );
+
+-- For a database made before the 2020 edition. Only that one is used, because the same code can mean
+-- another thing in the 2006 edition. tools/load_ncp_terms.py loads the rows.
+delete from public.ncp_diagnosis_terms where edition = '2006';
+alter table public.ncp_diagnosis_terms alter column edition set default '2020',
+  drop constraint if exists ncp_diagnosis_terms_domain_check,
+  add constraint ncp_diagnosis_terms_domain_check
+    check (domain in ('intake', 'clinical', 'behavioral-environmental', 'other')),
+  drop constraint if exists ncp_diagnosis_terms_domain_prefix_check,
+  add constraint ncp_diagnosis_terms_domain_prefix_check
+    check (domain_prefix in ('NI', 'NC', 'NB', 'NO'));

@@ -29,7 +29,7 @@ def ncp_code_system(base, rows, edition):
     def prop(code, description, kind):
         return {"code": code, "description": description, "type": kind}
 
-    rows = [row for row in rows if (row.get("edition") or "2006") == edition]
+    rows = [row for row in rows if (row.get("edition") or "2020") == edition]
     return {
         "resourceType": "CodeSystem",
         "id": "ncp-diagnosis",
@@ -48,7 +48,7 @@ def ncp_code_system(base, rows, edition):
         "content": "complete",
         "count": len(rows),
         "property": [
-            prop("domain", "intake | clinical | behavioral-environmental", "code"),
+            prop("domain", "intake | clinical | behavioral-environmental | other", "code"),
             prop("class", "Terminology class name", "string"),
             prop("specify-required", "The term is marked (specify) in the terminology",
                  "boolean"),

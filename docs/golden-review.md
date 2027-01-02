@@ -2,6 +2,8 @@
 
 Check each answer by hand. Tick it only if correct.
 
+These are the old API's answers, with NCP codes of the 2006 edition. cnr uses 2020.
+
 ## growth-boy-12m
 
 - [x] Correct

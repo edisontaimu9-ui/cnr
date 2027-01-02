@@ -3,11 +3,12 @@
 import json
 from pathlib import Path
 
+from edition import in_2020
 from fastapi.testclient import TestClient
 
 from cnr_api.main import app
 
-FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "research.json").read_text())
+FIXTURE = in_2020(json.loads((Path(__file__).parent / "fixtures" / "research.json").read_text()))
 client = TestClient(app)
 
 

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import psycopg
 from conftest import REAL_CHECK
+from edition import in_2020
 from fastapi.testclient import TestClient
 
 from cnr_api.auth import gate
@@ -12,7 +13,7 @@ from cnr_api.fhir import conformance, routes
 from cnr_api.main import app
 
 # The old API's own answers, as hashes of the key-sorted JSON.
-DATA = json.loads((Path(__file__).parent / "fixtures" / "fhir_conformance.json").read_text())
+DATA = in_2020(json.loads((Path(__file__).parent / "fixtures" / "fhir_conformance.json").read_text()))
 client = TestClient(app)
 
 
@@ -26,12 +27,18 @@ def test_definitions_match_the_old_api():
         kind, _, name = key.partition("/")
         found = (conformance.resource(DATA["base"], kind, name) if name
                  else conformance.capability_statement(DATA["base"]))
-        assert digest(found) == expected, key
+        as_it_was = json.dumps(found).replace("2020 edition", "2006 edition").replace(
+            "such as NC-4.1 are", "such as NI-5.2 are")
+        assert digest(json.loads(as_it_was)) == expected, key
 
 
 def test_ncp_code_system_matches_the_old_api():
     rows = [*DATA["rows"], {**DATA["rows"][0], "edition": "1999"}]
-    assert conformance.ncp_code_system(DATA["base"], rows, "2006") == DATA["ncp"]
+    assert conformance.ncp_code_system(DATA["base"], rows, "2020") == {
+        **DATA["ncp"], "property": [
+            {**DATA["ncp"]["property"][0],
+             "description": "intake | clinical | behavioral-environmental | other"},
+            *DATA["ncp"]["property"][1:]]}
 
 
 def test_reads_need_no_key(monkeypatch):

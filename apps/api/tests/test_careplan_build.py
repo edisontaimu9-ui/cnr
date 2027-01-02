@@ -2,11 +2,12 @@ import json
 from pathlib import Path
 
 import pytest
+from edition import in_2020
 
 from cnr_api.careplan.build import build_care_plan
 from cnr_api.careplan.request import parse_care_plan_request
 
-CASES = json.loads((Path(__file__).parent / "fixtures" / "careplan_build.json").read_text())
+CASES = in_2020(json.loads((Path(__file__).parent / "fixtures" / "careplan_build.json").read_text()))
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["name"])

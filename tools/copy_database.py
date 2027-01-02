@@ -23,7 +23,7 @@ from psycopg import sql
 REPLACED = (
     "activity_energy_expenditure", "bmi_for_age", "drug_nutrient_interactions",
     "enteral_formulas", "exchange_lists", "external_foods_cache", "fenton_preterm_lms",
-    "food_synonyms", "foods", "glycaemic_index_data", "ncp_diagnosis_terms", "renal_foods",
+    "food_synonyms", "foods", "glycaemic_index_data", "renal_foods",
     "route_usage", "who_bmi_for_age_under_5", "who_hc_for_age", "who_hc_velocity",
     "who_length_height_for_age", "who_length_velocity", "who_muac_for_age",
     "who_weight_for_age", "who_weight_for_length_height", "who_weight_velocity")
@@ -39,6 +39,7 @@ OWNED = {
 MERGED = {"clinical_reference_values": ("condition", "topic", "item_key"),
           "fhir_audit_events": ("id",)}
 LEFT = {
+    "ncp_diagnosis_terms": "the source has the 2006 edition, and cnr uses 2020",
     "contributions": "cnr keeps its own", "food_changes": "cnr keeps its own",
     "health_checks": "cnr keeps its own", "request_log": "cnr keeps its own",
     "upstream_failures": "cnr keeps its own",

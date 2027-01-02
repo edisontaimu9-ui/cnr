@@ -760,7 +760,7 @@ class FhirApi {
   Future<dynamic> codeSystem(Object name, {Map<String, dynamic>? query}) =>
       _client.request('GET', '/fhir/CodeSystem/${_inPath(name)}', query: query);
 
-  /// NCP nutrition diagnostic terminology (2006 edition) as a FHIR CodeSystem
+  /// NCP nutrition diagnostic terminology (2020 edition) as a FHIR CodeSystem
   ///
   /// `GET /fhir/CodeSystem/ncp-diagnosis`
   Future<dynamic> codeSystemNcpDiagnosis({Map<String, dynamic>? query}) =>

@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests" / "golden")]
 import golden
 from cases import CASES
+from edition import in_2020
 
 client = TestClient(app)
 
@@ -28,7 +29,7 @@ def sent(name):
 
 
 def test_adult_matches_the_recorded_answer(monkeypatch):
-    old = recorded("careplan-adult-hiv")
+    old = in_2020(recorded("careplan-adult-hiv"))
     statements = old["body"]["data"]["adime"]["diagnosis"]["statements"]
     terms = {d["code"]: {"term": d["term"], "domain": d["domain"]} for d in statements}
     seed = json.loads(
@@ -37,7 +38,7 @@ def test_adult_matches_the_recorded_answer(monkeypatch):
     rows = seed if isinstance(seed, list) else seed["rows"]
     monkeypatch.setattr(routes, "load_refeeding", lambda: refeeding.Reference(rows))
     monkeypatch.setattr(routes, "load_terminology",
-                        lambda: {"edition": "2006", "terms": terms})
+                        lambda: {"edition": "2020", "terms": terms})
     monkeypatch.setattr(routes, "database", lambda: nullcontext())
     response = client.post("/care-plan/adime", json=sent("careplan-adult-hiv"))
     new = {"status": response.status_code, "body": golden.clean(response.json())}
