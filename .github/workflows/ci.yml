@@ -68,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: for name in POSTGRES_PASSWORD BACKUP_PASSPHRASE LAB_DB_PASSWORD LAB_ADMIN_KEY LAB_PSEUDONYM_KEY; do echo "$name=$(openssl rand -hex 24)"; done > .env
+      - run: cp .env.example .env && python3 tools/fill_secrets.py
       - run: make up
       - run: curl --fail --retry 10 --retry-all-errors http://localhost:8080/ready
       - name: The web pages are served and know the API

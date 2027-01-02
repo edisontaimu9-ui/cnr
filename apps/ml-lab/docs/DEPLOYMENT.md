@@ -20,4 +20,4 @@ The laboratory has its own database, `lab`, whose user cannot open the registry'
 the `labdata` volume. `make backup` copies both, and `make restore-test` proves that they can be restored. A server whose
 database is older than the laboratory's move needs `make lab-database` once.
 
-The datasets and models of the laboratory on Render are not copied yet. It keeps running from its old repository until then.
+The datasets and models of the laboratory on Render are not copied yet. It keeps running from its old repository until then. Part 7 of cnr's `docs/server-day.md` copies them.

@@ -170,7 +170,8 @@ flowchart TB
 You need Docker with Compose, and `make`.
 
 ```sh
-cp .env.example .env      # then edit it: the file explains each value
+cp .env.example .env      # the file explains each value
+python3 tools/fill_secrets.py   # random passwords and keys
 make up                   # builds and starts everything
 make tables               # creates the registry's tables
 curl http://localhost:8080/ready
@@ -193,8 +194,8 @@ says how to copy it in.
 | `make restore-test` | Prove that a backup can be restored |
 | `make copy-database` | Copy the registry's data from Supabase |
 
-On a server, give the API and the website their own names in `.env` (`SITE_ADDRESS`, `WEB_ADDRESS` and
-`PUBLIC_URL`). Caddy then gets the HTTPS certificates.
+On a server, follow [docs/server-day.md](docs/server-day.md): every step from an empty machine to the
+domain switch.
 
 ## Work on it
 
@@ -244,6 +245,7 @@ Some rules are checked by tests, so a mistake stops the build:
 | --- | --- |
 | [Roadmap](docs/roadmap.md) | The phases, and which are done |
 | [Porting queue](docs/porting-queue.md) | Every part, where it lives and what is left |
+| [Server day](docs/server-day.md) | Every step from an empty server to the domain switch |
 | [Moving the database](docs/database-move.md) | Copying the live data in |
 | [ML laboratory](apps/ml-lab/README.md) | Datasets, models and how they are governed |
 
