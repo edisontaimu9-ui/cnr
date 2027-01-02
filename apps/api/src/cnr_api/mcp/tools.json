@@ -1,0 +1,4713 @@
+{
+ "search_food": {
+  "set": "food",
+  "title": "Search Food",
+  "description": "Find CANDIDATE foods by name; returns a list with ids. Baby and infant products are left out unless the query has a baby word; use search_baby_foods for those. For ONE best-match food with per-100 g values use find_food; to filter by brand, ingredient or category use search_foods_advanced. Searches the Chakudya Nutrition Registry (Malawi food composition database). Three tiers, same order as the Chakudya API's own internal lookup cascade: (1) exact/substring match in the local database, (2) typo-tolerant fuzzy match against the local database (handles misspellings like 'Chinagwa' for 'Chinangwa', or a plain English name against a Chichewa-labelled entry), (3) the registry's wider data tier (USDA FoodData Central / Open Food Facts / FatSecret, consolidated into the CNR) for foods not in the local database at all. Use this to find a food before calling get_food_details or calculate_nutrients.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Food name to search for, e.g. 'nsima' or 'banana'"
+    },
+    "category": {
+     "type": "string",
+     "description": "Optional category filter, a name from foods_local_categories (e.g. Staples) — only applies to the exact/substring tier"
+    },
+    "limit": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 100,
+     "default": 10
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "get_food_details": {
+  "set": "food",
+  "title": "Get Food Details",
+  "description": "Fetch full details (per-100g/ml nutrients, category) for a single food by its Chakudya database id. Use search_food first to find the id.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "food_id": {
+     "type": [
+      "string",
+      "number"
+     ],
+     "description": "The CNR food id from search_food"
+    }
+   },
+   "required": [
+    "food_id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "calculate_nutrients": {
+  "set": "food",
+  "title": "Calculate Nutrients For A Quantity",
+  "description": "Calculate the actual nutrient content of a specific quantity of one food, scaling from the database's per-100g/100ml values. Provide either food_id (preferred, from search_food) or food_name (will be resolved via search). All CNR nutrient values are per 100g/100ml, so this tool does the grams-based scaling for you.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "food_id": {
+     "type": [
+      "string",
+      "number"
+     ]
+    },
+    "food_name": {
+     "type": "string"
+    },
+    "quantity_grams": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Quantity actually consumed, in grams (or ml for liquids)"
+    }
+   },
+   "required": [
+    "quantity_grams"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "analyze_meal": {
+  "set": "food",
+  "title": "Analyze A Meal (Multiple Foods)",
+  "description": "Given a list of foods and quantities making up a meal, resolve each food in the CNR database, scale its nutrients to the quantity eaten, and return both the per-item breakdown and the meal-level totals (energy, protein, fat, carbs, fiber, sodium). Each item needs either food_id or food_name plus quantity_grams.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "food_id": {
+        "type": [
+         "string",
+         "number"
+        ]
+       },
+       "food_name": {
+        "type": "string"
+       },
+       "quantity_grams": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       }
+      },
+      "required": [
+       "quantity_grams"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 1,
+     "description": "Foods making up the meal"
+    }
+   },
+   "required": [
+    "items"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "barcode_lookup": {
+  "set": "food",
+  "title": "Packaged Product Lookup",
+  "description": "Look up a packaged food product by barcode (EAN/UPC) and/or free-text product name. Checks the community-submitted packaged foods table first, then falls back to the registry's wider data tier (USDA FoodData Central / Open Food Facts / FatSecret) via the CNR foods/lookup route. At least one of barcode or query must be provided. Use this when you have a barcode; to browse or filter packaged products by name use packaged_food_search.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "barcode": {
+     "type": "string",
+     "minLength": 6,
+     "description": "The product barcode, digits only"
+    },
+    "query": {
+     "type": "string",
+     "description": "Free-text product name to search for"
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "packaged_food_search": {
+  "set": "food",
+  "title": "Packaged Food Search",
+  "description": "Search packaged/branded food products. Pass a barcode for an exact lookup, and/or a free-text query to search by product name (substring match). At least one of barcode or query must be provided. Community packaged-foods table only, with no wider-tier fallback; for a barcode that may not be in it use barcode_lookup.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "description": "Free-text product name search"
+    },
+    "barcode": {
+     "type": "string"
+    },
+    "limit": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 50,
+     "default": 10
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "foods_autocomplete": {
+  "set": "food",
+  "title": "Food Search Autocomplete",
+  "description": "Search-as-you-type suggestions for a partial food name (e.g. 'chic' -> 'chicken breast', 'chicken soup'). Checks the local CNR tables first, then the registry's FatSecret-backed tier for anything with no local coverage — the FatSecret tier returns a 503-derived error on deployments without FATSECRET_CONSUMER_KEY/SECRET configured on a Premier or Premier Free plan. Returns suggestion names only, with no nutrient values. Use search_food for the primary, always-available search.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Partial search expression, e.g. 'chic'"
+    },
+    "max_results": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 10,
+     "default": 4
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "foods_categories": {
+  "set": "food",
+  "title": "Food Category List",
+  "description": "List FatSecret's generic food category list (e.g. Fruit, Fast Food). These names do NOT match the local Malawi table: for category names to use with search_food or foods_by_category call foods_local_categories instead. Near-static, cached 24h server-side, from the registry's FatSecret-backed tier — returns a 503-derived error on deployments without FATSECRET_CONSUMER_KEY/SECRET configured on a Premier or Premier Free plan.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "get_food_serving_sizes": {
+  "set": "food",
+  "title": "Get Realistic Serving Sizes For A Food",
+  "description": "Get realistic Malawian household serving sizes for a food (e.g. '1 medium nsima ball — 350g'), each with nutrients pre-scaled from the database's 100g/100ml basis, so no manual grams math is needed. Three tiers, most authoritative first: the food's own Malawi FCT household-measure entry, a locally-curated keyword match for that specific food, or a generic category fallback — the raw 100g/100ml reference is always included too. Use search_food first to find the food_id.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "food_id": {
+     "type": [
+      "string",
+      "number"
+     ],
+     "description": "The CNR food id from search_food"
+    }
+   },
+   "required": [
+    "food_id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "generate_nutrition_label": {
+  "set": "food",
+  "title": "Generate a Nutrition Facts Label",
+  "description": "Generate a formatted Nutrition Facts label for a food, scaled to a chosen serving size (falls back to the most authoritative serving_sizes entry — see get_food_serving_sizes — if 'serving' isn't given or doesn't match). Returns the label plus the alternate servings it could have been built from. Use search_food first to find the food_id.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "food_id": {
+     "type": [
+      "string",
+      "number"
+     ],
+     "description": "The CNR food id from search_food"
+    },
+    "serving": {
+     "type": "string",
+     "description": "Optional case-insensitive substring to pick a specific serving label (e.g. 'cup', '100g'); omit for the default"
+    }
+   },
+   "required": [
+    "food_id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "find_food": {
+  "set": "food",
+  "title": "Find a Food (best match, per-100 g composition)",
+  "description": "Look up ONE food by name (English or Chichewa, typos tolerated) and return its nutrient composition per 100 g from the Chakudya Nutrition Registry: Malawi food composition table first, then cached/wider USDA, Open Food Facts and FatSecret data. Picks the best match using the query's intent; if it was not confident it says so and lists alternates. Use this first when you need real nutrient values (e.g. 'mgaiwa', 'ufa woyera', 'kondowole') before comparing foods or using a calculator. tier='wider' skips local data. For a list of candidates and ids use search_food; to filter by brand or ingredient use search_foods_advanced.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Food name, e.g. 'mgaiwa' or 'rice cooked'"
+    },
+    "barcode": {
+     "type": "string",
+     "minLength": 8,
+     "maxLength": 14
+    },
+    "tier": {
+     "type": "string",
+     "enum": [
+      "wider"
+     ],
+     "description": "Skip local data and use the wider USDA/OFF/FatSecret tier"
+    },
+    "with_servings": {
+     "type": "boolean",
+     "default": false,
+     "description": "Include the household serving sizes known for this food"
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "foods_local_categories": {
+  "set": "food",
+  "title": "List Local Food Categories",
+  "description": "List the category names the local Malawi food table really uses (for example Staples, Animal, Baby foods), each with a food count. Use these names for foods_by_category and for the category filter on search_food and search_foods_advanced. Do NOT use foods_categories for that: it is FatSecret's separate list and its names don't match the local table.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "foods_by_category": {
+  "set": "food",
+  "title": "Browse Foods by Category",
+  "description": "List foods in one local Malawi food category (no search text needed), e.g. Staples or Animal. Get valid category names from foods_local_categories, not foods_categories (a different list). To narrow a category by name use search_foods_advanced.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "category": {
+     "type": "string",
+     "minLength": 1
+    },
+    "max_results": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 20
+    }
+   },
+   "required": [
+    "category"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "search_baby_foods": {
+  "set": "food",
+  "title": "Search Baby and Infant Foods",
+  "description": "Search or list only the baby and infant foods (infant cereals, jarred baby food) in the local table. search_food and find_food leave these out of ordinary name searches so they don't crowd out regular foods; use this tool when you want them. Leave query empty to list them all.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string"
+    },
+    "max_results": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 20
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "search_foods_advanced": {
+  "set": "food",
+  "title": "Search Foods and Packaged Products (typo/synonym tolerant, brand and ingredient filters)",
+  "description": "Typo-tolerant search over the local foods table with Chichewa/English synonym expansion (chinangwa also finds cassava), plus packaged-product search by brand or by an ingredient. Give any of query, category, brand or ingredient. Rows are tagged _source and _match_type so you can tell what matched. Local data only; use find_food for the wider USDA/OFF/FatSecret tier. For a plain name search that returns ids use search_food.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string"
+    },
+    "category": {
+     "type": "string"
+    },
+    "brand": {
+     "type": "string"
+    },
+    "ingredient": {
+     "type": "string"
+    },
+    "max_results": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 20
+    },
+    "min_similarity": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "find_food_substitutes": {
+  "set": "food",
+  "title": "Find Food Substitutes",
+  "description": "Resolve a food, classify it into a Malawi-relevant substitution group (e.g. staple grains, legumes, animal protein), and return the closest alternatives from that same group — ranked purely by closeness in the group's primary nutrient per 100g (e.g. protein for protein-group foods), each with a per-100g comparison against the original. Does NOT know about cost, local availability, taste, or portion size — nutritional closeness only.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "food_name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "limit": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 15,
+     "default": 5
+    }
+   },
+   "required": [
+    "food_name"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "compare_foods_nutrients": {
+  "set": "food",
+  "title": "Compare Foods Side-by-Side",
+  "description": "Compare 2-6 foods side-by-side: per-100g energy/macros/full micronutrient panel for each, plus a nutrient-by-nutrient pivot flagging which food is highest/lowest for each. Where a published, sourced glycaemic index/load value exists for a food, it's included (GI/GL is never estimated — a food without a sourced entry gets a clearly-labelled qualitative fiber/carb heuristic instead, never a made-up number).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "food_names": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 2,
+     "maxItems": 6,
+     "description": "2-6 food names to compare, e.g. ['nsima', 'rice', 'potatoes']"
+    }
+   },
+   "required": [
+    "food_names"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "calculate_recipe_nutrition": {
+  "set": "food",
+  "title": "Calculate Recipe Nutrition",
+  "description": "Given a recipe's ingredients (each with quantity and optional unit) and how many servings it yields, resolve every ingredient (local database first, then the registry's wider data tier), sum nutrients across the whole recipe, and divide by servings to get per-serving figures plus a generated nutrition label. Each ingredient needs food_id or food_name plus quantity; unit defaults to grams if omitted.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "ingredients": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "food_id": {
+        "type": [
+         "string",
+         "number"
+        ]
+       },
+       "food_name": {
+        "type": "string"
+       },
+       "quantity": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Amount in the given unit (defaults to grams if unit is omitted)"
+       },
+       "unit": {
+        "type": "string",
+        "description": "Unit for quantity, e.g. 'g', 'cup', 'tbsp'. Defaults to grams if omitted."
+       }
+      },
+      "required": [
+       "quantity"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 1
+    },
+    "servings": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "default": 1
+    }
+   },
+   "required": [
+    "ingredients"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "analyze_meal_clinical": {
+  "set": "food",
+  "title": "Analyze a Meal (Clinical Layer)",
+  "description": "Analyze a single eaten meal's ingredients for: macronutrient breakdown (kcal and % from protein/carbs/fat, Atwater 4/4/9, compared against the standard adult AMDR range), which core food groups (Grains/Legumes/Protein/Vegetables/Fruits/Dairy) are present vs missing, and — if 'conditions' is supplied — meal-level clinical screening flags for diabetes, hypertension, kidney_disease, pregnancy, paediatric, anaemia, and/or food_allergy (allergens[] required when 'food_allergy' is included). If 'daily_targets' is supplied (kcal/protein_g/carbs_g/fat_g), also compares this meal's totals against those. Purely descriptive — never invents a personalized target itself; flags are for a clinician/patient to weigh, not a diagnosis or prescription.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "meal_type": {
+     "type": "string",
+     "description": "e.g. 'breakfast', 'lunch', 'dinner', 'snack' — descriptive only"
+    },
+    "ingredients": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "food_id": {
+        "type": [
+         "string",
+         "number"
+        ]
+       },
+       "food_name": {
+        "type": "string"
+       },
+       "quantity": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Amount in the given unit (defaults to grams if unit is omitted)"
+       },
+       "unit": {
+        "type": "string",
+        "description": "Unit for quantity, e.g. 'g', 'cup', 'tbsp'. Defaults to grams if omitted."
+       }
+      },
+      "required": [
+       "quantity"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 1
+    },
+    "daily_targets": {
+     "type": "object",
+     "properties": {
+      "kcal": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "protein_g": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "carbs_g": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "fat_g": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     },
+     "additionalProperties": false,
+     "description": "Optional caller-supplied daily targets to compare this meal against — never inferred here from age/sex/weight."
+    },
+    "conditions": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "diabetes",
+       "hypertension",
+       "kidney_disease",
+       "pregnancy",
+       "paediatric",
+       "anaemia",
+       "food_allergy"
+      ]
+     }
+    },
+    "allergens": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "peanut",
+       "tree_nut",
+       "dairy",
+       "egg",
+       "soy",
+       "wheat_gluten",
+       "fish",
+       "shellfish",
+       "sesame"
+      ]
+     },
+     "description": "Required if conditions includes 'food_allergy'"
+    },
+    "age": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    }
+   },
+   "required": [
+    "ingredients"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "parse_ingredients_text": {
+  "set": "food",
+  "title": "Parse Free-Text Ingredients",
+  "description": "Parse a free-text description of ingredients (e.g. '2 eggs, 1 cup rice, 100g chicken and half an avocado') into a structured ingredients[] list (food_name, quantity, unit) suitable for feeding straight into calculate_recipe_nutrition or analyze_meal_clinical. Uses an LLM on the Chakudya API side — quality depends on how clearly the text describes discrete food items and amounts.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true
+  }
+ },
+ "measures_catalog": {
+  "set": "food",
+  "title": "Household and Standard Measures Catalogue",
+  "description": "List every unit Chakudya understands (cups, spoons, scoops, chipande, g, ml, oz...), the printed reference tables and scoop sizes. Optional section: units | scoop_sizes | reference_tables | sources.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "section": {
+     "type": "string",
+     "enum": [
+      "units",
+      "scoop_sizes",
+      "reference_tables",
+      "sources"
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "measures_convert": {
+  "set": "food",
+  "title": "Convert Between Measures (no food)",
+  "description": "Convert an amount from one unit to another (e.g. 3 tbsp to ml). Volume converts to volume and weight to weight; for grams of a food to cups use food_convert. Leave 'to' empty to get every unit of the same kind.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "amount": {
+     "anyOf": [
+      {
+       "type": "number",
+       "minimum": 0
+      },
+      {
+       "type": "string"
+      }
+     ],
+     "description": "A number or fraction such as 0.5 or '1/2'"
+    },
+    "from": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Source unit, e.g. 'tbsp', 'cup', 'g'"
+    },
+    "to": {
+     "type": "string",
+     "description": "Target unit; omit for all units of the same kind"
+    }
+   },
+   "required": [
+    "amount",
+    "from"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "food_convert": {
+  "set": "food",
+  "title": "Convert a Food Amount (household <-> weight) with Nutrients",
+  "description": "For one food and one amount, convert household measures (cup, tbsp, scoop 16, chipande, piece...) to standard weight, or weight/volume to household equivalents, and return the nutrients for that amount. Give food_name or food_id. Cup means 250 ml; use 'us cup' for 240 ml. When the food has no cup/spoon serving on file, water density is assumed and flagged.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "food_name": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Food name, e.g. 'maize flour'"
+    },
+    "food_id": {
+     "type": "integer",
+     "exclusiveMinimum": 0
+    },
+    "amount": {
+     "anyOf": [
+      {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      {
+       "type": "string"
+      }
+     ],
+     "default": 1
+    },
+    "unit": {
+     "type": "string",
+     "default": "g",
+     "description": "e.g. g, kg, cup, tbsp, chipande, piece"
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "submit_packaged_food": {
+  "set": "food",
+  "title": "Submit a Packaged Food (Manual)",
+  "description": "Submit a new packaged/branded product by barcode and name, with optional nutrition fields. Auto-tagged status=pending for review. Returns 409-derived data (already_exists:true) instead of erroring if an approved/pending row already has this barcode. A rejected prior submission for the same barcode is overwritten in place. Additional nutrition fields beyond barcode/product_name/per/serving_size can be passed and will be forwarded as-is.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "barcode": {
+     "type": "string",
+     "minLength": 1
+    },
+    "product_name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "per": {
+     "type": "string",
+     "enum": [
+      "100g",
+      "100ml",
+      "serving"
+     ]
+    },
+    "serving_size": {
+     "type": "string",
+     "description": "e.g. '30g'"
+    },
+    "extra_fields": {
+     "type": "object",
+     "additionalProperties": {},
+     "description": "Any additional nutrition fields to include (e.g. energy_kcal, protein_g, fat_g, carbs_g)."
+    }
+   },
+   "required": [
+    "barcode",
+    "product_name"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ "submit_packaged_food_photo": {
+  "set": "food",
+  "title": "Submit a Packaged Food via Photo (Vision OCR)",
+  "description": "Submit a new packaged product from 1-5 photos of its nutrition label. The Chakudya API sends the photos to a vision model, combines what it reads across all of them, and inserts a pending row (source=ocr_ai). Fails with a needs_retry result (nothing written) if no photo shows a legible nutrition label. Same duplicate-detection behavior as submit_packaged_food. Each image must be a data:image/...;base64,... URL or bare base64 (assumed JPEG).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "images": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 1,
+     "maxItems": 5
+    },
+    "barcode": {
+     "type": "string",
+     "description": "Optional — takes priority over anything the vision model reads."
+    }
+   },
+   "required": [
+    "images"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ "list_pending_packaged_foods": {
+  "set": "food",
+  "admin": true,
+  "title": "List Pending Packaged Food Submissions (Admin)",
+  "description": "Admin review queue: packaged food rows with status=pending from either submission path (manual or ocr_ai), oldest first. For admins.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "source": {
+     "type": "string",
+     "enum": [
+      "manual",
+      "ocr_ai"
+     ]
+    },
+    "limit": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 100,
+     "default": 50
+    },
+    "offset": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "list_favorites": {
+  "set": "user",
+  "title": "List a User's Favorites",
+  "description": "List the foods/packaged products a given user_id has favorited, most-relevant pagination via limit/offset (or cursor-based if a cursor is supplied).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "user_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Client-supplied user/device identifier"
+    },
+    "resource_type": {
+     "type": "string",
+     "enum": [
+      "food",
+      "packaged"
+     ]
+    },
+    "limit": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 100,
+     "default": 50
+    },
+    "offset": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0
+    },
+    "cursor": {
+     "type": "string",
+     "description": "Switches to keyset pagination when present, even empty string"
+    }
+   },
+   "required": [
+    "user_id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "save_favorite": {
+  "set": "user",
+  "title": "Save a Favorite",
+  "description": "Save a food or packaged product as a favorite for a given user_id. Idempotent — saving the same (user_id, resource_type, resource_id) again is a no-op rather than a duplicate.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "user_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "resource_type": {
+     "type": "string",
+     "enum": [
+      "food",
+      "packaged"
+     ]
+    },
+    "resource_id": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "user_id",
+    "resource_type",
+    "resource_id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "remove_favorite": {
+  "set": "user",
+  "title": "Remove a Favorite",
+  "description": "Remove a previously saved favorite for a given user_id. No error if it doesn't exist — the response includes removed:false in that case instead.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "user_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "resource_type": {
+     "type": "string",
+     "enum": [
+      "food",
+      "packaged"
+     ]
+    },
+    "resource_id": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "user_id",
+    "resource_type",
+    "resource_id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "list_view_history": {
+  "set": "user",
+  "title": "List a User's Recently Viewed Items",
+  "description": "List a given user_id's recently viewed foods/packaged products, most recent first. Nothing is tracked automatically — items only appear here after an explicit log_view call.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "user_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "resource_type": {
+     "type": "string",
+     "enum": [
+      "food",
+      "packaged"
+     ]
+    },
+    "limit": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 100,
+     "default": 50
+    },
+    "offset": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0
+    }
+   },
+   "required": [
+    "user_id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "log_view": {
+  "set": "user",
+  "title": "Log a Viewed Item",
+  "description": "Record that a user_id viewed a specific food/packaged product, for later retrieval via list_view_history. Upserts on (user_id, resource_type, resource_id) — repeat views update the viewed_at timestamp in place rather than creating duplicate rows. Opt-in only; call this explicitly when you want a view remembered.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "user_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "resource_type": {
+     "type": "string",
+     "enum": [
+      "food",
+      "packaged"
+     ]
+    },
+    "resource_id": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "user_id",
+    "resource_type",
+    "resource_id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "log_food_entry": {
+  "set": "user",
+  "title": "Log a Food Diary Entry",
+  "description": "Log a meal/snack entry (calories, meal type, optional food name) to a user's nutrition diary for a given date (defaults to today server-side if entry_date is omitted).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "user_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "meal_type": {
+     "type": "string",
+     "enum": [
+      "breakfast",
+      "lunch",
+      "snack",
+      "dinner"
+     ]
+    },
+    "calories": {
+     "type": "number",
+     "minimum": 0
+    },
+    "food_name": {
+     "type": "string"
+    },
+    "entry_date": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+   },
+   "required": [
+    "user_id",
+    "meal_type",
+    "calories"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ "list_food_log": {
+  "set": "user",
+  "title": "List Food Diary Entries",
+  "description": "List a user's nutrition diary entries, most recent first. Optionally filter to a single date (YYYY-MM-DD).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "user_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "date": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "limit": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 100,
+     "default": 50
+    },
+    "offset": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0
+    }
+   },
+   "required": [
+    "user_id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "delete_food_log_entry": {
+  "set": "user",
+  "title": "Delete a Food Diary Entry",
+  "description": "Delete one nutrition diary entry by id. The owning user_id must match.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "entry_id": {
+     "type": [
+      "string",
+      "number"
+     ]
+    },
+    "user_id": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "entry_id",
+    "user_id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "get_food_log_summary": {
+  "set": "user",
+  "title": "Get Food Diary Summary",
+  "description": "Aggregate a user's nutrition diary into calorie totals. 'daily' (default) gives one day's breakdown by meal type; 'weekly' gives a 7-day window ending on 'date' (default today) with per-day totals, a per-meal breakdown across the whole week, and the daily average.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "user_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "period": {
+     "type": "string",
+     "enum": [
+      "daily",
+      "weekly"
+     ],
+     "default": "daily"
+    },
+    "date": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "description": "Anchor/end date, defaults to today"
+    }
+   },
+   "required": [
+    "user_id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "memory_recall": {
+  "set": "user",
+  "title": "Recall Session Memory",
+  "description": "Recall the top-K memory rows most relevant to a query. Uses the current MCP session automatically if session_id is omitted, so a model can just call this without tracking session_id itself. Use this to pull back facts previously written with memory_write before answering something that may depend on earlier context in the same session.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "session_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Defaults to the current MCP session's Mcp-Session-Id if omitted"
+    },
+    "query": {
+     "type": "string",
+     "minLength": 1
+    },
+    "top_k": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "default": 5
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "memory_write": {
+  "set": "user",
+  "title": "Write Session Memory",
+  "description": "Write a raw memory fact (e.g. a detail about a patient/case worth recalling later in the same session). Uses the current MCP session automatically if session_id is omitted — call this whenever something worth remembering for later in the conversation comes up, without needing to invent or track a session_id yourself. Written facts are periodically consolidated (every hour) into a compact summary, but are searchable via memory_recall right away.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "session_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Defaults to the current MCP session's Mcp-Session-Id if omitted"
+    },
+    "content": {
+     "type": "string",
+     "minLength": 1
+    },
+    "kind": {
+     "type": "string",
+     "default": "fact"
+    },
+    "patient_label": {
+     "type": "string",
+     "description": "Optional label to scope the fact to a specific patient/case within the session"
+    }
+   },
+   "required": [
+    "content"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ "memory_consolidate": {
+  "set": "user",
+  "admin": true,
+  "title": "Consolidate Session Memory (Admin)",
+  "description": "Manually trigger memory consolidation for one session, rather than waiting for the next hour. Sessions with fewer than 6 unconsolidated facts are skipped (status='skipped'). For admins.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "session_id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Defaults to the current MCP session's Mcp-Session-Id if omitted"
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ "rag_retrieve": {
+  "set": "knowledge",
+  "title": "RAG Retrieve (Raw Semantic Chunks)",
+  "description": "Semantic search over the Chakudya RAG knowledge base (includes ingested nutrition textbook content) and return the raw matching chunks — no LLM-generated answer, just the ranked source passages. Use this when you want to read/cite the underlying material yourself rather than get a synthesized answer.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "minLength": 1
+    },
+    "context": {
+     "type": "string",
+     "enum": [
+      "both",
+      "oasis",
+      "thanzi"
+     ],
+     "default": "both"
+    },
+    "top_k": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 20,
+     "default": 5
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "search_guidelines": {
+  "set": "knowledge",
+  "title": "Search Clinical Nutrition Guidelines",
+  "description": "Ask a clinical nutrition guideline question and get a grounded answer with numbered citations, generated by the Chakudya RAG orchestrator (semantic search + rerank + LLM answer). Best for questions like 'what is the recommended protein intake for a stage 3 CKD patient' where you want a synthesized, cited answer rather than raw passages.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "minLength": 1
+    },
+    "top_k": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 20,
+     "default": 6
+    },
+    "session_id": {
+     "type": "string",
+     "description": "Optional Oasis session id to personalize with that session's recalled memory"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "retrieve_evidence": {
+  "set": "knowledge",
+  "title": "Retrieve Supporting Evidence",
+  "description": "Retrieve a broader evidence base for a nutrition topic — runs the same grounded RAG orchestrator as search_guidelines but with context='both' (clinical + general sources) and a higher default top_k, for when you need wider supporting evidence rather than a narrow clinical-guideline answer.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "minLength": 1
+    },
+    "top_k": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 20,
+     "default": 8
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "ingest_document": {
+  "set": "knowledge",
+  "admin": true,
+  "title": "Ingest a Document into the RAG Knowledge Base (Admin)",
+  "description": "Add a new document's content into the Chakudya RAG knowledge base so it becomes retrievable via rag_retrieve/search_guidelines/retrieve_evidence. For admins.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "content": {
+     "type": "string",
+     "minLength": 1
+    },
+    "source": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Citation-friendly source label, e.g. a document title"
+    },
+    "context": {
+     "type": "string",
+     "enum": [
+      "clinical",
+      "general",
+      "both"
+     ],
+     "default": "both"
+    },
+    "metadata": {
+     "type": "object",
+     "additionalProperties": {}
+    }
+   },
+   "required": [
+    "content",
+    "source"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ "disease_information": {
+  "set": "knowledge",
+  "title": "Disease Information (Nutrition-Focused, Educational)",
+  "description": "Get educational, nutrition-focused background on a disease or condition (e.g. 'type 2 diabetes', 'chronic kidney disease', 'kwashiorkor') — pathophysiology overview and dietary/nutritional management considerations, grounded on the CNR RAG knowledge base with citations. This is educational content, not a diagnosis or individualized treatment plan.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "condition": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Disease or condition name"
+    },
+    "focus": {
+     "type": "string",
+     "description": "Optional angle to focus on, e.g. 'dietary management' or 'complications'"
+    }
+   },
+   "required": [
+    "condition"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "medicine_information": {
+  "set": "knowledge",
+  "title": "Medicine Information (Educational, No Prescribing)",
+  "description": "Get general educational information about a medication's nutrition-relevant profile — e.g. known food-drug interactions, nutrient depletion effects, general dietary considerations — grounded on the CNR RAG knowledge base with citations. This tool NEVER returns dosing, administration instructions, or prescribing guidance; it is strictly educational background, not clinical decision support for prescribing.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "medicine": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Medication name (generic or brand)"
+    }
+   },
+   "required": [
+    "medicine"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "iom_dri_eer_calculator": {
+  "set": "energy",
+  "title": "IOM/DRI Estimated Energy Requirement (EER) Calculator",
+  "description": "Compute Estimated Energy Requirement using the Institute of Medicine (2002/2005) DRI prediction equations (Box 2.1), covering infants 0-2y (weight only), children 3-18y, adults 19+ and pregnant/lactating women. The API picks the equation that applies from age, sex and BMI (normal-weight, overweight/obese or combined) and returns every applicable estimate plus one recommended figure, so life_stage is used for the sex, pregnancy and lactation settings. Give age_months for infants, age_years and height_cm for everyone else, trimester for pregnancy and months_postpartum for lactation.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "life_stage": {
+     "type": "string",
+     "enum": [
+      "infant_0_2y",
+      "child_boy_3_8_normal",
+      "child_boy_9_18_normal",
+      "child_girl_3_8_normal",
+      "child_girl_9_18_normal",
+      "child_boy_3_18_overweight",
+      "child_girl_3_18_overweight",
+      "adult_male_normal_bmi18_5_25",
+      "adult_female_normal_bmi18_25",
+      "adult_male_overweight_obese_bmi25plus",
+      "adult_female_overweight_obese_bmi25plus",
+      "adult_male_combined_bmi18_5plus",
+      "adult_female_combined_bmi18_5plus",
+      "pregnant_14_18",
+      "pregnant_19_50",
+      "lactating_14_18",
+      "lactating_19_50"
+     ]
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Required for all life stages except infant_0_2y"
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Required for all life stages except infant_0_2y"
+    },
+    "age_months": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Required for infant_0_2y (0-35 months)"
+    },
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ],
+     "description": "Only for infant_0_2y, where it does not change the result; every other life stage implies it"
+    },
+    "physical_activity_level": {
+     "type": "string",
+     "enum": [
+      "sedentary",
+      "low_active",
+      "active",
+      "very_active"
+     ],
+     "default": "sedentary",
+     "description": "Used for every life stage except infant_0_2y"
+    },
+    "trimester": {
+     "type": "string",
+     "enum": [
+      "first",
+      "second",
+      "third"
+     ],
+     "description": "Required for pregnant_14_18 / pregnant_19_50"
+    },
+    "months_postpartum": {
+     "type": "string",
+     "enum": [
+      "first_6_months",
+      "second_6_months"
+     ],
+     "description": "Required for lactating_14_18 / lactating_19_50"
+    }
+   },
+   "required": [
+    "life_stage",
+    "weight_kg"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "met_activity_energy_calculator": {
+  "set": "energy",
+  "title": "MET-Based Activity Energy Expenditure Calculator",
+  "description": "Estimate kcal expended during a physical activity using its metabolic equivalent (MET) value: kcal = MET x weight(kg) x duration(hours). Pick a known activity from Table 2.4 via `activity` (an id such as walking_3mph, swimming or cycling_moderate; energy_factors_reference lists them all), or supply a custom `met_value` for an activity not in the table.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "duration_minutes": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "activity": {
+     "type": "string",
+     "description": "A Table 2.4 activity id, e.g. walking_3mph, swimming, cycling_moderate"
+    },
+    "met_value": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Custom MET value, used if `activity` is omitted"
+    }
+   },
+   "required": [
+    "weight_kg",
+    "duration_minutes"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "alcohol_kcal_calculator": {
+  "set": "energy",
+  "title": "Alcoholic Beverage Calorie Calculator",
+  "description": "Compute kcal in an alcoholic beverage from volume (oz) and proof: kcal = volume_oz x proof x 0.8. Proof is the US convention where 100-proof = 50% ethyl alcohol by volume (i.e. pass the proof number itself, e.g. 86, not a fraction).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "volume_oz": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "proof": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "volume_oz",
+    "proof"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "tee_activity_band_estimator": {
+  "set": "energy",
+  "title": "TEE Activity-Band Estimator (Simplified)",
+  "description": "Estimate Total Energy Expenditure from a known/measured REE using the simplified activity-level banding method (Nelms/Ireton-Jones Ch.2): minimal activity = REE x 1.10-1.20, moderate = REE x 1.25-1.40, strenuous = REE x 1.45-1.60. These ranges are described in the source as expert opinion rather than evidence-based, and are a quicker bedside alternative to the full IOM/DRI prediction equations when you already have a predicted or measured REE. The bands are read from the API.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "ree_kcal_per_day": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "activity_level": {
+     "type": "string",
+     "enum": [
+      "minimal",
+      "moderate",
+      "strenuous"
+     ]
+    }
+   },
+   "required": [
+    "ree_kcal_per_day",
+    "activity_level"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "fever_stress_ree_adjustment": {
+  "set": "energy",
+  "title": "Fever REE Adjustment",
+  "description": "Adjust a baseline REE for fever, per the classic Hardy & DuBois relationship cited in Nelms/Ireton-Jones Ch.2: REE increases ~7% for each degree F above 98.6°F, or ~13% for each degree C above 37°C. Provide body_temp_f or body_temp_c. Returns 0% adjustment if temperature is at or below normal.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "ree_kcal_per_day": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "body_temp_f": {
+     "type": "number"
+    },
+    "body_temp_c": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "ree_kcal_per_day"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "atwater_food_energy_calculator": {
+  "set": "energy",
+  "title": "Atwater Food Energy Calculator",
+  "description": "Compute total kcal and macronutrient % breakdown from grams of protein, fat, carbohydrate, and (optionally) alcohol, using the Atwater factors (4/9/4/7 kcal/g respectively). Useful for a manually specified recipe or formulated feed, as opposed to calculate_nutrients which pulls per-100g values from the Chakudya food database.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "protein_g": {
+     "type": "number",
+     "minimum": 0,
+     "default": 0
+    },
+    "fat_g": {
+     "type": "number",
+     "minimum": 0,
+     "default": 0
+    },
+    "carbohydrate_g": {
+     "type": "number",
+     "minimum": 0,
+     "default": 0
+    },
+    "alcohol_g": {
+     "type": "number",
+     "minimum": 0,
+     "default": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "dri_eer_reference_lookup": {
+  "set": "energy",
+  "title": "DRI EER Reference Lookup (Table 2.2)",
+  "description": "Look up the published DRI reference EER (kcal/day) for a healthy, active person of reference height/weight at a given life stage (Table 2.2) — infants through adults, pregnant, and lactating women. This is a quick sanity-check reference table, not a per-patient calculation; use iom_dri_eer_calculator for an individualized estimate. Pass a search term matching part of a group label (e.g. 'adult', '3-8', 'lactating 19-50 first'); omit to return the full table.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "life_stage_search": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "energy_factors_reference": {
+  "set": "energy",
+  "title": "Energy Engine Factors and Equations",
+  "description": "List the factors, equations and reference tables behind Chakudya's energy engine (activity levels, PAL categories, stress factors, IOM equations). Read this to see which stress ids and PAL values energy_requirements accepts.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "energy_requirements": {
+  "set": "energy",
+  "title": "Energy Requirements (Chakudya engine)",
+  "description": "Estimate energy needs with Chakudya's engine: Mifflin-St Jeor or measured REE, stress factors (fever, custom), activity factor/PAL/activity log, and the IOM EER equations for every age group including pregnancy and lactation. Returns one recommended figure with the reason, every step, and other applicable estimates. Needs sex, age and weight/height. Children 3-18 y with weight and height get their BMI percentile looked up from the WHO tables. Call energy_factors_reference for valid ids. Estimate only; confirm clinically.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_months": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height_m": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "measured_ree_kcal": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Indirect calorimetry result, preferred when available"
+    },
+    "rq": {
+     "type": "object",
+     "properties": {
+      "vo2": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "vco2": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     },
+     "required": [
+      "vo2",
+      "vco2"
+     ],
+     "additionalProperties": false
+    },
+    "bmi_for_age_percentile": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "activity_factor": {
+     "type": "string",
+     "description": "minimal | moderate | strenuous"
+    },
+    "activity_position": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "low",
+        "mid",
+        "high"
+       ]
+      },
+      {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     ]
+    },
+    "pal": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "pal_category": {
+     "type": "string",
+     "enum": [
+      "sedentary",
+      "low_active",
+      "active",
+      "very_active"
+     ]
+    },
+    "activities": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "delta_pal_per_hour": {
+        "type": "number"
+       },
+       "hours": {
+        "type": "number"
+       },
+       "minutes": {
+        "type": "number"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "stress": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": true
+     },
+     "description": "e.g. [{id:'fever', ...params}]"
+    },
+    "pregnancy": {
+     "type": "object",
+     "properties": {
+      "trimester": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 3
+      }
+     },
+     "required": [
+      "trimester"
+     ],
+     "additionalProperties": false
+    },
+    "lactation": {
+     "type": "object",
+     "properties": {
+      "months_postpartum": {
+       "type": "number",
+       "minimum": 0
+      }
+     },
+     "required": [
+      "months_postpartum"
+     ],
+     "additionalProperties": false
+    },
+    "prefer": {
+     "type": "string",
+     "enum": [
+      "iom",
+      "ree"
+     ]
+    }
+   },
+   "required": [
+    "sex",
+    "weight_kg"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "food_energy_calculate": {
+  "set": "energy",
+  "title": "Food Energy from Macronutrients (Atwater)",
+  "description": "Compute kcal/kJ and the macronutrient energy split from grams of protein, fat, carbohydrate and alcohol, or from a weight and percent composition, optionally with an alcoholic drink (volume in US oz plus proof or abv_percent). Uses 4/9/4/7 kcal per g.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "protein_g": {
+     "type": "number",
+     "minimum": 0
+    },
+    "fat_g": {
+     "type": "number",
+     "minimum": 0
+    },
+    "carbohydrate_g": {
+     "type": "number",
+     "minimum": 0
+    },
+    "alcohol_g": {
+     "type": "number",
+     "minimum": 0
+    },
+    "fiber_g": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Informational, not added"
+    },
+    "weight_g": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "protein_pct": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "fat_pct": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "carbohydrate_pct": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "alcohol_pct": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "alcohol": {
+     "type": "object",
+     "properties": {
+      "volume_oz": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "proof": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "abv_percent": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     },
+     "required": [
+      "volume_oz"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "activity_energy_list": {
+  "set": "energy",
+  "title": "Physical Activity Energy Table (kcal per hour)",
+  "description": "Browse the physical-activity energy table (Krause Appendix 10). Filter by q or activity; give weight_kg to get kcal per hour for that body weight, otherwise the printed weight columns (110-250 lb) are returned.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "q": {
+     "type": "string"
+    },
+    "activity": {
+     "type": "string"
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "activity_energy_calculate": {
+  "set": "energy",
+  "title": "Energy Spent on a List of Activities",
+  "description": "Estimate total kcal for a day's activities at the person's body weight (interpolated from the Krause table; flagged outside 110-250 lb). Each activity has a name (from activity_energy_list), optional type, and minutes or hours.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "weight_kg": {
+     "type": "number",
+     "minimum": 20,
+     "maximum": 250
+    },
+    "activities": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "activity": {
+        "type": "string",
+        "minLength": 1
+       },
+       "type": {
+        "type": "string"
+       },
+       "minutes": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "hours": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       }
+      },
+      "required": [
+       "activity"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 1
+    }
+   },
+   "required": [
+    "weight_kg",
+    "activities"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "harris_benedict_bee_calculator": {
+  "set": "energy",
+  "title": "Harris-Benedict BEE Calculator",
+  "description": "Compute Basal Energy Expenditure (BEE) via the Harris-Benedict equation: Males = 66.5 + 13.8(Wt kg) + 5.0(Ht cm) - 6.8(Age); Females = 655.1 + 9.6(Wt kg) + 1.9(Ht cm) - 4.7(Age). Optionally apply a stress factor (see stress_factor_reference) and/or 24-hour adjustment factors (see twenty_four_hour_energy_adjustment_reference) to the BEE in the same call. If more than one stress factor would apply clinically, pass only the single highest one, per source, do not stack them.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "stress_factor": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Optional single stress factor to multiply BEE by (use the highest applicable one only)."
+    },
+    "adjustment_factor": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Optional additional 24-hour adjustment factor (ventilation, sedation, activity) to multiply by."
+    },
+    "body_temp_c": {
+     "type": "number",
+     "description": "Optional body temperature in °C; applies ±13% per °C above/below 37°C to the running total."
+    }
+   },
+   "required": [
+    "sex",
+    "weight_kg",
+    "height_cm",
+    "age_years"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "stress_factor_reference": {
+  "set": "energy",
+  "title": "Stress Factor Reference (Barak et al, 2002)",
+  "description": "Look up clinical stress factors to multiply against BEE (e.g. from harris_benedict_bee_calculator), per Barak et al (2002). Covers starvation/refeeding, post-op, surgery, organ transplant, IBD, fracture, sepsis/infection, peritonitis, multiple trauma, respiratory failure/COPD, active TB, acute/chronic/septic pancreatitis, TBI/closed head injury, acute spinal cord injury, ICU sepsis, CVA, leukaemia, lymphoma, solid tumours, liver disease, and wound healing. If more than one condition applies, per source use only the single HIGHEST stress factor, not the sum or product of several. Provide a condition_key to look up one row, or omit it to return the full table (the keys are in the full table).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "condition_key": {
+     "type": "string",
+     "description": "Optional key for a single condition, e.g. 'wound_healing'. Omit to return the full table."
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "twenty_four_hour_energy_adjustment_reference": {
+  "set": "energy",
+  "title": "24-Hour Energy Expenditure Adjustment Reference",
+  "description": "Look up the 24-hour energy expenditure adjustment factors that accompany the Harris-Benedict/stress factor calculation: ventilation (0.95), body temperature (±13% per °C above/below 37°C), sedatives/paralytics/barbiturates (0.75-1.00), activity while bedridden and awake (1.1-1.2), and activity while very restless (1.2-1.45). Always multiply these factors with BEE (or with BEE x stress factor, if a stress factor also applies).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "protein_requirement_by_stress_level": {
+  "set": "energy",
+  "title": "Protein Requirement by Stress Level",
+  "description": "Look up g/kg/day protein requirement by degree of metabolic stress (0=Normal, 1=Mild, 2=Moderate, 3=Severe). Compensate separately for losses from wounds/stoma/fistula, and note protein is not often given above 16g N (100g protein)/day except in catabolic critical illness. Provide weight_kg to also get the g/day range. To grade stress from a 24h urinary nitrogen result instead, use nitrogen_balance_calculator.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "stress_level": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 3,
+     "description": "0-3. Omit to return the full table."
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "npe_nitrogen_ratio_calculator": {
+  "set": "energy",
+  "title": "NPE:Nitrogen Ratio Calculator",
+  "description": "Calculate the non-protein-energy to nitrogen (NPE:N2) ratio (g protein / 6.25 = g N2; ratio = NPE kcal / g N2) and interpret degree of metabolic stress: >150:1 normal/mildly elevated, 100-150:1 moderate stress, 80-100:1 severe stress.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "npe_kcal": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Non-protein energy, kcal/24h"
+    },
+    "protein_g": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Protein intake, g/24h"
+    }
+   },
+   "required": [
+    "npe_kcal",
+    "protein_g"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "nitrogen_balance_calculator": {
+  "set": "energy",
+  "title": "Nitrogen Balance Calculator (General ICU)",
+  "description": "Calculate 24h urinary nitrogen, total urinary nitrogen, and total nitrogen output from urine volume and urinary urea, then grade degree of metabolic stress against the urinary-N2 interpretation table. Formulas: Urinary Nitrogen = urine_volume_L x urinary_urea_mmol_L x 0.028 (represents only the nitrogen derived from urea); Total Urinary Nitrogen = Urinary Nitrogen x 1.2 (theoretically accounts for all sources of urinary nitrogen); Total Nitrogen Output = Total Urinary Nitrogen + 4g/24h obligatory losses. May be inaccurate in unstable patients — affected by changes in hydration status, impaired liver/renal function, GI haemorrhage, and catabolic critical illness; does not account for losses from wounds/fistulae. This is distinct from burn_nitrogen_balance, which uses a different (UUN-based) formula for burn patients.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "urine_volume_l": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "24-hour urine volume, litres"
+    },
+    "urinary_urea_mmol_l": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Urinary urea concentration, mmol/L"
+    }
+   },
+   "required": [
+    "urine_volume_l",
+    "urinary_urea_mmol_l"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "carbohydrate_requirement_reference": {
+  "set": "energy",
+  "title": "Carbohydrate Requirement Reference",
+  "description": "Reference values for estimating carbohydrate requirements: usual = 60-70% of NPE OR 30-70% of total energy OR 2-4 mg/kg/min OR 3-5 g/kg/min; minimum = 150-200 g/24h; maximum = 6-7 mg/kg/min in the absence of metabolic stress, 4-5 mg/kg/min in severe stress (7.2 g/kg/day), 4-5 mg/kg/min for TPN. Provide weight_kg to also compute g/day from the mg/kg/min bounds.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "fat_requirement_reference": {
+  "set": "energy",
+  "title": "Fat Requirement Reference",
+  "description": "Reference values for estimating fat requirements: usual = 30-40% of non-protein energy; minimum = 100-200 g/week (absolute minimum for providing essential fatty acids); maximum = 1-2 g/kg/day (considered safe, ESPEN 2009). In acute pancreatitis: give 0.8-1.5 g/kg fat via TPN and keep serum triglycerides <12 mmol/L. Also consider other IV fat sources, e.g. propofol (see propofol_fat_content_calculator).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "propofol_fat_content_calculator": {
+  "set": "energy",
+  "title": "Propofol Fat Content Calculator",
+  "description": "Calculate propofol dose and the fat delivered via its lipid emulsion carrier. 1 mL of Propofol 1% contains 10 mg propofol and 0.1 g fat; 1 mL of Propofol 2% contains 20 mg propofol and 0.1 g fat.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "propofol_percent": {
+     "type": "string",
+     "enum": [
+      "1",
+      "2"
+     ],
+     "description": "Propofol concentration: '1' for 1%, '2' for 2%"
+    },
+    "volume_ml": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "propofol_percent",
+    "volume_ml"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "cho_fat_ratio_reference": {
+  "set": "energy",
+  "title": "CHO:Fat Ratio Reference",
+  "description": "Reference table for carbohydrate:fat ratios as a percent of non-protein energy (NPE): 70:30 for normal requirements; 60:40 for glucose intolerance (blood glucose >10 mmol/L); 50:50 for a patient difficult to wean off the ventilator, or respiratory failure (i.e. high pCO2). Also consider other sources of glucose, e.g. glucose administration in intravenous fluids.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "electrolyte_replacement_reference": {
+  "set": "energy",
+  "title": "Electrolyte Replacement Reference",
+  "description": "Reference dosing for phosphate, potassium, and magnesium replacement. Phosphate: supplement 1-2 mg daily = 50 mmol/24h, or 0.08 mmol/kg over 8h, or 15 mmol NaPO4 over 2h for rapid replacement. Potassium: 20-80 mmol at 10 mmol/hr via peripheral line or 20 mmol/hr via central line; expect serum K to rise by 0.25 mmol/L for each 20 mmol KCl infused IV. Magnesium: 1-2 g MgSO4 — e.g. 2g over 4h, or 0.5 mmol/kg/day. For an estimate of total potassium deficit from a serum potassium level, use potassium_deficit_estimator.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "electrolyte": {
+     "type": "string",
+     "enum": [
+      "phosphate",
+      "potassium",
+      "magnesium"
+     ],
+     "description": "Omit to return all three."
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "potassium_deficit_estimator": {
+  "set": "energy",
+  "title": "Potassium Deficit Estimator",
+  "description": "Estimate total body potassium deficit band from a serum potassium level: serum K of 3-4 mmol/L reflects a 100-200 mmol K deficit; serum K of 2-3 mmol/L reflects a 200-400 mmol K deficit. Also returns the expected serum K rise of 0.25 mmol/L for each 20 mmol KCl infused IV, for planning replacement.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "serum_k_mmol_l": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "serum_k_mmol_l"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "icu_fluid_requirement_calculator": {
+  "set": "energy",
+  "title": "ICU Fluid Requirement Calculator",
+  "description": "Estimate normal adult fluid requirements at 30-35 mL/kg/day. In the ICU, fluid requirements are normally determined by the treating doctor — this is a reference estimate only, not a prescription.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "weight_kg"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "diabetes_exchange_lookup": {
+  "set": "clinical",
+  "title": "Diabetes Exchange List Lookup",
+  "description": "Look up foods in the diabetic exchange list (e.g. UCT-style exchange system) by exchange type (e.g. 'starch', 'fruit', 'meat', 'fat', 'milk', 'vegetable'). Returns exchange portion data for carbohydrate counting / meal planning in diabetes care.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "string",
+     "description": "Exchange category, e.g. 'starch', 'fruit', 'meat', 'fat'"
+    },
+    "limit": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 200,
+     "default": 50
+    },
+    "offset": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "renal_exchange_lookup": {
+  "set": "clinical",
+  "title": "Renal Exchange List Lookup",
+  "description": "Look up foods in the renal diet exchange list (based on the RenalSmart South African exchange system) — potassium, phosphorus, and sodium content relevant to chronic kidney disease / dialysis diets.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "limit": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 200,
+     "default": 50
+    },
+    "offset": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "enteral_formula_lookup": {
+  "set": "clinical",
+  "title": "Enteral Formula Lookup",
+  "description": "Look up enteral/parenteral nutrition formulas by feeding route (e.g. 'oral', 'NG', 'PEG', 'IV'). Returns formula composition (energy density, protein content, etc.) for tube feeding / malnutrition management planning.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "route": {
+     "type": "string",
+     "description": "Feeding route, e.g. 'oral', 'NG', 'PEG', 'IV'"
+    },
+    "limit": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 200,
+     "default": 50
+    },
+    "offset": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "dri_life_stages": {
+  "set": "clinical",
+  "title": "List DRI Life Stage Groups",
+  "description": "List every life-stage group the DRI tables have data for (code, label, sex, life_stage_type, age range) — use a code from here with dri_lookup's life_stage parameter, or with dri_compare_intake.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "dri_lookup": {
+  "set": "clinical",
+  "title": "Look Up Dietary Reference Intakes",
+  "description": "Look up EAR/RDA/AI/UL for one nutrient or every tracked nutrient, for a resolved life stage. Resolve the life stage either by passing life_stage (a code from dri_life_stages — takes priority) or by age (+ sex if age >= 9, + life_stage_type for pregnancy/lactation from age 14 up). Omit 'nutrient' to get every nutrient for that life stage plus the standard adult AMDR macronutrient ranges and sodium chronic-disease-risk-reduction intake.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "life_stage": {
+     "type": "string",
+     "description": "A code from dri_life_stages — takes priority over age/sex if both given"
+    },
+    "nutrient": {
+     "type": "string",
+     "description": "A nutrient key, e.g. 'calcium_mg', 'iron_mg', 'protein_g'. Omit for all tracked nutrients."
+    },
+    "age": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Age in years, used only if life_stage is omitted"
+    },
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ],
+     "description": "Required with age if age >= 9"
+    },
+    "life_stage_type": {
+     "type": "string",
+     "enum": [
+      "normal",
+      "pregnancy",
+      "lactation"
+     ],
+     "default": "normal"
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "dri_compare_intake": {
+  "set": "clinical",
+  "title": "Compare Intake Against DRI Targets",
+  "description": "Compare an actual day's (or meal's) nutrient intake against a resolved life stage's RDA/AI targets, flagging percent of target and whether the UL is exceeded. 'intake' uses the same field names as calculate_recipe_nutrition/analyze_meal_clinical's total_nutrients (e.g. protein_g, calcium_mg, vitc_mg) — pipe either straight in. Only nutrients both present in 'intake' and tracked in the DRI tables are compared; others are listed as skipped with a reason. Resolve the life stage the same way as dri_lookup (life_stage code, or age +/- sex/life_stage_type).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "intake": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "number"
+     },
+     "description": "Nutrient totals to compare, e.g. { calcium_mg: 850, iron_mg: 12 }"
+    },
+    "life_stage": {
+     "type": "string",
+     "description": "A code from dri_life_stages — takes priority over age/sex if both given"
+    },
+    "age": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "life_stage_type": {
+     "type": "string",
+     "enum": [
+      "normal",
+      "pregnancy",
+      "lactation"
+     ],
+     "default": "normal"
+    }
+   },
+   "required": [
+    "intake"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "aspen_refeeding_risk_adult": {
+  "set": "clinical",
+  "title": "ASPEN Refeeding Syndrome Risk — Adults (Table 3)",
+  "description": "Stratify an adult (18y+) as moderate or significant risk for refeeding syndrome per ASPEN Table 3. Moderate risk needs 2 of the criteria met at 'moderate' level; significant risk needs just 1 criterion met at 'significant' level (significant always outranks moderate). BMI and weight loss are auto-classified from numbers; the other criteria (caloric intake pattern, prefeeding electrolyte abnormality, physical-exam loss of subcutaneous fat/muscle mass, comorbidity severity) require your own clinical assessment against the ASPEN table wording — pass the level you've already determined for each.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "bmi": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "weight_loss_percent": {
+     "type": "number",
+     "description": "Percent body weight lost; interpreted together with weight_loss_timeframe"
+    },
+    "weight_loss_timeframe": {
+     "type": "string",
+     "enum": [
+      "1_month",
+      "3_months",
+      "6_months"
+     ],
+     "description": "Per Table 3: moderate = 5% in 1 month; significant = 7.5% in 3 months OR >10% in 6 months"
+    },
+    "caloric_intake_level": {
+     "type": "string",
+     "enum": [
+      "none",
+      "moderate",
+      "significant"
+     ],
+     "description": "Moderate: none/negligible oral intake 5-6 days, OR <75% of estimated need for >7 days during acute illness/injury, OR <75% of estimated need for >1 month. Significant: none/negligible oral intake >7 days, OR <50% of estimated need for >5 days during acute illness/injury, OR <50% of estimated need for >1 month."
+    },
+    "prefeeding_electrolyte_abnormality_level": {
+     "type": "string",
+     "enum": [
+      "none",
+      "moderate",
+      "significant"
+     ],
+     "description": "Moderate: minimally low or normal current K/phosphorus/magnesium with recent low levels needing minimal/single-dose supplementation. Significant: moderately/significantly low levels, or minimally low/normal with recent low levels needing significant/multiple-dose supplementation. Note electrolytes may be normal despite total-body deficiency."
+    },
+    "subcutaneous_fat_loss": {
+     "type": "string",
+     "enum": [
+      "none",
+      "moderate",
+      "significant"
+     ]
+    },
+    "muscle_mass_loss": {
+     "type": "string",
+     "enum": [
+      "none",
+      "moderate",
+      "significant"
+     ]
+    },
+    "comorbidity_severity": {
+     "type": "string",
+     "enum": [
+      "none",
+      "moderate",
+      "significant"
+     ],
+     "description": "Severity of a higher-RS-risk comorbidity (e.g. chronic alcohol/drug use disorder, eating disorder, malabsorptive state, cancer, postbariatric surgery, prolonged fasting) if present"
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "aspen_refeeding_risk_pediatric": {
+  "set": "clinical",
+  "title": "ASPEN Refeeding Syndrome Risk — Pediatric (Table 5)",
+  "description": "Stratify a pediatric patient (>28 days to <18y) as mild, moderate, or significant risk for refeeding syndrome per ASPEN Table 5. Mild risk needs 3 criteria at 'mild' or higher; moderate needs 2 at 'moderate' or higher; significant needs just 1 at 'significant' (higher levels always outrank lower). NOT intended for neonates ≤28 days of life or ≤44 weeks corrected gestational age — ASPEN gives no validated criteria for that group in this paper. Weight-for-length/BMI-for-age z-score change, weight gain vs expected, energy-intake duration, and MUAC z-score are auto-classified from numbers; electrolyte abnormality and comorbidity severity require your own clinical assessment.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "z_score_change_from_baseline": {
+     "type": "number",
+     "description": "Change from baseline in weight-for-length z-score (1-24 months) or BMI-for-age z-score (2-20 years). Mild -1 to -1.9, moderate -2 to -2.9, significant -3 or beyond."
+    },
+    "weight_gain_percent_of_expected": {
+     "type": "number",
+     "description": "Current weight gain as % of expected/norm. Mild <75%, moderate <50%, significant <25%."
+    },
+    "low_intake_days": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Consecutive days of protein/energy intake <75% of estimated need. Mild 3-5 days, moderate 5-7 days, significant >7 days."
+    },
+    "prefeeding_electrolyte_abnormality_level": {
+     "type": "string",
+     "enum": [
+      "none",
+      "mild",
+      "moderate",
+      "significant"
+     ],
+     "description": "Mild: mildly abnormal or decreased to 25% below lower limit of normal. Moderate/significant: moderately/significantly abnormal or down to 25-50% below lower limit of normal (the table gives the same wording for both moderate and significant columns)."
+    },
+    "comorbidity_severity": {
+     "type": "string",
+     "enum": [
+      "none",
+      "mild",
+      "moderate",
+      "significant"
+     ]
+    },
+    "subcutaneous_fat_loss": {
+     "type": "string",
+     "enum": [
+      "none",
+      "mild",
+      "moderate",
+      "significant"
+     ],
+     "description": "Direct clinical assessment; alternatively supply muac_z_score"
+    },
+    "muscle_mass_loss": {
+     "type": "string",
+     "enum": [
+      "none",
+      "moderate",
+      "significant"
+     ],
+     "description": "Direct clinical assessment; note ASPEN gives no 'mild' criterion for muscle mass loss. Alternatively supply muac_z_score."
+    },
+    "muac_z_score": {
+     "type": "number",
+     "description": "Mid-upper arm circumference z-score, used for BOTH subcutaneous-fat-loss and muscle-mass-loss criteria per Table 5. Fat: mild -1 to -1.9, moderate -2 to -2.9, severe -3 or beyond. Muscle: moderate -2 to -2.9, severe -3 or beyond (no mild band)."
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "aspen_refeeding_syndrome_severity": {
+  "set": "clinical",
+  "title": "ASPEN Refeeding Syndrome Severity Classification",
+  "description": "Classify refeeding syndrome severity per the ASPEN consensus definition: a decrease in any 1, 2, or 3 of serum phosphorus, potassium, and/or magnesium by 10-20% (mild), 20-30% (moderate), or >30% (severe), and/or organ dysfunction resulting from a decrease in any of these, and/or due to thiamin deficiency (severe) — occurring within 5 days of reintroducing or substantially increasing calorie provision after undernourishment. Supply baseline + current levels (any consistent unit) for whichever electrolytes were measured, or a pre-computed percent_decrease directly.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "phosphorus_baseline": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "phosphorus_current": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "phosphorus_percent_decrease": {
+     "type": "number",
+     "description": "Use instead of baseline/current if already computed"
+    },
+    "potassium_baseline": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "potassium_current": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "potassium_percent_decrease": {
+     "type": "number"
+    },
+    "magnesium_baseline": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "magnesium_current": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "magnesium_percent_decrease": {
+     "type": "number"
+    },
+    "organ_dysfunction_from_electrolyte_decrease": {
+     "type": "boolean",
+     "description": "Any organ dysfunction resulting from a decrease in phosphorus, potassium, and/or magnesium"
+    },
+    "thiamin_deficiency": {
+     "type": "boolean"
+    },
+    "within_5_days_of_refeeding": {
+     "type": "boolean",
+     "description": "Whether this occurred within 5 days of reinitiating/substantially increasing calorie provision — required by the ASPEN definition for this to be classified as RS at all"
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "aspen_refeeding_initiation_guidance": {
+  "set": "clinical",
+  "title": "ASPEN Refeeding Initiation & Advancement Guidance (Table 6/7)",
+  "description": "Weight-based initiation and advancement guidance for a patient at risk of refeeding syndrome, per ASPEN Table 6 (adults 18y+) or Table 7 (pediatric). Adults: initiate at 10-20 kcal/kg/day (or 100-150 g dextrose) for the first 24h, advancing by 33% of goal every 1-2 days. Pediatric: initiate nutrition at a maximum of 40-50% of goal, starting the glucose infusion rate (GIR) around 4-6 mg/kg/min and advancing 1-2 mg/kg/min daily up to a max of 14-18 mg/kg/min. Both populations: delay/reduce initiation if prefeeding phosphorus/potassium/magnesium are severely low, until corrected; electrolyte and thiamin dosing and monitoring cadence follow the same pattern in both tables. This is general guidance only — Table 6/7 both note it 'may be changed based on practitioner judgment and clinical presentation.'",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "population": {
+     "type": "string",
+     "enum": [
+      "adult",
+      "pediatric"
+     ]
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "at_risk_for_rs": {
+     "type": "boolean",
+     "description": "Whether this patient has been assessed as at risk for RS (e.g. via aspen_refeeding_risk_adult/_pediatric) — determines whether the closer at-risk monitoring cadence applies"
+    },
+    "prefeeding_electrolytes_severely_low": {
+     "type": "boolean",
+     "description": "Severely low prefeeding phosphorus, potassium, or magnesium — both tables say initiation of or increasing calories should be delayed until corrected in this case"
+    }
+   },
+   "required": [
+    "population",
+    "weight_kg"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "carbohydrate_content_calculator": {
+  "set": "clinical",
+  "title": "Carbohydrate Content Calculator",
+  "description": "Compute the carbohydrate content of a weighed portion of food from its food-label carbohydrate-per-100g value: carb_in_portion_g = (carb_per_100g / 100) x portion_weight_g. Optionally provide a target_carb_g instead of portion_weight_g to solve in reverse for the portion weight needed to hit a carbohydrate target. Provide exactly one of portion_weight_g or target_carb_g.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "carb_per_100g": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Carbohydrate (g) per 100g, from the food label — use 'Carbohydrate', not 'of which sugars'."
+    },
+    "portion_weight_g": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Weighed portion size in grams. Omit if using target_carb_g instead."
+    },
+    "target_carb_g": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Desired carbohydrate amount in grams; solves for the portion weight needed. Omit if using portion_weight_g instead."
+    }
+   },
+   "required": [
+    "carb_per_100g"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "carb_containing_foods_reference": {
+  "set": "clinical",
+  "title": "Carbohydrate-Containing Foods Reference",
+  "description": "Look up which food groups raise blood glucose and require quick-acting insulin matching, versus which food groups (fat, protein, most vegetables) do not. Includes tips on non-starchy vegetables/pulses and sugary drinks. Returns both lists and tips by default.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "list": {
+     "type": "string",
+     "enum": [
+      "affects_blood_glucose",
+      "does_not_affect_blood_glucose"
+     ],
+     "description": "Optionally restrict to just one list."
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "handy_carb_measures_reference": {
+  "set": "clinical",
+  "title": "Handy Carbohydrate Measures & Weighing Rules Reference",
+  "description": "Look up quick everyday carbohydrate estimates (e.g. '1 thin slice bread = 10g carbohydrate') and the weighing rules of thumb for bread, pasta/rice/noodles/chips, and jacket potatoes (fraction of cooked weight that is carbohydrate). Useful when a food label isn't available.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "mealtime_insulin_dose_calculator": {
+  "set": "clinical",
+  "title": "Mealtime Insulin Dose Calculator (ICR + Correction)",
+  "description": "Compute a total quick-acting (QA) mealtime insulin dose from two components: (1) a carb dose = (total_carb_g / 10) x icr_units_per_10g, matching the insulin-to-carbohydrate ratio (ICR); and (2) an optional correction dose = (current_bg_mmol_l - target_bg_midpoint) / isf_mmol_l_per_unit, matching the correction/insulin-sensitivity factor (ISF). Provide current_bg_mmol_l with target_bg_low_mmol_l and target_bg_high_mmol_l to include a correction; omit them to get the carb dose only. isf_mmol_l_per_unit defaults to 2.5 (midpoint of the typical 2-3 mmol/L per unit range) if a correction is requested but no ISF is supplied. A blood glucose below the target midpoint gives a correction of 0 (it never reduces the carb dose). This mirrors a worked example: 50g carbohydrate at a 1u:10g ratio = 5 units, plus a BG of 12 mmol/L against a 6-8 mmol/L target at ISF 2.5 = 2 correction units, for a total of 7 units. Starting estimate only: the ratio, ISF and targets belong to the person's diabetes team.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "total_carb_g": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Total carbohydrate in the meal/snack, in grams."
+    },
+    "icr_units_per_10g": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Insulin-to-carbohydrate ratio, in QA units per 10g carbohydrate (e.g. 1 for a 1u:10g ratio, 1.5 for 1.5u:10g)."
+    },
+    "current_bg_mmol_l": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Current blood glucose in mmol/L. Provide together with the target range to add a correction dose."
+    },
+    "target_bg_low_mmol_l": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Lower bound of the pre-meal/before-bed target blood glucose range, mmol/L."
+    },
+    "target_bg_high_mmol_l": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Upper bound of the pre-meal/before-bed target blood glucose range, mmol/L."
+    },
+    "isf_mmol_l_per_unit": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Correction/insulin sensitivity factor: mmol/L that 1 unit of QA insulin lowers blood glucose by. Defaults to 2.5 if omitted and a correction is being calculated."
+    }
+   },
+   "required": [
+    "total_carb_g",
+    "icr_units_per_10g"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "insulin_types_reference": {
+  "set": "clinical",
+  "title": "Background & Quick-Acting Insulin Types Reference",
+  "description": "Look up common background (basal) insulin names (Toujeo, Tresiba, Levemir, Lantus, Insulatard, Insuman Basal, Humulin I) and quick-acting insulin names with their onset/peak/duration profile (Novorapid, Humalog, Apidra: onset 15-20 min; Fiasp: onset 5-10 min; all peak around 90 minutes with a roughly 4-hour duration). Quick-acting insulin should generally be injected around 15 minutes before eating (Fiasp can be closer to eating time) — discuss timing with the diabetes team.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "category": {
+     "type": "string",
+     "enum": [
+      "background",
+      "quick_acting"
+     ],
+     "description": "Optionally restrict to one category."
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "dose_adjustment_stepwise_reference": {
+  "set": "clinical",
+  "title": "Stepwise Carbohydrate Counting & Dose Adjustment Reference",
+  "description": "Look up the 7-step stepwise approach to carbohydrate counting and dose adjustment (from checking background insulin through to using a dose adjustment diary and troubleshooting checklist), and/or the dose adjustment checklist for problem-solving out-of-range blood glucose readings.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "section": {
+     "type": "string",
+     "enum": [
+      "stepwise_approach",
+      "dose_adjustment_checklist"
+     ],
+     "description": "Optionally restrict to one section."
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "list_drug_nutrient_interactions": {
+  "set": "clinical",
+  "title": "List Drug-Nutrient Interactions",
+  "description": "Browse the drug-nutrient interaction reference table, optionally filtered by category or severity. Use search_drug_nutrient_interactions instead for a keyword search over drug/brand/class/food/nutrient names.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "category": {
+     "type": "string"
+    },
+    "severity": {
+     "type": "string"
+    },
+    "limit": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 100,
+     "default": 50
+    },
+    "offset": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "search_drug_nutrient_interactions": {
+  "set": "clinical",
+  "title": "Search Drug-Nutrient Interactions",
+  "description": "Keyword search over the drug-nutrient interaction table. The query can be a drug name, brand name, drug class, or a nutrient/food keyword (e.g. 'warfarin', 'grapefruit', 'vitamin B12') — matches on any part of the entry, not just the drug name field.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "q": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Drug name, brand, class, or nutrient/food keyword"
+    }
+   },
+   "required": [
+    "q"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "glycaemic_index_reference": {
+  "set": "clinical",
+  "title": "Glycaemic Index/Load Reference",
+  "description": "Browse the published, sourced glycaemic index/load reference table (optionally filtered by a food-name search). Every entry cites a real source — nothing here is estimated. This is the same table compare_foods_nutrients draws its glycaemic figures from; use this directly to browse what's covered rather than only seeing it indirectly through a comparison.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "search": {
+     "type": "string",
+     "description": "Optional food-name substring filter"
+    },
+    "limit": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 100,
+     "default": 50
+    },
+    "offset": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "fhir_ncp_operation": {
+  "set": "clinical",
+  "title": "Nutrition Care Process via FHIR (screen, assess, diagnose, intervene, monitor, document)",
+  "description": "Run one operation of Chakudya's FHIR R4 Nutrition Care Process facade. operation: screen (tool = must | nrs-2002 | mna | sga | pg-sga | nacs), assess_nutrition, diagnose (NI/NC/NB codes), intervene, monitor, evaluate_goals, ncp_document (ADIME document), validate_document, care_context, nutrition_assessment, validate_questionnaire_response, translate_concept. 'parameters' is a FHIR Parameters resource, or a flat object such as {tool:'must', bmi:17.2, weightLossPercent3to6Months:6, acuteDiseaseNoIntake:false}; use {value, unit} for quantities (e.g. weight:{value:52,unit:'kg'}). Use fhir_questionnaire to get the question lists for a screening tool. Required parameters differ per operation and tool; the API's error message names whatever is missing. Screening aid only; stateless, nothing is stored.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "operation": {
+     "type": "string",
+     "enum": [
+      "screen",
+      "assess_nutrition",
+      "diagnose",
+      "intervene",
+      "monitor",
+      "evaluate_goals",
+      "ncp_document",
+      "validate_document",
+      "care_context",
+      "nutrition_assessment",
+      "validate_questionnaire_response",
+      "translate_concept"
+     ]
+    },
+    "parameters": {
+     "type": "object",
+     "additionalProperties": {}
+    }
+   },
+   "required": [
+    "operation",
+    "parameters"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "fhir_questionnaire": {
+  "set": "clinical",
+  "title": "FHIR Questionnaires (screening tool question lists)",
+  "description": "Fetch the FHIR Questionnaire for a Chakudya screening or assessment tool, so you know which questions to ask before calling fhir_ncp_operation. Omit id to list the available questionnaires.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Questionnaire id, e.g. 'must' or 'nrs-2002'"
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "fhir_ncp_diagnosis_codes": {
+  "set": "clinical",
+  "title": "NCP Nutrition Diagnosis Terminology (NI / NC / NB)",
+  "description": "The Nutrition Care Process diagnosis terminology (2006 edition: intake NI-, clinical NC-, behavioural-environmental NB- codes) as a FHIR CodeSystem.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "fhir_capability_statement": {
+  "set": "clinical",
+  "title": "Chakudya FHIR Capability Statement",
+  "description": "The FHIR CapabilityStatement listing every FHIR operation and resource Chakudya supports.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "pediatric_fluid_requirements": {
+  "set": "paediatric",
+  "title": "Pediatric Fluid Requirements (Holliday-Segar)",
+  "description": "Compute daily maintenance fluid requirement for a child using the Holliday-Segar method, given body weight in kg. Returns total mL/day and mL/hr.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "weight_kg"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "pediatric_energy_requirements": {
+  "set": "paediatric",
+  "title": "Pediatric Energy Requirements (BMR/TEE)",
+  "description": "Estimate pediatric energy needs. The result carries every applicable method at once: Schofield 1985 BMR (needs height_cm), WHO 1985 BMR, the DRI/FAO 2004 kcal/kg/day TEE table, and the DRI/IOM 2006 EER (from 3 years it uses physical_activity_level), plus a recommended figure and macronutrient grams. Needs sex, weight_kg and age_years or age_months. Optionally supply activity_factor and/or stress_factor (activity 1.0-2.15, stress 0.7-2.5) to scale BMR up to an estimated TEE. 'method' is accepted for backward compatibility and no longer changes what is returned.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "method": {
+     "type": "string",
+     "enum": [
+      "schofield_bmr",
+      "who_bmr",
+      "dri_fao_2004",
+      "dri_iom_2006"
+     ]
+    },
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_months": {
+     "type": "number",
+     "minimum": 0
+    },
+    "activity_factor": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Multiplier applied to BMR, e.g. 1.0-2.15"
+    },
+    "stress_factor": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Multiplier applied to BMR, e.g. 0.7-2.5"
+    },
+    "physical_activity_level": {
+     "type": "string",
+     "enum": [
+      "sedentary",
+      "low_active",
+      "active",
+      "very_active"
+     ],
+     "description": "Used for the DRI/IOM 2006 EER when age >= 3 years"
+    }
+   },
+   "required": [
+    "sex",
+    "weight_kg"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "pediatric_protein_requirements": {
+  "set": "paediatric",
+  "title": "Pediatric Protein Requirements",
+  "description": "Look up pediatric protein requirement (g/kg/d) from a published source and compute total g/day for a given weight. Sources: 'iom_2005' (healthy growth RDA, by age in months/years), 'aspen_sick' (ASPEN dosing guideline for sick children, by age) or 'preterm' (ASPEN enteral preterm infant protein by weight band; pass weight_kg as normal, it is converted to grams).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "source": {
+     "type": "string",
+     "enum": [
+      "iom_2005",
+      "aspen_sick",
+      "preterm"
+     ]
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_months": {
+     "type": "number",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "source",
+    "weight_kg"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "pediatric_growth_velocity": {
+  "set": "paediatric",
+  "title": "Pediatric Growth Velocity Reference",
+  "description": "Look up expected/reference growth velocity (weight gain, linear growth) from the ASPEN Paediatric and Neonatal Nutrition Support Handbook, 3rd edition. Set preterm=true for the preterm infant reference (requirements and growth monitoring targets). Otherwise returns the term table: infants 0-24 months (girls and boys separately) and children 2 to under 11 years. Pass age_months or age_years (and sex for infants) to have the request echoed beside the table; read the row that matches. To measure an actual child against this reference use pediatric_growth_velocity_assessment.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "preterm": {
+     "type": "boolean",
+     "default": false
+    },
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ],
+     "description": "Needed to read the right column for term infants age_months <= 24"
+    },
+    "age_months": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "pediatric_enteral_feed_advancement": {
+  "set": "paediatric",
+  "title": "Pediatric Enteral Feed Initiation & Advancement",
+  "description": "Initiation, advancement and goal volume guidance for pediatric enteral feeds (continuous or bolus) by age, from the Pediatric and Nutrition Support Handbook, 3rd edition (2024). With age only it returns the handbook table; add weight_kg to get absolute volumes for the child. For a full plan with a formula and energy target use pediatric_enteral_feed_plan.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    },
+    "feed_type": {
+     "type": "string",
+     "enum": [
+      "continuous",
+      "bolus"
+     ]
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Optional: returns volumes for this child instead of the raw table"
+    }
+   },
+   "required": [
+    "age_years"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "preterm_fluid_energy_requirements": {
+  "set": "paediatric",
+  "title": "Preterm Infant Fluid & Energy Requirements",
+  "description": "Estimated enteral fluid, energy and protein requirements for preterm infants (BND 415 Paediatric Medicine Resources / ASPEN), as mL/kg/day and kcal/kg/day ranges plus totals for the given weight.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "weight_kg"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "macronutrient_distribution_check": {
+  "set": "paediatric",
+  "title": "Macronutrient Distribution Range Check",
+  "description": "Look up the DRI acceptable macronutrient distribution range (% of kcal from carbohydrate, fat, protein) for a pediatric age group, and optionally check whether a proposed diet's percentages fall inside those ranges. The ranges come from the API; only the in-range comparison is done here.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "age_months": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    },
+    "proposed_carb_percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "proposed_fat_percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "proposed_protein_percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "pediatric_activity_stress_factor_reference": {
+  "set": "paediatric",
+  "title": "Pediatric Activity & Metabolic Stress Factors",
+  "description": "Paediatric activity factors (confined to bed, light, moderate, high/vigorous) and metabolic stress factors (starvation, surgery, infection/sepsis, closed head injury, trauma, burn, growth failure) from BND 415 Paediatric Medicine Resources, used to scale BMR to estimated TEE. With no inputs it returns both tables. Give bmr_kcal_per_day (from pediatric_energy_requirements, Schofield or WHO) plus an activity_level and/or metabolic_condition to get the TEE range (low/mid/high) with the factors multiplied together. Optionally give weight_kg for kcal/kg/day.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "bmr_kcal_per_day": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "activity_level": {
+     "type": "string",
+     "enum": [
+      "confined_to_bed",
+      "light",
+      "moderate",
+      "high_or_vigorous"
+     ]
+    },
+    "metabolic_condition": {
+     "type": "string",
+     "enum": [
+      "starvation",
+      "surgery",
+      "infection_sepsis",
+      "closed_head_injury",
+      "trauma",
+      "burn",
+      "growth_failure"
+     ]
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "pediatric_growth_velocity_assessment": {
+  "set": "paediatric",
+  "title": "Pediatric Growth Velocity Assessment",
+  "description": "Calculate a child's actual growth velocity from two measurements and compare it with the ASPEN Paediatric and Neonatal Nutrition Support Handbook (3rd ed.) reference. TERM (population='term'): weight in g/day and length/height in mm/day over interval_days, against the reference for the child's age and sex (infants need sex; reference runs birth to under 11 years). PRETERM (population='preterm'): weight, length and head circumference velocity plus initial weight loss and days to regain birth weight, against preterm targets.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "population": {
+     "type": "string",
+     "enum": [
+      "term",
+      "preterm"
+     ]
+    },
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "age_months": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    },
+    "interval_days": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Days between the start and end measurements"
+    },
+    "weight_start_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "weight_end_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "length_start_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Length (infants) or height (children)"
+    },
+    "length_end_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "head_circumference_start_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Preterm only"
+    },
+    "head_circumference_end_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "birth_weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Preterm only, for initial weight loss"
+    },
+    "lowest_weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Preterm only: lowest weight after birth"
+    },
+    "days_to_regain_birth_weight": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Preterm only"
+    }
+   },
+   "required": [
+    "population"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "pediatric_enteral_feed_plan": {
+  "set": "paediatric",
+  "title": "Pediatric Enteral Feed Plan (Absolute Volumes)",
+  "description": "Turn the Pediatric and Nutrition Support Handbook (3rd ed., 2024) enteral feed table into actual volumes for a child: initiation, advancement per step and goal as mL/hr (continuous) or mL/feed (bolus), the number of advancement steps to goal, estimated hours to goal (continuous), and the daily volume at goal. Needs age, feed_type and weight_kg. Optionally give the formula's kcal/mL (formula_kcal_per_ml) and an energy_target_kcal to see what the goal delivers. Use pediatric_enteral_feed_advancement to see the raw table.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "feed_type": {
+     "type": "string",
+     "enum": [
+      "continuous",
+      "bolus"
+     ]
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    },
+    "age_months": {
+     "type": "number",
+     "minimum": 0
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "formula_kcal_per_ml": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "energy_target_kcal": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "feed_type"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "bmi_for_age_classify": {
+  "set": "paediatric",
+  "title": "BMI-for-age Classification (5-19 years, Chakudya API)",
+  "description": "Classify BMI-for-age for a child or adolescent from 5y 1m to 19y 0m (61-228 completed months) using the Chakudya API's /bmi-for-age/classify endpoint: the WHO 2007 BMI-for-age table as printed in the Malawi Ministry of Health guide 'Eat Well to Live Well' (2021), Annex 2. Returns severe thinness (< -3SD), thinness (< -2SD), normal (-2SD to +1SD), overweight (> +1SD) or obesity (> +2SD), plus the exact -3SD..+3SD BMI cut-offs used for that sex and age. Provide age_months plus either bmi, or weight_kg AND height_cm (preferred — the unrounded BMI is compared). For a z-score/percentile use who_growth_zscore with standard bmi_for_age_5_19y; for a full screening workflow (MUAC, oedema, referral action) use school_age_integrated_screen. Screening aid only, not a diagnosis.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "age_months": {
+     "type": "integer",
+     "minimum": 61,
+     "maximum": 228,
+     "description": "Completed months = years x 12 + months (e.g. 7y 11m = 95). 61-228."
+    },
+    "bmi": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "BMI in kg/m^2. Omit if weight_kg and height_cm are given."
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "sex",
+    "age_months"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "fenton_preterm_classify": {
+  "set": "paediatric",
+  "title": "Fenton Preterm Growth Chart — Classify One Measurement",
+  "description": "Classify a single preterm infant measurement (weight, length, or head circumference) against the Fenton preterm growth chart (2013 or 2025 reference, default 2025) via the Chakudya API's /fenton-preterm/classify endpoint. Returns z-score, percentile, and a generic +/-2SD status (small/appropriate/large). For all three metrics at one timepoint use fenton_preterm_profile; for a series over time use fenton_preterm_growth. Screening aid only, not a diagnosis.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "metric": {
+     "type": "string",
+     "enum": [
+      "weight",
+      "length",
+      "hc"
+     ]
+    },
+    "gest_age_weeks": {
+     "type": "number",
+     "minimum": 22,
+     "maximum": 50,
+     "description": "Gestational/postmenstrual age in completed weeks."
+    },
+    "day": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 6,
+     "description": "Day of the gestational week (0-6). Default 0."
+    },
+    "value": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Grams for weight, cm for length/hc."
+    },
+    "reference_year": {
+     "type": "number",
+     "enum": [
+      2013,
+      2025
+     ],
+     "description": "2013 or 2025 (default 2025)."
+    }
+   },
+   "required": [
+    "sex",
+    "metric",
+    "gest_age_weeks",
+    "value"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "fenton_preterm_profile": {
+  "set": "paediatric",
+  "title": "Fenton Preterm Growth Chart — Weight + Length + HC Profile",
+  "description": "Classify weight, length, and head circumference together at one timepoint, via the Chakudya API's /fenton-preterm/profile endpoint. Provide at least one of weight_g/length_cm/hc_cm — any combination is fine. Returns z-score/percentile/status per metric provided. Screening aid only, not a diagnosis.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "gest_age_weeks": {
+     "type": "number",
+     "minimum": 22,
+     "maximum": 50
+    },
+    "day": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 6,
+     "description": "Day of the gestational week (0-6). Default 0."
+    },
+    "weight_g": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Weight in grams."
+    },
+    "length_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Length in cm."
+    },
+    "hc_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Head circumference in cm."
+    },
+    "reference_year": {
+     "type": "number",
+     "enum": [
+      2013,
+      2025
+     ],
+     "description": "2013 or 2025 (default 2025)."
+    }
+   },
+   "required": [
+    "sex",
+    "gest_age_weeks"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "fenton_preterm_growth": {
+  "set": "paediatric",
+  "title": "Fenton Preterm Growth Chart — Trajectory Over Time",
+  "description": "Classify a series of same-metric measurements over time (up to 50 points) via the Chakudya API's /fenton-preterm/growth endpoint. Returns each point's z-score/percentile/status plus a descriptive trend summary (first/last/min/max z, and any consecutive-point drop of >=0.67 SD flagged as a notable percentile-band crossing — descriptive only, not a clinical threshold). For velocity (g/kg/day or cm/week) use fenton_preterm_velocity instead. Screening aid only, not a diagnosis.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "metric": {
+     "type": "string",
+     "enum": [
+      "weight",
+      "length",
+      "hc"
+     ]
+    },
+    "measurements": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "gest_age_weeks": {
+        "type": "number",
+        "minimum": 22,
+        "maximum": 50
+       },
+       "day": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6,
+        "description": "Day of the gestational week (0-6). Default 0."
+       },
+       "value": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Grams for weight, cm for length/hc."
+       }
+      },
+      "required": [
+       "gest_age_weeks",
+       "value"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 1,
+     "maxItems": 50
+    },
+    "reference_year": {
+     "type": "number",
+     "enum": [
+      2013,
+      2025
+     ],
+     "description": "2013 or 2025 (default 2025)."
+    }
+   },
+   "required": [
+    "sex",
+    "metric",
+    "measurements"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "fenton_preterm_velocity": {
+  "set": "paediatric",
+  "title": "Fenton Preterm Growth Chart — Growth Velocity",
+  "description": "Compute growth velocity between consecutive same-metric measurements (2+ points) via the Chakudya API's /fenton-preterm/velocity endpoint. Weight is g/kg/day (average-weight method: delta-weight / average-weight-kg / days — the long-standing NICU convention); length/hc are cm/week. Returns one interval per consecutive pair. Screening aid only, not a diagnosis.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "metric": {
+     "type": "string",
+     "enum": [
+      "weight",
+      "length",
+      "hc"
+     ]
+    },
+    "measurements": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "gest_age_weeks": {
+        "type": "number",
+        "minimum": 22,
+        "maximum": 50
+       },
+       "day": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6,
+        "description": "Day of the gestational week (0-6). Default 0."
+       },
+       "value": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Grams for weight, cm for length/hc."
+       }
+      },
+      "required": [
+       "gest_age_weeks",
+       "value"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 2,
+     "maxItems": 50
+    },
+    "reference_year": {
+     "type": "number",
+     "enum": [
+      2013,
+      2025
+     ],
+     "description": "2013 or 2025 (default 2025)."
+    }
+   },
+   "required": [
+    "sex",
+    "metric",
+    "measurements"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "fenton_preterm_chart": {
+  "set": "paediatric",
+  "title": "Fenton Preterm Growth Chart — Rendered SVG Image",
+  "description": "Render a Fenton preterm growth chart (P3/P10/P50/P90/P97 reference curves) as an SVG image, via the Chakudya API's /fenton-preterm/chart endpoint, optionally overlaying an infant's own measurements as a dotted trajectory. Returns raw SVG markup as text (never numeric curve data — this endpoint stays an image by design, per Dr. Fenton's license terms). Pass points as an array of {gest_age_weeks, day?, value} to overlay a trajectory.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "metric": {
+     "type": "string",
+     "enum": [
+      "weight",
+      "length",
+      "hc"
+     ]
+    },
+    "reference_year": {
+     "type": "number",
+     "enum": [
+      2013,
+      2025
+     ],
+     "description": "2013 or 2025 (default 2025)."
+    },
+    "points": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "gest_age_weeks": {
+        "type": "number",
+        "minimum": 22,
+        "maximum": 50
+       },
+       "day": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6,
+        "description": "Day of the gestational week (0-6). Default 0."
+       },
+       "value": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Grams for weight, cm for length/hc."
+       }
+      },
+      "required": [
+       "gest_age_weeks",
+       "value"
+      ],
+      "additionalProperties": false
+     },
+     "maxItems": 50,
+     "description": "Optional overlay points (the infant's own measurements) to plot on the chart."
+    }
+   },
+   "required": [
+    "sex",
+    "metric"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "fenton_preterm_references": {
+  "set": "paediatric",
+  "title": "Fenton Preterm Growth Chart — Reference Metadata",
+  "description": "Static metadata for the Fenton preterm growth chart via the Chakudya API's /fenton-preterm/references endpoint: both years' citations/DOIs, sexes, metrics, the exact valid age range per (year, metric), and the license summary. No L/M/S values or anything the curve could be reconstructed from. Useful for checking valid input ranges before calling the other fenton_preterm_* tools.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "growth_assess": {
+  "set": "paediatric",
+  "title": "Combined WHO Growth Assessment (0-19 years)",
+  "description": "Assess a child or adolescent (0-228 completed months) against every applicable WHO growth indicator in one call, using Chakudya's WHO tables: length/height-for-age, weight-for-age, weight-for-length/height, BMI-for-age, head-circumference-for-age, MUAC-for-age and MUAC cut-offs. Give sex, age_months and at least one measurement. Indicators whose measurement is missing or whose age range does not apply come back under not_assessed with the reason; 'attention' lists everything outside the normal range, most serious first. Screening aid only, not a diagnosis. MUAC scheme defaults to CMAM (115/125 mm) for 6-59 months and WHO/FANTA otherwise.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "girls",
+      "boys"
+     ]
+    },
+    "age_months": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 228,
+     "description": "Whole completed months, e.g. 1y 6m = 18"
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "length_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Recumbent length (under 2 years)"
+    },
+    "height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Standing height (2 years and over)"
+    },
+    "hc_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Head circumference in cm"
+    },
+    "muac_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Mid-upper arm circumference in cm (not mm)"
+    },
+    "muac_scheme": {
+     "type": "string",
+     "enum": [
+      "who_hiv_2008",
+      "cmam"
+     ]
+    },
+    "measured": {
+     "type": "string",
+     "enum": [
+      "lying",
+      "standing"
+     ],
+     "description": "How length/height was measured, if not implied by the age"
+    }
+   },
+   "required": [
+    "sex",
+    "age_months"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "burn_fluid_resuscitation_parkland": {
+  "set": "burns",
+  "title": "Burn Fluid Resuscitation — Parkland (Baxter) Formula",
+  "description": "Calculate 24-hour crystalloid resuscitation volume for burns covering >10% TBSA using the Parkland (Baxter, 1974) formula: 4 mL x weight(kg) x %TBSA burned. Half is given in the first 8 hours from the time of injury (not from time of arrival), the remaining half over the next 16 hours.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "tbsa_burned_percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100,
+     "description": "Total body surface area burned, percent. Formula is indicated for >10% TBSA."
+    },
+    "hours_since_burn": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Hours elapsed since the burn injury (not since hospital arrival), if known"
+    }
+   },
+   "required": [
+    "weight_kg",
+    "tbsa_burned_percent"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "burn_energy_requirements": {
+  "set": "burns",
+  "title": "Burn Energy Requirements — Toronto (adult) / Schofield (pediatric)",
+  "description": "Estimate resting energy expenditure (REE) for a burn patient. Adults (>=18y): Toronto equation (requires a Harris-Benedict basal value, computed internally with no stress/activity factors, per the source). Children (all pediatric ages): weight-only Schofield equation (Mrazek et al Indirect calorimetry remains the gold standard when available; this is a fallback estimate.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height_cm": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    },
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "tbsa_burned_percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100,
+     "description": "Required for adults (Toronto)"
+    },
+    "kcal_intake_past_24h": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Required for adults (Toronto): calorie intake in the past 24 hours"
+    },
+    "body_temp_c": {
+     "type": "number",
+     "description": "Required for adults (Toronto): body temperature, Celsius"
+    },
+    "days_post_burn": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Required for adults (Toronto): days since burn injury, injury day = 0"
+    }
+   },
+   "required": [
+    "weight_kg",
+    "height_cm",
+    "age_years",
+    "sex"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "burn_protein_requirements": {
+  "set": "burns",
+  "title": "Burn Protein Requirements",
+  "description": "Estimate protein needs (g/kg/day) and the target non-protein-calorie:nitrogen (NPC:N) ratio by burn size, per ESPEN endorsed recommendations (Rousseau et al 2013, Table 1). Burn patients need substantially higher protein than other critically ill patients: adults 1.5-2 g/kg/day, children 1.5-3 g/kg/day. Note: adult intakes above 2.2 g/kg/day show no further benefit on net protein synthesis (Wolfe et al, Adv Shock Res 1983), and pediatric intakes up to 3 g/kg/day showed no added advantage over lower doses (O'Neil et al, J Burn Care Rehabil 1989).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "tbsa_burned_percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "If given, also returns total grams/day"
+    },
+    "is_pediatric": {
+     "type": "boolean",
+     "description": "If true, uses the pediatric 1.5-3 g/kg/day range"
+    }
+   },
+   "required": [
+    "tbsa_burned_percent"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "burn_nitrogen_balance": {
+  "set": "burns",
+  "title": "Burn Nitrogen Balance",
+  "description": "Calculate nitrogen balance (Nitrogen Balance = protein_intake_g/6.25 - UUN/0.8 + 4) and, if percent open wound is given, add the Gottschlich (1993) estimated nitrogen loss through burned tissue: <10% open = 0.02 g N/kg/day, 11-30% = 0.05 g N/kg/day, >31% = 0.12 g N/kg/day. Nitrogen losses should begin to decrease as wounds heal or engraft.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "protein_intake_g": {
+     "type": "number",
+     "minimum": 0,
+     "description": "24-hour protein intake, grams"
+    },
+    "uun_g": {
+     "type": "number",
+     "minimum": 0,
+     "description": "24-hour urine urea nitrogen (UUN), grams"
+    },
+    "open_wound_percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Required for the burned-tissue N-loss estimate"
+    }
+   },
+   "required": [
+    "protein_intake_g",
+    "uun_g"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "burn_micronutrient_dosing": {
+  "set": "burns",
+  "title": "Burn Micronutrient Dosing Guidance",
+  "description": "Vitamin and trace-element dosing guidance for burn patients by burn size, per ESPEN endorsed recommendations plus the case-study/cohort sources cited in the deck. Note: albumin, prealbumin, and transferrin are NOT useful for assessing protein intake in burn patients (affected by hydration, inflammation, hypermetabolism).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "tbsa_burned_percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "bmi": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Used for the Vitamin A dose-halving criterion"
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Used for the Vitamin A dose-halving criterion"
+    },
+    "chronically_malnourished": {
+     "type": "boolean",
+     "description": "Used for the Vitamin A dose-halving criterion"
+    },
+    "open_wound_percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100,
+     "description": "Used to flag Vitamin A discontinuation threshold"
+    }
+   },
+   "required": [
+    "tbsa_burned_percent"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "burn_glucose_glycemic_targets": {
+  "set": "burns",
+  "title": "Burn Carbohydrate Delivery & Glycemic Targets",
+  "description": "Carbohydrate delivery limit and blood glucose targets for burn patients, per ESPEN endorsed recommendations (strong recommendation, Rousseau et al 2013, Table 1): limit carbohydrate delivery to 55-60% of total energy intake and not exceeding 5 mg/kg/min in both adults and children (~7 g/kg/day in a standard adult), and keep blood glucose between 5-8 mmol/l via continuous IV insulin infusion.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "If given, computes the max carbohydrate g/day ceiling"
+    },
+    "total_energy_kcal_per_day": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "If given, computes the carbohydrate kcal/day range at 55-60% of total energy"
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "burn_pediatric_maintenance_fluid_holliday_segar": {
+  "set": "burns",
+  "title": "Pediatric Maintenance Fluid — Holliday-Segar Method",
+  "description": "Estimate daily MAINTENANCE fluid requirement (not acute burn resuscitation fluid) using the Holliday-Segar method: 1-10kg = 100 mL/kg; 11-20kg = 1000 mL + 50 mL/kg for each kg over 10; >20kg = 1500 mL + 20 mL/kg for each kg over 20. For acute resuscitation of burns >10% TBSA, use burn_fluid_resuscitation_parkland instead — these are two different clinical purposes.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   },
+   "required": [
+    "weight_kg"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "burn_indirect_calorimetry_ree": {
+  "set": "burns",
+  "title": "Resting Energy Expenditure from Indirect Calorimetry (Weir Equation)",
+  "description": "Convert measured VO2 and VCO2 (from a metabolic cart) into REE using the modified Weir equation: REE (kcal/day) = 1.44 x (3.9 x VO2[mL/min] + 1.1 x VCO2[mL/min]). Optionally applies a 1.4x activity factor (meets needs of 95% of burn patients per source) and/or a daytime variability adjustment (10-20%, since measurements are typically taken overnight at rest). Indirect calorimetry is the gold-standard measurement this source recommends over any predictive equation.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "vo2_ml_per_min": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Oxygen consumed, mL/min"
+    },
+    "vco2_ml_per_min": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Carbon dioxide produced, mL/min"
+    },
+    "apply_activity_factor": {
+     "type": "boolean",
+     "description": "If true, also returns REE x 1.4 (total energy expenditure estimate meeting 95% of burn patients' needs)"
+    },
+    "daytime_variability_percent": {
+     "type": "number",
+     "minimum": 10,
+     "maximum": 20,
+     "description": "If given (10-20), also returns REE increased by this percent to account for daytime activity, since measurement is typically taken overnight at rest"
+    },
+    "tbsa_burned_percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100,
+     "description": "Optional — used only to attach the source's TBSA/REE context note, not in the calculation itself"
+    }
+   },
+   "required": [
+    "vo2_ml_per_min",
+    "vco2_ml_per_min"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "burn_pediatric_predictive_equations_comparison": {
+  "set": "burns",
+  "title": "Pediatric Burn Predictive BMR Equations — Side-by-Side Comparison",
+  "description": "Returns every applicable equation from Table 1 (Curreri Junior, Galveston, Mayes, Schofield [weight-only pediatric version], WHO) for the given age/sex/weight, side by side rather than picking one. The source's own point: all of these have historically OVERPREDICTED BMR, leading to overfeeding and complications (hyperglycemia, hepatosteatosis, ventilator dependence from hypercapnia) — measured REE via indirect calorimetry is recommended over any of them. NOTE: the Schofield formula here is weight-only and differs from the weight+height Schofield equations in burn_energy_requirements (a different published source/variant) — they will not agree.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sex": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    },
+    "age_years": {
+     "type": "number",
+     "minimum": 0
+    },
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "tbsa_burned_percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100,
+     "description": "Required for Curreri Junior, Galveston, and Mayes (burn-specific formulas); not needed for Schofield/WHO (general basal equations)"
+    }
+   },
+   "required": [
+    "sex",
+    "age_years",
+    "weight_kg"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ "burn_hypermetabolism_pharmacologic_dosing": {
+  "set": "burns",
+  "title": "Burn Hypermetabolism Pharmacologic Agents — Dosing Reference",
+  "description": "Dosing reference for the anabolic/catabolic-antagonist agents used to modulate the hypermetabolic response in pediatric burns: growth hormone, IGF-1/IGFBP-3, insulin, propranolol, and oxandrolone. IMPORTANT: includes a regulatory safety flag for oxandrolone (FDA withdrew approval June 23, 2023) not present in older sources.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "weight_kg": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "If given, scales weight-based doses to this patient"
+    }
+   },
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ }
+}

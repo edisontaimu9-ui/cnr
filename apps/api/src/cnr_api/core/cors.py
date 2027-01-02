@@ -9,9 +9,11 @@ from fastapi import Request, Response
 HEADERS = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, apikey",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, apikey, Mcp-Session-Id, "
+    "Mcp-Protocol-Version",
     "Access-Control-Max-Age": "86400",
     "Access-Control-Expose-Headers": "X-Request-Id, Retry-After, WWW-Authenticate, "
+    "Mcp-Session-Id, "
     "Content-Disposition, X-Rows-Hidden-For-Privacy, X-Minimum-Group-Size, X-Label-Column",
 }
 

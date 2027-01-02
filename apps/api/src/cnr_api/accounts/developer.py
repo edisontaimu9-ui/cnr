@@ -17,6 +17,7 @@ OWNER = "developer key"
 ROLE, SCOPES, MAX_KEYS, MAX_LABEL = "consumer", "system/*.*", 3, 60
 MINE = "owner_user_id = %s and role = 'consumer' and revoked_at is null"
 SHOWN = "id, label, key_prefix, created_at, last_used_at"
+CONNECTED = "coalesce(created_by, '') = 'connect'"  # got by an assistant: see mcp/connect.py
 
 
 def view(row, usage=None):
@@ -36,7 +37,7 @@ def _list(conn, request):
     if refused:
         return refused
     rows = conn.cursor(row_factory=dict_row).execute(
-        f"select {SHOWN} from public.api_keys where {MINE} order by created_at desc limit 50",
+        f"select {SHOWN}, {CONNECTED} as connected from public.api_keys where {MINE} order by created_at desc limit 50",
         (user["id"],)).fetchall()
     return reply(email=user["email"], max_keys=MAX_KEYS,
                  data=[view(r, limits.usage(r["id"])) for r in rows])
@@ -63,7 +64,7 @@ def _create(conn, request, label):
     with conn.transaction():
         # One creation at a time per person, so the limit holds.
         conn.execute("select pg_advisory_xact_lock(hashtext(%s))", (str(user["id"]),))
-        held = conn.execute(f"select count(*) from public.api_keys where {MINE}",
+        held = conn.execute(f"select count(*) from public.api_keys where {MINE} and not {CONNECTED}",
                             (user["id"],)).fetchone()[0]
         if held >= MAX_KEYS:
             return error(f"You already have {MAX_KEYS} active keys. Revoke one before "

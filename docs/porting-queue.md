@@ -35,6 +35,12 @@ in the same commit that ports them.
       `infra/sql/foods.sql` needs a box in `apps/web/src/admin/food-fields.ts`, and a test checks it
 - [x] History of each food: who changed what, with the old values put back from Admin actions or the
       food itself. Schema in `infra/sql/food_changes.sql`. SQL typed on the server is not recorded
+- [x] MCP server for Claude and other assistants, at `/mcp` in the API (`apps/api/src/cnr_api/mcp`), in
+      place of the Cloudflare Worker. People sign in and allow each app, which gets its own key
+      (`/connect/...`). 120 of its 170 tools: those that ask the API
+- [ ] The other 50 MCP tools, which calculate by themselves: screening, NACS, GLIM, SGA, stature, body
+      weight, WHO and INTERGROWTH z-scores, DRI tables and reference ranges
+- [ ] The JavaScript, Python and Dart clients
 - [x] ML laboratory into `apps/ml-lab` with its history: Python API and worker, own database, backup
 - [x] Its dashboard, all 20 pages, in TypeScript (`apps/web/src/lab`, at `/lab/`)
 - [ ] Copy the laboratory's database and files from Render

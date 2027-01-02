@@ -17,7 +17,7 @@ from cnr_api.auth.routes import reply
 
 router = APIRouter()
 WRITTEN = Path(__file__).with_name("admin_openapi.json")
-OWN = ("auth", "p")  # only for the website's own pages
+OWN = ("auth", "p", "connect", ".well-known")  # for the website's pages and for assistants
 ANYBODY = keys.Caller("app", "consumer", 1)
 
 

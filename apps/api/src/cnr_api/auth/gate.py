@@ -1,6 +1,7 @@
 """The check every request passes before its route runs (authAndRateGate in the old API)."""
 
 import logging
+import re
 
 import psycopg
 from fastapi.responses import JSONResponse
@@ -51,12 +52,25 @@ def resolve(token):
         raise Refusal(503, "API keys could not be checked. Try again shortly.") from error
 
 
-def key_required():
+def base(request):
+    """This API as the client reached it, as more than one name can lead here."""
+    host = request.headers.get("host", "")
+    if not re.fullmatch(r"[A-Za-z0-9.\-]{1,200}(:\d{1,5})?", host):
+        host = "localhost"
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme)
+    return f"{'https' if proto == 'https' else 'http'}://{host}"
+
+
+def key_required(request=None):
+    """For /mcp the answer also says where to sign in, which is how assistants find it."""
+    challenge = 'Bearer realm="chakudya"'
+    if request and request.url.path.rstrip("/") == "/mcp":
+        challenge += f', resource_metadata="{base(request)}/.well-known/oauth-protected-resource"'
     return Refusal(
         401,
         "An API key is required. Create a free key at "
         f"{settings.account_url or f'{settings.docs_url}/#/account'} and send it as 'Authorization: Bearer YOUR_API_KEY'.",
-        headers={"WWW-Authenticate": 'Bearer realm="chakudya"'},
+        headers={"WWW-Authenticate": challenge},
         extra={"code": "api_key_required"})
 
 
@@ -120,7 +134,7 @@ def check(request):
     if rule.auth == "key" and token and not caller:
         tell(request, alerts.auth_failure)
     if rule.auth == "key" and not opened and not caller:
-        raise key_required()
+        raise key_required(request)
 
     consumer = bool(caller and caller.role == "consumer" and caller.key_id is not None)
     name = resource or "root"
@@ -131,7 +145,7 @@ def check(request):
         tell(request, alerts.rate_limited, caller.key_id if consumer else None)
         raise Refusal(429, "Rate limit exceeded. Try again shortly.",
                       headers={"Retry-After": str(wait)})
-    if consumer:
+    if consumer and resource != "mcp":  # the requests that its tools make are counted
         limits.count_use(caller.key_id)
     return caller
 

@@ -22,6 +22,7 @@ client = TestClient(app)
 LEFT_OUT = {
     "GET /fenton-preterm": "only says which routes there are",
     "GET /ready": "for the server's own checks",
+    "POST /mcp": "speaks MCP, which the guide for AI assistants explains",
     "POST /rag": "an older name of /rag/retrieve", "DELETE /log": "an older form of /log/{id}",
     "POST /pediatric/{name}": "another spelling", "GET /pediatric/reference": "another spelling",
     "POST /surveillance/records": "for apps we have an agreement with",

@@ -137,6 +137,11 @@ def route_policy(resource, method, param="", action=""):
         return Policy("login", 10 if method == "POST" else 30)
     if resource == "developer":
         return Policy("login", 10 if method == "POST" else 30)
+    if resource == "mcp":
+        return _key(60)
+    if resource in ("connect", ".well-known"):
+        # Connecting an assistant. Each of these looks at what was signed or who signed in
+        return Policy("login", 30)
     if resource == "batch" and method == "POST":
         return _key(10)
     if resource in ("favorites", "history", "log"):

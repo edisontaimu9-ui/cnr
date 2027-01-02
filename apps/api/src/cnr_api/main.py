@@ -33,6 +33,8 @@ from cnr_api.foods.routes import router as foods_router
 from cnr_api.foods.scan import router as scan_router
 from cnr_api.foods.tables import routers as food_table_routers
 from cnr_api.foods.tables import search_router as interaction_search_router
+from cnr_api.mcp.connect import router as connect_router
+from cnr_api.mcp.server import router as mcp_router
 from cnr_api.ml.routes import router as ml_router
 from cnr_api.payments import router as payments_router
 from cnr_api.research.epidemiology_routes import router as epidemiology_router
@@ -95,6 +97,8 @@ app.include_router(oauth_router)
 app.include_router(developer_router)
 app.include_router(website_router)
 app.include_router(payments_router)
+app.include_router(mcp_router)
+app.include_router(connect_router)
 
 
 app.middleware("http")(access_control)

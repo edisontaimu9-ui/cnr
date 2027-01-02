@@ -52,6 +52,7 @@ with Docker Compose.
 | **Research** | Harmonising study data, longitudinal and survey analysis, data quality checks, dataset export |
 | **Surveillance** | District trends and hotspots from counts, and a weekly report |
 | **AI** | Questions answered from numbered sources, document search, label scanning, session memory |
+| **Assistants** | Claude and others connect at `/mcp`, each person with their own account |
 | **Machine learning** | De-identified datasets, training, fair comparison, clinical review, deployment and rollback |
 
 Developers have over 230 documented routes, each with examples and a "Try it" form.
@@ -225,7 +226,7 @@ Some rules are checked by tests, so a mistake stops the build:
 
 - [ ] Put it on its server and copy the live data in
 - [ ] Compare its answers with the live API, then move the traffic
-- [ ] Bring in the MCP server and the JavaScript, Python and Dart clients, which have their own repositories
+- [ ] Bring in the last 50 tools of the MCP server, and the JavaScript, Python and Dart clients
 
 ## Safety and privacy
 

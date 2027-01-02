@@ -6,12 +6,14 @@ import { CopyButton, Message, type Note } from "../ui/layout";
 import { NewKey } from "../ui/new-key";
 
 interface Key {
-  id: number; label: string; key_prefix: string | null; created_at: string; last_used_at: string | null;
+  id: number; label: string; connected?: boolean; key_prefix: string | null; created_at: string; last_used_at: string | null;
   usage: { today: number; last_7_days: number };
 }
 interface KeyList { email: string; max_keys: number; data: Key[] }
 
 const HEADER = "Authorization: Bearer YOUR_API_KEY";
+/** Those the person made. An assistant that was connected has one too, which does not count. */
+const own = (list: KeyList) => list.data.filter((k) => !k.connected);
 const total = (keys: Key[], of: keyof Key["usage"]) => keys.reduce((sum, k) => sum + k.usage[of], 0);
 
 function KeyCard({ item, busiest, onRevoke }: { item: Key; busiest: number; onRevoke: () => void }) {
@@ -21,9 +23,9 @@ function KeyCard({ item, busiest, onRevoke }: { item: Key; busiest: number; onRe
       <div class="key__head">
         <div>
           <h3>{item.label}</h3>
-          <code>{item.key_prefix ?? "cnr_"}…</code>
+          {item.connected ? <span class="pill">connected app</span> : <code>{item.key_prefix ?? "cnr_"}…</code>}
         </div>
-        <button type="button" class="btn btn--sm btn--danger" aria-label={`Revoke ${item.label}`} onClick={onRevoke}>Revoke</button>
+        <button type="button" class="btn btn--sm btn--danger" aria-label={`${item.connected ? "Remove" : "Revoke"} ${item.label}`} onClick={onRevoke}>{item.connected ? "Remove" : "Revoke"}</button>
       </div>
       <p class="quiet">Created {day(item.created_at)} · {item.last_used_at ? `Last used ${day(item.last_used_at)}` : "Never used"}</p>
       <dl class="key__usage">
@@ -37,7 +39,7 @@ function KeyCard({ item, busiest, onRevoke }: { item: Key; busiest: number; onRe
 
 function CreateKey({ list, busy, onCreate }: { list: KeyList; busy: boolean; onCreate: (label: string) => Promise<boolean> }) {
   const [label, setLabel] = useState("");
-  const left = list.max_keys - list.data.length;
+  const left = list.max_keys - own(list).length;
   return (
     <div class="card">
       <h2>Create an API key</h2>
@@ -92,7 +94,7 @@ export function Console({ session, onSignOut }: { session: Session; onSignOut: (
     setRevoking(null);
     setMade(null);
     if (await attempt(async () => { await keys("DELETE", `/${item.id}`); })) {
-      setNote({ kind: "ok", text: `"${item.label}" is revoked.` });
+      setNote({ kind: "ok", text: `"${item.label}" is ${item.connected ? "removed" : "revoked"}.` });
       await load();
     }
   }
@@ -121,7 +123,7 @@ export function Console({ session, onSignOut }: { session: Session; onSignOut: (
           <dl class="numbers">
             <div><dt>Requests today</dt><dd>{total(list.data, "today").toLocaleString("en")}</dd></div>
             <div><dt>Last 7 days</dt><dd>{total(list.data, "last_7_days").toLocaleString("en")}</dd></div>
-            <div><dt>Keys in use</dt><dd>{list.data.length} <small>of {list.max_keys}</small></dd></div>
+            <div><dt>Keys in use</dt><dd>{own(list).length} <small>of {list.max_keys}</small></dd></div>
           </dl>
           {list.data.length > 0 && (
             <div class="keys">{list.data.map((k) => <KeyCard key={k.id} item={k} busiest={busiest} onRevoke={() => setRevoking(k)} />)}</div>
@@ -142,8 +144,8 @@ export function Console({ session, onSignOut }: { session: Session; onSignOut: (
         </>
       )}
       {revoking && (
-        <Dialog title={`Revoke "${revoking.label}"?`} confirm="Revoke key" cancel="Keep it" danger onClose={() => setRevoking(null)} onConfirm={() => revoke(revoking)}>
-          Apps using this key stop working at once. This can't be undone.
+        <Dialog title={`${revoking.connected ? "Remove" : "Revoke"} "${revoking.label}"?`} confirm={revoking.connected ? "Remove app" : "Revoke key"} cancel="Keep it" danger onClose={() => setRevoking(null)} onConfirm={() => revoke(revoking)}>
+          {revoking.connected ? "It stops working at once. You can connect it again from the app." : "Apps using this key stop working at once. This can't be undone."}
         </Dialog>
       )}
     </section>

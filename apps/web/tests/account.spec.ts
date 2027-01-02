@@ -160,3 +160,44 @@ test("the page fits the screen and remembers the theme", async ({ page }) => {
   await page.reload();
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", before!);
 });
+
+const ASKING: Record<string, Answer> = { "GET /developer/keys": keys({ ...KEY, id: 2, label: "Claude", connected: true }), "POST /connect/ask": { body: { data: { name: "Claude", goes_to: "claude.example" } } }, "POST /connect/answer": { body: { data: { to: "https://claude.example/back?code=c" } } } };
+
+test("an assistant is allowed after signing in, and the address is emptied", async ({ page }) => {
+  await page.route("https://claude.example/**", (r) => r.fulfill({ body: "back in the app", contentType: "text/html" }));
+  const asked = await api(page, { ...ASKING, "POST /auth/login": { body: SESSION } });
+  await page.goto("/account/?connect=signed.request");
+  await expect(page.getByText("Sign in to connect the app.")).toBeVisible();
+  expect(page.url()).not.toContain("signed");
+  await page.reload(); // as when Google or Facebook sends somebody back
+  await page.getByLabel("Email").fill("me@example.org");
+  await page.getByLabel("Password", { exact: true }).fill("long enough");
+  await page.locator("form").getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Allow Claude to use Chakudya?" })).toBeVisible();
+  await expect(page.getByText("claude.example")).toBeVisible();
+  expect(asked.some((a) => a.path === "/connect/answer")).toBe(false);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.getByRole("button", { name: "Allow", exact: true }).click();
+  await expect(page).toHaveURL("https://claude.example/back?code=c");
+  expect(asked.find((a) => a.path === "/connect/answer")).toMatchObject({ login: "Bearer made-up-session", body: { request: "signed.request", allow: true } });
+});
+
+test("an assistant can be refused, and an old request leads to the account", async ({ page }) => {
+  await page.route("https://claude.example/**", (r) => r.fulfill({ body: "back in the app", contentType: "text/html" }));
+  await signedIn(page);
+  const asked = await api(page, ASKING);
+  await page.goto("/account/?connect=signed.request");
+  await page.getByRole("button", { name: "Don't allow" }).click();
+  await expect(page.getByText("back in the app")).toBeVisible();
+  expect(asked.find((a) => a.path === "/connect/answer")?.body).toMatchObject({ allow: false });
+  await page.unroute("http://api.test/**");
+  await api(page, { ...ASKING, "POST /connect/ask": { status: 400, body: { message: "This request is too old." } } });
+  await page.goto("/account/?connect=old");
+  await expect(page.getByText("This request is too old.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Allow", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Go to my account" }).click();
+  await expect(page.getByText("connected app", { exact: true })).toBeVisible();
+  await expect(page.getByText("0 of 3")).toBeVisible(); // it does not count as one of their keys
+  await page.getByRole("button", { name: "Remove Claude" }).click();
+  await expect(page.getByText("You can connect it again from the app.")).toBeVisible();
+});
