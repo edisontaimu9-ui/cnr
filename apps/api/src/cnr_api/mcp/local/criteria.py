@@ -8,6 +8,8 @@ Differences from the old MCP server, all on purpose:
 - Energy by life stage is left to dri_eer_reference_lookup, which the answer names.
 - An arm exactly at the upper MUAC cut-off (12.5, 14.5, 18.5, or 22 cm for adults) is "No wasting", as
   the CMAM table says. The old server said "Moderate wasting".
+- glim_malnutrition_diagnosis counts weight loss above 5% (or 10% beyond 6 months), as GLIM Table 3
+  says. The old server also counted exactly 5% and 10%.
 - A disease, or none, is never malnutrition by itself. nutrition_status_classification diagnoses only by
   the GLIM criteria and keeps being at risk apart from that. The old server called everybody with a
   disease, and everybody without one, malnourished.
@@ -33,6 +35,7 @@ GLIM = ("Classification only, per GLIM Criteria for the Diagnosis of Malnutritio
 
 
 def loss_level(percent, time):
+    """The severity stage, which Table 4 starts at 5% or 10%. Table 3 diagnoses only above them."""
     moderate, severe = (5, 10) if time == "within_6_months" else (10, 20)
     return "severe" if percent > severe else "moderate" if percent >= moderate else "not_met"
 
@@ -52,7 +55,7 @@ def glim_malnutrition_diagnosis(args):
     looks, causes = [], []
     if _pair(args, "weight_loss_percent", "weight_loss_timeframe"):
         percent, time = args["weight_loss_percent"], args["weight_loss_timeframe"]
-        looks.append({"criterion": "weight_loss", "met": loss_level(percent, time) != "not_met",
+        looks.append({"criterion": "weight_loss", "met": percent > (5 if time == "within_6_months" else 10),
                       "basis": f"{js(percent)}% {time.replace('_', ' ')}: threshold >5% within 6 months "
                                "or >10% beyond 6 months"})
     if _pair(args, "bmi", "age_years"):

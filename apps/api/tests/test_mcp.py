@@ -216,6 +216,20 @@ def test_the_glim_limits_themselves_are_not_met():
         assert said["glim"]["criteria_met"] is met, (percent, days)
 
 
+@pytest.mark.parametrize("percent, time, met, stage", [
+    (4.9, "within_6_months", False, "not_graded_no_phenotypic_criterion_met"),
+    (5, "within_6_months", False, "stage_1_moderate"), (5.1, "within_6_months", True, "stage_1_moderate"),
+    (10, "beyond_6_months", False, "stage_1_moderate"),
+    (10.1, "beyond_6_months", True, "stage_1_moderate"), (10.1, "within_6_months", True, "stage_2_severe")])
+def test_glim_diagnoses_above_the_limit_and_grades_from_it(percent, time, met, stage):
+    """Table 3 says more than 5% or 10%; Table 4 grades 5-10% and 10-20% as stage 1."""
+    loss = {"weight_loss_percent": percent, "weight_loss_timeframe": time}
+    said = call("glim_malnutrition_diagnosis", **loss, inflammation_or_disease_burden=True)["data"]
+    assert said["meetsGlimCriteriaForMalnutrition"] is met
+    assert said["phenotypicCriteria"][0]["met"] is met
+    assert call("glim_malnutrition_severity", **loss)["data"]["severity"] == stage
+
+
 def test_a_status_says_what_it_rests_on():
     said = status(ILL, HALF, no_nutrition_days=2)
     assert said["risk_factors"] == ["reduced_food_intake"]
