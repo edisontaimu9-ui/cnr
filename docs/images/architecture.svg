@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 1130" role="img" aria-labelledby="t"><title id="t">How the parts of the registry connect</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#8b948b"/></marker></defs>
+<rect width="820" height="1130" rx="22" fill="#0e1210"/>
+<rect x="20" y="172" width="780" height="722" rx="20" fill="#121815" stroke="#3a463e" stroke-width="2"/>
+<rect x="40" y="30" width="360" height="92" rx="14" fill="#1a211d" stroke="#5f6f64" stroke-width="2"/>
+<text x="220.0" y="72" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#eef1ec">People</text>
+<text x="220.0" y="101" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">browser or installed app</text>
+<rect x="420" y="30" width="360" height="92" rx="14" fill="#1a211d" stroke="#5f6f64" stroke-width="2"/>
+<text x="600.0" y="72" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#eef1ec">Apps and health systems</text>
+<text x="600.0" y="101" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">with an API key</text>
+<path d="M220 122V190" fill="none" stroke="#8b948b" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M600 122V190" fill="none" stroke="#8b948b" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="40" y="196" width="740" height="92" rx="14" fill="#1a211d" stroke="#e69214" stroke-width="2"/>
+<text x="410.0" y="238" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#eef1ec">Caddy</text>
+<text x="410.0" y="267" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">HTTPS, security headers and the built web pages</text>
+<path d="M225 288V346" fill="none" stroke="#8b948b" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M615 288V346" fill="none" stroke="#8b948b" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="238" y="324" text-anchor="start" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="18" fill="#9fa89f">API address</text>
+<text x="628" y="324" text-anchor="start" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="18" fill="#9fa89f">/lab/api</text>
+<rect x="40" y="352" width="370" height="330" rx="20" fill="#0f1613" stroke="#2f5a45" stroke-width="2"/>
+<rect x="450" y="352" width="330" height="330" rx="20" fill="#0f1613" stroke="#2f5a45" stroke-width="2"/>
+<rect x="56" y="368" width="338" height="166" rx="14" fill="#1a211d" stroke="#4caf7d" stroke-width="2"/>
+<text x="225.0" y="421" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#eef1ec">API</text>
+<text x="225.0" y="450" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">Python, FastAPI</text>
+<text x="225.0" y="476" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">foods, clinical tools, FHIR,</text>
+<text x="225.0" y="502" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">research, AI, accounts</text>
+<rect x="56" y="550" width="338" height="116" rx="14" fill="#1a211d" stroke="#4caf7d" stroke-width="2"/>
+<text x="225.0" y="591" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#eef1ec">Worker</text>
+<text x="225.0" y="620" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">documents, reports,</text>
+<text x="225.0" y="646" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">uptime and payment checks</text>
+<rect x="466" y="368" width="298" height="166" rx="14" fill="#1a211d" stroke="#4caf7d" stroke-width="2"/>
+<text x="615.0" y="421" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#eef1ec">ML laboratory</text>
+<text x="615.0" y="450" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">Python, FastAPI</text>
+<text x="615.0" y="476" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">datasets, models,</text>
+<text x="615.0" y="502" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">review, deployment</text>
+<rect x="466" y="550" width="298" height="116" rx="14" fill="#1a211d" stroke="#4caf7d" stroke-width="2"/>
+<text x="615.0" y="604" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#eef1ec">Lab worker</text>
+<text x="615.0" y="633" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">training and analysis</text>
+<path d="M416 451H444" fill="none" stroke="#8b948b" stroke-width="2.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M140 682V738" fill="none" stroke="#8b948b" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M360 682V738" fill="none" stroke="#8b948b" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M660 682V738" fill="none" stroke="#8b948b" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="40" y="744" width="230" height="128" rx="14" fill="#1a211d" stroke="#f0766b" stroke-width="2"/>
+<text x="155.0" y="791" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#eef1ec">PostgreSQL</text>
+<text x="155.0" y="820" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">registry database</text>
+<text x="155.0" y="846" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">with pgvector</text>
+<rect x="290" y="744" width="230" height="128" rx="14" fill="#1a211d" stroke="#f0766b" stroke-width="2"/>
+<text x="405.0" y="791" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#eef1ec">Valkey</text>
+<text x="405.0" y="820" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">rate limits</text>
+<text x="405.0" y="846" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">and cache</text>
+<rect x="540" y="744" width="240" height="128" rx="14" fill="#1a211d" stroke="#f0766b" stroke-width="2"/>
+<text x="660.0" y="791" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#eef1ec">PostgreSQL</text>
+<text x="660.0" y="820" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">lab database,</text>
+<text x="660.0" y="846" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#b9c2ba">with its own login</text>
+<path d="M410 894V946" fill="none" stroke="#8b948b" stroke-width="2.5" marker-end="url(#a)" stroke-dasharray="7 7"/>
+<rect x="20" y="952" width="780" height="150" rx="20" fill="none" stroke="#5f6f64" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="410" y="988" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="19" fill="#9fa89f">Outside services. Most stay off until their key is set.</text>
+<text x="410" y="1030" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="23" fill="#eef1ec">Groq and Cohere &#183; USDA, Open Food Facts, FatSecret</text>
+<text x="410" y="1066" text-anchor="middle" font-family="-apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="23" fill="#eef1ec">DHIS2, OpenHIM, OpenMRS &#183; PayChangu &#183; Gmail &#183; Telegram</text>
+</svg>
