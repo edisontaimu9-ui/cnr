@@ -23,12 +23,14 @@ from cnr_api.fhir import (
     growth,
     intervention,
     monitoring,
+    ncp_codes,
     nutrition_assessment,
     questionnaire,
     r4,
     screening,
     terminology,
 )
+from cnr_api.ncp import terms as ncp_terms
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/fhir", tags=["fhir"])
@@ -127,18 +129,10 @@ async def diagnose(request: Request):
 
 @router.post("/CarePlan/$intervene")
 async def intervene(request: Request):
-    try:
-        body = json.loads(await request.body(), parse_constant=_not_json)
-    except ValueError:
-        return answer(growth.outcome("Invalid JSON body."), 400)
-    now = datetime.datetime.now(datetime.UTC).isoformat(timespec="milliseconds")
-    try:
-        return answer(intervention.intervene(body, settings.fhir_base_url,
-                                             now.replace("+00:00", "Z")))
-    except intervention.RefusedAll as error:
-        return answer(error.outcome, error.status)
-    except growth.Refused as error:
-        return answer(growth.outcome(error.message, error.code), error.status)
+    def run(body, now):
+        return intervention.intervene(body, settings.fhir_base_url, now, terms=ncp_rows(body))
+
+    return await operation(request, run)
 
 
 def assessment_bundle_now(body, now):
@@ -153,6 +147,23 @@ def assessment_bundle_now(body, now):
         except refeeding.ReferenceError_ as failed:
             error = str(failed)
     return nutrition_assessment.assess(body, settings.fhir_base_url, now, ref, error)
+
+
+def ncp_rows(body):
+    """{code: row} for the NCP codes in the request, or None when it has none."""
+    codes = ncp_codes.sent(body)
+    if not codes:
+        return None
+    try:
+        with database() as conn, conn.cursor(row_factory=dict_row) as cursor:
+            rows = ncp_terms.get(cursor, codes)
+            if not rows and not ncp_terms.loaded(cursor):
+                raise growth.Refused("The NCP terms are not loaded on this server, so the codes in this "
+                                     "request cannot be checked.", 503, "not-supported")
+            return rows
+    except psycopg.Error as error:
+        log.exception("could not read the NCP terms")
+        raise growth.Refused("The NCP terms could not be read.", 503, "exception") from error
 
 
 async def operation(request, run):
@@ -199,7 +210,7 @@ def one_questionnaire(form: str):
 @router.post("/Goal/$evaluate")
 async def evaluate_goals(request: Request):
     def run(body, now):
-        return monitoring.evaluate_goals(body, settings.fhir_base_url, now)
+        return monitoring.evaluate_goals(body, settings.fhir_base_url, now, terms=ncp_rows(body))
 
     return await operation(request, run)
 
@@ -207,7 +218,7 @@ async def evaluate_goals(request: Request):
 @router.post("/CarePlan/$monitor")
 async def monitor(request: Request):
     def run(body, now):
-        return monitoring.monitor(body, settings.fhir_base_url, now)
+        return monitoring.monitor(body, settings.fhir_base_url, now, terms=ncp_rows(body))
 
     return await operation(request, run)
 

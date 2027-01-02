@@ -12,7 +12,7 @@ import copy
 import math
 import uuid
 
-from cnr_api.fhir import nutrition_assessment
+from cnr_api.fhir import ncp_codes, nutrition_assessment
 from cnr_api.fhir.growth import Refused, number, plain
 from cnr_api.fhir.intervention import (
     REF_ENCOUNTER,
@@ -145,7 +145,15 @@ def evaluate_one(goal, label):
             "measureSystem": _text(goal.first("measureSystem"))}
 
 
-def evaluate_goals(body, base, now, new_uuid=uuid.uuid4):
+def _check_measure(part, terms, label):
+    """What is wrong with a goal's NCP measureCode, or None."""
+    code = _text(part.first("measureCode"))
+    if not ncp_codes.normal(code) or _text(part.first("measureSystem")):
+        return None
+    return ncp_codes.problem(code, ncp_codes.MEASURES, terms, f"{label}.measureCode")
+
+
+def evaluate_goals(body, base, now, new_uuid=uuid.uuid4, terms=None):
     p = _parameters(body)
     sent = _text(p.first("subject"))
     if not sent or len(sent) > 200:
@@ -166,11 +174,12 @@ def evaluate_goals(body, base, now, new_uuid=uuid.uuid4):
         if not isinstance(part, Parts):
             raise Refused(f"goal[{i}] must be a part with nested parts.")
         r = evaluate_one(part, f"goal[{i}]")
+        wrong = _check_measure(part, terms, f"goal[{i}]")
+        if wrong:
+            raise Refused(wrong)
         code, measure = r["measureCode"], r["measure"]
         if code:
-            system = r["measureSystem"] or _system(base, "ncp-indicator")
-            coding = {"system": system, "code": code,
-                      **({"display": measure} if measure else {})}
+            coding = ncp_codes.measure(base, code, r["measureSystem"], terms, measure)
             concept = {"coding": [coding], "text": measure or code}
         else:
             concept = {"text": measure or r["description"]}
@@ -295,6 +304,7 @@ def _follow_up(view, measures):
         loinc = ITEMS.get(code, {}).get("loinc")
         if loinc:
             wanted.add(loinc)
+        wanted |= ncp_codes.same_measurement(code, ITEMS)
     text = str(view["measureText"] or "").lower()
     hits = []
     for ref, obs in measures:
@@ -308,8 +318,9 @@ def _follow_up(view, measures):
 
 
 class _Visit:
-    def __init__(self, body, base, now, new_uuid):
+    def __init__(self, body, base, now, new_uuid, terms):
         self.p = _parameters(body)
+        self.terms = terms
         self.body, self.base, self.now, self.new_uuid = body, base, now, new_uuid
         self.notes, self.errors = [], []
         self.baseline_used = {}
@@ -508,6 +519,9 @@ class _Visit:
             reference = _text(part.first("reference"))
             if not reference:
                 inline.append((i, part))
+                wrong = _check_measure(part, self.terms, f"goal[{i}]")
+                if wrong:
+                    self.errors.append(wrong)
             elif reference not in planned:
                 self.errors.append(f"goal[{i}].reference {reference} does not resolve to a Goal "
                                    "in the supplied plan.")
@@ -597,8 +611,7 @@ class _Visit:
         else:
             outcome = self.urn()
             if code:
-                coding = {"system": _system(base, "ncp-indicator"), "code": code,
-                          **({"display": measure} if measure else {})}
+                coding = ncp_codes.measure(base, code, None, self.terms, measure)
                 concept = {"coding": [coding], "text": code if measure is None else measure}
             else:
                 concept = {"text": view["description"] if measure is None else measure}
@@ -769,8 +782,9 @@ def _expected(message):
         "BMI not computed: body height is missing.", "BMI not computed: body weight is missing.")
 
 
-def monitor(body, base, now, new_uuid=uuid.uuid4):
-    visit = _Visit(body, base, now, new_uuid)
+def monitor(body, base, now, new_uuid=uuid.uuid4, terms=None):
+    """`terms` is {code: row} for the NCP codes in the request (ncp_codes.sent)."""
+    visit = _Visit(body, base, now, new_uuid, terms)
     visit.context()
     visit.record()
     visit.compare()

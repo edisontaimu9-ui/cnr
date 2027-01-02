@@ -14,6 +14,7 @@ import math
 import re
 import uuid
 
+from cnr_api.fhir import ncp_codes
 from cnr_api.fhir.growth import UCUM, Refused, number, plain, text_of
 from cnr_api.fhir.screening import _read, _system, _text
 
@@ -193,7 +194,8 @@ def _status_of(condition, field):
 
 
 class _Plan:
-    def __init__(self, body, base, now, new_uuid):
+    def __init__(self, body, base, now, new_uuid, terms):
+        self.terms = terms
         self.p = Parts(body.get("parameter"))
         self.base, self.now, self.new_uuid = base, now, new_uuid
         self.now_ms = parse_time(now)[0]
@@ -314,9 +316,27 @@ class _Plan:
             return None
         return text
 
+    def check_code(self, code, allowed, label):
+        wrong = ncp_codes.problem(code, allowed, self.terms, label)
+        if wrong:
+            self.errors.append(wrong)
+
+    def ncp_codings(self, part, domain, label):
+        """The NCP interventions that an activity or order says it is."""
+        codes = part.texts("ncpCode")
+        for code in codes:
+            self.check_code(code, ncp_codes.ACTIVITIES[domain], f"{label}.ncpCode")
+        named = dict.fromkeys(filter(None, map(ncp_codes.normal, codes)))
+        return [ncp_codes.coding(self.base, c, self.terms) for c in named]
+
     # ── goals ──
 
     def check_goal(self, g, label):
+        code = g.text("measureCode")
+        if ncp_codes.normal(code) and not g.text("measureSystem"):
+            self.check_code(code, ncp_codes.MEASURES, f"{label}.measureCode")
+            if not g.text("measure"):
+                self.errors.append(f"{label}.measureCode needs 'measure' (what is measured, in words).")
         start_text = g.text("startDate")
         start = parse_time(start_text) if start_text else None
         if start_text and not start:
@@ -398,9 +418,8 @@ class _Plan:
                 t["measure"] = {"text": measure}
                 code = g.text("measureCode")
                 if code:
-                    system = g.text("measureSystem") or _system(self.base, "ncp-indicator")
-                    t["measure"]["coding"] = [{"system": system, "code": code,
-                                               "display": measure}]
+                    t["measure"]["coding"] = [ncp_codes.measure(
+                        self.base, code, g.text("measureSystem"), self.terms, measure)]
             if target:
                 t["detailQuantity"] = target
             if due:
@@ -426,6 +445,7 @@ class _Plan:
     def check_order(self, o, label):
         """Unit, range and schedule checks. Returns what is added to the order later."""
         kind = o.text("kind")
+        ncp = self.ncp_codings(o, "nutritionOrder", label)
         for nutrient in o.all("nutrient"):
             if not isinstance(nutrient, Parts):
                 continue
@@ -434,7 +454,7 @@ class _Plan:
                 self.errors.append(
                     f'{label}.nutrient "{nutrient.text("name") or ""}": amount needs a '
                     f"recognised unit ({', '.join(NUTRIENT_UNITS)}); units are never guessed.")
-        extras = {}
+        extras = {"ncp": ncp}
         quantity = o.get("quantity")
         if kind == "supplement" and _measured(quantity):
             if not _unit_of(quantity):
@@ -505,6 +525,10 @@ class _Plan:
             order["extension"] = [
                 {"url": f"{base}/fhir/StructureDefinition/addresses-condition",
                  "valueReference": {"reference": a}} for a in self.addresses]
+        if extras["ncp"]:
+            order.setdefault("extension", []).extend(
+                {"url": f"{base}/fhir/StructureDefinition/ncp-intervention",
+                 "valueCodeableConcept": {"coding": [c]}} for c in extras["ncp"])
         kind = o.text("kind")
         if kind == "oral-diet":
             order["oralDiet"] = detail = self.oral_diet(o, label)
@@ -626,6 +650,7 @@ class _Plan:
                 shown = [f"{name}: {value}" for name, value in notes if value]
                 specs.append({
                     "domain": domain, "display": display, "label": label,
+                    "ncp": self.ncp_codings(x, domain, label),
                     "required": required, "text": x.text(required),
                     "performer": _party(x.get("assignedTo")),
                     "owner": _party(x.get("assignedTo")),
@@ -664,7 +689,7 @@ class _Plan:
                 self.errors.append(f"{label}.reason is required.")
             performer = _party(x.get("performer"))
             specs.append({
-                "domain": "referral",
+                "domain": "referral", "ncp": self.ncp_codings(x, "referral", label),
                 "display": "Referral to another professional or service", "label": label,
                 "text": to and f"Referral to {to}", "reason": reason, "performer": performer,
                 "owner": performer, "due": self.due_date(x.get("dueDate"), label),
@@ -686,7 +711,8 @@ class _Plan:
             category.append(_concept(SNOMED, "3457005", display="Patient referral"))
         request = {"resourceType": "ServiceRequest", "status": self.status,
                    "intent": self.intent, "category": category,
-                   "code": {"text": spec["text"]}, "subject": {"reference": self.subject},
+                   "code": {**({"coding": spec["ncp"]} if spec.get("ncp") else {}),
+                            "text": spec["text"]}, "subject": {"reference": self.subject},
                    "authoredOn": self.now}
         if spec["priority"]:
             request["priority"] = spec["priority"]
@@ -819,7 +845,8 @@ class _Plan:
         return {"resourceType": "Bundle", "type": "collection", "entry": entries}
 
 
-def intervene(body, base, now, new_uuid=uuid.uuid4):
+def intervene(body, base, now, new_uuid=uuid.uuid4, terms=None):
+    """`terms` is {code: row} for the NCP codes in the request (ncp_codes.sent)."""
     if not isinstance(body, dict) or body.get("resourceType") != "Parameters":
         raise Refused('Body must be a FHIR Parameters resource (resourceType: "Parameters").')
-    return _Plan(body, base, now, new_uuid).build()
+    return _Plan(body, base, now, new_uuid, terms).build()

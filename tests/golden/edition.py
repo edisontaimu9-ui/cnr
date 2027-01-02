@@ -40,3 +40,10 @@ def in_2020(value, malnutrition=PLAIN):
         return x
 
     return changed(value)
+
+
+def without_codes(value):
+    """An answer of cnr without the NCP codes of goals, interventions and indicators, which are new."""
+    if isinstance(value, dict):
+        return {k: without_codes(v) for k, v in value.items() if k not in ("ncp", "ncp_coding")}
+    return [without_codes(v) for v in value] if isinstance(value, list) else value

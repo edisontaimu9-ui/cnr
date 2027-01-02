@@ -1871,6 +1871,20 @@
      "display": "No appetite"
     }
    ]
+  },
+  "ncp-terminology": {
+   "resourceType": "CodeSystem",
+   "id": "ncp-terminology",
+   "url": "__BASE__/fhir/CodeSystem/ncp-terminology",
+   "version": "2020",
+   "name": "NcpTerminology",
+   "title": "Nutrition Care Process terminology (2020 edition)",
+   "status": "active",
+   "date": "2027-01-02",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "Identifies the assessment, intervention, monitoring and etiology category terms of the Nutrition Care Process terminology (eNCPT, 2020 edition), which belongs to the Academy of Nutrition and Dietetics. The terms are licensed, so they are not listed here: GET /ncp/search finds one. Diagnoses are in ncp-diagnosis.",
+   "caseSensitive": true,
+   "content": "not-present"
   }
  },
  "OperationDefinition": {
@@ -3239,7 +3253,7 @@
        "min": 0,
        "max": "1",
        "type": "string",
-       "documentation": "Code for the measure."
+       "documentation": "Code for the measure. An NCP assessment or monitoring code such as AD-1.1.2 is checked against the 2020 edition when no measureSystem is sent."
       },
       {
        "name": "measureSystem",
@@ -3450,6 +3464,14 @@
        "max": "*",
        "type": "string",
        "documentation": "AllergyIntolerance references that apply to the order."
+      },
+      {
+       "name": "ncpCode",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "code",
+       "documentation": "NCP intervention code, starting with ND-. Checked against the 2020 edition."
       }
      ]
     },
@@ -3516,6 +3538,14 @@
        "max": "1",
        "type": "code",
        "documentation": "routine | urgent | asap | stat"
+      },
+      {
+       "name": "ncpCode",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "code",
+       "documentation": "NCP intervention code, starting with E-. Checked against the 2020 edition."
       }
      ]
     },
@@ -3574,6 +3604,14 @@
        "max": "1",
        "type": "code",
        "documentation": "routine | urgent | asap | stat"
+      },
+      {
+       "name": "ncpCode",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "code",
+       "documentation": "NCP intervention code, starting with C-. Checked against the 2020 edition."
       }
      ]
     },
@@ -3632,6 +3670,14 @@
        "max": "1",
        "type": "code",
        "documentation": "routine | urgent | asap | stat"
+      },
+      {
+       "name": "ncpCode",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "code",
+       "documentation": "NCP intervention code, starting with RC-. Checked against the 2020 edition."
       }
      ]
     },
@@ -3756,6 +3802,14 @@
        "max": "1",
        "type": "string",
        "documentation": "Note."
+      },
+      {
+       "name": "ncpCode",
+       "use": "in",
+       "min": 0,
+       "max": "*",
+       "type": "code",
+       "documentation": "NCP intervention code, starting with RC-. Checked against the 2020 edition."
       }
      ]
     },
@@ -3884,7 +3938,7 @@
        "min": 0,
        "max": "1",
        "type": "string",
-       "documentation": "Code for the measure."
+       "documentation": "Code for the measure. An NCP assessment or monitoring code such as AD-1.1.2 is checked against the 2020 edition when no measureSystem is sent."
       },
       {
        "name": "measureSystem",
@@ -6216,6 +6270,57 @@
       "id": "AuditEvent.outcome",
       "path": "AuditEvent.outcome",
       "min": 1
+     }
+    ]
+   }
+  },
+  "ncp-intervention": {
+   "resourceType": "StructureDefinition",
+   "id": "ncp-intervention",
+   "url": "__BASE__/fhir/StructureDefinition/ncp-intervention",
+   "version": "1",
+   "name": "NcpIntervention",
+   "title": "ncp-intervention",
+   "status": "active",
+   "date": "2027-01-02",
+   "publisher": "Chakudya Nutrition Registry",
+   "description": "The NCP intervention term for this order.",
+   "fhirVersion": "4.0.1",
+   "kind": "complex-type",
+   "abstract": false,
+   "context": [
+    {
+     "type": "element",
+     "expression": "NutritionOrder"
+    }
+   ],
+   "type": "Extension",
+   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+   "derivation": "constraint",
+   "differential": {
+    "element": [
+     {
+      "id": "Extension",
+      "path": "Extension",
+      "short": "The NCP intervention term for this order.",
+      "definition": "The NCP intervention term for this order.",
+      "min": 0,
+      "max": "1"
+     },
+     {
+      "id": "Extension.url",
+      "path": "Extension.url",
+      "fixedUri": "__BASE__/fhir/StructureDefinition/ncp-intervention"
+     },
+     {
+      "id": "Extension.value[x]",
+      "path": "Extension.value[x]",
+      "min": 1,
+      "type": [
+       {
+        "code": "CodeableConcept"
+       }
+      ]
      }
     ]
    }

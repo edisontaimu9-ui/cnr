@@ -204,6 +204,7 @@ cnr/
 │   ├── images/
 │   ├── database-move.md
 │   ├── golden-review.md         # clinical answers to check by hand
+│   ├── ncp-codes.md             # which NCP code the care plan gives to what
 │   ├── porting-queue.md
 │   ├── roadmap.md
 │   └── server-day.md            # from an empty server to live

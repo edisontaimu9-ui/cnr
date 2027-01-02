@@ -33,7 +33,7 @@ VOLATILE = {"request_id", "requestId", "timestamp", "generated_at", "lastUpdated
 
 sys.path.insert(0, str(ROOT / "tests" / "golden"))
 from cases import CASES
-from edition import in_2020
+from edition import in_2020, without_codes
 
 
 def call(base, key, method, path, params):
@@ -133,7 +133,7 @@ def compare(base, key, only=""):
         old = json.loads(file.read_text())
         old = in_2020(old) if base.rstrip("/") != OLD_API else old
         status, body = call(base, key, method, path, params)
-        found = differences(old, {"status": status, "body": clean(body)})
+        found = differences(old, {"status": status, "body": without_codes(clean(body))})
         print(f"{'DIFF' if found else 'ok  '} {case_id}")
         for line in found[:5]:
             print("      " + line)

@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 
 from cnr_api.careplan import gaps
 from cnr_api.careplan.assessment import build_assessment
+from cnr_api.careplan.coding import add_codes
 from cnr_api.careplan.diagnosis import build_diagnoses
 from cnr_api.careplan.intervention import build_intervention
 from cnr_api.careplan.monitoring import build_monitoring
@@ -180,4 +181,10 @@ def build_care_plan(req, parts=None, terminology=None, now=None):
         "disclaimer": DISCLAIMER,
     }
     plan["note"] = {"format": "markdown", "text": render_note(plan)}
+    other = (terminology or {}).get("other")
+    if other:
+        add_codes(plan, other, found["micronutrient_gaps"] or [])
+    elif "other_error" in (terminology or {}):
+        plan["adime"]["ncp_coding"] = {
+            "edition": "2020", "status": "not_available", "reason": terminology["other_error"]}
     return plan

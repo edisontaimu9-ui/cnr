@@ -45,12 +45,17 @@ def prefix(code):
     return code.split("-", 1)[0]
 
 
+def american(text):
+    """Small letters, and the spelling that the terms have."""
+    text = text.lower()
+    for british, there in SPELLED:
+        text = text.replace(british, there)
+    return text
+
+
 def words(text):
     """The words to look for, each of which a term must have the start of."""
-    text = text.lower()
-    for british, american in SPELLED:
-        text = text.replace(british, american)
-    found = re.findall(r"[^\W_]+", text)
+    found = re.findall(r"[^\W_]+", american(text))
     return [w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w for w in found]
 
 

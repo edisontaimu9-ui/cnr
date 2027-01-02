@@ -37,6 +37,8 @@ from cnr_api.clinical.routes import (
     resolve_foods,
     suggest_foods,
 )
+from cnr_api.ncp import mapping as ncp_codes
+from cnr_api.ncp import terms as ncp_terms
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["care plan"])
@@ -134,12 +136,16 @@ def load_terminology():
                 "select * from ncp_diagnosis_terms where code = any(%s)", [list(ORDER)]
             )
             rows = cursor.fetchall()
+            other = ncp_terms.get(cursor, ncp_codes.every_code())
     except psycopg.Error:
         log.exception("could not read ncp_diagnosis_terms")
-        return {"edition": EDITION, "error": "query failed"}
+        return {"edition": EDITION, "error": "query failed",
+                "other_error": "the NCP terms could not be read"}
+    codes = {"other": other} if other else {
+        "other_error": "the NCP terms are not loaded on this server"}
     if not rows:
-        return {"edition": EDITION, "error": "ncp_diagnosis_terms returned no rows"}
-    return {"edition": EDITION, "terms": {r["code"]: r for r in rows}}
+        return {"edition": EDITION, "error": "ncp_diagnosis_terms returned no rows", **codes}
+    return {"edition": EDITION, "terms": {r["code"]: r for r in rows}, **codes}
 
 
 def initiation(req):

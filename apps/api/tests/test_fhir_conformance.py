@@ -22,6 +22,17 @@ def digest(value):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def without_ncp_codes(found):
+    """The same definition before $intervene and Goal/$evaluate took NCP codes."""
+    for parameter in found.get("parameter", []) if isinstance(found, dict) else []:
+        if "part" in parameter:
+            parameter["part"] = [p for p in parameter["part"] if p["name"] != "ncpCode"]
+        for part in parameter.get("part", []):
+            if part["name"] == "measureCode":
+                part["documentation"] = part["documentation"].split(" An NCP ")[0]
+    return found
+
+
 def test_definitions_match_the_old_api():
     for key, expected in DATA["hashes"].items():
         kind, _, name = key.partition("/")
@@ -29,7 +40,7 @@ def test_definitions_match_the_old_api():
                  else conformance.capability_statement(DATA["base"]))
         as_it_was = json.dumps(found).replace("2020 edition", "2006 edition").replace(
             "such as NC-4.1 are", "such as NI-5.2 are").replace(", which only admins may read", "")
-        assert digest(json.loads(as_it_was)) == expected, key
+        assert digest(without_ncp_codes(json.loads(as_it_was))) == expected, key
 
 
 def test_ncp_code_system_matches_the_old_api():

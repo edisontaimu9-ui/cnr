@@ -6190,7 +6190,7 @@
      "FHIR"
     ],
     "summary": "NCP Step 3: nutrition intervention",
-    "description": "Shapes clinician-supplied goals, NutritionOrders (oral diet, supplement, enteral formula), education, counseling, care coordination, follow-up and referrals into a CarePlan Bundle (CarePlan, Goal, NutritionOrder, ServiceRequest, Task). Defaults to status draft / intent proposal. Pass the $diagnose Bundle as `resource` to link the plan, goals, orders, requests and tasks to the nutrition diagnosis. Goal dates, measures and units, order units and diagnosis references are validated and every problem is reported together (400). Activities with `assignedTo` or `dueDate`, and every `followUp` and `referral`, also create a Task. With `author` the Bundle includes a Provenance. Stateless: nothing is stored. Body is a FHIR Parameters resource; success is a Bundle; errors are OperationOutcomes. Access: this operation needs a Bearer credential carrying the scope `system/CarePlan.write`. A missing credential returns 401, a missing scope 403 (both as OperationOutcome).",
+    "description": "Shapes clinician-supplied goals, NutritionOrders (oral diet, supplement, enteral formula), education, counseling, care coordination, follow-up and referrals into a CarePlan Bundle (CarePlan, Goal, NutritionOrder, ServiceRequest, Task). Defaults to status draft / intent proposal. Pass the $diagnose Bundle as `resource` to link the plan, goals, orders, requests and tasks to the nutrition diagnosis. Goal dates, measures and units, order units and diagnosis references are validated and every problem is reported together (400). Activities with `assignedTo` or `dueDate`, and every `followUp` and `referral`, also create a Task. With `author` the Bundle includes a Provenance. Stateless: nothing is stored. Body is a FHIR Parameters resource; success is a Bundle; errors are OperationOutcomes. Access: this operation needs a Bearer credential carrying the scope `system/CarePlan.write`. A missing credential returns 401, a missing scope 403 (both as OperationOutcome). Goals can have an NCP assessment or monitoring code in `measureCode`, and orders, education, counseling, coordination and referrals an intervention code in `ncpCode` (repeatable). Each is checked against the 2020 edition.",
     "requestBody": {
      "required": true,
      "content": {
@@ -6323,6 +6323,16 @@
         }
        }
       }
+     },
+     "503": {
+      "description": "FHIR OperationOutcome: the request has NCP codes and the terms are not loaded",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FhirOperationOutcome"
+        }
+       }
+      }
      }
     },
     "x-rate-limit": 100
@@ -6334,7 +6344,7 @@
      "FHIR"
     ],
     "summary": "NCP Step 4 - monitoring and evaluation of a follow-up visit",
-    "description": "Records a follow-up against a care plan. Follow-up `observation` and `questionnaireResponse` parts are validated like $nutrition-assessment and returned as Observations/QuestionnaireResponses linked to the patient, the encounter (required) and the plan, with change from baseline and from the previous value. Each Goal of the plan (pass the $intervene Bundle as `resource`) is evaluated against the follow-up value of its measure or an explicit `current`, and returned with achievementStatus, an outcome reference, progress and the patient's response. When a goal is worsening, unchanged, not achieved or overdue, a plan-review Task is created and a draft successor CarePlan carries the plan forward; the original plan is never edited. With `author` the Bundle includes a Provenance. Units are never converted. Stateless: nothing is stored. Body is a FHIR Parameters resource; success is a Bundle; errors are OperationOutcomes. Access: this operation needs a Bearer credential carrying the scope `system/CarePlan.write`. A missing credential returns 401, a missing scope 403 (both as OperationOutcome).",
+    "description": "Records a follow-up against a care plan. Follow-up `observation` and `questionnaireResponse` parts are validated like $nutrition-assessment and returned as Observations/QuestionnaireResponses linked to the patient, the encounter (required) and the plan, with change from baseline and from the previous value. Each Goal of the plan (pass the $intervene Bundle as `resource`) is evaluated against the follow-up value of its measure or an explicit `current`, and returned with achievementStatus, an outcome reference, progress and the patient's response. When a goal is worsening, unchanged, not achieved or overdue, a plan-review Task is created and a draft successor CarePlan carries the plan forward; the original plan is never edited. With `author` the Bundle includes a Provenance. Units are never converted. Stateless: nothing is stored. Body is a FHIR Parameters resource; success is a Bundle; errors are OperationOutcomes. Access: this operation needs a Bearer credential carrying the scope `system/CarePlan.write`. A missing credential returns 401, a missing scope 403 (both as OperationOutcome). A goal's `measureCode` can be an NCP code such as AD-1.1.2. It is checked against the 2020 edition, and the follow-up value of the same measurement is found for it.",
     "requestBody": {
      "required": true,
      "content": {
@@ -6458,6 +6468,16 @@
         }
        }
       }
+     },
+     "503": {
+      "description": "FHIR OperationOutcome: the request has NCP codes and the terms are not loaded",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FhirOperationOutcome"
+        }
+       }
+      }
      }
     },
     "x-rate-limit": 100
@@ -6469,7 +6489,7 @@
      "FHIR"
     ],
     "summary": "NCP Step 4: monitoring and evaluation",
-    "description": "Compares current values to baseline/target and returns Goals with achievementStatus plus outcome Observations. Direction of change is not guessed without a baseline; units must match. Stateless: nothing is stored. Body is a FHIR Parameters resource; success is a Bundle; errors are OperationOutcomes. Access: this operation needs a Bearer credential carrying the scope `system/Goal.write`. A missing credential returns 401, a missing scope 403 (both as OperationOutcome).",
+    "description": "Compares current values to baseline/target and returns Goals with achievementStatus plus outcome Observations. Direction of change is not guessed without a baseline; units must match. Stateless: nothing is stored. Body is a FHIR Parameters resource; success is a Bundle; errors are OperationOutcomes. Access: this operation needs a Bearer credential carrying the scope `system/Goal.write`. A missing credential returns 401, a missing scope 403 (both as OperationOutcome). `measureCode` can be an NCP code such as AD-1.1.2, which is checked against the 2020 edition.",
     "requestBody": {
      "required": true,
      "content": {
@@ -6590,6 +6610,16 @@
      },
      "403": {
       "description": "Credential lacks the required FHIR scope",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FhirOperationOutcome"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "FHIR OperationOutcome: the request has NCP codes and the terms are not loaded",
       "content": {
        "application/json": {
         "schema": {
@@ -14103,7 +14133,7 @@
      "Care plan"
     ],
     "summary": "One call from patient data to a finished ADIME note",
-    "description": "Runs the API's own read-only engines on one patient record (energy requirements, WHO growth for people under 19, biochemistry, NFPE and Academy/ASPEN malnutrition criteria, dietary assessment, optional meal plan) and assembles the Assessment, provisional PES nutrition diagnoses (NCP terms), the energy and protein prescription with goals and strategies, Monitoring and Evaluation, and the whole note as Markdown. Diagnoses are rule-based and provisional. The \"related to\" part is never taken from clinical.conditions. A medical condition is context (adime.diagnosis.context_conditions) and becomes a cause only when the clinician links it under clinical.etiologies; otherwise the cause is a reported symptom that limits intake (marked provisional) or \"cause not stated\". Each sign is marked confirmed or provisional (evidence.confirmed, evidence.provisional with the assumption stated). Codes are checked against the NCP terminology edition the API is configured for (NCP_TERMINOLOGY_VERSION, default 2006). An unknown code, another edition or a \"(specify)\" term without its nutrient is not generated and is listed under adime.diagnosis.terminology.issues. Duplicate and redundant diagnoses are merged or suppressed (adime.diagnosis.suppressed). An engine that fails is listed under sections_unavailable and the rest is still returned. Assumptions (for example a sedentary activity level) are listed. Acute malnutrition in children gets a protocol pathway and no kcal figure. Condition-specific targets (kidney, diabetes, critical care, burns, pregnancy) are pointed to their own endpoints. REE and the total energy requirement are reported separately, and a weight-based estimate is marked provisional and is not turned into a prescription. For patients at risk of refeeding syndrome, prescription.refeeding gives the starting target (from the stored ASPEN reference) and the eventual goal separately. Writes nothing. A draft for clinician review. The response also carries missing_information (clinically important items the request did not contain, grouped by domain, which is one of dietary_intake, symptoms, biochemical, medical_history, nfpe or anthropometric, and ranked essential, important or useful, each with why it matters and the request field that would supply it), clinical_warnings (severity critical, high, moderate or info, plus domain, message, the supplied facts it rests on and the action) and data_completeness (counts by rank). Nothing missing is filled in or assumed normal, and a field sent as an empty list counts as provided, meaning none reported. Input problems such as a misspelt field, a yes/no field sent as text, a lab row without a unit or figures that contradict each other are reported as clinical_warnings with domain data_quality and never cause an error. These fields are additive and every earlier field is unchanged.",
+    "description": "Runs the API's own read-only engines on one patient record (energy requirements, WHO growth for people under 19, biochemistry, NFPE and Academy/ASPEN malnutrition criteria, dietary assessment, optional meal plan) and assembles the Assessment, provisional PES nutrition diagnoses (NCP terms), the energy and protein prescription with goals and strategies, Monitoring and Evaluation, and the whole note as Markdown. Diagnoses are rule-based and provisional. The \"related to\" part is never taken from clinical.conditions. A medical condition is context (adime.diagnosis.context_conditions) and becomes a cause only when the clinician links it under clinical.etiologies; otherwise the cause is a reported symptom that limits intake (marked provisional) or \"cause not stated\". Each sign is marked confirmed or provisional (evidence.confirmed, evidence.provisional with the assumption stated). Codes are checked against the 2020 edition of the NCP terminology. An unknown code, another edition or a \"(specify)\" term without its nutrient is not generated and is listed under adime.diagnosis.terminology.issues. Duplicate and redundant diagnoses are merged or suppressed (adime.diagnosis.suppressed). An engine that fails is listed under sections_unavailable and the rest is still returned. Assumptions (for example a sedentary activity level) are listed. Acute malnutrition in children gets a protocol pathway and no kcal figure. Condition-specific targets (kidney, diabetes, critical care, burns, pregnancy) are pointed to their own endpoints. REE and the total energy requirement are reported separately, and a weight-based estimate is marked provisional and is not turned into a prescription. For patients at risk of refeeding syndrome, prescription.refeeding gives the starting target (from the stored ASPEN reference) and the eventual goal separately. Writes nothing. A draft for clinician review. The response also carries missing_information (clinically important items the request did not contain, grouped by domain, which is one of dietary_intake, symptoms, biochemical, medical_history, nfpe or anthropometric, and ranked essential, important or useful, each with why it matters and the request field that would supply it), clinical_warnings (severity critical, high, moderate or info, plus domain, message, the supplied facts it rests on and the action) and data_completeness (counts by rank). Nothing missing is filled in or assumed normal, and a field sent as an empty list counts as provided, meaning none reported. Input problems such as a misspelt field, a yes/no field sent as text, a lab row without a unit or figures that contradict each other are reported as clinical_warnings with domain data_quality and never cause an error. These fields are additive and every earlier field is unchanged. Where an NCP term means exactly the same as a finding, goal, intervention or indicator, that item also has `ncp`, a list of codes with their terms (adime.assessment.ncp for the findings). adime.ncp_coding says how many items have a code and names those without one.",
     "requestBody": {
      "required": true,
      "content": {
