@@ -10,6 +10,7 @@
 <p align="center">
   <a href="#what-it-does">What it does</a> ·
   <a href="#architecture">Architecture</a> ·
+  <a href="#where-things-are">Structure</a> ·
   <a href="#run-it">Run it</a> ·
   <a href="#work-on-it">Work on it</a> ·
   <a href="#safety-and-privacy">Safety</a>
@@ -151,19 +152,82 @@ flowchart TB
 
 ## Where things are
 
-| Folder | What is in it |
-| --- | --- |
-| [`apps/api`](apps/api) | The API and its worker. Python, FastAPI |
-| [`apps/web`](apps/web) | Website, guides, NutriMind, account, admin and lab pages. TypeScript, Preact |
-| [`apps/ml-lab`](apps/ml-lab) | The laboratory's API and worker. Python, FastAPI |
-| [`infra/caddy`](infra/caddy) | Web server settings, and the image that holds the built pages |
-| [`infra/sql`](infra/sql) | The registry's tables. Each file is safe to run again |
-| [`infra/db`](infra/db) | The laboratory's database and login |
-| [`infra/backup`](infra/backup) | Encrypted backups, and the test that restores one |
-| [`tests/golden`](tests/golden) | Clinical answers that were checked by hand |
-| [`tools`](tools) | Moving data, and checks |
-| [`clients`](clients) | The API for JavaScript, Python and Dart |
-| [`docs`](docs) | Roadmap, clinical review and what is left to do |
+```text
+cnr/
+│
+├── apps/
+│   ├── api/                     # the API and its worker: Python, FastAPI
+│   │   ├── src/cnr_api/
+│   │   │   ├── accounts/        # sign-in, developer keys, emails
+│   │   │   ├── ai/              # documents, search and answers with sources
+│   │   │   ├── auth/            # the gate: keys, roles and limits
+│   │   │   ├── careplan/        # ADIME care plans and NCP terms
+│   │   │   ├── clinical/        # calculators and growth
+│   │   │   ├── core/            # settings, health checks, summaries
+│   │   │   ├── fhir/            # FHIR R4 and its audit log
+│   │   │   ├── foods/           # search, labels, packaged foods, history
+│   │   │   ├── mcp/             # the tools for Claude and other assistants
+│   │   │   ├── ml/              # asks the laboratory
+│   │   │   ├── research/        # study data, statistics, export
+│   │   │   ├── surveillance/    # district trends, DHIS2
+│   │   │   ├── main.py          # where the API starts
+│   │   │   └── worker.py        # where the worker starts
+│   │   └── tests/
+│   │
+│   ├── web/                     # all the pages: TypeScript, Preact
+│   │   ├── public/              # icons, the API's description, clients
+│   │   ├── src/
+│   │   │   ├── account/
+│   │   │   ├── admin/
+│   │   │   ├── app/             # installing, and the offline copy
+│   │   │   ├── docs/            # guides and the API reference
+│   │   │   ├── lab/             # the laboratory's dashboard
+│   │   │   ├── lib/
+│   │   │   ├── nutrimind/
+│   │   │   ├── site/            # home, support and legal pages
+│   │   │   ├── styles/
+│   │   │   └── ui/              # parts that the pages share
+│   │   └── tests/
+│   │
+│   └── ml-lab/                  # the laboratory: Python, FastAPI
+│       ├── api/                 # its API and worker
+│       ├── docs/
+│       └── training/            # fine-tuning on a rented GPU
+│
+├── clients/                     # the API for other programs
+│   ├── dart/
+│   ├── javascript/
+│   └── python/
+│
+├── docs/
+│   ├── images/
+│   ├── database-move.md
+│   ├── golden-review.md         # clinical answers to check by hand
+│   ├── porting-queue.md
+│   ├── roadmap.md
+│   └── server-day.md            # from an empty server to live
+│
+├── infra/
+│   ├── backup/                  # encrypted backups, and a restore test
+│   ├── caddy/                   # web server and HTTPS
+│   ├── db/                      # the laboratory's database
+│   └── sql/                     # the registry's tables
+│
+├── tests/
+│   └── golden/                  # clinical answers checked by hand
+│
+├── tools/                       # moving data, loading terms, checks
+│
+├── .github/workflows/           # tests on every push
+├── .env.example                 # every setting, explained
+├── lab.env.example
+├── compose.yaml                 # the whole system
+├── Makefile                     # the commands below
+├── pyproject.toml
+└── README.md
+```
+
+Tables from books and the NCP terms are not here. They belong to their publishers, and are kept only in the database.
 
 ## Run it
 
