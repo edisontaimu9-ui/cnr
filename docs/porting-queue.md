@@ -18,7 +18,10 @@ in the same commit that ports them.
 - [x] Account pages, in `apps/web` (`/account/`), with `/auth` instead of Supabase
 - [x] Admin sign-in by email (`ADMIN_EMAILS`), which the gateway did
 - [x] Admin pages (`/admin/`). Keys now record which admin made or revoked them
-- [ ] The rest of the docs site, into `apps/web`
+- [x] NutriMind, at `/nutrimind/`, and its feedback table. Its pages ask the API at `/p/...`, which
+      replaces the gateway: no key, only what `policy.WEBSITE` lists, limited per visitor and in all.
+      Admins read the ratings at `/admin/#ratings`
+- [ ] The rest of the docs site, into `apps/web`. Add what it needs to `policy.WEBSITE`
 - [x] ML laboratory into `apps/ml-lab` with its history: Python API and worker, own database, backup
 - [x] Its dashboard, all 20 pages, in TypeScript (`apps/web/src/lab`, at `/lab/`)
 - [ ] Copy the laboratory's database and files from Render

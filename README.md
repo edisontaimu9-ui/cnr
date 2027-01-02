@@ -11,7 +11,7 @@ See `docs/roadmap.md` for the phases.
 
 ## Web pages
 `apps/web` is TypeScript and Preact, built into the Caddy image and served on port 8081: `/account/`,
-`/admin/` and `/lab/`.
+`/admin/`, `/lab/` and `/nutrimind/`.
 
     cd apps/web && npm ci
     npm run dev            # needs the API at the address in public/config.json

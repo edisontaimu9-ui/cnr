@@ -41,6 +41,7 @@ from cnr_api.surveillance.dhis2 import router as dhis2_router
 from cnr_api.surveillance.report import router as surveillance_report_router
 from cnr_api.surveillance.routes import router as surveillance_router
 from cnr_api.userdata import router as userdata_router
+from cnr_api.website import router as website_router
 
 audit_log = logging.getLogger("cnr_api.fhir.audit")
 audit_log.addHandler(logging.StreamHandler())
@@ -84,6 +85,7 @@ app.include_router(batch_router)
 app.include_router(accounts_router)
 app.include_router(oauth_router)
 app.include_router(developer_router)
+app.include_router(website_router)
 
 
 app.middleware("http")(access_control)

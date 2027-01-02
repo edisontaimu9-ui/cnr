@@ -66,11 +66,25 @@ def tell(request, alert, *args):
     request.state.alert = (alert, (client_ip(request), route, *args))
 
 
+def website(request, route):
+    """The website's own pages. No key: what they may ask is listed, and limited twice."""
+    limit = policy.WEBSITE.get((request.method, route))
+    if not limit:
+        raise Refusal(403, "Not available through the website.")
+    for bucket, most in zip((f"ip:{client_ip(request)}", "everybody"), limit, strict=True):
+        wait = limits.retry_after(f"{bucket}:p/{route}", most)
+        if wait is not None:
+            raise Refusal(429, "Too many requests. Please slow down.",
+                          headers={"Retry-After": str(wait)})
+
+
 def check(request):
     """Raises Refusal. Returns the Caller, or None for an open route called without a key."""
     method = request.method
     segments = [s for s in request.url.path.split("/") if s]
     resource, param, action = (segments + ["", "", ""])[:3]
+    if resource == "p":
+        return website(request, "/".join(segments[1:]))
     rule = policy.route_policy(resource, method, param, action)
     token = bearer(request)
     opened = policy.is_open(resource, method, param)

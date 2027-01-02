@@ -21,7 +21,8 @@ If cnr already has keys, records or documents of its own, the copy stops and say
 `ARGS=--replace` deletes them. Rows in `clinical_reference_values` that are only in cnr always stay.
 
 Not copied: FatSecret foods (its terms allow a day at most), old health checks and request logs,
-the upload job list, and NutriMind's feedback table.
+and the upload job list. What NutriMind remembered of its visitors' questions is copied but no longer
+found, because the website has no key of its own here. It starts again with the next question.
 
 At the switch: stop changes on the old API, run step 4 again, then move the traffic.
 Once cnr is live, never run the copy again: it would overwrite newer rows.

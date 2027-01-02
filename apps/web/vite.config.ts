@@ -5,5 +5,5 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [preact()],
   appType: "mpa",
-  build: { target: "es2022", rollupOptions: { input: { account: "account/index.html", admin: "admin/index.html", lab: "lab/index.html" } } },
+  build: { target: "es2022", rollupOptions: { input: { account: "account/index.html", admin: "admin/index.html", lab: "lab/index.html", nutrimind: "nutrimind/index.html" } } },
 });

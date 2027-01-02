@@ -279,3 +279,15 @@ for (const name of ["overview", "keys", "review", "usage", "errors", "uptime", "
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+test("NutriMind's ratings show the worst first when asked", async ({ page }) => {
+  const rated = (rating: string, question: string, reason = "") => ({ fid: question, created_at: "2026-12-30T00:00:00Z", rating, reason, mode: "both", question, answer: "Made-up <b>answer</b>" });
+  const data = { up: 3, down: 1, reasons: { unclear: 1 }, ratings: [rated("up", "Good one?"), rated("down", "Bad one?", "unclear")] };
+  const asked = await open(page, "#ratings", { "GET /admin/feedback": { body: { data } } });
+  await expect(page.getByText("75%")).toBeVisible();
+  await expect(page.getByText("Why they were bad: Unclear 1.")).toBeVisible();
+  await page.getByText("The answer").first().click();
+  await expect(page.getByText("Made-up <b>answer</b>").first()).toBeVisible();
+  await page.getByRole("button", { name: "Bad", exact: true }).click();
+  await expect.poll(() => asked.filter((a) => a.path === "/admin/feedback").length).toBe(2);
+});

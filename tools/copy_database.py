@@ -31,7 +31,8 @@ REPLACED = (
 OWNED = {
     "api_keys": ("key_hash",), "assistant_memory": ("id", "created_at"),
     "favorites": ("user_id", "resource_type", "resource_id"),
-    "food_log_entries": ("id", "created_at"), "packaged_foods": ("id", "submitted_at"),
+    "food_log_entries": ("id", "created_at"), "nutrimind_feedback": ("id", "created_at"),
+    "packaged_foods": ("id", "submitted_at"),
     "rag_knowledge_base": ("id", "created_at"), "surveillance_records": ("submission_id",),
     "view_history": ("user_id", "resource_type", "resource_id")}
 # Added to what is here. A row with the same key is overwritten
@@ -40,8 +41,7 @@ MERGED = {"clinical_reference_values": ("condition", "topic", "item_key"),
 LEFT = {
     "health_checks": "cnr keeps its own", "request_log": "cnr keeps its own",
     "upstream_failures": "cnr keeps its own",
-    "rag_ingest_jobs": "its files are in Supabase Storage; the chunks are copied",
-    "nutrimind_feedback": "belongs to NutriMind, not to cnr"}
+    "rag_ingest_jobs": "its files are in Supabase Storage; the chunks are copied"}
 WHERE = {"external_foods_cache": "source <> 'fatsecret'"}  # its terms: a day at most
 SETTINGS = ("set timezone = 'UTC'", "set datestyle = 'ISO, YMD'", "set extra_float_digits = 3",
             "set intervalstyle = 'postgres'", "set statement_timeout = 0")

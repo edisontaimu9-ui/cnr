@@ -1,0 +1,105 @@
+/** What NutriMind can notice you ask about, and what it suggests asking. */
+
+export type Mode = "both" | "general" | "clinical";
+export type Time = "morning" | "midday" | "evening" | "night";
+export type Idea = [icon: string, question: string, mode: Mode, topic: string, time?: Time];
+
+export const TOPICS: Record<string, [name: string, icon: string, about: RegExp]> = {
+  energy:       ["energy", "⚡", /energy|calori|kcal|portion/i],
+  protein:      ["protein", "💪", /protein/i],
+  iron:         ["iron", "🩸", /iron|anaemi|anemi/i],
+  vitamins:     ["vitamins", "🍊", /vitamin|folate|folic/i],
+  calcium:      ["calcium", "🦴", /calcium|bone/i],
+  fibre:        ["fibre", "🌾", /fibre|fiber/i],
+  staples:      ["staples", "🌽", /nsima|maize|cassava|sorghum|millet|rice|potato|porridge|staple/i],
+  infant:       ["infant feeding", "👶", /infant|baby|babies|breastfe|complementary|weaning|6[- ]month/i],
+  child:        ["child nutrition", "🧒", /child|toddler|kids?\b/i],
+  pregnancy:    ["pregnancy", "🤰", /pregnan|lactat/i],
+  weight:       ["healthy weight", "⚖️", /weight|obes|bmi/i],
+  meal:         ["meal ideas", "🍽️", /breakfast|lunch|dinner|meal|menu|recipe/i],
+  sodium:       ["salt and sodium", "🧂", /sodium|salt/i],
+  kidney:       ["kidney diets", "🩺", /kidney|renal|potassium|phosph/i],
+  diabetes:     ["diabetes diets", "🩺", /diabet|glyc|glucose|insulin|carbohydrate|carb\b/i],
+  enteral:      ["tube feeding", "🍼", /enteral|tube|formula|parenteral/i],
+  drugs:        ["drug–nutrient interactions", "💊", /warfarin|drug|medic|interaction/i],
+  malnutrition: ["malnutrition", "⚠️", /malnutrition|wasting|stunting|muac|refeeding|screen/i],
+  requirements: ["patient requirements", "🩺", /requirement|burn|icu|estimate/i],
+};
+
+export const IDEAS: Idea[] = [
+  ["🌽", "How many calories are in nsima?", "general", "energy"],
+  ["🌽", "How much nsima is a good portion for an adult?", "general", "energy"],
+  ["🍌", "How many calories are in a banana?", "general", "energy"],
+  ["🩸", "Which Malawian foods are rich in iron?", "general", "iron"],
+  ["🥬", "Which leafy vegetables give the most iron?", "general", "iron"],
+  ["💪", "Compare groundnuts and soya pieces for protein", "general", "protein"],
+  ["🐟", "How much protein is in chambo?", "general", "protein"],
+  ["🥚", "How much protein is in an egg?", "general", "protein"],
+  ["🫘", "Which beans and pulses are best for protein?", "general", "protein"],
+  ["🍊", "Which local fruits are high in vitamin C?", "general", "vitamins"],
+  ["🥕", "Which foods are good sources of vitamin A?", "general", "vitamins"],
+  ["🦴", "Which foods give calcium besides milk?", "general", "calcium"],
+  ["🌾", "Which Malawian foods are high in fibre?", "general", "fibre"],
+  ["🍠", "How does sweet potato compare with white potato?", "general", "staples"],
+  ["👶", "What are good first foods for a 6-month-old?", "general", "infant"],
+  ["🤰", "What should I eat more of during pregnancy?", "general", "pregnancy"],
+  ["🧒", "How can I make porridge more nutritious for children?", "general", "child"],
+  ["⚖️", "How can I eat well and keep a healthy weight?", "general", "weight"],
+  ["🧂", "Which foods are high in sodium?", "general", "sodium"],
+  ["🍳", "What is a healthy Malawian breakfast?", "general", "meal", "morning"],
+  ["🍲", "What is a balanced lunch using local foods?", "general", "meal", "midday"],
+  ["🌙", "What is a light, healthy dinner idea?", "general", "meal", "evening"],
+  ["🩺", "What foods should I limit on a kidney-friendly diet?", "clinical", "kidney"],
+  ["🩺", "Which foods are high in potassium?", "clinical", "kidney"],
+  ["🩺", "What is the glycaemic index of nsima?", "clinical", "diabetes"],
+  ["🍞", "How do I count carbohydrates in a meal?", "clinical", "diabetes"],
+  ["🍼", "Which enteral formulas are available?", "clinical", "enteral"],
+  ["💊", "Which foods interact with warfarin?", "clinical", "drugs"],
+  ["⚠️", "How do I screen an adult for malnutrition?", "clinical", "malnutrition"],
+  ["⚠️", "What are the signs of refeeding syndrome?", "clinical", "malnutrition"],
+  ["🩺", "How do I estimate a patient's energy needs?", "clinical", "requirements"],
+];
+
+/** The first that matches gives a line its picture. It never changes what the line says. */
+const ICONS: [RegExp, string][] = [
+  [/energy|calori|kcal|kilojoule/i, "⚡"],
+  [/protein/i, "💪"],
+  [/\bfats?\b|\boils?\b/i, "🫒"],
+  [/fibre|fiber/i, "🌾"],
+  [/sugar/i, "🍬"],
+  [/calcium|bone/i, "🦴"],
+  [/vitamin a\b/i, "👁️"],
+  [/vitamin c\b/i, "🍊"],
+  [/vitamin d\b/i, "☀️"],
+  [/iron|anaemi|anemi/i, "🩸"],
+  [/zinc/i, "🛡️"],
+  [/potassium/i, "🍌"],
+  [/sodium|salt/i, "🧂"],
+  [/carb|starch/i, "🍞"],
+  [/water|fluid|hydrat/i, "💧"],
+  [/vitamin|mineral|micronutrient|folate|folic/i, "🧪"],
+  [/maize|nsima|cassava|sorghum|millet|rice|bread|staple|cereal|grain|porridge/i, "🌽"],
+  [/bean|legume|groundnut|peanut|soya|soy\b|pulse|lentil|cowpea|pigeon pea/i, "🫘"],
+  [/fish|chambo|usipa|kapenta/i, "🐟"],
+  [/meat|beef|chicken|goat|pork|poultry/i, "🍗"],
+  [/\begg/i, "🥚"],
+  [/milk|dairy|yoghurt|yogurt|cheese/i, "🥛"],
+  [/sweet potato|potato/i, "🍠"],
+  [/vegetable|leafy|greens|spinach|kale|pumpkin leaves|tomato/i, "🥬"],
+  [/fruit|mango|banana|orange|papaya|guava/i, "🍎"],
+  [/infant|baby|babies|breastfe|complementary|weaning/i, "👶"],
+  [/child|toddler/i, "🧒"],
+  [/pregnan|lactat/i, "🤰"],
+  [/kidney|renal|diabet|glyc|glucose|insulin|clinical/i, "🩺"],
+  [/malnutrition|wasting|stunting|underweight/i, "⚠️"],
+  [/tube|enteral|formula/i, "🍼"],
+  [/weight|obes|bmi/i, "⚖️"],
+  [/exercise|activity/i, "🏃"],
+  [/meal|menu|recipe|diet|serving|portion/i, "🍽️"],
+  [/avoid|limit|reduce|restrict/i, "⚠️"],
+];
+
+export function iconFor(text: string): string {
+  const said = text.trim();
+  return !said || /^\p{Extended_Pictographic}/u.test(said) ? "" : ICONS.find(([about]) => about.test(said))?.[1] ?? "";
+}

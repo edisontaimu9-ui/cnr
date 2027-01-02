@@ -10,6 +10,7 @@ import { AuditPage } from "./audit";
 import { ErrorsPage } from "./errors";
 import { KeysPage } from "./keys";
 import { OverviewPage } from "./overview";
+import { RatingsPage } from "./ratings";
 import { ReviewPage } from "./review";
 import { SurveillancePage } from "./surveillance";
 import { UploadsPage } from "./uploads";
@@ -20,6 +21,7 @@ const PAGES: Record<string, { title: string; Page: FunctionComponent<{ ask: Ask 
   overview: { title: "Overview", Page: OverviewPage },
   keys: { title: "API keys", Page: KeysPage },
   review: { title: "Food review", Page: ReviewPage },
+  ratings: { title: "NutriMind", Page: RatingsPage },
   surveillance: { title: "Surveillance", Page: SurveillancePage },
   uploads: { title: "Documents", Page: UploadsPage },
   usage: { title: "Usage", Page: UsagePage },

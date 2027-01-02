@@ -35,6 +35,7 @@ export function Layout({ children, wide = false }: { children: ComponentChildren
             </span>
           </a>
           <nav class="header__nav" aria-label="Main">
+            <a href="/nutrimind/">NutriMind</a>
             <a href={`${DOCS}/docs/getting-started/`}>Docs</a>
             <ThemeButton />
           </nav>
